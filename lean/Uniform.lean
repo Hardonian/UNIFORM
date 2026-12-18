@@ -1,10 +1,9 @@
-module
+module  -- shake: keep-all --deprecated_module: ignore
 
-import Uniform.Certificate
-import Uniform.OnePlayerZero
-import Uniform.TwoPlayerCycle
-import Uniform.ThreePlayerMesh
-import Uniform.FourPlayerCandidate
-import Uniform.AdversarialCandidate46876
-import Uniform.Indifference
-
+public import Uniform.AdversarialCandidate46876
+public import Uniform.Certificate
+public import Uniform.FourPlayerCandidate
+public import Uniform.Indifference
+public import Uniform.OnePlayerZero
+public import Uniform.ThreePlayerMesh
+public import Uniform.TwoPlayerCycle

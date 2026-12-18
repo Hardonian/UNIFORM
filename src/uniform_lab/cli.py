@@ -195,8 +195,8 @@ def _parser() -> argparse.ArgumentParser:
     export_lean.add_argument("game")
     export_lean.add_argument("profile")
     export_lean.add_argument("--output")
-    export_lean.add_argument("--module-name", default="Uniform.GeneratedInstance")
-    export_lean.add_argument("--game-name", default="QuittingInstance")
+    export_lean.add_argument("--module-name", default=None)
+    export_lean.add_argument("--game-name", default=None)
 
     proof_check = sub.add_parser(
         "proof-check",
@@ -582,11 +582,19 @@ def _run(argv: list[str] | None = None) -> int:
     if args.command == "export-lean":
         game, profile = _profile(args.game, args.profile)
         cert = periodic_regret_certificate(game, profile)
+        derived_game_name = args.game_name or Path(args.game).stem
+        module_name = args.module_name
+        if module_name is None and args.output:
+            out_stem = Path(args.output).stem
+            tokens = [tok for tok in out_stem.replace("-", "_").split("_") if tok]
+            pascal = "".join(tok[0].upper() + tok[1:] for tok in tokens)
+            if pascal and pascal.isidentifier() and pascal != "GeneratedInstance":
+                module_name = f"Uniform.{pascal}"
         code = export_lean_certificate(
-            game, cert, module_name=args.module_name, game_name=args.game_name
+            game, cert, module_name=module_name, game_name=derived_game_name
         )
         if args.output:
-            Path(args.output).write_text(code, encoding="utf-8")
+            Path(args.output).write_text(code, encoding="utf-8", newline="\n")
         else:
             print(code, end="")
         return 0
