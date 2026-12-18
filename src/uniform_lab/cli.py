@@ -22,7 +22,7 @@ from .io import (
     load_stationary_profile,
     load_stochastic_game,
 )
-from .lean_exporter import export_lean_certificate
+from .lean_exporter import export_lean_certificate, resolve_namespace
 from .polytopes import iterate_essential_aps
 from .proofs import FarkasCertificate, SmtProofTrace
 from .quitting import (
@@ -585,11 +585,12 @@ def _run(argv: list[str] | None = None) -> int:
         derived_game_name = args.game_name or Path(args.game).stem
         module_name = args.module_name
         if module_name is None and args.output:
-            out_stem = Path(args.output).stem
-            tokens = [tok for tok in out_stem.replace("-", "_").split("_") if tok]
-            pascal = "".join(tok[0].upper() + tok[1:] for tok in tokens)
-            if pascal and pascal.isidentifier() and pascal != "GeneratedInstance":
-                module_name = f"Uniform.{pascal}"
+            module_name = resolve_namespace(
+                None,
+                Path(args.output).stem,
+                game.players,
+                cert.period,
+            )
         code = export_lean_certificate(
             game, cert, module_name=module_name, game_name=derived_game_name
         )

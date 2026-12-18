@@ -1,8 +1,24 @@
+import json
+import os
+import shutil
+import subprocess
 from fractions import Fraction
+from pathlib import Path
 
+import pytest
+
+from uniform_lab.cli import main
 from uniform_lab.io import load_quitting_game
 from uniform_lab.lean_exporter import export_lean_certificate
 from uniform_lab.quitting import normalize_profile, periodic_regret_certificate
+
+
+def _find_lake() -> str | None:
+    found = shutil.which("lake")
+    if found is not None:
+        return found
+    elan_lake = Path.home() / ".elan" / "bin" / ("lake.exe" if os.name == "nt" else "lake")
+    return str(elan_lake) if elan_lake.exists() else None
 
 
 def test_export_lean_certificate() -> None:
@@ -50,6 +66,79 @@ def test_export_lean_derives_unique_namespace_and_rejects_generic() -> None:
         assert "GeneratedInstance" in str(exc)
     else:
         raise AssertionError("generic GeneratedInstance namespace was accepted")
+
+
+def test_cli_and_library_namespace_agree_on_edge_cases(tmp_path: Path) -> None:
+    game = load_quitting_game("examples/four_player_candidate_164952.json")
+    profile_data = [[Fraction(0), Fraction(0), Fraction(0), Fraction(1, 4)]]
+    cert = periodic_regret_certificate(game, normalize_profile(game, profile_data))
+
+    profile_file = tmp_path / "profile.json"
+    profile_file.write_text(json.dumps([["0", "0", "0", "1/4"]]), encoding="utf-8")
+
+    for stem, expected_ns in [
+        ("2_cert", "Uniform._2Cert"),
+        ("QuittingInstance", "Uniform.QuittingInstanceP4T1"),
+    ]:
+        lib_code = export_lean_certificate(game, cert, game_name=stem)
+        out_file = tmp_path / f"{stem}.lean"
+        rc = main(
+            [
+                "export-lean",
+                "examples/four_player_candidate_164952.json",
+                str(profile_file),
+                "--output",
+                str(out_file),
+            ]
+        )
+        assert rc == 0
+        cli_code = out_file.read_text(encoding="utf-8")
+        assert f"namespace {expected_ns}" in lib_code
+        assert f"namespace {expected_ns}" in cli_code
+
+
+def test_export_lean_compiles_with_lean_kernel(tmp_path: Path) -> None:
+    lake = _find_lake()
+    if lake is None:
+        pytest.skip("lake not installed in this environment")
+
+    lean_dir = Path(__file__).resolve().parent.parent / "lean"
+    if not (lean_dir / ".lake").exists():
+        pytest.skip("lean/.lake dependencies not built in this environment")
+
+    game = load_quitting_game("examples/solan_vieille_2002.json")
+    profile = normalize_profile(
+        game,
+        [
+            [Fraction(1, 4), Fraction(0), Fraction(1, 4), Fraction(0)],
+            [Fraction(0), Fraction(1, 4), Fraction(0), Fraction(1, 4)],
+        ],
+    )
+    cert = periodic_regret_certificate(game, profile)
+    code = export_lean_certificate(game, cert, game_name="solan_vieille_2002")
+
+    check_file = tmp_path / "SolanVieilleExportCheck.lean"
+    check_file.write_text(
+        code
+        + "\n#print axioms Uniform.SolanVieille2002.phase0_regrets_recomputed\n"
+        + "#print axioms Uniform.SolanVieille2002.certificate_regret_bound\n"
+        + "#print axioms Uniform.SolanVieille2002.maximum_regret_attained\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+
+    res = subprocess.run(
+        [lake, "env", "lean", str(check_file)],
+        cwd=lean_dir,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=False,
+    )
+    assert res.returncode == 0, f"lake env lean failed:\n{res.stdout}\n{res.stderr}"
+    assert "sorryAx" not in res.stdout
+    assert "ofReduceBool" not in res.stdout
+    assert res.stdout.count("depends on axioms:") == 3
 
 
 def test_export_lean_rejects_code_injection_in_namespace() -> None:

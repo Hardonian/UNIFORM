@@ -12,7 +12,7 @@ _LEAN_IDENTIFIER = re.compile(r"^[A-Za-z_][A-Za-z0-9_']*$")
 _MAX_LINE_LENGTH = 100
 
 
-def _pascal_stem(raw_name: str, fallback: str = "QuittingInstance") -> str:
+def pascal_stem(raw_name: str, fallback: str = "QuittingInstance") -> str:
     tokens = [tok for tok in re.split(r"[^A-Za-z0-9]+", raw_name) if tok]
     if not tokens:
         return fallback
@@ -24,7 +24,7 @@ def _pascal_stem(raw_name: str, fallback: str = "QuittingInstance") -> str:
     return stem
 
 
-def _resolve_namespace(
+def resolve_namespace(
     module_name: str | None,
     game_name: str,
     players: int,
@@ -38,10 +38,14 @@ def _resolve_namespace(
             raise ValueError("module_name must not use generic GeneratedInstance")
         return ".".join(parts)
 
-    stem = _pascal_stem(game_name)
+    stem = pascal_stem(game_name)
     if stem == "QuittingInstance":
         stem = f"{stem}P{players}T{period}"
     return f"Uniform.{stem}"
+
+
+_pascal_stem = pascal_stem
+_resolve_namespace = resolve_namespace
 
 
 def _lean_rat(value: Fraction) -> str:
@@ -110,7 +114,7 @@ def export_lean_certificate(
     certificate rather than a formal proof of equilibrium.
     """
 
-    namespace = _resolve_namespace(module_name, game_name, game.players, certificate.period)
+    namespace = resolve_namespace(module_name, game_name, game.players, certificate.period)
     safe_game_name = " ".join(game_name.splitlines())
 
     lines: list[str] = [
