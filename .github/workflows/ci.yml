@@ -84,3 +84,5 @@ jobs:
           enable-cache: true
       - run: uv sync --frozen --extra dev
       - run: uv run pytest tests/test_lean_exporter.py -q
+      - name: Compile and axiom-audit freshly exported Lean certificates
+        run: uv run pytest -m lean tests/test_lean_export_compile.py -q

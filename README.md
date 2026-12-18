@@ -107,6 +107,9 @@ uvx twine check dist/*
 
 The audit runner writes `audit_certificate.json` with hashes and a `SCOPED_RELEASE_CHECKS_PASSED` verdict. Timing and timestamps are informative metadata, not reproducibility claims.
 
+Run `uv run pytest -m lean` to compile and axiom-audit freshly exported Lean 4 certificates, and `uv run python scripts/build_solan_vieille_bundle.py` to regenerate the gitignored Solan–Vieille handoff bundle.
+See [docs/VERIFICATION_SOLAN_VIEILLE_2026-12-18.md](docs/VERIFICATION_SOLAN_VIEILLE_2026-12-18.md) for the pinned toolchain matrix, verbatim `#print axioms` audit, and bundle SHA-256 checksums.
+
 The included Dockerfile provides a pinned verification environment:
 
 ```bash
