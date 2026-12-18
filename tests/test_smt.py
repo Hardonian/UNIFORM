@@ -118,15 +118,21 @@ def test_solver_hard_timeout_enforced(tmp_path: Path) -> None:
     if find_spec("z3") is None:
         pytest.skip("optional z3 binding is not installed")
     query = tmp_path / "timeout_query.smt2"
-    # An unsolvable nonlinear query or simple check with an ultra-short timeout
+    # Coupled 6-variable QF_NRA system that cannot be solved within 50ms
+    decls = "\n".join(f"(declare-fun x{i} () Real)" for i in range(6))
+    bounds = "\n".join(f"(assert (and (< 0.0 x{i}) (< x{i} 10.0)))" for i in range(6))
     query.write_text(
         "(set-logic QF_NRA)\n"
-        "(declare-fun x () Real)\n"
-        "(assert (= (+ (* x x x x x) (* x x x) 1.0) 0.0))\n"
+        f"{decls}\n"
+        f"{bounds}\n"
+        "(assert (= (+ (* x0 x1 x2) (* x3 x4 x5) (- (* x0 x3 x4))) 17.0))\n"
+        "(assert (= (+ (* x0 x0 x1) (* x2 x2 x3) (* x4 x4 x5) (- (* x1 x3 x5))) 23.0))\n"
+        "(assert (= (+ (* x0 x2 x5) (* x1 x3 x4) (* x0 x1 x5)) 11.0))\n"
+        "(assert (= (+ (* x0 x0) (* x1 x1) (* x2 x2) (* x3 x3) (* x4 x4) (* x5 x5)) 29.0))\n"
         "(check-sat)\n",
         encoding="utf-8",
     )
-    run = run_solver(query, "z3", timeout=0.001)
+    run = run_solver(query, "z3", timeout=0.05)
     assert run.timed_out is True
     assert run.status == "timeout"
     assert run.elapsed_seconds < 4.0

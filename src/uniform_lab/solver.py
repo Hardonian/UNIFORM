@@ -237,7 +237,7 @@ def _run_python_binding(
             backend="python-binding-subprocess",
             proof=None if payload["proof"] is None else str(payload["proof"]),
         )
-    except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
+    except (KeyError, TypeError, ValueError) as exc:
         is_timeout = completed.returncode == 124
         return SolverRun(
             solver,
