@@ -1,6 +1,6 @@
 # Lean 4 layer
 
-The library pins Lean 4 and Mathlib 4.35.0. `lake build` compiles the theorem statements checked into this directory. Build-job counts are environment-dependent and are not used as theorem counts.
+The library pins Lean 4 and Mathlib 4.36.0. `lake build` compiles the theorem statements checked into this directory. Build-job counts are environment-dependent and are not used as theorem counts.
 
 ## Modules
 
@@ -9,7 +9,7 @@ The library pins Lean 4 and Mathlib 4.35.0. `lake build` compiles the theorem st
 - `Uniform.AdversarialCandidate46876` encodes a concrete payoff table and proves by decision procedure that none of its 16 pure profiles is a pure equilibrium. Its reported grid constants are data declarations; the comparison theorems do not formalize the external enumeration.
 - `Uniform.OnePlayerZero`, `Uniform.TwoPlayerCycle`, `Uniform.ThreePlayerMesh`, and `Uniform.FourPlayerCandidate` contain small concrete arithmetic facts.
 
-The Python Lean exporter produces files that recompute reported rational regrets as `bestDeviation - value` and prove that every listed regret is bounded by the reported maximum. Generated files do not derive values from a game tensor or formalize arbitrary deviations.
+The Python Lean exporter produces files that recompute reported rational regrets as `bestDeviation - value` and prove via kernel `norm_num` (zero `native_decide`) that every listed regret is bounded by the reported maximum. Generated files do not derive values from a game tensor or formalize arbitrary deviations.
 
 ## Build
 
