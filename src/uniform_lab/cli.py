@@ -649,7 +649,7 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         return _run(argv)
-    except (OSError, TypeError, ValueError, KeyError, json.JSONDecodeError) as exc:
+    except (OSError, TypeError, ValueError, KeyError) as exc:
         print(f"uniform: error: {exc}", file=sys.stderr)
         return 2
 
