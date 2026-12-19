@@ -1,0 +1,662 @@
+{
+  "schema": "stochastic_game_v1",
+  "initial_state": "play",
+  "players": 4,
+  "states": [
+    {
+      "id": "play",
+      "absorbing": false
+    },
+    {
+      "id": "abs_1",
+      "absorbing": true
+    },
+    {
+      "id": "abs_2",
+      "absorbing": true
+    },
+    {
+      "id": "abs_3",
+      "absorbing": true
+    },
+    {
+      "id": "abs_4",
+      "absorbing": true
+    },
+    {
+      "id": "abs_5",
+      "absorbing": true
+    },
+    {
+      "id": "abs_6",
+      "absorbing": true
+    },
+    {
+      "id": "abs_7",
+      "absorbing": true
+    },
+    {
+      "id": "abs_8",
+      "absorbing": true
+    },
+    {
+      "id": "abs_9",
+      "absorbing": true
+    },
+    {
+      "id": "abs_10",
+      "absorbing": true
+    },
+    {
+      "id": "abs_11",
+      "absorbing": true
+    },
+    {
+      "id": "abs_12",
+      "absorbing": true
+    },
+    {
+      "id": "abs_13",
+      "absorbing": true
+    },
+    {
+      "id": "abs_14",
+      "absorbing": true
+    },
+    {
+      "id": "abs_15",
+      "absorbing": true
+    }
+  ],
+  "actions_per_state": {
+    "play": [
+      [
+        "continue",
+        "quit"
+      ],
+      [
+        "continue",
+        "quit"
+      ],
+      [
+        "continue",
+        "quit"
+      ],
+      [
+        "continue",
+        "quit"
+      ]
+    ],
+    "abs_1": [
+      [
+        "stay"
+      ],
+      [
+        "stay"
+      ],
+      [
+        "stay"
+      ],
+      [
+        "stay"
+      ]
+    ],
+    "abs_2": [
+      [
+        "stay"
+      ],
+      [
+        "stay"
+      ],
+      [
+        "stay"
+      ],
+      [
+        "stay"
+      ]
+    ],
+    "abs_3": [
+      [
+        "stay"
+      ],
+      [
+        "stay"
+      ],
+      [
+        "stay"
+      ],
+      [
+        "stay"
+      ]
+    ],
+    "abs_4": [
+      [
+        "stay"
+      ],
+      [
+        "stay"
+      ],
+      [
+        "stay"
+      ],
+      [
+        "stay"
+      ]
+    ],
+    "abs_5": [
+      [
+        "stay"
+      ],
+      [
+        "stay"
+      ],
+      [
+        "stay"
+      ],
+      [
+        "stay"
+      ]
+    ],
+    "abs_6": [
+      [
+        "stay"
+      ],
+      [
+        "stay"
+      ],
+      [
+        "stay"
+      ],
+      [
+        "stay"
+      ]
+    ],
+    "abs_7": [
+      [
+        "stay"
+      ],
+      [
+        "stay"
+      ],
+      [
+        "stay"
+      ],
+      [
+        "stay"
+      ]
+    ],
+    "abs_8": [
+      [
+        "stay"
+      ],
+      [
+        "stay"
+      ],
+      [
+        "stay"
+      ],
+      [
+        "stay"
+      ]
+    ],
+    "abs_9": [
+      [
+        "stay"
+      ],
+      [
+        "stay"
+      ],
+      [
+        "stay"
+      ],
+      [
+        "stay"
+      ]
+    ],
+    "abs_10": [
+      [
+        "stay"
+      ],
+      [
+        "stay"
+      ],
+      [
+        "stay"
+      ],
+      [
+        "stay"
+      ]
+    ],
+    "abs_11": [
+      [
+        "stay"
+      ],
+      [
+        "stay"
+      ],
+      [
+        "stay"
+      ],
+      [
+        "stay"
+      ]
+    ],
+    "abs_12": [
+      [
+        "stay"
+      ],
+      [
+        "stay"
+      ],
+      [
+        "stay"
+      ],
+      [
+        "stay"
+      ]
+    ],
+    "abs_13": [
+      [
+        "stay"
+      ],
+      [
+        "stay"
+      ],
+      [
+        "stay"
+      ],
+      [
+        "stay"
+      ]
+    ],
+    "abs_14": [
+      [
+        "stay"
+      ],
+      [
+        "stay"
+      ],
+      [
+        "stay"
+      ],
+      [
+        "stay"
+      ]
+    ],
+    "abs_15": [
+      [
+        "stay"
+      ],
+      [
+        "stay"
+      ],
+      [
+        "stay"
+      ],
+      [
+        "stay"
+      ]
+    ]
+  },
+  "transitions": {
+    "play": {
+      "continue,continue,continue,continue": {
+        "play": "1"
+      },
+      "continue,continue,continue,quit": {
+        "abs_8": "1"
+      },
+      "continue,continue,quit,continue": {
+        "abs_4": "1"
+      },
+      "continue,continue,quit,quit": {
+        "abs_12": "1"
+      },
+      "continue,quit,continue,continue": {
+        "abs_2": "1"
+      },
+      "continue,quit,continue,quit": {
+        "abs_10": "1"
+      },
+      "continue,quit,quit,continue": {
+        "abs_6": "1"
+      },
+      "continue,quit,quit,quit": {
+        "abs_14": "1"
+      },
+      "quit,continue,continue,continue": {
+        "abs_1": "1"
+      },
+      "quit,continue,continue,quit": {
+        "abs_9": "1"
+      },
+      "quit,continue,quit,continue": {
+        "abs_5": "1"
+      },
+      "quit,continue,quit,quit": {
+        "abs_13": "1"
+      },
+      "quit,quit,continue,continue": {
+        "abs_3": "1"
+      },
+      "quit,quit,continue,quit": {
+        "abs_11": "1"
+      },
+      "quit,quit,quit,continue": {
+        "abs_7": "1"
+      },
+      "quit,quit,quit,quit": {
+        "abs_15": "1"
+      }
+    },
+    "abs_1": {
+      "stay,stay,stay,stay": {
+        "abs_1": "1"
+      }
+    },
+    "abs_2": {
+      "stay,stay,stay,stay": {
+        "abs_2": "1"
+      }
+    },
+    "abs_3": {
+      "stay,stay,stay,stay": {
+        "abs_3": "1"
+      }
+    },
+    "abs_4": {
+      "stay,stay,stay,stay": {
+        "abs_4": "1"
+      }
+    },
+    "abs_5": {
+      "stay,stay,stay,stay": {
+        "abs_5": "1"
+      }
+    },
+    "abs_6": {
+      "stay,stay,stay,stay": {
+        "abs_6": "1"
+      }
+    },
+    "abs_7": {
+      "stay,stay,stay,stay": {
+        "abs_7": "1"
+      }
+    },
+    "abs_8": {
+      "stay,stay,stay,stay": {
+        "abs_8": "1"
+      }
+    },
+    "abs_9": {
+      "stay,stay,stay,stay": {
+        "abs_9": "1"
+      }
+    },
+    "abs_10": {
+      "stay,stay,stay,stay": {
+        "abs_10": "1"
+      }
+    },
+    "abs_11": {
+      "stay,stay,stay,stay": {
+        "abs_11": "1"
+      }
+    },
+    "abs_12": {
+      "stay,stay,stay,stay": {
+        "abs_12": "1"
+      }
+    },
+    "abs_13": {
+      "stay,stay,stay,stay": {
+        "abs_13": "1"
+      }
+    },
+    "abs_14": {
+      "stay,stay,stay,stay": {
+        "abs_14": "1"
+      }
+    },
+    "abs_15": {
+      "stay,stay,stay,stay": {
+        "abs_15": "1"
+      }
+    }
+  },
+  "payoffs": {
+    "play": {
+      "continue,continue,continue,continue": [
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "continue,continue,continue,quit": [
+        "0",
+        "0",
+        "4",
+        "1"
+      ],
+      "continue,continue,quit,continue": [
+        "0",
+        "0",
+        "1",
+        "4"
+      ],
+      "continue,continue,quit,quit": [
+        "1",
+        "1",
+        "1",
+        "1"
+      ],
+      "continue,quit,continue,continue": [
+        "4",
+        "1",
+        "0",
+        "0"
+      ],
+      "continue,quit,continue,quit": [
+        "1",
+        "1",
+        "0",
+        "1"
+      ],
+      "continue,quit,quit,continue": [
+        "0",
+        "1",
+        "1",
+        "1"
+      ],
+      "continue,quit,quit,quit": [
+        "0",
+        "0",
+        "1",
+        "0"
+      ],
+      "quit,continue,continue,continue": [
+        "1",
+        "4",
+        "0",
+        "0"
+      ],
+      "quit,continue,continue,quit": [
+        "1",
+        "0",
+        "1",
+        "1"
+      ],
+      "quit,continue,quit,continue": [
+        "1",
+        "1",
+        "1",
+        "0"
+      ],
+      "quit,continue,quit,quit": [
+        "0",
+        "0",
+        "0",
+        "1"
+      ],
+      "quit,quit,continue,continue": [
+        "1",
+        "1",
+        "1",
+        "1"
+      ],
+      "quit,quit,continue,quit": [
+        "0",
+        "1",
+        "0",
+        "0"
+      ],
+      "quit,quit,quit,continue": [
+        "1",
+        "0",
+        "0",
+        "0"
+      ],
+      "quit,quit,quit,quit": [
+        "-1",
+        "-1",
+        "-1",
+        "-1"
+      ]
+    },
+    "abs_1": {
+      "stay,stay,stay,stay": [
+        "1",
+        "4",
+        "0",
+        "0"
+      ]
+    },
+    "abs_2": {
+      "stay,stay,stay,stay": [
+        "4",
+        "1",
+        "0",
+        "0"
+      ]
+    },
+    "abs_3": {
+      "stay,stay,stay,stay": [
+        "1",
+        "1",
+        "1",
+        "1"
+      ]
+    },
+    "abs_4": {
+      "stay,stay,stay,stay": [
+        "0",
+        "0",
+        "1",
+        "4"
+      ]
+    },
+    "abs_5": {
+      "stay,stay,stay,stay": [
+        "1",
+        "1",
+        "1",
+        "0"
+      ]
+    },
+    "abs_6": {
+      "stay,stay,stay,stay": [
+        "0",
+        "1",
+        "1",
+        "1"
+      ]
+    },
+    "abs_7": {
+      "stay,stay,stay,stay": [
+        "1",
+        "0",
+        "0",
+        "0"
+      ]
+    },
+    "abs_8": {
+      "stay,stay,stay,stay": [
+        "0",
+        "0",
+        "4",
+        "1"
+      ]
+    },
+    "abs_9": {
+      "stay,stay,stay,stay": [
+        "1",
+        "0",
+        "1",
+        "1"
+      ]
+    },
+    "abs_10": {
+      "stay,stay,stay,stay": [
+        "1",
+        "1",
+        "0",
+        "1"
+      ]
+    },
+    "abs_11": {
+      "stay,stay,stay,stay": [
+        "0",
+        "1",
+        "0",
+        "0"
+      ]
+    },
+    "abs_12": {
+      "stay,stay,stay,stay": [
+        "1",
+        "1",
+        "1",
+        "1"
+      ]
+    },
+    "abs_13": {
+      "stay,stay,stay,stay": [
+        "0",
+        "0",
+        "0",
+        "1"
+      ]
+    },
+    "abs_14": {
+      "stay,stay,stay,stay": [
+        "0",
+        "0",
+        "1",
+        "0"
+      ]
+    },
+    "abs_15": {
+      "stay,stay,stay,stay": [
+        "-1",
+        "-1",
+        "-1",
+        "-1"
+      ]
+    }
+  },
+  "payoff_bound": "4",
+  "scale_factor": "1/4",
+  "title": "Solan-Vieille four-player period-two example",
+  "citation": {
+    "authors": [
+      "Eilon Solan",
+      "Nicolas Vieille"
+    ],
+    "title": "Quitting games - an example",
+    "venue": "International Journal of Game Theory 31, 365-381",
+    "year": 2002,
+    "doi_or_url": "https://www.math.tau.ac.il/~eilons/notequitting4.pdf"
+  },
+  "description": "Lossless stochastic_game_v1 conversion of examples/solan_vieille_2002.json (Figure 2, printed page 370). Raw period-2 rational witness regret is 128/6475 (rescaled 32/6475 into [-1, 1] via scale_factor 1/4); exact algebraic period-2 root satisfies 27z^4 - 121z^3 + 179z^2 - 96z + 15 = 0."
+}
