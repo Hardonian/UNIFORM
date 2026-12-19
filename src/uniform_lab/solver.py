@@ -157,20 +157,23 @@ def _extract_native_proof(solver: str, stdout: str) -> str | None:
 def _run_command_line_proof(
     executable: str, solver: str, query: Path, timeout: float
 ) -> str | None:
-    text = query.read_text(encoding="utf-8")
-    if "(get-model)" in text:
-        text = text.replace("(get-model)", "(get-proof)")
-    else:
-        text += "\n(get-proof)\n"
     command = [executable]
+    input_text = query.read_text(encoding="utf-8")
     if solver == "z3":
+        if "(get-model)" in input_text:
+            input_text = input_text.replace("(get-model)", "(get-proof)")
+        else:
+            input_text += "\n(get-proof)\n"
         command.extend(["proof=true", "-in"])
     else:
-        command.extend(["--lang=smt2", "--produce-proofs"])
+        # cvc5's get-proof output can embed problem declarations that Carcara rejects.
+        # dump-proofs emits standalone Alethe, while get-model would append an UNSAT error.
+        input_text = input_text.replace("(get-model)", "")
+        command.extend(["--lang=smt2", "--dump-proofs", "--proof-format-mode=alethe"])
     try:
         completed = subprocess.run(
             command,
-            input=text,
+            input=input_text,
             check=False,
             capture_output=True,
             text=True,
@@ -320,7 +323,14 @@ def _run_python_binding_direct(
         stdout = "".join(responses)
         proof = None
         if produce_proof and re.search(r"(?m)^unsat\s*$", stdout):
-            proof = "\n".join(str(item) for item in engine.getProof())
+            proof_nodes = engine.getProof()
+            if (
+                len(proof_nodes) == 1
+                and hasattr(cvc5, "ProofFormat")
+                and hasattr(engine, "proofToString")
+            ):
+                rendered = engine.proofToString(proof_nodes[0], cvc5.ProofFormat.ALETHE, {})
+                proof = rendered.decode("utf-8") if isinstance(rendered, bytes) else str(rendered)
         elapsed = time.monotonic() - started
         timed_out = bool(re.search(r"(?m)^unknown\s*$", stdout)) and elapsed >= timeout * 0.9
         return SolverRun(
@@ -543,6 +553,10 @@ def persist_solver_artifact(artifact: SolverArtifact, directory: str | Path) -> 
         (output / f"{stem}.native-proof.txt").write_text(
             artifact.run.proof, encoding="utf-8", newline="\n"
         )
+        if stem == "cvc5":
+            # Preserve the exact query beside its Alethe proof so the semantic harness
+            # can check standalone `solve --proof` artifacts as well as campaigns.
+            shutil.copyfile(artifact.query_path, output / "cvc5.native-proof.smt2")
     return artifact_path
 
 

@@ -24,7 +24,7 @@ Run `uniform --help` or `uniform COMMAND --help` for authoritative options. Expe
 - `stochastic-solve-campaign GAME --beta Q --epsilon Q --output-dir DIR [...]`
 - `stochastic-check-model GAME MODEL --beta Q --epsilon Q`
 
-SAT rational assignments are re-evaluated exactly. An UNSAT status is a bounded solver result. `--proof` retains backend-native proof text when available; the package does not semantically validate arbitrary Alethe/native SMT derivations.
+SAT rational assignments are re-evaluated exactly. An UNSAT status is a bounded solver result. `--proof` retains backend-native proof text when available. cvc5 Alethe proofs and DRAT/LRAT proofs can be checked independently with `scripts/check_smt_proofs.py` when `carcara` and/or `drat-trim` are installed; the package itself does not claim semantic validation of arbitrary native SMT derivations.
 
 ## Proof and Lean utilities
 

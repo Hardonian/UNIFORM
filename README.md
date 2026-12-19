@@ -34,6 +34,18 @@ uv run uniform validate-game examples/one_player_zero.json
 
 Rust and Lean are optional for the Python package. They are required for the complete repository release gate.
 
+### Optional external semantic proof checking
+
+With `cvc5`, `carcara`, `cadical`, and `drat-trim` on `PATH`, UNSAT proofs can be retained and checked independently:
+
+```bash
+uniform solve QUERY.smt2 --solver cvc5 --proof --output-dir solver-output/run
+uv run python scripts/check_smt_proofs.py --search-dir solver-output/run
+uv run pytest -m proofcheck -v tests/test_smt_proof_harness.py
+```
+
+Both the cvc5 command-line and Python-binding paths render Alethe proofs. Persistence keeps `cvc5.native-proof.txt` beside the exact original query bytes in `cvc5.native-proof.smt2`, so standalone solves and campaigns are self-contained. A harness `SKIPPED` result means no semantic proof check occurred; the `proofcheck` pytest gate instead requires real Carcará and drat-trim passes when those tools are present.
+
 ## What is independently checked?
 
 | Component | Exact scope | Important boundary |
@@ -41,7 +53,7 @@ Rust and Lean are optional for the Python package. They are required for the com
 | Periodic certificate | Values and all deterministic unilateral policies of the stated period | Does not cover arbitrary nonperiodic strategies |
 | Finite grid | Every profile on the stated rational grid when `complete_global_grid` is true | Does not establish a continuous-domain lower bound |
 | SAT model check | Solver assignments re-evaluated with Python `Fraction` arithmetic | Algebraic/unparsed values are rejected |
-| UNSAT result | Stamped bounded solver result; optional native proof is retained | Native SMT proof semantics are not independently checked |
+| UNSAT result | Stamped bounded solver result; optional native proof is retained | Optional external Carcara/drat-trim gate via `scripts/check_smt_proofs.py`; without it, native SMT proof semantics are not independently checked |
 | Farkas certificate | Exact `λ ≥ 0`, `λᵀA = 0`, and `λᵀb < 0` checks | Applies only to linear systems |
 | SMT trace audit | Unique IDs, backward premise references, and final contradiction marker | Explicitly not a semantic Alethe proof checker |
 | Lean export | Recomputes reported rational regrets and their common bound | Does not derive values from the game/profile semantics |

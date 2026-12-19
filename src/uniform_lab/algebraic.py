@@ -326,13 +326,17 @@ class AlgebraicField:
 
     def refine_interval(self, max_width: Q) -> tuple[Q, Q]:
         """Refine the isolating interval until its width is strictly less than max_width."""
+        if max_width <= 0:
+            raise ValueError("max_width must be positive")
         lower, upper = self.lower, self.upper
         while (upper - lower) >= max_width:
             midpoint = (lower + upper) / 2
             if self.polynomial.evaluate(midpoint) == 0:
-                # Midpoint is an exact rational root; nudge bounds symmetrically
-                delta = (upper - lower) / 8
-                return midpoint - delta, midpoint + delta
+                # The generator is exactly this rational midpoint.  Any strictly contained
+                # symmetric interval around it still isolates that single root, so return one
+                # that honours max_width instead of the unrefined neighbour width.
+                half = min((upper - lower) / 4, max_width / 4)
+                return midpoint - half, midpoint + half
             if roots_in_open_interval(self.polynomial, lower, midpoint) == 1:
                 upper = midpoint
             else:

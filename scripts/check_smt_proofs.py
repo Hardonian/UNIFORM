@@ -10,6 +10,7 @@ claiming that semantic verification passed).
 from __future__ import annotations
 
 import argparse
+import re
 import shutil
 import subprocess
 import sys
@@ -25,7 +26,7 @@ def _discover_alethe_pairs(search_root: Path) -> list[tuple[Path, Path]]:
     pairs: list[tuple[Path, Path]] = []
     seen: set[Path] = set()
 
-    for ext in ("*.alethe", "*.proof"):
+    for ext in ("*.alethe", "*.proof", "cvc5.native-proof.txt"):
         for proof_path in sorted(search_root.rglob(ext)):
             smt2 = proof_path.with_suffix(".smt2")
             if not smt2.exists():
@@ -61,10 +62,30 @@ def _discover_drat_pairs(search_root: Path) -> list[tuple[Path, Path]]:
     return pairs
 
 
-def _run_checker(cmd: list[str]) -> tuple[bool, str]:
+def _run_checker(cmd: list[str]) -> tuple[int, str]:
     completed = subprocess.run(cmd, capture_output=True, text=True, check=False)
     output = (completed.stdout + "\n" + completed.stderr).strip()
-    return completed.returncode == 0, output
+    return completed.returncode, output
+
+
+def _carcara_accepts(returncode: int, output: str) -> bool:
+    """Require an explicit ``valid`` verdict line in addition to a zero exit status."""
+    verdict = re.search(r"(?m)^\s*(valid|invalid)\s*$", output)
+    return returncode == 0 and verdict is not None and verdict.group(1) == "valid"
+
+
+def _drat_accepts(returncode: int, output: str) -> bool:
+    """Trust drat-trim's printed status line rather than its exit code.
+
+    Upstream drat-trim returns ``sts != UNSAT`` from ``main`` without assigning ``sts``
+    on the trivially-UNSAT parse path, so a verified proof can exit with status 1 while
+    printing ``s VERIFIED``.  Exit status 0 alone is therefore neither necessary nor
+    sufficient; require the explicit verdict line and reject any NOT VERIFIED report.
+    """
+    del returncode
+    verified = re.search(r"(?m)^\s*s VERIFIED\s*$", output)
+    failed = re.search(r"(?m)^\s*s NOT VERIFIED\s*$", output)
+    return verified is not None and failed is None
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -96,7 +117,13 @@ def main(argv: list[str] | None = None) -> int:
         alethe_pairs = _discover_alethe_pairs(args.search_dir)
         for proof_path, smt2_path in alethe_pairs:
             checked += 1
-            ok, output = _run_checker([carcara, "check", str(proof_path), str(smt2_path)])
+            try:
+                returncode, output = _run_checker(
+                    [carcara, "check", str(proof_path), str(smt2_path)]
+                )
+            except OSError as exc:
+                returncode, output = 1, f"failed to launch carcara: {exc}"
+            ok = _carcara_accepts(returncode, output)
             rel = (
                 proof_path.relative_to(REPO_ROOT)
                 if proof_path.is_relative_to(REPO_ROOT)
@@ -112,7 +139,11 @@ def main(argv: list[str] | None = None) -> int:
         drat_pairs = _discover_drat_pairs(args.search_dir)
         for proof_path, cnf_path in drat_pairs:
             checked += 1
-            ok, output = _run_checker([drat_trim, str(cnf_path), str(proof_path)])
+            try:
+                returncode, output = _run_checker([drat_trim, str(cnf_path), str(proof_path)])
+            except OSError as exc:
+                returncode, output = 1, f"failed to launch drat-trim: {exc}"
+            ok = _drat_accepts(returncode, output)
             rel = (
                 proof_path.relative_to(REPO_ROOT)
                 if proof_path.is_relative_to(REPO_ROOT)

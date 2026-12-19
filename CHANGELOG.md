@@ -4,6 +4,9 @@ This project follows Semantic Versioning and keeps versioned JSON schema identif
 
 ## 1.0.0rc1 — 2026-10-16
 
+- Retained native cvc5 Alethe proofs from both the CLI and Python-binding paths, persisted each proof beside the exact original query bytes, and added an optional Carcara/drat-trim semantic harness (`scripts/check_smt_proofs.py`) with negative-path tests.
+- Made external proof checking trust the explicit tool verdict lines: drat-trim's printed `s VERIFIED` is authoritative because upstream exits 1 on trivially-UNSAT inputs despite verifying them.
+- Fixed `AlgebraicField.refine_interval` to honour `max_width` when the selected root is exactly a rational bisection midpoint.
 - Added exact quitting-game, algebraic, stochastic-game, rational-polytope, grid, solver-campaign, Rust scanning, Lean, and local workbench components.
 - Optimized stochastic regret evaluation by reusing induced kernels and solving only the deviating player's discounted system.
 - Bundled versioned schemas and top-level examples in wheels with a public resource API.
