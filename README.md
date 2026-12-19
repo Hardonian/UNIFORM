@@ -44,7 +44,7 @@ uv run python scripts/check_smt_proofs.py --search-dir solver-output/run
 uv run pytest -m proofcheck -v tests/test_smt_proof_harness.py
 ```
 
-Both the cvc5 command-line and Python-binding paths render Alethe proofs. Persistence keeps `cvc5.native-proof.txt` beside the exact original query bytes in `cvc5.native-proof.smt2`, so standalone solves and campaigns are self-contained. A harness `SKIPPED` result means no semantic proof check occurred; the `proofcheck` pytest gate instead requires real Carcará and drat-trim passes when those tools are present.
+Both the cvc5 command-line and Python-binding paths render Alethe proofs. Persistence keeps `cvc5.native-proof.txt` beside the exact original query bytes in `cvc5.native-proof.smt2`, so standalone solves and campaigns are self-contained. A harness `SKIPPED` result means no semantic proof check occurred; the `proofcheck` pytest gate instead requires real Carcará and drat-trim passes when those tools are present. The CI `proofcheck` job installs released cvc5, Carcara, CaDiCaL, and a pinned drat-trim build, and runs that gate on every push and pull request.
 
 ## What is independently checked?
 

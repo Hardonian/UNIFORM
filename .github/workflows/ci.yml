@@ -36,6 +36,53 @@ jobs:
           --period 1 --epsilon 0 --solvers z3 cvc5 --timeout 30
           --output-dir solver-output/ci
 
+  proofcheck:
+    name: Semantic proof checkers
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.13"
+          enable-cache: true
+      - name: Install cvc5, Carcara, CaDiCaL, and drat-trim
+        env:
+          CVC5_VERSION: "1.4.2"
+          CARCARA_VERSION: "1.2.0"
+          DRAT_TRIM_COMMIT: "2e3b2dc0ecf938addbd779d42877b6ed69d9a985"
+        run: |
+          set -Eeuo pipefail
+          mkdir -p "$HOME/.local/bin"
+          curl -fsSL -o "$RUNNER_TEMP/cvc5.zip" \
+            "https://github.com/cvc5/cvc5/releases/download/cvc5-${CVC5_VERSION}/cvc5-Linux-x86_64-static.zip"
+          unzip -q "$RUNNER_TEMP/cvc5.zip" -d "$RUNNER_TEMP/cvc5"
+          install "$RUNNER_TEMP/cvc5/cvc5-Linux-x86_64-static/bin/cvc5" "$HOME/.local/bin/cvc5"
+          curl -fsSL -o "$HOME/.local/bin/carcara" \
+            "https://github.com/ufmg-smite/carcara/releases/download/carcara-${CARCARA_VERSION}/carcara-linux"
+          chmod +x "$HOME/.local/bin/carcara"
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends cadical
+          git clone -q https://github.com/marijnheule/drat-trim.git "$RUNNER_TEMP/drat-trim"
+          git -C "$RUNNER_TEMP/drat-trim" checkout -q "$DRAT_TRIM_COMMIT"
+          # The upstream Makefile's -std=c99 hides getc_unlocked on current glibc; gnu mode builds.
+          gcc -O2 -o "$HOME/.local/bin/drat-trim" "$RUNNER_TEMP/drat-trim/drat-trim.c"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Verify checker binaries
+        run: |
+          set -Eeuo pipefail
+          cvc5 --version | sed -n '1p'
+          carcara --version
+          cadical --version | sed -n '1p'
+          command -v drat-trim
+          drat-trim >/dev/null 2>&1 || true
+      - run: uv sync --frozen --extra dev --extra solvers
+      - name: Run semantic proof gates
+        run: |
+          set -Eeuo pipefail
+          uv run pytest -m proofcheck -v tests/test_smt_proof_harness.py
+          uv run pytest -q tests/test_smt_proof_harness.py
+
   package:
     runs-on: ubuntu-latest
     timeout-minutes: 10
