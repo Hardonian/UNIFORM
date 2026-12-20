@@ -1,7 +1,7 @@
 # Phase 3 Proof Sketch: 2-State MDP Reduction & Uniform-Equilibrium Bridge
 
 > **Status:** Local additive mathematical & Lean-architecture sketch for `matheconlib#856` Phase 3/5 planning (prep only; downstream integration stays in a `v4.37.0-rc2` workspace until MathEconLib Phase 3/5 interfaces land).
-> **Verified Sources:** `examples/solan_vieille_2002.json` and `docs/VERIFICATION_SOLAN_VIEILLE_2026-12-18.md` (commit `c531c5320eded04761e8bbbc4f7d4c31df974a53`, Lean `4.36.0`).
+> **Verified Sources:** `examples/solan_vieille_2002.json` (Solan & Vieille, *IJGT* 31(3), pp. 365–381, Vol. 31 2002/2003, Fig. 2, p. 370) and `docs/VERIFICATION_SOLAN_VIEILLE_2026-12-18.md` (landed on `main` via PR #12 at `bc75cb7`; current baseline `0ee1624`; internal pre-squash `feat/additive-rigor-suite` branch commit `c531c5320eded04761e8bbbc4f7d4c31df974a53`; Lean `4.36.0`).
 > **Note on Lean Snippets:** Every Lean block below is a **design skeleton (not a compiled proof)**.
 
 ---
@@ -51,10 +51,10 @@ $$\sup_{\tau_i \in \Sigma_i^{\text{hist}}} \limsup_{T \to \infty} \mathbb{E}_{\t
    $$(\mathcal{T}_i u)(\phi) := \max_{a \in \{\text{cont}, \text{quit}\}} \Big( R_i(\phi, a) + s_{-i}(\phi, a) \cdot u(1 - \phi) \Big).$$
 2. **2-Step Contraction & Unique Fixed Point:** Because $0 \le s_{-i}(\phi, a) \le 1$ and $s_{-i}(0, a_0)\,s_{-i}(1, a_1) \le 27/64 < 1$ for all $(a_0, a_1)$, the squared operator $\mathcal{T}_i^2$ is a strict contraction in $\ell_\infty(\mathbb{R}^2)$ with modulus $\rho_{\text{dev}} = 27/64$. By Banach's fixed-point theorem, $\mathcal{T}_i$ has a unique fixed point $v_i^* = (v_i^*(0), v_i^*(1)) \in \mathbb{R}^2$.
 3. **Attainment by Pure Period-2 Policy:** Pick greedy actions $a_\phi^* \in \arg\max_a \big(R_i(\phi, a) + s_{-i}(\phi, a)\,v_i^*(1 - \phi)\big)$ for $\phi \in \{0, 1\}$. Then $v_i^*$ solves the linear period-2 system for $(a_0^*, a_1^*)$, so $v_i^*(\phi) = V_i^{\text{per}}(\phi; a_0^*, a_1^*) = \max_{(a_0, a_1)} V_i^{\text{per}}(\phi; a_0, a_1)$.
-4. **History-Dependent Supermartingale Upper Bound:** For *any* history-dependent behavioral strategy $\tau_i$, define the value-to-go process $M_t := \mathbf{1}_{\{\tau \le t\}}\,r_i(S_\tau) + \mathbf{1}_{\{\tau > t\}}\,v_i^*(t \bmod 2)$, where $\tau$ is the absorption stage. Conditional on any non-absorbing history $h_t$ of length $t$ (with parity $\phi = t \bmod 2$), player $i$'s mixed action $\tau_i(h_t)$ is a convex combination of `cont` and `quit`, so:
+4. **History-Dependent Supermartingale Upper Bound:** Index stages by 0-indexed `t : ℕ` ($t = 0, 1, 2, \dots$). For *any* history-dependent behavioral strategy $\tau_i$, define the value-to-go process $M_t := \mathbf{1}_{\{\tau < t\}}\,r_i(S_\tau) + \mathbf{1}_{\{\tau \ge t\}}\,v_i^*(t \bmod 2)$, where $\tau \in \mathbb{N} \cup \{\infty\}$ is the 0-indexed absorption stage (so $\{\tau < 0\} = \emptyset$ and $M_0 = v_i^*(0)$ is exact). Conditional on any non-absorbing history $h_t$ of length $t$ (with parity $\phi = t \bmod 2$), player $i$'s mixed action $\tau_i(h_t)$ is a convex combination of `cont` and `quit`, so:
    $$\mathbb{E}_{\tau_i, \sigma_{-i}}[M_{t+1} \mid h_t] \le (\mathcal{T}_i v_i^*)(\phi) = v_i^*(\phi) = M_t.$$
-   Thus $(M_t)_{t \ge 0}$ is a supermartingale, yielding $\mathbb{E}_{\tau_i, \sigma_{-i}}[M_t] \le M_0 = v_i^*(0)$ for every $t \ge 0$.
-5. **Uniform Tail Bound Under Any Deviation $\tau_i$:** Since $|X_t^{(i)} - M_t| = \mathbf{1}_{\{\tau > t\}} |g_i - v_i^*(t \bmod 2)| \le 2B \cdot \mathbf{1}_{\{\tau > t\}}$ and $\Pr_{\tau_i, \sigma_{-i}}(\tau > t) \le (27/64)^{\lfloor t/2 \rfloor}$ (uniformly over all $\tau_i$, because opponent quitting alone forces survival $\le 27/64$ per 2-stage cycle), we obtain for every stage $t$ and every history-dependent $\tau_i$:
+   Thus $(M_t)_{t \ge 0}$ is a supermartingale, yielding $\mathbb{E}_{\tau_i, \sigma_{-i}}[M_t] \le M_0 = v_i^*(0)$ for every $t : \mathbb{N}$.
+5. **Uniform Tail Bound Under Any Deviation $\tau_i$:** For 0-indexed `t : ℕ` (under state-before-action, where $\{\tau \ge t\}$ means stages $0, \dots, t-1$ survived; action-then-payoff satisfies the same bound via $M_{t+1}$ and $\{\tau > t\}$), $|X_t^{(i)} - M_t| = \mathbf{1}_{\{\tau \ge t\}} |g_i - v_i^*(t \bmod 2)| \le 2B \cdot \mathbf{1}_{\{\tau \ge t\}}$ and $\Pr_{\tau_i, \sigma_{-i}}(\tau \ge t) \le (27/64)^{\lfloor t/2 \rfloor}$ (uniformly over all $\tau_i$, because opponent quitting alone forces survival $\le 27/64$ per 2-stage cycle). Hence for every 0-indexed stage $t : \mathbb{N}$ and every history-dependent $\tau_i$:
    $$\mathbb{E}_{\tau_i, \sigma_{-i}}[X_t^{(i)}] \le v_i^*(0) + 2B \cdot \left(\frac{27}{64}\right)^{\lfloor t/2 \rfloor}.$$
    Averaging over $t = 0, \dots, T-1$ (or taking the $\lambda$-discounted sum) immediately bounds any history-dependent deviation by $v_i^*(0) + O(1/T)$ (resp. $v_i^*(0) + O(\lambda)$), uniformly in $\tau_i$.
 
@@ -63,12 +63,13 @@ $$\sup_{\tau_i \in \Sigma_i^{\text{hist}}} \limsup_{T \to \infty} \mathbb{E}_{\t
 ## 3. Geometric Convergence Tail Bound & Exact $\varepsilon$ Condition
 
 ### On-Path Stage Stream Convergence
-Under the on-path period-2 profile $\sigma$ at `(x, z) = (1/4, 1/4)`, let $\text{stream}_{t,i} := \mathbb{E}_\sigma[X_t^{(i)}]$ be player $i$'s expected stage-$t$ payoff ($t \ge 0$), and $v_i := v_{0,i} = \mathbb{E}_\sigma[X_\infty^{(i)}]$ be the limiting absorbing payoff.
+Under the on-path period-2 profile $\sigma$ at `(x, z) = (1/4, 1/4)`, let $\text{stream}_{t,i} := \mathbb{E}_\sigma[X_t^{(i)}]$ be player $i$'s expected stage-$t$ payoff for 0-indexed `t : ℕ` ($t = 0, 1, 2, \dots$), and $v_i := v_{0,i} = \mathbb{E}_\sigma[X_\infty^{(i)}]$ be the limiting absorbing payoff.
 
-1. On the event $\{\tau \le t\}$ (absorption has already occurred), $X_t^{(i)} = X_\infty^{(i)} = r_i(S_\tau)$.
-2. On the event $\{\tau > t\}$ (no player has quit yet), both $X_t^{(i)} = g_i$ and $X_\infty^{(i)}$ lie in $[-B, B]$, so $|X_t^{(i)} - X_\infty^{(i)}| \le 2B$.
-3. Because each 2-stage cycle survives with probability $s_0 s_1 = (9/16)^2 = 81/256$ (and any residual single stage survives with probability $9/16 \le 1$), the non-absorption probability satisfies
-   $$\Pr_\sigma(\tau > t) \le \left(\frac{81}{256}\right)^{\lfloor t/2 \rfloor}.$$
+1. On the event $\{\tau < t\}$ (absorption has already occurred before stage $t$; or $\{\tau \le t\}$ under action-then-payoff), $X_t^{(i)} = X_\infty^{(i)} = r_i(S_\tau)$.
+2. On the complementary non-absorbing event ($\{\tau \ge t\}$, or $\{\tau > t\}$ under action-then-payoff), both $X_t^{(i)} = g_i$ and $X_\infty^{(i)}$ lie in $[-B, B]$, so $|X_t^{(i)} - X_\infty^{(i)}| \le 2B$ (and since $g_i = 0$ in Solan–Vieille, the tighter constant $B$ also holds).
+3. Because each 2-stage cycle survives with probability $s_0 s_1 = (9/16)^2 = 81/256$ (and any residual single stage survives with probability $9/16 \le 1$), for 0-indexed `t : ℕ` the non-absorption probability satisfies
+   $$\Pr_\sigma(\tau \ge t) = \left(\frac{9}{16}\right)^t \le \left(\frac{81}{256}\right)^{\lfloor t/2 \rfloor}$$
+   (and $\Pr_\sigma(\tau > t) = (9/16)^{t+1} \le (81/256)^{\lfloor t/2 \rfloor}$ under action-then-payoff).
 4. Taking expectations yields the exact geometric convergence tail bound:
    $$|\text{stream}_{t,i} - v_i| \le 2B \cdot \left(\frac{81}{256}\right)^{\lfloor t/2 \rfloor}.$$
 

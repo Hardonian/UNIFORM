@@ -3,7 +3,7 @@
 > **Status:** Local additive design specification for `matheconlib#856` / `#254` (prep only; no external repos cloned, no PR opened).
 > **Verified Sources:**
 > - Game data: `examples/solan_vieille_2002.json`
-> - Verification record: `docs/VERIFICATION_SOLAN_VIEILLE_2026-12-18.md` (commit `c531c5320eded04761e8bbbc4f7d4c31df974a53`, Lean `4.36.0`)
+> - Verification record: `docs/VERIFICATION_SOLAN_VIEILLE_2026-12-18.md` (landed on `main` via PR #12 at `bc75cb7`; current baseline `0ee1624`; internal pre-squash `feat/additive-rigor-suite` branch commit `c531c5320eded04761e8bbbc4f7d4c31df974a53`; Lean `4.36.0`)
 > **Note on Lean Snippets:** Every Lean code block below is a **design skeleton (not a compiled proof)** intended to illustrate API shape and docstring layout prior to upstream `matheconlib` interface stabilization.
 
 ---
@@ -12,7 +12,7 @@
 
 For MathEconLib's Phase 1 docstring requirement (`docBlame` + bibliographic provenance), `MathEconLibExamples/SolanVieille2002.lean` should cite:
 
-- **Primary source:** Eilon Solan and Nicolas Vieille, *"Quitting games — an example"*, *International Journal of Game Theory* **31** (2002), pp. 365–381, **Figure 2** (printed page 370).
+- **Primary source:** Eilon Solan and Nicolas Vieille, *"Quitting games — an example"*, *International Journal of Game Theory* (*IJGT*) 31(3), pp. 365–381, Vol. 31 2002/2003, Fig. 2, p. 370.
 - **Preprint / PDF URL:** <https://www.math.tau.ac.il/~eilons/notequitting4.pdf>
 - **Transcription convention (from `examples/solan_vieille_2002.json`):**
   - Player 1 = row, Player 2 = column, Player 3 = top/bottom pair, Player 4 = left/right pair; `continue` is top/left.
@@ -135,7 +135,7 @@ public import Mathlib.Data.Rat.Defs
 This file encodes the four-player quitting game from Figure 2 of:
 
 * E. Solan and N. Vieille, *Quitting games — an example*,
-  International Journal of Game Theory **31** (2002), 365–381, Figure 2 (p. 370).
+  IJGT 31(3), pp. 365–381, Vol. 31 2002/2003, Fig. 2, p. 370.
 
 It provides both the raw integer-valued payoff table (`{-1, 0, 1, 4}`, bound `B = 4`)
 and the `1/4`-rescaled payoff table in `[-1, 1]`, together with the exact rational
