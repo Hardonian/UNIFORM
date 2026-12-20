@@ -1,39 +1,25 @@
 cff-version: 1.2.0
-message: "If you use UNIFORM in your academic research, game-theoretic verification, or formal theorem proving, please cite it as follows."
-title: "UNIFORM: Exact Rational and Real-Algebraic Framework for Multiplayer Quitting and Stochastic Games"
-abstract: >-
-  UNIFORM is an exact-arithmetic computational research workbench and formal verification
-  suite designed to investigate the existence of uniform equilibrium in finite multiplayer
-  quitting games and small stochastic games. The system eliminates numerical float artifacts
-  through exact rational arithmetic and algebraic field arithmetic with Sturm root isolation.
-  It provides a deterministic Rust scanner with recorded benchmark artifacts, multi-solver
-  SMT artifact generation (Z3/cvc5), exact Sylvester resultant elimination primitives,
-  and a scoped Lean 4 Mathlib library. Finite-grid and eliminant results are not promoted
-  to claims about the general uniform-equilibrium problem.
-version: 1.0.0-rc1
-date-released: "2026-10-16"
+message: "If you use UNIFORM Lab in your research, please cite it using the metadata below."
+type: software
+title: "UNIFORM Lab"
+version: "1.0.0rc1"
 license: Apache-2.0
 repository-code: "https://github.com/Hardonian/UNIFORM"
-keywords:
-  - "game theory"
-  - "quitting games"
-  - "stochastic games"
-  - "uniform equilibrium"
-  - "formal verification"
-  - "lean 4"
-  - "algebraic elimination"
-  - "sylvester resultant"
-  - "smt solving"
+url: "https://github.com/Hardonian/UNIFORM"
 authors:
-  - family-names: "Hardonian"
-    given-names: "UNIFORM Contributors"
-    affiliation: "UNIFORM Research Laboratory"
-preferred-citation:
-  type: article
-  authors:
-    - family-names: "UNIFORM Lab"
-      given-names: "Research Team"
-  title: "Exact Computational Evidence and Scoped Certificates in Multiplayer Quitting Games"
-  year: 2026
-  journal: "arXiv preprint arXiv:2610.UNIFORM"
-  url: "https://github.com/Hardonian/UNIFORM"
+  - family-names: Hardie
+    given-names: Scott
+abstract: >-
+  UNIFORM Lab is an exact-arithmetic research workbench for finite multiplayer
+  quitting games and small stochastic games. It combines rational and univariate
+  real-algebraic arithmetic, bounded-period regret certificates, exhaustive
+  rational grids, QF_NRA solver campaigns, exact rational polytopes, a
+  deterministic Rust scanner, and a Lean 4 verification library with explicit
+  scope and trust boundaries.
+keywords:
+  - game-theory
+  - stochastic-games
+  - quitting-games
+  - exact-arithmetic
+  - lean4
+  - formal-verification
