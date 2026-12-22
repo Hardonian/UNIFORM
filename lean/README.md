@@ -1,5 +1,15 @@
 # Lean 4 layer
 
+## Claim → Artifact → Limits
+
+| Claim | Artifact | What it does NOT establish |
+| --- | --- | --- |
+| Exported regret certificates satisfy the reported `ℚ` regret bound | `uniform export-lean` output, compiled by `lake build`; kernel `norm_num` on exact rationals (no `native_decide`) | Does not derive values from a game tensor, does not cover arbitrary (e.g. history-dependent) deviations beyond the enumerated list, and does not formalize external enumeration of profiles or deviations. Standalone `ℚ` arithmetic only. |
+| General rational-arithmetic identities used in regret/convexity reasoning | `Uniform.Certificate` | Helper arithmetic lemmas only; not a theorem about a finite game model. |
+| Binary rational mixtures are affine; equality at two mixing probabilities forces a zero coefficient | `Uniform.Indifference` | Not yet connected to a formal finite-game model. |
+| `AdversarialCandidate46876` has no pure equilibrium among its 16 profiles | `Uniform.AdversarialCandidate46876` (decision procedure over a concrete payoff table) | Grid constants are data declarations; the comparison theorems do not formalize the external enumeration. |
+| Checked-in Lean sources are `sorry`-free | Source scan (CI), `lake build` | Absence of `sorry` does not imply absence of imported axioms or completeness of the broader game-theory formalization. |
+
 The library pins Lean 4 and Mathlib 4.36.0. `lake build` compiles the theorem statements checked into this directory. Build-job counts are environment-dependent and are not used as theorem counts.
 
 ## Modules
