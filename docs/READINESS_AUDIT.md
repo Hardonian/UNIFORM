@@ -1,7 +1,7 @@
 # MathEconLib #991 Readiness Audit
 
 **Date:** 2026-12-23
-**Branch:** `feat/uniform-lean-phase3-core` (stacked on `feat/uniform-lean-phase3-foundations` at `9f344dc`)
+**Branch:** `feat/uniform-lean-phase4` (stacked on `feat/uniform-lean-phase3-core`, PR #20, on `main` after PR #19 merge `edd423a`)
 **Base:** local `main` (`ddbc638`) merged with `origin/main` (`9b465b6`) and the unmerged
 Codex branch `origin/feat/matheconlib-companion-foundation` (`ac3231e`).
 
@@ -9,11 +9,11 @@ Codex branch `origin/feat/matheconlib-companion-foundation` (`ac3231e`).
 
 | Gate | Baseline (M0, before adapter work) | After implementation (M5) |
 | :--- | :--- | :--- |
-| `lake build` (in `lean/`) | 1748 jobs, 1m16.3s | 3780 jobs (`MathEconLib991Core` + `MathEconLib991PeriodTwo` 2.5s/1.7s incremental) |
+| `lake build` (in `lean/`) | 1748 jobs, 1m16.3s | 3792 jobs (`Degree` + `Detection` + `Minmax` added) |
 | `pytest -q` | 126 passed in 47.9s | 171 passed in 24.3s (warm caches) |
 | `ruff check .` | not re-measured at M0 | All checks passed (0 issues) |
 | `mypy` (strict, 30 source files) | not re-measured at M0 | Success: no issues found |
-| `python scripts/check_lean_axioms.py` | n/a | PASS: 129 public theorems depend only on `{Classical.choice, Quot.sound, propext}` (3.7s) |
+| `python scripts/check_lean_axioms.py` | n/a | PASS: 174 public theorems depend only on `{Classical.choice, Quot.sound, propext}` |
 | `python scripts/check_secrets.py` | n/a | PASS: secret scan clean (regex-fallback, 0 findings, 0.2s) |
 | Lean export compile gate | passed in baseline pytest | included in 171 passing tests |
 
@@ -84,6 +84,23 @@ declarations, and fails on any theorem whose `#print axioms` list is outside
   Shapley (1953), Mertens & Neyman (1981), Solan (1999), Neyman (2002 DP 295 / 2003), and
   Alon et al. (2024).
 
+## Phase 4 foundations
+
+* `Uniform.MathEconLib991Detection`: finite one-step decision tree with owner/Nature,
+  transition `FinDist`, marked leaves, explicit zero-probability/max-factor blame rule,
+  weighted potential `c^2 * pi / Lambda_i + sum_{j != i} Lambda_j`, one-step supermartingale
+  expectation (a), root value (b), marked-leaf AM-GM lower bound (c), and the optimized
+  `sqrt((n - 1) * p)` detection bound (d), including the `p = 0` and `n = 1` cases.
+* `Uniform.MathEconLib991Degree`: minimal three-rule `DegreeInterface` on `Fin n → ℝ`
+  (normalization, disjoint-open additivity, homotopy invariance/zero-free vanishing), plus
+  `deg_empty`, `exists_zero_of_deg_ne_zero`, and `nonempty_of_deg_ne_zero`.
+* `Uniform.MathEconLib991Minmax`: discounted minmax operator `Tgamma` with
+  `1 / (1 + γ)` contraction in the sup metric, `exists_unique_fixedPoint` via Mathlib's
+  `ContractingWith.exists_fixedPoint`, `wGamma`, and `abs_Tgamma_le`/`abs_wGamma_le` bounds.
+
+Scope note: the detection module currently formalizes the one-step finite tree layer
+(root -> marked/unmarked leaf layer); arbitrary-depth recursion is not yet included.
+
 ## Phase 2+ roadmap
 
 1. **Phase 2 statement:** prove `uniform_equilibrium (G : Game A)` giving
@@ -103,7 +120,9 @@ declarations, and fails on any theorem whose `#print axioms` list is outside
 
 * `lean/Uniform/MathEconLib991.lean`, `lean/Uniform/MathEconLib991Phase3.lean`,
   `lean/Uniform/MathEconLib991Core.lean`, `lean/Uniform/MathEconLib991PeriodTwo.lean`,
-  `lean/Uniform/MathEconLib991SolanVieille.lean`, `lean/Uniform.lean`, `lean/README.md`
+  `lean/Uniform/MathEconLib991Detection.lean`, `lean/Uniform/MathEconLib991Degree.lean`,
+  `lean/Uniform/MathEconLib991Minmax.lean`, `lean/Uniform/MathEconLib991SolanVieille.lean`,
+  `lean/Uniform.lean`, `lean/README.md`
 * `scripts/check_lean_axioms.py`, `scripts/check_secrets.py`,
   `scripts/build_solan_vieille_bundle.py`, `scripts/reproduce_all.py`,
   `scripts/check_smt_proofs.py`

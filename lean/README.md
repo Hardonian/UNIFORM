@@ -24,6 +24,12 @@ The library pins Lean 4 and Mathlib 4.36.0. `lake build` compiles the theorem st
   `deviation_iff`, `average`, `discounted`, `betaOfLambda` / `lambdaOfRate`, `Game.stage`,
   `Game.stream`, `Game.evaluated`, `Game.Delivers`, `Game.IsUniformEquilibriumPayoff`,
   `Game.delivers_iff`, `Game.periodTwoProfile`, and `QuittingGame.toStochasticGame`.
+- `Uniform.MathEconLib991Detection` adds the one-step finite-tree weighted supermartingale
+  deviator-identification proof (`supermartingale_expectation`, `detection_bound`).
+- `Uniform.MathEconLib991Degree` adds the minimal three-rule degree interface and
+  `exists_zero_of_deg_ne_zero`.
+- `Uniform.MathEconLib991Minmax` adds the discounted minmax operator `Tgamma`, its
+  `1 / (1 + γ)` contraction, fixed point `wGamma`, and uniform `B`-bounds.
 - `Uniform.MathEconLib991Core` adds average-to-discounted uniform payoff transfer
   (`IsUniformEquilibriumPayoff.of_average`, `hasUniformPayoffs_iff_joint`), one-plan /
   continuation assembly (`OnePlan.of_statewise`, `Continuation.assemble`,
