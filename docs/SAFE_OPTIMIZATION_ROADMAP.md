@@ -85,6 +85,22 @@ Scope: additive, non-breaking improvements to Hardonian/UNIFORM only.
   `periodTwo_stream_two_step`, `periodTwo_abs_stream_le_payoffBound`,
   `periodTwo_scaled_stream`, `periodTwo_scaled_abs_stream_le`.
 
+## Phase 4 foundations (completed on `feat/uniform-lean-phase4`)
+
+- [x] `Uniform.MathEconLib991Detection`: one-step finite decision tree, public
+  zero-probability / max-factor blame rule, weighted supermartingale potential,
+  `supermartingale_expectation`, `rootPotential_eq_of_pos`/`_of_zero`,
+  `marked_leaf_potential_lower_bound`, and `detection_bound` (`sqrt((n - 1) * p)`).
+- [x] `Uniform.MathEconLib991Degree`: three-rule `DegreeInterface` (`normalization`,
+  `additivity`, `homotopy_invariance`), `deg_empty`, `exists_zero_of_deg_ne_zero`,
+  `nonempty_of_deg_ne_zero`.
+- [x] `Uniform.MathEconLib991Minmax`: discounted minmax `Tgamma`, `contractingWith`,
+  `exists_unique_fixedPoint`, `wGamma`, `abs_Tgamma_le`, and `abs_wGamma_le`.
+- [x] Module list wired into `lean/Uniform.lean`; readiness audit updated to 174 public
+  kernel-checked theorems.
+- [ ] Remaining Phase 4 extension: arbitrary-depth `Tree.weighted` recursion (the
+  detection module currently handles the one-step root/leaf layer).
+
 ## Next safe queue (no upstream dependency)
 
 | Priority | Area | Safe increment | Verification |

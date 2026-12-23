@@ -6,6 +6,9 @@ public import Uniform.FourPlayerCandidate
 public import Uniform.Indifference
 public import Uniform.MathEconLib991
 public import Uniform.MathEconLib991Core
+public import Uniform.MathEconLib991Degree
+public import Uniform.MathEconLib991Detection
+public import Uniform.MathEconLib991Minmax
 public import Uniform.MathEconLib991PeriodTwo
 public import Uniform.MathEconLib991Phase3
 public import Uniform.MathEconLib991SolanVieille
