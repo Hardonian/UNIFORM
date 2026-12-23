@@ -414,6 +414,7 @@ theorem periodTwoProfile_cons_length (σ₀ σ₁ : Profile A) (i : I) (h : Hist
 end Game
 
 /-- Thin rational-to-real constructor for a game, with no mandatory `[-1, 1]` rescaling. -/
+@[nolint unusedArguments]
 def Game.ofRat {I : Type u} {S : Type v} [Fintype I] [DecidableEq I] [Fintype S]
     {A : S → I → Type w} [∀ s i, Fintype (A s i)]
     (transition : ∀ s, JointAction A s → FinDist S)
