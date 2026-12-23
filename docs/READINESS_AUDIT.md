@@ -1,7 +1,7 @@
 # MathEconLib #991 Readiness Audit
 
 **Date:** 2026-12-23
-**Branch:** `feat/matheconlib-991-ug1-ug4`
+**Branch:** `feat/uniform-lean-phase3-foundations` (based on `main` `c7442a9`)
 **Base:** local `main` (`ddbc638`) merged with `origin/main` (`9b465b6`) and the unmerged
 Codex branch `origin/feat/matheconlib-companion-foundation` (`ac3231e`).
 
@@ -9,11 +9,11 @@ Codex branch `origin/feat/matheconlib-companion-foundation` (`ac3231e`).
 
 | Gate | Baseline (M0, before adapter work) | After implementation (M5) |
 | :--- | :--- | :--- |
-| `lake build` (in `lean/`) | 1748 jobs, 1m16.3s | 3556 jobs, 59.9s incremental (`MathEconLib991SolanVieille` 55s; adapter 1.9s) |
+| `lake build` (in `lean/`) | 1748 jobs, 1m16.3s | 3776 jobs, 59.9s incremental (`MathEconLib991SolanVieille` 55s; Phase 3 module 6.2s) |
 | `pytest -q` | 126 passed in 47.9s | 171 passed in 24.3s (warm caches) |
 | `ruff check .` | not re-measured at M0 | All checks passed (0 issues) |
 | `mypy` (strict, 30 source files) | not re-measured at M0 | Success: no issues found |
-| `python scripts/check_lean_axioms.py` | n/a | PASS: 54 public theorems depend only on `{Classical.choice, Quot.sound, propext}` (3.8s) |
+| `python scripts/check_lean_axioms.py` | n/a | PASS: 98 public theorems depend only on `{Classical.choice, Quot.sound, propext}` (3.9s) |
 | `python scripts/check_secrets.py` | n/a | PASS: secret scan clean (regex-fallback, 0 findings, 0.2s) |
 | Lean export compile gate | passed in baseline pytest | included in 171 passing tests |
 
@@ -31,8 +31,8 @@ Command:
 python3 scripts/check_lean_axioms.py
 ```
 
-Result: `PASS: 54 public theorem(s) depend only on ['Classical.choice', 'Quot.sound', 'propext']`.
-Representative verbatim output (from `lake env lean` inside `lean/`):
+Result: `PASS: 98 public theorem(s) depend only on ['Classical.choice', 'Quot.sound', 'propext']`.
+Representative output (from `lake env lean` inside `lean/`; long names wrap in raw output):
 
 ```text
 'Uniform.MathEconLib991.deviation_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -42,8 +42,10 @@ Representative verbatim output (from `lake env lean` inside `lean/`):
 'Uniform.MathEconLib991.Game.delivers_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Uniform.MathEconLib991.Game.periodTwoProfile_cons_length' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Uniform.MathEconLib991.SolanVieille2002.rawPayoff_abs_le_four' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Uniform.MathEconLib991.SolanVieille2002.solan_vieille_2002_regret_max' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Uniform.MathEconLib991.SolanVieille2002.solan_vieille_2002_regret_max_rescaled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Uniform.MathEconLib991.SolanVieille2002.solanVieille2002RegretMax' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Uniform.MathEconLib991.SolanVieille2002.solanVieille2002RegretMaxRescaled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Uniform.MathEconLib991.abel_avg_to_disc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Uniform.MathEconLib991.Game.Floor.le_target' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
 The gate scans all checked-in `lean/Uniform/*.lean` sources for `sorry`, `sorryAx`, `admit`,
@@ -99,8 +101,8 @@ declarations, and fails on any theorem whose `#print axioms` list is outside
 
 ## Key changed files
 
-* `lean/Uniform/MathEconLib991.lean`, `lean/Uniform/MathEconLib991SolanVieille.lean`,
-  `lean/Uniform.lean`, `lean/README.md`
+* `lean/Uniform/MathEconLib991.lean`, `lean/Uniform/MathEconLib991Phase3.lean`,
+  `lean/Uniform/MathEconLib991SolanVieille.lean`, `lean/Uniform.lean`, `lean/README.md`
 * `scripts/check_lean_axioms.py`, `scripts/check_secrets.py`,
   `scripts/build_solan_vieille_bundle.py`, `scripts/reproduce_all.py`,
   `scripts/check_smt_proofs.py`
@@ -111,4 +113,5 @@ declarations, and fails on any theorem whose `#print axioms` list is outside
 * `docs/MATHECONLIB_991_ALIGNMENT.md`, `docs/READINESS_AUDIT.md`,
   `docs/SAFE_OPTIMIZATION_ROADMAP.md`, `docs/SOURCES.md` and
   citation corrections in touched docs
-* `tests/test_exporter_hardening.py` and merged Codex companion schema/benchmark tests
+* `tests/test_exporter_hardening.py`, `pyproject.toml` pytest `pythonpath`, and merged
+  Codex companion schema/benchmark tests

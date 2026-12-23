@@ -5,6 +5,7 @@ public import Uniform.Certificate
 public import Uniform.FourPlayerCandidate
 public import Uniform.Indifference
 public import Uniform.MathEconLib991
+public import Uniform.MathEconLib991Phase3
 public import Uniform.MathEconLib991SolanVieille
 public import Uniform.OnePlayerZero
 public import Uniform.ThreePlayerMesh

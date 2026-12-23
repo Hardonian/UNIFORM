@@ -65,6 +65,11 @@ as constant self-loops. Kernel-checked theorems:
   `FinDist.abs_expect_le`, `Game.abs_stage_le_payoffBound`, and
   `Game.abs_stream_le_payoffBound` propagate the derived payoff bound through finite
   expectations.
+* The additive Phase 3 analysis module `Uniform.MathEconLib991Phase3` adds the
+  sequence-only Abel/Cesaro transfer `abel_avg_to_disc`, uniform cap/floor bounds
+  (`Game.Cap`, `Game.Floor`, `Game.Floor.le_target`), positive payoff-scaling
+  equivariance (`Game.scale`, `Delivers.scale`, `IsUniformEquilibriumPayoff.scale`),
+  and period-2 parity/continuation helpers.
 
 ### Upstream porting note (Phase 2/3)
 

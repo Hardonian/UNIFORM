@@ -67,6 +67,7 @@ include = [
 [tool.pytest.ini_options]
 addopts = "-ra"
 testpaths = ["tests"]
+pythonpath = ["."]
 markers = [
   "lean: compile and axiom-audit generated Lean certificates",
   "proofcheck: run external Carcara and drat-trim semantic proof checks",

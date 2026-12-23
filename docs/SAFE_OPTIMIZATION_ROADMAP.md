@@ -37,13 +37,35 @@ Scope: additive, non-breaking improvements to Hardonian/UNIFORM only.
    - `docs/MATHECONLIB_991_ALIGNMENT.md`, `docs/READINESS_AUDIT.md`, corrected citation
      years/venues, and `#print axioms` evidence.
 
+## Phase 3 foundations pass (completed)
+
+- [x] `Uniform.MathEconLib991Phase3` boundedness: `average_abs_le`,
+  `discounted_abs_le`, `discounted_summable`, `summable_discounted_weights`,
+  `Game.abs_average_stream_le_payoffBound`, `Game.abs_discounted_stream_le_payoffBound`.
+- [x] Positive scaling equivariance (`c > 0`): `Game.scale`, `stage_scale`, `stream_scale`,
+  `average_const_mul`, `discounted_const_mul`, `Game.Delivers.scale`,
+  `Game.delivers_scale_average`, `Game.delivers_scale_discounted`,
+  `Game.IsUniformEquilibriumPayoff.scale`, plus the `1/4` Solan--Vieille instantiation
+  (`solanVieille2002RescaledRegretScale`, `solanVieille2002Scaled`).
+- [x] Tolerance monotonicity: `Game.Delivers.mono_eps`.
+- [x] Sequence-only Abel/Cesaro bridge: `prefixSum`, `discounted_eq_l_sq_tsum_prefixSum`,
+  and `abel_avg_to_disc` with explicit threshold
+  `l₀ = min (1/2) (e / (4 * (2 * B * N^2 + 1)))`.
+- [x] Uniform payoff bounds: `Game.Cap`, `Game.Floor`, `Game.Floor.le_target`,
+  `Game.Cap.ge_target`.
+- [x] Continuation and truncation helpers: `Game.stage_succ`, `tail`,
+  `abs_average_succ_sub_average_tail_le`, and period-2 parity/phase helpers
+  (`periodTwoStrategy_apply`, `periodTwoStrategy_cons_of_even/odd`,
+  `periodTwoProfile_cons_of_even/odd`, `stage_zero_periodTwo`, `stage_succ_periodTwo`).
+- [x] CI hygiene fixes discovered on `c7442a9`: renamed Lean definitions to satisfy the
+  mathlib underscore linter, suppressed the intentional `Game.ofRat` unused-implicit
+  lint, and added `pythonpath = ["."]` so `tests/test_exporter_hardening.py` can import
+  `scripts.check_secrets` under `uv run pytest`.
+
 ## Next safe queue (no upstream dependency)
 
 | Priority | Area | Safe increment | Verification |
 | :---: | :--- | :--- | :--- |
-| P1 | Lean | `Delivers` monotonicity in `ε` and `IsUniformEquilibriumPayoff` monotonicity (same profile witnesses smaller `ε` from larger `ε`) | Build + axiom gate |
-| P1 | Lean | `FinDist` expectation linearity/congruence for constant shifts (`expect_const_add`) and `average`/`discounted` algebra for constant streams where summable | Build + axiom gate |
-| P1 | Lean | Generic one-player quitting-game valuation wrapper and deterministic period-2 parity lemmas (`periodTwoProfile` recursion identities) | Build + axiom gate |
 | P2 | Python | Property tests asserting `rational_object`/`parse_rational_object` round-trips over every example JSON rational and exact `Fraction` invariance under JSON dump/load | `pytest -q` |
 | P2 | Python | Add a deterministic `scripts/check_precision_contract.py` that fails if `src/uniform_lab` rational code introduces float literals or non-atomic output writes | Script + CI |
 | P2 | Performance | Profile `periodic_regret_certificate` and grid hot loops; only memoize helper calls when output is byte-identical on existing fixtures | Timing + snapshot tests |
@@ -54,8 +76,8 @@ Scope: additive, non-breaking improvements to Hardonian/UNIFORM only.
 
 - Phase 2 `uniform_equilibrium` theorem and final `MathEconLib.GameTheory.Stochastic` upstream
   module sequence (UG1--UG4) — wait for upstream signatures to freeze.
-- Phase 3 Abel/Cesàro transfer and supermartingale/gluing proofs — keep the noted
-  `Tree.weighted` vs `no_max`/`Sound.top` distinction; do not import speculative upstream
+- Phase 3 supermartingale/gluing proofs beyond the sequence-only Abel/Cesàro bridge — keep the
+  noted `Tree.weighted` vs `no_max`/`Sound.top` distinction; do not import speculative upstream
   internals.
 - Any rewrite of solver, exporter, or game schemas that would change existing JSON contracts.
 - New heavyweight dependencies or cloud services.

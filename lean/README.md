@@ -24,6 +24,13 @@ The library pins Lean 4 and Mathlib 4.36.0. `lake build` compiles the theorem st
   `deviation_iff`, `average`, `discounted`, `betaOfLambda` / `lambdaOfRate`, `Game.stage`,
   `Game.stream`, `Game.evaluated`, `Game.Delivers`, `Game.IsUniformEquilibriumPayoff`,
   `Game.delivers_iff`, `Game.periodTwoProfile`, and `QuittingGame.toStochasticGame`.
+- `Uniform.MathEconLib991Phase3` adds boundedness (`average_abs_le`, `discounted_abs_le`,
+  `Game.abs_average_stream_le_payoffBound`, `Game.abs_discounted_stream_le_payoffBound`),
+  positive payoff scaling (`Game.scale`, `stage_scale`, `stream_scale`,
+  `Delivers.scale`, `IsUniformEquilibriumPayoff.scale`), sequence-only Abel/Cesaro
+  summation-by-parts (`abel_avg_to_disc`), uniform cap/floor bounds (`Cap`, `Floor`,
+  `Floor.le_target`), and continuation/truncation helpers (`Game.stage_succ`, `tail`,
+  `abs_average_succ_sub_average_tail_le`, period-2 parity helpers).
 - `Uniform.MathEconLib991SolanVieille` instantiates the adapter with the four-player
   Solan--Vieille (2003) example and kernel-checks the raw payoff bound `4`, the `1/4`
   rescaling into `[-1, 1]`, and exact period-2 regrets `128/6475` (raw) and `32/6475`

@@ -6,6 +6,7 @@ Authors: UNIFORM Contributors
 module
 
 public import Uniform.MathEconLib991
+public import Uniform.MathEconLib991Phase3
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Tactic.NormNum.BigOperators
@@ -88,7 +89,7 @@ def solanVieilleQuittingGame : QuittingGame Player where
 
 /-- The Solan--Vieille (2003) data instantiated as a #991 stochastic game, with
 absorbing payoffs encoded as constant self-loops. -/
-def solan_vieille_2002 : Game (@quittingAction Player) :=
+def solanVieille2002 : Game (@quittingAction Player) :=
   solanVieilleQuittingGame.toStochasticGame
 
 /-- Weight of quitting mask `m` under independent quitting probabilities `q`. -/
@@ -254,7 +255,7 @@ lemma maxRegret_scale (c : ℚ) (hc : 0 < c) (payoff : Fin 16 → Player → ℚ
 set_option maxHeartbeats 2000000 in
 -- Concrete kernel arithmetic audit expands all 16-mask stage rewards and deviations.
 /-- Maximum raw unilateral period-2 regret is exactly `128/6475`. -/
-theorem solan_vieille_2002_regret_max :
+theorem solanVieille2002RegretMax :
     maxRegret rawPayoff = 128 / 6475 := by
   simp [maxRegret, maxPlayerRegret, regret0, regret1, bestDeviationValue0,
     bestDeviationValue1, policyValue0, policyValue1, value0, value1, stageReward, survival,
@@ -263,15 +264,35 @@ theorem solan_vieille_2002_regret_max :
   norm_num
 
 /-- Maximum `1/4`-rescaled unilateral period-2 regret is exactly `32/6475`. -/
-theorem solan_vieille_2002_regret_max_rescaled :
+theorem solanVieille2002RegretMaxRescaled :
     maxRegret rescaledPayoff = 32 / 6475 := by
   have hscale : rescaledPayoff = fun m i => (1 / 4 : ℚ) * rawPayoff m i := by
     funext m i
     simp only [rescaledPayoff]
     ring
   rw [hscale, maxRegret_scale (1 / 4) (by norm_num) rawPayoff,
-    solan_vieille_2002_regret_max]
+    solanVieille2002RegretMax]
   norm_num
+
+/-- General `1/4` positive-scaling equivariance recovers the rescaled regret cross-check. -/
+theorem solanVieille2002RescaledRegretScale :
+    maxRegret rescaledPayoff = (1 / 4 : ℚ) * maxRegret rawPayoff := by
+  have hscale : rescaledPayoff = fun m i => (1 / 4 : ℚ) * rawPayoff m i := by
+    funext m i
+    simp only [rescaledPayoff]
+    ring
+  rw [hscale, maxRegret_scale (1 / 4) (by norm_num) rawPayoff]
+
+/-- The `1/4`-scaled stochastic-game canary obtained from the general `Game.scale` API. -/
+def solanVieille2002Scaled : Game (@quittingAction Player) :=
+  solanVieille2002.scale (1 / 4 : ℝ)
+
+/-- Stream scaling for the `1/4`-scaled Solan--Vieille stochastic-game canary. -/
+theorem solanVieille2002Scaled_stream_scale (s : QuittingState Player)
+    (σ : Profile (@quittingAction Player)) (i : Player) (t : ℕ) :
+    solanVieille2002Scaled.stream s σ i t =
+      (1 / 4 : ℝ) * solanVieille2002.stream s σ i t :=
+  solanVieille2002.stream_scale (1 / 4) s σ i t
 
 end SolanVieille2002
 end Uniform.MathEconLib991
