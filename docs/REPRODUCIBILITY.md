@@ -18,7 +18,7 @@ The Python dependency graph is locked in `uv.lock`, Rust dependencies in `rust-s
 uv run python scripts/reproduce_all.py
 ```
 
-The command performs actual Draft 2020-12 meta-schema checks, validates versioned examples, reproduces scoped eliminants, enumerates both complete 6,561-profile grids, runs Python coverage/Ruff/mypy, runs Rust formatting/Clippy/tests, and invokes `lake build`. It writes `audit_certificate.json` only after every gate passes.
+The command performs actual Draft 2020-12 meta-schema checks, validates versioned examples, reproduces scoped eliminants, enumerates both complete 6,561-profile grids, runs Python coverage/Ruff/mypy, runs Rust formatting/Clippy/tests, and invokes `lake build`. It writes the local, gitignored `audit_certificate.json` only after every gate passes.
 
 The certificate verdict is `SCOPED_RELEASE_CHECKS_PASSED`. Its scope explicitly excludes a proof of the general uniform-equilibrium conjecture, a continuous-domain interpretation of finite-grid minima, semantic checking of native SMT proofs, and confirmation of un-back-substituted eliminant roots.
 

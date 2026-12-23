@@ -1,20 +1,15 @@
 # UNIFORM Lab
 
 [![CI](https://github.com/Hardonian/UNIFORM/actions/workflows/ci.yml/badge.svg)](https://github.com/Hardonian/UNIFORM/actions/workflows/ci.yml)
-[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
-[![Python](https://img.shields.io/badge/python-3.11%2B-blue.svg)](pyproject.toml)
+[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Lean 4](https://img.shields.io/badge/Lean_4-machine_checked-111827)](https://lean-lang.org/)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 
 Exact-arithmetic research workbench for finite multiplayer quitting/stochastic games, with a Lean 4 library and explicit trust boundaries.
 
 [Quickstart](#quickstart) · [Architecture](docs/ARCHITECTURE.md) · [MathEconLib #991 alignment](docs/MATHECONLIB_991_ALIGNMENT.md) · [Citation](CITATION.cff)
 
 The package is deliberately scoped. A finite grid minimum is evidence about that grid, an SMT result is about the emitted bounded formula, and an elimination polynomial supplies necessary interior-candidate conditions unless back-substitution is completed. None of these artifacts alone proves or disproves the general uniform-equilibrium conjecture.
-
-[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![Lean 4](https://img.shields.io/badge/Lean_4-machine_checked-111827)](https://lean-lang.org/)
-[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
-
-> **Portfolio signal:** UNIFORM is the exact-arithmetic research flagship: it makes solver-backed results auditable by separating finite-scope evidence, machine-checked claims, and open conjectures.
 
 ## Quickstart
 
@@ -43,7 +38,7 @@ uv sync --frozen --extra dev --extra solvers
 uv run uniform validate-game examples/one_player_zero.json
 ```
 
-Rust and Lean are optional for the Python package. They are required for the complete repository release gate. For zero-friction Linux onboarding in VS Code Dev Containers or GitHub Codespaces, use [.devcontainer/devcontainer.json](.devcontainer/devcontainer.json).
+Rust and Lean are optional for the Python package. They are required for the complete repository release gate. For VS Code Dev Containers or GitHub Codespaces, use [.devcontainer/devcontainer.json](.devcontainer/devcontainer.json).
 
 ## Verification & Trust-Boundary Matrix
 
@@ -137,7 +132,7 @@ uv build
 uvx twine check dist/*
 ```
 
-The audit runner writes `audit_certificate.json` with hashes and a `SCOPED_RELEASE_CHECKS_PASSED` verdict. Timing and timestamps are informative metadata, not reproducibility claims.
+The audit runner writes the local, gitignored `audit_certificate.json` with hashes and a `SCOPED_RELEASE_CHECKS_PASSED` verdict. Timing and timestamps are informative metadata, not reproducibility claims.
 
 Run `uv run pytest -m lean` to compile and axiom-audit freshly exported Lean 4 certificates, and `uv run python scripts/build_solan_vieille_bundle.py` to regenerate the gitignored Solan–Vieille handoff bundle.
 See [docs/VERIFICATION_SOLAN_VIEILLE_2026-12-18.md](docs/VERIFICATION_SOLAN_VIEILLE_2026-12-18.md) for the pinned toolchain matrix, verbatim `#print axioms` audit, and bundle SHA-256 checksums; current module map and pause boundary are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
