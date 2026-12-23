@@ -1,0 +1,28 @@
+{
+  "name": "UNIFORM Lab",
+  "image": "mcr.microsoft.com/devcontainers/python:3.13-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/rust:1": {
+      "version": "1.98.1",
+      "profile": "minimal"
+    }
+  },
+  "remoteEnv": {
+    "PATH": "${containerEnv:HOME}/.local/bin:${containerEnv:HOME}/.elan/bin:${containerEnv:PATH}"
+  },
+  "onCreateCommand": "curl -LsSf https://astral.sh/uv/0.9.5/install.sh | sh && curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0",
+  "postCreateCommand": "export PATH=\"$HOME/.local/bin:$HOME/.elan/bin:$PATH\" && uv sync --frozen --extra dev --extra solvers && (command -v carcara >/dev/null 2>&1 || echo \"Optional external SMT checker 'carcara' not installed (skipped).\") && (command -v drat-trim >/dev/null 2>&1 || echo \"Optional external checker 'drat-trim' not installed (skipped).\")",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "leanprover.lean4",
+        "ms-python.python",
+        "charliermarsh.ruff",
+        "rust-lang.rust-analyzer"
+      ],
+      "settings": {
+        "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python"
+      }
+    }
+  }
+}

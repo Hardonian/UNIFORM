@@ -1,0 +1,52 @@
+{
+  "schema": "uniform.stochastic-game/v1",
+  "title": "The Big Match (Blackwell and Ferguson, 1968)",
+  "states": 3,
+  "action_counts": [2, 2],
+  "payoffs": {
+    "0|0,0": ["1", "-1"],
+    "0|0,1": ["0", "0"],
+    "0|1,0": ["0", "0"],
+    "0|1,1": ["1", "-1"],
+    "1|0,0": ["0", "0"],
+    "1|0,1": ["0", "0"],
+    "1|1,0": ["0", "0"],
+    "1|1,1": ["0", "0"],
+    "2|0,0": ["1", "-1"],
+    "2|0,1": ["1", "-1"],
+    "2|1,0": ["1", "-1"],
+    "2|1,1": ["1", "-1"]
+  },
+  "transitions": {
+    "0|0,0": ["1", "0", "0"],
+    "0|0,1": ["1", "0", "0"],
+    "0|1,0": ["0", "1", "0"],
+    "0|1,1": ["0", "0", "1"],
+    "1|0,0": ["0", "1", "0"],
+    "1|0,1": ["0", "1", "0"],
+    "1|1,0": ["0", "1", "0"],
+    "1|1,1": ["0", "1", "0"],
+    "2|0,0": ["0", "0", "1"],
+    "2|0,1": ["0", "0", "1"],
+    "2|1,0": ["0", "0", "1"],
+    "2|1,1": ["0", "0", "1"]
+  },
+  "conventions": {
+    "states": {
+      "0": "active (non-absorbing) state",
+      "1": "absorbing state with Player 1 payoff 0",
+      "2": "absorbing state with Player 1 payoff 1"
+    },
+    "actions": {
+      "player_0": {"0": "continue", "1": "quit"},
+      "player_1": {"0": "column_0", "1": "column_1"}
+    },
+    "payoff_sum": "zero-sum (r, -r) with r in {0, 1} subset [-1, 1]; affinely equivalent to constant-sum-1 (r, 1 - r), which shifts Player 2 payoffs by +1 without changing best responses or regrets"
+  },
+  "provenance": {
+    "kind": "published-example",
+    "citation": "D. Blackwell and T. S. Ferguson, The Big Match, The Annals of Mathematical Statistics 39(1), pp. 159-163, 1968",
+    "doi": "10.1214/aoms/1177698513",
+    "value": "1/2"
+  }
+}

@@ -11,7 +11,13 @@ uv run ruff check .
 uv run mypy
 ```
 
-Rust changes must also pass rustfmt, Clippy with warnings denied, and release-mode tests. Lean changes must compile with `cd lean && lake build` and may not add `sorry` placeholders.
+Rust changes must also pass rustfmt, Clippy with warnings denied, and release-mode tests.
+
+### Lean proof-integrity bar
+
+- Lean changes must compile cleanly with `cd lean && lake build` and pass `uv run pytest -m lean` alongside `uv run ruff check .`.
+- Zero occurrences of `sorry`, `admit`, `native_decide`, or `Lean.ofReduceBool`.
+- Every exported theorem must depend strictly on axioms `⊆ {propext, Classical.choice, Quot.sound}` (verified via `#print axioms`).
 
 ## Scientific claims
 

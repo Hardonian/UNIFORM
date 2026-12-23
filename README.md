@@ -32,7 +32,16 @@ uv sync --frozen --extra dev --extra solvers
 uv run uniform validate-game examples/one_player_zero.json
 ```
 
-Rust and Lean are optional for the Python package. They are required for the complete repository release gate.
+Rust and Lean are optional for the Python package. They are required for the complete repository release gate. For zero-friction Linux onboarding in VS Code Dev Containers or GitHub Codespaces, use [.devcontainer/devcontainer.json](.devcontainer/devcontainer.json).
+
+## Verification & Trust-Boundary Matrix
+
+| Layer | Status | Exact Scope & Trust Boundary |
+| :--- | :--- | :--- |
+| **Exact Python arithmetic** | Verified | `fractions.Fraction` periodic evaluation, Sturm root isolation + exact bisection, Farkas checks, and exact rational polytopes; strictly scoped to the stated finite-period or finite-horizon class. |
+| **Lean 4 kernel-checked** | Verified | Checked-in `lean/Uniform/*.lean` theorems and freshly exported arithmetic regret certificates compiled with `lake env lean`; `#print axioms` audited to depend strictly on `[propext, Classical.choice, Quot.sound]` (zero `sorry`/`admit`/`native_decide`/`Lean.ofReduceBool`). |
+| **Optional external SMT checkers (`carcara` / `drat-trim`)** | Optional (`SKIP` when absent) | `scripts/check_smt_proofs.py` invokes `carcara` (Alethe/cvc5) and `drat-trim` (DRAT/LRAT) when on `PATH`; when absent, semantic UNSAT proof checking is honestly `SKIP`ped and only structural trace auditing runs. |
+| **Not yet formalized in Lean** | Open / design sketch | Game/profile semantics inside exported Lean certificates, history-dependent 2-state MDP reduction, and general uniform-equilibrium proofs over arbitrary strategies (see [docs/WORKED_EXAMPLES.md](docs/WORKED_EXAMPLES.md) and [docs/matheconlib_prep/PHASE3_MDP_REDUCTION_SKETCH.md](docs/matheconlib_prep/PHASE3_MDP_REDUCTION_SKETCH.md)). |
 
 ### Optional external semantic proof checking
 
@@ -131,6 +140,6 @@ docker run --rm uniform-release
 
 ## Development and release status
 
-`1.0.0rc1` is the API-stabilization release candidate. See [CHANGELOG.md](CHANGELOG.md), [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), and [docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md).
+`1.0.0rc1` is the API-stabilization release candidate. See [CHANGELOG.md](CHANGELOG.md), [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), [docs/WORKED_EXAMPLES.md](docs/WORKED_EXAMPLES.md), [docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md), and [CITATION.cff](CITATION.cff).
 
 The project is licensed under Apache-2.0.
