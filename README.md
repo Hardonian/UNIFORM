@@ -4,20 +4,31 @@
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.11%2B-blue.svg)](pyproject.toml)
 
-UNIFORM Lab is an exact-arithmetic research workbench for finite multiplayer quitting games and small stochastic games. It combines rational and univariate real-algebraic arithmetic, bounded-period regret certificates, exhaustive rational grids, QF_NRA solver campaigns, exact rational polytopes, a deterministic Rust scanner, and a Lean 4 library.
+Exact-arithmetic research workbench for finite multiplayer quitting/stochastic games, with a Lean 4 library and explicit trust boundaries.
+
+[Quickstart](#quickstart) · [Architecture](docs/ARCHITECTURE.md) · [MathEconLib #991 alignment](docs/MATHECONLIB_991_ALIGNMENT.md) · [Citation](CITATION.cff)
 
 The package is deliberately scoped. A finite grid minimum is evidence about that grid, an SMT result is about the emitted bounded formula, and an elimination polynomial supplies necessary interior-candidate conditions unless back-substitution is completed. None of these artifacts alone proves or disproves the general uniform-equilibrium conjecture.
 
-[![CI](https://github.com/Hardonian/UNIFORM/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Hardonian/UNIFORM/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Lean 4](https://img.shields.io/badge/Lean_4-machine_checked-111827)](https://lean-lang.org/)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 
 > **Portfolio signal:** UNIFORM is the exact-arithmetic research flagship: it makes solver-backed results auditable by separating finite-scope evidence, machine-checked claims, and open conjectures.
 
-## Install
+## Quickstart
 
-Python 3.11 or newer is required.
+Python 3.11+ is required; Lean gates need `elan`/`lake`.
+
+```bash
+uv sync --frozen --extra dev --extra solvers
+./scripts/verify_all.sh
+```
+
+`verify_all.sh` runs `lake build`, `lake lint`, the public-theorem axiom gate, `pytest -q`,
+`ruff check .`, `mypy`, and the secret scan with per-step timings.
+
+## Install
 
 ```bash
 python -m pip install uniform-lab
@@ -39,9 +50,9 @@ Rust and Lean are optional for the Python package. They are required for the com
 | Layer | Status | Exact Scope & Trust Boundary |
 | :--- | :--- | :--- |
 | **Exact Python arithmetic** | Verified | `fractions.Fraction` periodic evaluation, Sturm root isolation + exact bisection, Farkas checks, and exact rational polytopes; strictly scoped to the stated finite-period or finite-horizon class. |
-| **Lean 4 kernel-checked** | Verified | Checked-in `lean/Uniform/*.lean` theorems and freshly exported arithmetic regret certificates compiled with `lake env lean`; `#print axioms` audited to depend strictly on `[propext, Classical.choice, Quot.sound]` (zero `sorry`/`admit`/`native_decide`/`Lean.ofReduceBool`). |
+| **Lean 4 kernel-checked** | Verified | 174 public theorems in `lean/Uniform/*.lean` plus freshly exported arithmetic regret certificates compiled with `lake env lean`; `#print axioms` audited strictly inside `{propext, Classical.choice, Quot.sound}` (zero `sorry`/`admit`/`native_decide`/`Lean.ofReduceBool`/custom axioms). One-step `Tree.weighted` scope caveat: see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). |
 | **Optional external SMT checkers (`carcara` / `drat-trim`)** | Optional (`SKIP` when absent) | `scripts/check_smt_proofs.py` invokes `carcara` (Alethe/cvc5) and `drat-trim` (DRAT/LRAT) when on `PATH`; when absent, semantic UNSAT proof checking is honestly `SKIP`ped and only structural trace auditing runs. |
-| **Not yet formalized in Lean** | Open / design sketch | Game/profile semantics inside exported Lean certificates, history-dependent 2-state MDP reduction, and general uniform-equilibrium proofs over arbitrary strategies (see [docs/WORKED_EXAMPLES.md](docs/WORKED_EXAMPLES.md) and [docs/matheconlib_prep/PHASE3_MDP_REDUCTION_SKETCH.md](docs/matheconlib_prep/PHASE3_MDP_REDUCTION_SKETCH.md)). |
+| **Not yet formalized in Lean** | Scoped / paused | Arbitrary-depth `Tree.weighted` recursion, history-dependent 2-state MDP reduction, and general uniform-equilibrium proofs over arbitrary strategies; MathEconLib #991 alignment status and pause boundary are documented in [docs/MATHECONLIB_991_ALIGNMENT.md](docs/MATHECONLIB_991_ALIGNMENT.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). |
 
 ### Optional external semantic proof checking
 
@@ -129,7 +140,7 @@ uvx twine check dist/*
 The audit runner writes `audit_certificate.json` with hashes and a `SCOPED_RELEASE_CHECKS_PASSED` verdict. Timing and timestamps are informative metadata, not reproducibility claims.
 
 Run `uv run pytest -m lean` to compile and axiom-audit freshly exported Lean 4 certificates, and `uv run python scripts/build_solan_vieille_bundle.py` to regenerate the gitignored Solan–Vieille handoff bundle.
-See [docs/VERIFICATION_SOLAN_VIEILLE_2026-12-18.md](docs/VERIFICATION_SOLAN_VIEILLE_2026-12-18.md) for the pinned toolchain matrix, verbatim `#print axioms` audit, and bundle SHA-256 checksums.
+See [docs/VERIFICATION_SOLAN_VIEILLE_2026-12-18.md](docs/VERIFICATION_SOLAN_VIEILLE_2026-12-18.md) for the pinned toolchain matrix, verbatim `#print axioms` audit, and bundle SHA-256 checksums; current module map and pause boundary are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 The included Dockerfile provides a pinned verification environment:
 

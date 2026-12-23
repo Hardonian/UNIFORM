@@ -3,12 +3,14 @@ message: "If you use UNIFORM Lab in your research, please cite it using the meta
 type: software
 title: "UNIFORM Lab"
 version: "1.0.0rc1"
+date-released: "2026-12-23"
 license: Apache-2.0
 repository-code: "https://github.com/Hardonian/UNIFORM"
 url: "https://github.com/Hardonian/UNIFORM"
 authors:
   - family-names: Hardie
     given-names: Scott
+    alias: Hardonian
 abstract: >-
   UNIFORM Lab is an exact-arithmetic research workbench for finite multiplayer
   quitting games and small stochastic games. It combines rational and univariate

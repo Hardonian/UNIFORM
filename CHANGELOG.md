@@ -2,6 +2,17 @@
 
 This project follows Semantic Versioning and keeps versioned JSON schema identifiers stable within a major schema version.
 
+## 2026-12-23 — MathEconLib #991 rigor milestones and repository hardening
+
+- Lean theorem milestones landed on `main`:
+  - 54 public theorems at `c7442a9ba96b74762e078645f3eabd412de40443` (UG1--UG4 adapter baseline).
+  - 98 public theorems at `edd423aeb7017d56603baea2850f349f9162751f` (PR #19, Phase 3 foundations).
+  - 129 public theorems at `8e9b16a98a654a5d7ec2d242fe0467bacf4caa54` (PR #20, Phase 3 core reductions and period-2 bridge).
+  - 174 public theorems at `a2450fe6105d2af786995974d12983cb5541d82e` (PR #21, Phase 4 detection, degree, and minmax foundations).
+- Every public theorem is audited strictly inside `{propext, Classical.choice, Quot.sound}`; zero `sorry`/`admit`/`native_decide`/`Lean.ofReduceBool`/custom axioms.
+- Added `scripts/verify_all.sh` one-command gate, grouped conservative Dependabot configuration, workflow concurrency/timeouts/permissions, LF `.gitattributes`, expanded `.gitignore`, `docs/ARCHITECTURE.md`, `CITATION.cff`, `SECURITY.md`, `CONTRIBUTING.md`, and PR template.
+- Scope caveat: `Uniform.MathEconLib991Detection` formalizes the one-step finite-tree `Tree.weighted` layer; arbitrary-depth recursion remains out of scope pending MathEconLib #991 upstream work.
+
 ## 1.0.0rc1 — 2026-10-16
 
 - Retained native cvc5 Alethe proofs from both the CLI and Python-binding paths, persisted each proof beside the exact original query bytes, and added an optional Carcara/drat-trim semantic harness (`scripts/check_smt_proofs.py`) with negative-path tests.
