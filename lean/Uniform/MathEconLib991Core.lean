@@ -24,6 +24,9 @@ open Finset
 
 namespace Uniform.MathEconLib991
 
+set_option linter.unusedSectionVars false
+set_option linter.unusedFintypeInType false
+
 universe u v w
 
 /-! ## P1: average-to-discounted uniform payoff bridge -/
