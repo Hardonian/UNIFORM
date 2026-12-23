@@ -39,9 +39,15 @@ lemma expect_mul_const (d : FinDist α) (c : ℝ) (f : α → ℝ) :
   rw [Finset.mul_sum]
   exact Finset.sum_congr rfl fun a _ => by ring
 
-/-- Expectation is unchanged when the integrand changes outside the support-free sense. -/
+/-- Expectation is unchanged when the integrand changes pointwise. -/
 lemma expect_congr (d : FinDist α) {f g : α → ℝ} (h : ∀ a, f a = g a) :
     d.expect f = d.expect g := by
+  unfold expect
+  exact Finset.sum_congr rfl fun a _ => by rw [h a]
+
+/-- Two finite distributions with equal mass functions have equal expectations. -/
+lemma expect_eq_of_pmf_eq {d₁ d₂ : FinDist α} (h : ∀ a, d₁.pmf a = d₂.pmf a)
+    (f : α → ℝ) : d₁.expect f = d₂.expect f := by
   unfold expect
   exact Finset.sum_congr rfl fun a _ => by rw [h a]
 
@@ -452,12 +458,27 @@ lemma discounted_eq_l_sq_tsum_prefixSum {d : ℕ → ℝ} {B l : ℝ}
 
 /-- Abel summation by parts: Cesàro average inequalities transfer to all sufficiently small
 normalized discounted weights. -/
-theorem abel_avg_to_disc {B e : ℝ} {N : ℕ} {u w : ℕ → ℝ}
-    (hB : 0 ≤ B) (he : 0 < e) (hN : 1 ≤ N)
-    (hu : ∀ t, |u t| ≤ B) (hw : ∀ t, |w t| ≤ B)
-    (havg : ∀ n ≥ N, average u n ≤ average w n + e) :
-    ∃ l₀ : ℝ, 0 < l₀ ∧ l₀ < 1 ∧
-      ∀ l : ℝ, 0 < l → l ≤ l₀ → discounted u l ≤ discounted w l + 2 * e := by
+theorem abel_avg_to_disc_l0 {B e : ℝ} {N : ℕ}
+    (hB : 0 ≤ B) (he : 0 < e) (hN : 1 ≤ N) :
+    let l₀ : ℝ := min (1 / 2) (e / (4 * ((2 * B) * (N : ℝ) ^ 2 + 1)))
+    0 < l₀ ∧ l₀ < 1 ∧
+      ∀ {u w : ℕ → ℝ}, (∀ t, |u t| ≤ B) → (∀ t, |w t| ≤ B) →
+        (∀ n ≥ N, average u n ≤ average w n + e) →
+        ∀ l : ℝ, 0 < l → l ≤ l₀ → discounted u l ≤ discounted w l + 2 * e := by
+  let l₀ : ℝ := min (1 / 2) (e / (4 * ((2 * B) * (N : ℝ) ^ 2 + 1)))
+  have hB2 : 0 ≤ 2 * B := by linarith
+  have hdenpos : 0 < 4 * ((2 * B) * (N : ℝ) ^ 2 + 1) := by
+    have hNnn : (0 : ℝ) ≤ (N : ℝ) := by positivity
+    have : 0 ≤ (2 * B) * (N : ℝ) ^ 2 := mul_nonneg hB2 (sq_nonneg _)
+    linarith
+  have hl0pos : 0 < l₀ := by
+    dsimp [l₀]
+    exact lt_min (by norm_num) (div_pos he hdenpos)
+  have hl0lt : l₀ < 1 := by
+    have hle : l₀ ≤ 1 / 2 := min_le_left _ _
+    linarith
+  refine ⟨hl0pos, hl0lt, ?_⟩
+  intro u w hu hw havg l hl0 hl_le
   let d : ℕ → ℝ := fun t => u t - w t
   have hd_bound : ∀ t, |d t| ≤ 2 * B := by
     intro t
@@ -486,19 +507,6 @@ theorem abel_avg_to_disc {B e : ℝ} {N : ℕ} {u w : ℕ → ℝ}
       simpa [average, prefixSum] using hle
     have hmul := (div_le_iff₀ hnpos).mp hdiv
     simpa [mul_comm] using hmul
-  let l₀ : ℝ := min (1 / 2) (e / (4 * ((2 * B) * (N : ℝ) ^ 2 + 1)))
-  have hdenpos : 0 < 4 * ((2 * B) * (N : ℝ) ^ 2 + 1) := by
-    have hNnn : (0 : ℝ) ≤ (N : ℝ) := by positivity
-    have : 0 ≤ (2 * B) * (N : ℝ) ^ 2 := mul_nonneg hB2 (sq_nonneg _)
-    linarith
-  have hl0pos : 0 < l₀ := by
-    dsimp [l₀]
-    exact lt_min (by norm_num) (div_pos he hdenpos)
-  have hl0lt : l₀ < 1 := by
-    have hle : l₀ ≤ 1 / 2 := min_le_left _ _
-    linarith
-  refine ⟨l₀, hl0pos, hl0lt, ?_⟩
-  intro l hl0 hl_le
   have hl_half : l ≤ 1 / 2 := le_trans hl_le (min_le_left _ _)
   have hl_small : l ≤ e / (4 * ((2 * B) * (N : ℝ) ^ 2 + 1)) :=
     le_trans hl_le (min_le_right _ _)
@@ -679,6 +687,17 @@ theorem abel_avg_to_disc {B e : ℝ} {N : ℕ} {u w : ℕ → ℝ}
             prefixSum d (i + (N - 1) + 1)) := by ring
     _ ≤ e / 2 + e := hsumScaled
     _ ≤ 2 * e := by linarith
+
+/-- Abel summation by parts (existential threshold form). -/
+theorem abel_avg_to_disc {B e : ℝ} {N : ℕ} {u w : ℕ → ℝ}
+    (hB : 0 ≤ B) (he : 0 < e) (hN : 1 ≤ N)
+    (hu : ∀ t, |u t| ≤ B) (hw : ∀ t, |w t| ≤ B)
+    (havg : ∀ n ≥ N, average u n ≤ average w n + e) :
+    ∃ l₀ : ℝ, 0 < l₀ ∧ l₀ < 1 ∧
+      ∀ l : ℝ, 0 < l → l ≤ l₀ → discounted u l ≤ discounted w l + 2 * e := by
+  let l₀ : ℝ := min (1 / 2) (e / (4 * ((2 * B) * (N : ℝ) ^ 2 + 1)))
+  obtain ⟨h0, h1, h2⟩ := abel_avg_to_disc_l0 hB he hN
+  exact ⟨l₀, h0, h1, h2 hu hw havg⟩
 
 /-! ## Uniform payoff cap and floor -/
 

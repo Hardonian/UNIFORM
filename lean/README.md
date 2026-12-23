@@ -24,6 +24,13 @@ The library pins Lean 4 and Mathlib 4.36.0. `lake build` compiles the theorem st
   `deviation_iff`, `average`, `discounted`, `betaOfLambda` / `lambdaOfRate`, `Game.stage`,
   `Game.stream`, `Game.evaluated`, `Game.Delivers`, `Game.IsUniformEquilibriumPayoff`,
   `Game.delivers_iff`, `Game.periodTwoProfile`, and `QuittingGame.toStochasticGame`.
+- `Uniform.MathEconLib991Core` adds average-to-discounted uniform payoff transfer
+  (`IsUniformEquilibriumPayoff.of_average`, `hasUniformPayoffs_iff_joint`), one-plan /
+  continuation assembly (`OnePlan.of_statewise`, `Continuation.assemble`,
+  `Continuation.assemble_stage_succ`), and the compactness limit-point reduction
+  (`fixed_target`).
+- `Uniform.MathEconLib991PeriodTwo` adds the Solan--Vieille period-2 phase profiles,
+  zero/successor/two-step stream recurrences, and payoff-bound / `1/4`-scaling checks.
 - `Uniform.MathEconLib991Phase3` adds boundedness (`average_abs_le`, `discounted_abs_le`,
   `Game.abs_average_stream_le_payoffBound`, `Game.abs_discounted_stream_le_payoffBound`),
   positive payoff scaling (`Game.scale`, `stage_scale`, `stream_scale`,

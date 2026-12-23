@@ -1,7 +1,7 @@
 # MathEconLib #991 Readiness Audit
 
 **Date:** 2026-12-23
-**Branch:** `feat/uniform-lean-phase3-foundations` (based on `main` `c7442a9`)
+**Branch:** `feat/uniform-lean-phase3-core` (stacked on `feat/uniform-lean-phase3-foundations` at `9f344dc`)
 **Base:** local `main` (`ddbc638`) merged with `origin/main` (`9b465b6`) and the unmerged
 Codex branch `origin/feat/matheconlib-companion-foundation` (`ac3231e`).
 
@@ -9,11 +9,11 @@ Codex branch `origin/feat/matheconlib-companion-foundation` (`ac3231e`).
 
 | Gate | Baseline (M0, before adapter work) | After implementation (M5) |
 | :--- | :--- | :--- |
-| `lake build` (in `lean/`) | 1748 jobs, 1m16.3s | 3776 jobs, 59.9s incremental (`MathEconLib991SolanVieille` 55s; Phase 3 module 6.2s) |
+| `lake build` (in `lean/`) | 1748 jobs, 1m16.3s | 3780 jobs (`MathEconLib991Core` + `MathEconLib991PeriodTwo` 2.5s/1.7s incremental) |
 | `pytest -q` | 126 passed in 47.9s | 171 passed in 24.3s (warm caches) |
 | `ruff check .` | not re-measured at M0 | All checks passed (0 issues) |
 | `mypy` (strict, 30 source files) | not re-measured at M0 | Success: no issues found |
-| `python scripts/check_lean_axioms.py` | n/a | PASS: 98 public theorems depend only on `{Classical.choice, Quot.sound, propext}` (3.9s) |
+| `python scripts/check_lean_axioms.py` | n/a | PASS: 129 public theorems depend only on `{Classical.choice, Quot.sound, propext}` (3.7s) |
 | `python scripts/check_secrets.py` | n/a | PASS: secret scan clean (regex-fallback, 0 findings, 0.2s) |
 | Lean export compile gate | passed in baseline pytest | included in 171 passing tests |
 
@@ -31,7 +31,7 @@ Command:
 python3 scripts/check_lean_axioms.py
 ```
 
-Result: `PASS: 98 public theorem(s) depend only on ['Classical.choice', 'Quot.sound', 'propext']`.
+Result: `PASS: 129 public theorem(s) depend only on ['Classical.choice', 'Quot.sound', 'propext']`.
 Representative output (from `lake env lean` inside `lean/`; long names wrap in raw output):
 
 ```text
@@ -102,6 +102,7 @@ declarations, and fails on any theorem whose `#print axioms` list is outside
 ## Key changed files
 
 * `lean/Uniform/MathEconLib991.lean`, `lean/Uniform/MathEconLib991Phase3.lean`,
+  `lean/Uniform/MathEconLib991Core.lean`, `lean/Uniform/MathEconLib991PeriodTwo.lean`,
   `lean/Uniform/MathEconLib991SolanVieille.lean`, `lean/Uniform.lean`, `lean/README.md`
 * `scripts/check_lean_axioms.py`, `scripts/check_secrets.py`,
   `scripts/build_solan_vieille_bundle.py`, `scripts/reproduce_all.py`,
