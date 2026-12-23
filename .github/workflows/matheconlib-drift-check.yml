@@ -1,0 +1,67 @@
+name: MathEconLib Lean Toolchain Drift Check
+
+on:
+  schedule:
+    # Weekly on Monday at 06:00 UTC
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-toolchain-drift:
+    name: Compare lean/lean-toolchain against matheconlib/main
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout UNIFORM (read-only)
+        uses: actions/checkout@v7
+
+      - name: Compare local and upstream MathEconLib lean-toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          UPSTREAM_URL="https://raw.githubusercontent.com/matheconlib/matheconlib/main/lean-toolchain"
+          LOCAL_FILE="lean/lean-toolchain"
+
+          if [ ! -f "$LOCAL_FILE" ]; then
+            echo "::warning title=Missing Local Toolchain::${LOCAL_FILE} was not found in repository."
+            exit 0
+          fi
+
+          LOCAL_TC="$(tr -d '[:space:]' < "$LOCAL_FILE")"
+          if ! UPSTREAM_RAW="$(curl -fsSL --retry 3 --max-time 20 "$UPSTREAM_URL")"; then
+            echo "::warning title=MathEconLib Fetch Failed::Could not fetch ${UPSTREAM_URL}; skipping drift check."
+            {
+              echo "### MathEconLib Lean Toolchain Drift Check"
+              echo ""
+              echo "- **Status:** Unable to fetch upstream \`lean-toolchain\` from \`${UPSTREAM_URL}\`."
+              echo "- **Local (\`lean/lean-toolchain\`):** \`${LOCAL_TC}\`"
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          UPSTREAM_TC="$(printf '%s' "$UPSTREAM_RAW" | tr -d '[:space:]')"
+
+          {
+            echo "### MathEconLib Lean Toolchain Drift Check"
+            echo ""
+            echo "| Source | \`lean-toolchain\` |"
+            echo "| :--- | :--- |"
+            echo "| Hardonian/UNIFORM (\`lean/lean-toolchain\`) | \`${LOCAL_TC}\` |"
+            echo "| matheconlib/matheconlib (\`main\`) | \`${UPSTREAM_TC}\` |"
+            echo ""
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [ "$LOCAL_TC" = "$UPSTREAM_TC" ]; then
+            echo "Toolchain aligned: ${LOCAL_TC}"
+            echo "**Status:** Aligned (no drift detected)." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning title=MathEconLib Lean Toolchain Drift::UNIFORM uses '${LOCAL_TC}' while matheconlib/main uses '${UPSTREAM_TC}'. Review compatibility manually; this workflow is read-only and never auto-bumps."
+            {
+              echo "**Status:** Drift detected (\`${LOCAL_TC}\` vs \`${UPSTREAM_TC}\`)."
+              echo ""
+              echo "> Read-only advisory check: no files were modified and no automatic bump was performed."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi

@@ -1,0 +1,87 @@
+{
+  "schema": "stochastic_game_v1",
+  "title": "The Big Match (Blackwell & Ferguson, 1968)",
+  "description": "Canonical 2-player zero-sum absorbing stochastic game. Row 1 ('top') absorbs immediately at payoff (1, -1) against 'left' or (0, 0) against 'right'; row 2 ('bottom') continues in state 'play' with stage payoff (0, 0) against 'left' or (1, -1) against 'right'. Uniform value is (1/2, -1/2).",
+  "initial_state": "play",
+  "players": 2,
+  "states": [
+    {
+      "id": "play",
+      "absorbing": false
+    },
+    {
+      "id": "abs_1",
+      "absorbing": true
+    },
+    {
+      "id": "abs_0",
+      "absorbing": true
+    }
+  ],
+  "actions_per_state": {
+    "play": [
+      ["top", "bottom"],
+      ["left", "right"]
+    ],
+    "abs_1": [
+      ["stay"],
+      ["stay"]
+    ],
+    "abs_0": [
+      ["stay"],
+      ["stay"]
+    ]
+  },
+  "transitions": {
+    "play": {
+      "top,left": {
+        "abs_1": "1"
+      },
+      "top,right": {
+        "abs_0": "1"
+      },
+      "bottom,left": {
+        "play": "1"
+      },
+      "bottom,right": {
+        "play": "1"
+      }
+    },
+    "abs_1": {
+      "stay,stay": {
+        "abs_1": "1"
+      }
+    },
+    "abs_0": {
+      "stay,stay": {
+        "abs_0": "1"
+      }
+    }
+  },
+  "payoffs": {
+    "play": {
+      "top,left": ["1", "-1"],
+      "top,right": ["0", "0"],
+      "bottom,left": ["0", "0"],
+      "bottom,right": ["1", "-1"]
+    },
+    "abs_1": {
+      "stay,stay": ["1", "-1"]
+    },
+    "abs_0": {
+      "stay,stay": ["0", "0"]
+    }
+  },
+  "payoff_bound": "1",
+  "scale_factor": "1",
+  "citation": {
+    "authors": [
+      "David Blackwell",
+      "Thomas S. Ferguson"
+    ],
+    "title": "The Big Match",
+    "venue": "The Annals of Mathematical Statistics 39(1), 159-163",
+    "year": 1968,
+    "doi_or_url": "https://doi.org/10.1214/aoms/1177698513"
+  }
+}

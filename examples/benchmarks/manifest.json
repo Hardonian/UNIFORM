@@ -1,0 +1,59 @@
+{
+  "manifest_version": "1",
+  "description": "Canonical dynamic and stochastic game benchmark corpus with literature citations. Unverified entries are explicitly marked stub_needs_source_verification with file=null and zero fabricated payoffs.",
+  "benchmarks": [
+    {
+      "id": "solan_vieille_2002",
+      "file": "solan_vieille_2002.stochastic_game_v1.json",
+      "source_fixture": "../solan_vieille_2002.json",
+      "authors": [
+        "Eilon Solan",
+        "Nicolas Vieille"
+      ],
+      "title": "Quitting games - an example",
+      "venue": "International Journal of Game Theory 31, 365-381",
+      "year": 2002,
+      "doi_or_url": "https://www.math.tau.ac.il/~eilons/notequitting4.pdf",
+      "game_class": "4-player quitting game",
+      "payoff_bound": "4",
+      "scale_factor": "1/4",
+      "witness_status": "verified_rational_and_algebraic",
+      "notes": "Converted directly from examples/solan_vieille_2002.json (Figure 2, printed page 370). Verified period-2 exact rational witness (x=1/4, z=1/4) has regret 128/6475 raw and 32/6475 rescaled into [-1, 1]; exact algebraic period-2 equilibrium root satisfies 27z^4 - 121z^3 + 179z^2 - 96z + 15 = 0."
+    },
+    {
+      "id": "solan_1999",
+      "file": null,
+      "source_fixture": null,
+      "authors": [
+        "Eilon Solan"
+      ],
+      "title": "Three-Player Absorbing Games",
+      "venue": "Mathematics of Operations Research 24(3), 669-698",
+      "year": 1999,
+      "doi_or_url": "https://doi.org/10.1287/moor.24.3.669",
+      "game_class": "3-player absorbing game",
+      "payoff_bound": null,
+      "scale_factor": null,
+      "witness_status": "stub_needs_source_verification",
+      "notes": "Stub entry only: exact payoff tables from Solan (1999) are not yet transcribed and verified in this repository. No JSON game file has been generated to avoid fabricating payoff numbers."
+    },
+    {
+      "id": "big_match_1968",
+      "file": "big_match_1968.stochastic_game_v1.json",
+      "source_fixture": null,
+      "authors": [
+        "David Blackwell",
+        "Thomas S. Ferguson"
+      ],
+      "title": "The Big Match",
+      "venue": "The Annals of Mathematical Statistics 39(1), 159-163",
+      "year": 1968,
+      "doi_or_url": "https://doi.org/10.1214/aoms/1177698513",
+      "game_class": "2-player zero-sum absorbing game",
+      "payoff_bound": "1",
+      "scale_factor": "1",
+      "witness_status": "verified_canonical_literature",
+      "notes": "Canonical 2-player zero-sum absorbing game with payoff matrix [[1*, 0*], [0, 1]] for Player 1 (and negated payoffs for Player 2). Uniform value is (1/2, -1/2); Player 1 has epsilon-optimal strategies for every epsilon > 0 but no 0-optimal strategy."
+    }
+  ]
+}
