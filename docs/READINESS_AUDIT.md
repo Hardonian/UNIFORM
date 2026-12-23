@@ -13,7 +13,7 @@ Codex branch `origin/feat/matheconlib-companion-foundation` (`ac3231e`).
 | `pytest -q` | 126 passed in 47.9s | 171 passed in 24.3s (warm caches) |
 | `ruff check .` | not re-measured at M0 | All checks passed (0 issues) |
 | `mypy` (strict, 30 source files) | not re-measured at M0 | Success: no issues found |
-| `python scripts/check_lean_axioms.py` | n/a | PASS: 49 public theorems depend only on `{Classical.choice, Quot.sound, propext}` (3.8s) |
+| `python scripts/check_lean_axioms.py` | n/a | PASS: 54 public theorems depend only on `{Classical.choice, Quot.sound, propext}` (3.8s) |
 | `python scripts/check_secrets.py` | n/a | PASS: secret scan clean (regex-fallback, 0 findings, 0.2s) |
 | Lean export compile gate | passed in baseline pytest | included in 171 passing tests |
 
@@ -31,7 +31,7 @@ Command:
 python3 scripts/check_lean_axioms.py
 ```
 
-Result: `PASS: 49 public theorem(s) depend only on ['Classical.choice', 'Quot.sound', 'propext']`.
+Result: `PASS: 54 public theorem(s) depend only on ['Classical.choice', 'Quot.sound', 'propext']`.
 Representative verbatim output (from `lake env lean` inside `lean/`):
 
 ```text
@@ -108,6 +108,7 @@ declarations, and fails on any theorem whose `#print axioms` list is outside
   `src/uniform_lab/cli.py`, `src/uniform_lab/solver.py`
 * `.github/workflows/ci.yml`, `.github/workflows/release.yml`,
   `.github/workflows/matheconlib-drift-check.yml`
-* `docs/MATHECONLIB_991_ALIGNMENT.md`, `docs/READINESS_AUDIT.md`, `docs/SOURCES.md` and
+* `docs/MATHECONLIB_991_ALIGNMENT.md`, `docs/READINESS_AUDIT.md`,
+  `docs/SAFE_OPTIMIZATION_ROADMAP.md`, `docs/SOURCES.md` and
   citation corrections in touched docs
 * `tests/test_exporter_hardening.py` and merged Codex companion schema/benchmark tests

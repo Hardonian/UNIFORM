@@ -107,6 +107,38 @@ lemma expect_const (d : FinDist α) (c : ℝ) : d.expect (fun _ => c) = c := by
   calc ∑ a, d.pmf a * c = (∑ a, d.pmf a) * c := by rw [Finset.sum_mul]
     _ = c := by rw [d.sum_one, one_mul]
 
+/-- Expectation is additive. -/
+lemma expect_add (d : FinDist α) (f g : α → ℝ) :
+    d.expect (fun a => f a + g a) = d.expect f + d.expect g := by
+  unfold expect
+  simp only [mul_add, Finset.sum_add_distrib]
+
+/-- Expectation of a bounded function is bounded by the same constant. -/
+lemma abs_expect_le (d : FinDist α) {f : α → ℝ} {B : ℝ} (h : ∀ a, |f a| ≤ B) :
+    |d.expect f| ≤ B := by
+  have hAbs :
+      |d.expect f| ≤ ∑ a, d.pmf a * |f a| := by
+    unfold expect
+    calc |∑ a, d.pmf a * f a|
+        ≤ ∑ a, |d.pmf a * f a| := Finset.abs_sum_le_sum_abs _ _
+      _ = ∑ a, d.pmf a * |f a| := by
+        apply Finset.sum_congr rfl
+        intro a _
+        rw [abs_mul, abs_of_nonneg (d.nonneg a)]
+  have hBound : (∑ a, d.pmf a * |f a|) ≤ ∑ a, d.pmf a * B := by
+    exact Finset.sum_le_sum fun a _ =>
+      mul_le_mul_of_nonneg_left (h a) (d.nonneg a)
+  have hConst : (∑ a, d.pmf a * B) = B := by
+    rw [← Finset.sum_mul, d.sum_one, one_mul]
+  exact le_trans hAbs (le_trans hBound (le_of_eq hConst))
+
+/-- Expectation is monotone in the integrand. -/
+lemma expect_mono (d : FinDist α) {f g : α → ℝ} (h : ∀ a, f a ≤ g a) :
+    d.expect f ≤ d.expect g := by
+  unfold expect
+  exact Finset.sum_le_sum fun a _ =>
+    mul_le_mul_of_nonneg_left (h a) (d.nonneg a)
+
 /-- Independent product of finite distributions over a dependent profile type. -/
 def productD {ι : Type u} [Fintype ι] [DecidableEq ι] {β : ι → Type v}
     [∀ i, Fintype (β i)] (d : ∀ i, FinDist (β i)) : FinDist (∀ i, β i) where
@@ -308,6 +340,23 @@ def stage (σ : Profile A) (i : I) : ℕ → History A → S → ℝ
 
 /-- Initial-state payoff stream at empty history. -/
 def stream (s : S) (σ : Profile A) (i : I) (t : ℕ) : ℝ := G.stage σ i t [] s
+
+/-- Every expected stage reward is bounded in absolute value by `G.payoffBound`. -/
+theorem abs_stage_le_payoffBound (σ : Profile A) (i : I) (t : ℕ) (h : History A) (s : S) :
+    |G.stage σ i t h s| ≤ G.payoffBound := by
+  induction t generalizing h s with
+  | zero =>
+    unfold stage
+    exact (jointLaw σ h s).abs_expect_le fun a =>
+      G.abs_payoff_le_payoffBound i s a
+  | succ n ih =>
+    unfold stage
+    exact (jointLaw σ h s).abs_expect_le fun a =>
+      (G.transition s a).abs_expect_le fun s' => ih (⟨s, a⟩ :: h) s'
+
+/-- Every payoff-stream entry is bounded in absolute value by `G.payoffBound`. -/
+theorem abs_stream_le_payoffBound (s : S) (σ : Profile A) (i : I) (t : ℕ) :
+    |G.stream s σ i t| ≤ G.payoffBound := G.abs_stage_le_payoffBound σ i t [] s
 
 /-- Strategic game of complete behavioral strategies induced by evaluation `E` at state `s`. -/
 def evaluated (E : (ℕ → ℝ) → ℝ) (s : S) : StrategicGame I (Strategy A) ℝ where

@@ -61,7 +61,10 @@ as constant self-loops. Kernel-checked theorems:
   `max_scale_of_pos`, `bestDeviationValue0_scale`, `bestDeviationValue1_scale`,
   `regret0_scale`, `regret1_scale`, `maxPlayerRegret_scale`, `maxRegret_scale`).
 * Every public theorem in `Uniform` passes the `#print axioms` gate with dependencies
-  strictly inside `{propext, Classical.choice, Quot.sound}`.
+  strictly inside `{propext, Classical.choice, Quot.sound}`. Boundedness lemmas
+  `FinDist.abs_expect_le`, `Game.abs_stage_le_payoffBound`, and
+  `Game.abs_stream_le_payoffBound` propagate the derived payoff bound through finite
+  expectations.
 
 ### Upstream porting note (Phase 2/3)
 
