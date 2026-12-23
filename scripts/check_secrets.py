@@ -148,11 +148,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"PASS: secret scan clean ({result['backend']})")
     else:
         print(f"FAIL: secret scan ({result['backend']}) found issues", file=sys.stderr)
-        for finding in result.get("findings", []):
-            print(
-                f"  {finding.get('pattern')}: {finding.get('path')}:{finding.get('line')}",
-                file=sys.stderr,
-            )
+        findings_count = len(result.get("findings", []))
+        if findings_count:
+            print(f"  findings: {findings_count}", file=sys.stderr)
         if result.get("error"):
             print("secret scan backend error (details redacted)", file=sys.stderr)
     return 0 if result["ok"] else 1
