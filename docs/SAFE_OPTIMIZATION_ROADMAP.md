@@ -62,6 +62,29 @@ Scope: additive, non-breaking improvements to Hardonian/UNIFORM only.
   lint, and added `pythonpath = ["."]` so `tests/test_exporter_hardening.py` can import
   `scripts.check_secrets` under `uv run pytest`.
 
+## Phase 3 core pass (completed on `feat/uniform-lean-phase3-core`)
+
+- [x] `Game.IsUniformEquilibriumPayoff.of_average`: one profile delivering Cesaro averages
+  `avg_n` within `ε` for all `n ≥ N` yields discounted delivery within `2ε` for all
+  `0 < l ≤ l₀` with `l₀` independent of deviations.
+- [x] `Game.hasUniformPayoffs_iff_joint`: average-only uniform equilibrium payoffs iff joint
+  average-and-discounted `IsUniformEquilibriumPayoff`.
+- [x] `Game.OnePlan.of_statewise`: statewise one-plan profile dispatch on the oldest history
+  state (or current state on `[]`), with `OnePlan.of_statewise_nil`,
+  `OnePlan.of_statewise_singleton`, `OnePlan.of_statewise_eq_of_last`.
+- [x] `Game.Continuation.assemble`: one-stage mixed action profile + continuation profiles
+  -> `Profile A`, with `Continuation.assemble_nil_self`,
+  `Continuation.assemble_eq_kappa_of_lastStage`,
+  `Continuation.assemble_stage_of_lastStage`, `Continuation.assemble_stage_succ`.
+- [x] `Game.fixed_target`: compactness/limit-point theorem on finite-dimensional bounded
+  `S → I → ℝ` payoff space using `isCompact_univ_pi` + `IsCompact.tendsto_subseq`, yielding a
+  single limit point satisfying `IsUniformEquilibriumPayoff`.
+- [x] Solan--Vieille period-2 semantic bridge in `Uniform.MathEconLib991PeriodTwo`:
+  `quittingPhaseProfile`, `phase0Profile`, `phase1Profile`, `periodTwoProfile`,
+  `periodTwo_stream_zero`, `periodTwo_stream_succ`, `periodTwo_assembled_stage_succ`,
+  `periodTwo_stream_two_step`, `periodTwo_abs_stream_le_payoffBound`,
+  `periodTwo_scaled_stream`, `periodTwo_scaled_abs_stream_le`.
+
 ## Next safe queue (no upstream dependency)
 
 | Priority | Area | Safe increment | Verification |
