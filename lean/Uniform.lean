@@ -4,6 +4,8 @@ public import Uniform.AdversarialCandidate46876
 public import Uniform.Certificate
 public import Uniform.FourPlayerCandidate
 public import Uniform.Indifference
+public import Uniform.MathEconLib991
+public import Uniform.MathEconLib991SolanVieille
 public import Uniform.OnePlayerZero
 public import Uniform.ThreePlayerMesh
 public import Uniform.TwoPlayerCycle

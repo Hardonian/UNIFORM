@@ -15,6 +15,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Literal
 
+from .io import atomic_write_bytes, atomic_write_text
 from .quitting import QuittingGame
 from .rational import Q, rational_text
 from .smt import independently_check_model, parse_solver_model
@@ -542,21 +543,21 @@ def persist_solver_artifact(artifact: SolverArtifact, directory: str | Path) -> 
     output.mkdir(parents=True, exist_ok=True)
     stem = artifact.run.solver
     artifact_path = output / f"{stem}.artifact.json"
-    artifact_path.write_text(
+    atomic_write_text(
+        artifact_path,
         json.dumps(artifact.to_dict(include_raw=False), indent=2, sort_keys=True) + "\n",
-        encoding="utf-8",
-        newline="\n",
     )
-    (output / f"{stem}.stdout.txt").write_text(artifact.run.stdout, encoding="utf-8", newline="\n")
-    (output / f"{stem}.stderr.txt").write_text(artifact.run.stderr, encoding="utf-8", newline="\n")
+    atomic_write_text(output / f"{stem}.stdout.txt", artifact.run.stdout)
+    atomic_write_text(output / f"{stem}.stderr.txt", artifact.run.stderr)
     if artifact.run.proof is not None:
-        (output / f"{stem}.native-proof.txt").write_text(
-            artifact.run.proof, encoding="utf-8", newline="\n"
-        )
+        atomic_write_text(output / f"{stem}.native-proof.txt", artifact.run.proof)
         if stem == "cvc5":
             # Preserve the exact query beside its Alethe proof so the semantic harness
             # can check standalone `solve --proof` artifacts as well as campaigns.
-            shutil.copyfile(artifact.query_path, output / "cvc5.native-proof.smt2")
+            atomic_write_bytes(
+                output / "cvc5.native-proof.smt2",
+                Path(artifact.query_path).read_bytes(),
+            )
     return artifact_path
 
 

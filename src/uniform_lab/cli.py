@@ -14,6 +14,7 @@ from . import __version__
 from .algebraic import certify_algebraic_profile, load_algebraic_profile
 from .grid import periodic_grid_search, write_grid_csv
 from .io import (
+    atomic_write_text,
     dump_json,
     load_absorption_path,
     load_json,
@@ -305,11 +306,7 @@ def _run(argv: list[str] | None = None) -> int:
     if args.command == "smt":
         game = load_quitting_game(args.game)
         epsilon = parse_rational(args.epsilon, field="epsilon")
-        target = Path(args.output)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(
-            export_periodic_qfnra(game, args.period, epsilon), encoding="utf-8", newline="\n"
-        )
+        atomic_write_text(args.output, export_periodic_qfnra(game, args.period, epsilon))
         print(args.output)
         return 0
     if args.command == "solve":
@@ -335,9 +332,7 @@ def _run(argv: list[str] | None = None) -> int:
         output = Path(args.output_dir)
         output.mkdir(parents=True, exist_ok=True)
         query = output / "query.smt2"
-        query.write_text(
-            export_periodic_qfnra(game, args.period, epsilon), encoding="utf-8", newline="\n"
-        )
+        atomic_write_text(query, export_periodic_qfnra(game, args.period, epsilon))
         artifacts = [
             build_solver_artifact(
                 query,
@@ -381,12 +376,8 @@ def _run(argv: list[str] | None = None) -> int:
         stochastic_game = load_stochastic_game(args.game)
         beta = parse_rational(args.beta, field="beta")
         epsilon = parse_rational(args.epsilon, field="epsilon")
-        target = Path(args.output)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(
-            export_discounted_stationary_qfnra(stochastic_game, beta, epsilon),
-            encoding="utf-8",
-            newline="\n",
+        atomic_write_text(
+            args.output, export_discounted_stationary_qfnra(stochastic_game, beta, epsilon)
         )
         print(args.output)
         return 0
@@ -397,10 +388,8 @@ def _run(argv: list[str] | None = None) -> int:
         output = Path(args.output_dir)
         output.mkdir(parents=True, exist_ok=True)
         query = output / "query.smt2"
-        query.write_text(
-            export_discounted_stationary_qfnra(stochastic_game, beta, epsilon),
-            encoding="utf-8",
-            newline="\n",
+        atomic_write_text(
+            query, export_discounted_stationary_qfnra(stochastic_game, beta, epsilon)
         )
         artifacts = [
             build_stochastic_solver_artifact(
@@ -595,7 +584,7 @@ def _run(argv: list[str] | None = None) -> int:
             game, cert, module_name=module_name, game_name=derived_game_name
         )
         if args.output:
-            Path(args.output).write_text(code, encoding="utf-8", newline="\n")
+            atomic_write_text(args.output, code)
         else:
             print(code, end="")
         return 0

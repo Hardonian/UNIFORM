@@ -42,6 +42,35 @@ def rational_text(value: Q) -> str:
     )
 
 
+def rational_object(value: Q) -> dict[str, int]:
+    """Return the deterministic ``num``/``den`` JSON witness object for a rational."""
+    return {"num": value.numerator, "den": value.denominator}
+
+
+def parse_rational_object(value: object, *, field: str = "value") -> Q:
+    """Parse a strict ``{"num": int, "den": int}`` rational witness object."""
+    if not isinstance(value, dict) or set(value.keys()) != {"num", "den"}:
+        raise ValueError(f"{field}: expected an object with exactly 'num' and 'den' keys")
+    num = value["num"]
+    den = value["den"]
+    if isinstance(num, bool) or not isinstance(num, int):
+        raise TypeError(f"{field}.num: expected an integer")
+    if isinstance(den, bool) or not isinstance(den, int):
+        raise TypeError(f"{field}.den: expected an integer")
+    if den == 0:
+        raise ValueError(f"{field}.den: denominator must be non-zero")
+    if den < 0:
+        raise ValueError(f"{field}.den: denominator must be positive")
+    return Fraction(num, den)
+
+
+def rational_object_text(value: Q) -> str:
+    """Return a deterministic single-line JSON rendering of ``rational_object``."""
+    import json
+
+    return json.dumps(rational_object(value), sort_keys=True, separators=(",", ":"))
+
+
 def vector(values: object, *, length: int | None = None, field: str = "vector") -> tuple[Q, ...]:
     if not isinstance(values, list):
         raise TypeError(f"{field}: expected a JSON array")

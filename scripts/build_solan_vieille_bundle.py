@@ -1,4 +1,4 @@
-"""Build a self-contained Solan-Vieille (2002) reproducibility handoff bundle.
+"""Build a self-contained Solan-Vieille (2003) reproducibility handoff bundle.
 
 Outputs under ``dist/solan_vieille_bundle/`` (gitignored):
   - ``solan_vieille_2002.json`` (verbatim copy of the game fixture)
@@ -24,9 +24,19 @@ from pathlib import Path
 from typing import Any
 
 from uniform_lab.algebraic import certify_algebraic_profile, load_algebraic_profile
-from uniform_lab.io import load_json, load_quitting_game
+from uniform_lab.io import (
+    atomic_write_bytes,
+    atomic_write_text,
+    load_json,
+    load_quitting_game,
+)
 from uniform_lab.lean_exporter import export_lean_certificate, resolve_namespace
-from uniform_lab.quitting import normalize_profile, periodic_regret_certificate
+from uniform_lab.quitting import (
+    QuittingGame,
+    normalize_profile,
+    periodic_regret_certificate,
+)
+from uniform_lab.rational import rational_object
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 LEAN_DIR = REPO_ROOT / "lean"
@@ -60,15 +70,19 @@ def _probe_version(
     exe = shutil.which(cmd[0], path=env.get("PATH") if env else None)
     if exe is None:
         return None
-    completed = subprocess.run(
-        [exe, *cmd[1:]],
-        cwd=cwd,
-        env=env,
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        check=False,
-    )
+    try:
+        completed = subprocess.run(
+            [exe, *cmd[1:]],
+            cwd=cwd,
+            env=env,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+            timeout=15,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return None
     if completed.returncode != 0:
         return None
     first_line = (completed.stdout or completed.stderr).strip().splitlines()
@@ -93,6 +107,7 @@ def _git_head() -> str | None:
         text=True,
         encoding="utf-8",
         check=False,
+        timeout=15,
     )
     return completed.stdout.strip() if completed.returncode == 0 else None
 
@@ -117,15 +132,19 @@ def _verify_lean_module(
     with tempfile.TemporaryDirectory(prefix="uniform_bundle_lean_") as tmp_dir:
         tmp_file = Path(tmp_dir) / "SolanVieilleBundleVerify.lean"
         tmp_file.write_text(f"{lean_code}\n{axiom_checks}\n", encoding="utf-8", newline="\n")
-        completed = subprocess.run(
-            [lake, "env", "lean", str(tmp_file)],
-            cwd=LEAN_DIR,
-            env=env,
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            check=False,
-        )
+        try:
+            completed = subprocess.run(
+                [lake, "env", "lean", str(tmp_file)],
+                cwd=LEAN_DIR,
+                env=env,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                check=False,
+                timeout=300,
+            )
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            raise RuntimeError(f"Lean verification failed to run: {exc}") from exc
 
     if completed.returncode != 0:
         raise RuntimeError(
@@ -157,6 +176,11 @@ def _verify_lean_module(
 
 
 def build_bundle(output_dir: Path = BUNDLE_DIR) -> Path:
+    resolved_output = output_dir.resolve()
+    allowed_root = (REPO_ROOT / "dist").resolve()
+    if resolved_output == REPO_ROOT or not resolved_output.is_relative_to(allowed_root):
+        raise ValueError(f"bundle output directory must stay under {allowed_root}")
+    output_dir = resolved_output
     if output_dir.exists():
         shutil.rmtree(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -164,7 +188,7 @@ def build_bundle(output_dir: Path = BUNDLE_DIR) -> Path:
     # 1. Copy solan_vieille_2002.json
     game_src = REPO_ROOT / "examples" / "solan_vieille_2002.json"
     game_dst = output_dir / "solan_vieille_2002.json"
-    shutil.copy2(game_src, game_dst)
+    atomic_write_bytes(game_dst, game_src.read_bytes())
 
     game = load_quitting_game(game_src)
     all_payoffs = list(game.continuation) + [v for vec in game.payoffs.values() for v in vec]
@@ -183,22 +207,48 @@ def build_bundle(output_dir: Path = BUNDLE_DIR) -> Path:
         raise ValueError(
             f"Unexpected rational witness max regret: {rational_cert.maximum_regret}"
         )
+    rescaled_game = QuittingGame(
+        players=game.players,
+        continuation=tuple(value / 4 for value in game.continuation),
+        payoffs={
+            mask: tuple(value / 4 for value in vec) for mask, vec in game.payoffs.items()
+        },
+        title=game.title,
+        provenance=dict(game.provenance),
+    )
+    rescaled_cert = periodic_regret_certificate(
+        rescaled_game, normalize_profile(rescaled_game, raw_profile)
+    )
+    if rescaled_cert.maximum_regret != Fraction(32, 6475):
+        raise ValueError(
+            f"Unexpected 1/4-rescaled max regret: {rescaled_cert.maximum_regret}"
+        )
 
     rational_witness_payload = {
         "schema": "uniform.solan-vieille-rational-witness/v1",
+        "rational_schema": "uniform.rational-num-den/v1",
         "game": "solan_vieille_2002.json",
         "parameters": {"x": "1/4", "z": "1/4"},
+        "parameters_num_den": {
+            "x": rational_object(Fraction(1, 4)),
+            "z": rational_object(Fraction(1, 4)),
+        },
         "profile": [
             ["1/4", "0", "1/4", "0"],
             ["0", "1/4", "0", "1/4"],
         ],
+        "profile_num_den": [
+            [rational_object(value) for value in phase] for phase in profile
+        ],
+        "maximum_regret_num_den": rational_object(rational_cert.maximum_regret),
+        "rescaled_payoff_bound": "1",
+        "rescaled_maximum_regret": "32/6475",
+        "rescaled_maximum_regret_num_den": rational_object(rescaled_cert.maximum_regret),
         "certificate": rational_cert.to_dict(),
     }
     rational_dst = output_dir / "solan_vieille_rational_witness.json"
-    rational_dst.write_text(
-        json.dumps(rational_witness_payload, indent=2, sort_keys=True) + "\n",
-        encoding="utf-8",
-        newline="\n",
+    atomic_write_text(
+        rational_dst, json.dumps(rational_witness_payload, indent=2, sort_keys=True) + "\n"
     )
 
     # 3. Exact algebraic witness output JSON
@@ -210,10 +260,8 @@ def build_bundle(output_dir: Path = BUNDLE_DIR) -> Path:
         raise ValueError("Algebraic Solan-Vieille witness did not certify as exact equilibrium")
 
     alg_dst = output_dir / "solan_vieille_algebraic_witness.json"
-    alg_dst.write_text(
-        json.dumps(alg_cert.to_dict(), indent=2, sort_keys=True) + "\n",
-        encoding="utf-8",
-        newline="\n",
+    atomic_write_text(
+        alg_dst, json.dumps(alg_cert.to_dict(), indent=2, sort_keys=True) + "\n"
     )
 
     # 4. Freshly exported Lean module (verified if lake is present)
@@ -221,7 +269,7 @@ def build_bundle(output_dir: Path = BUNDLE_DIR) -> Path:
     namespace = resolve_namespace(None, "solan_vieille_2002", game.players, rational_cert.period)
     lean_code = export_lean_certificate(game, rational_cert, game_name="solan_vieille_2002")
     lean_dst = output_dir / "SolanVieille2002Witness.lean"
-    lean_dst.write_text(lean_code, encoding="utf-8", newline="\n")
+    atomic_write_text(lean_dst, lean_code)
     lean_verification = _verify_lean_module(lean_code, namespace, rational_cert.period, env)
 
     # 5. Bundle manifest with versions, git HEAD, and SHA-256 checksums
@@ -252,10 +300,8 @@ def build_bundle(output_dir: Path = BUNDLE_DIR) -> Path:
         "files": checksums,
     }
     manifest_dst = output_dir / "bundle_manifest.json"
-    manifest_dst.write_text(
-        json.dumps(manifest, indent=2, sort_keys=True) + "\n",
-        encoding="utf-8",
-        newline="\n",
+    atomic_write_text(
+        manifest_dst, json.dumps(manifest, indent=2, sort_keys=True) + "\n"
     )
     return manifest_dst
 

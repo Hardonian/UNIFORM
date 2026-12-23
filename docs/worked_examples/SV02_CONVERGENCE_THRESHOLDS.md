@@ -1,8 +1,8 @@
-# Worked Example 2: Explicit $T_0(\varepsilon)$ and $\lambda_0(\varepsilon)$ Convergence Thresholds for Solan–Vieille (2002)
+# Worked Example 2: Explicit $T_0(\varepsilon)$ and $\lambda_0(\varepsilon)$ Convergence Thresholds for Solan–Vieille (2003)
 
 ## Overview & Reproducibility
 
-- **Game:** [`examples/solan_vieille_2002.json`](../../examples/solan_vieille_2002.json) — E. Solan and N. Vieille, *"Quitting games — an example"*, *International Journal of Game Theory* 31(3), pp. 365–381, 2002/2003, Fig. 2, p. 370.
+- **Game:** [`examples/solan_vieille_2002.json`](../../examples/solan_vieille_2002.json) — E. Solan and N. Vieille, *"Quitting games — an example"*, *International Journal of Game Theory* 31(3), pp. 365–381, 2003, Fig. 2, p. 370.
 - **Profiles compared:** Symmetric period-2 profiles $q_0 = (x, 0, z, 0)$, $q_1 = (0, x, 0, z)$:
   1. **Rational canary `(1/4, 1/4)`**
   2. **Refined rational `(1/4, 4/15)`**

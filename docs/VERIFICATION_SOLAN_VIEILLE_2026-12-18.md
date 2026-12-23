@@ -1,4 +1,4 @@
-# Verification Record: Solan–Vieille (2002) & Additive Rigor Suite
+# Verification Record: Solan–Vieille (2003) & Additive Rigor Suite
 
 **Date:** 2026-12-18
 **Branch:** `feat/additive-rigor-suite`
@@ -30,7 +30,7 @@ This record documents the machine-checked verification of the additive rigor sui
 - **Lean 4 Kernel Arithmetic Audit (`#print axioms`):** Freshly exported `.lean` certificate modules are compiled with `lake env lean` inside `lean/` (`tests/test_lean_export_compile.py`). The Lean 4 kernel checks that reported phase regrets equal `best_deviation - value` and that every regret is bounded by and attains `maximumRegret` via `norm_num`. Every exported theorem is audited via `#print axioms` to depend exclusively on `{propext, Classical.choice, Quot.sound}`. As documented in `src/uniform_lab/lean_exporter.py`, exported files are arithmetic certificates and do not derive phase or deviation values from game/profile semantics inside Lean.
 - **Optional External SMT Semantic Checkers (`SKIP`):** `scripts/check_smt_proofs.py` checks for `carcara` (Alethe/cvc5) and `drat-trim` (DRAT/LRAT) on `PATH`. Neither optional tool is installed in this environment, so semantic UNSAT proof checking was honestly `SKIP`ped (exit code `0`) and is not claimed to have passed.
 
-## Solan–Vieille (2002) Witnesses
+## Solan–Vieille (2003) Witnesses
 
 ### 1. Exact Rational Witness (`x = 1/4, z = 1/4`)
 

@@ -15,7 +15,7 @@ from jsonschema.validators import validator_for
 
 from uniform_lab.elimination import eliminate_quitting_game
 from uniform_lab.grid import periodic_grid_search
-from uniform_lab.io import load_json
+from uniform_lab.io import atomic_write_text, load_json
 from uniform_lab.quitting import QuittingGame
 from uniform_lab.rational import rational_text
 
@@ -24,9 +24,11 @@ def compute_sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def _run(command: list[str], cwd: Path) -> dict[str, Any]:
+def _run(command: list[str], cwd: Path, *, timeout: float = 300.0) -> dict[str, Any]:
     started = time.perf_counter()
-    completed = subprocess.run(command, cwd=cwd, capture_output=True, text=True, check=False)
+    completed = subprocess.run(
+        command, cwd=cwd, capture_output=True, text=True, check=False, timeout=timeout
+    )
     elapsed = time.perf_counter() - started
     if completed.returncode != 0:
         joined = " ".join(command)
@@ -218,7 +220,7 @@ def run_full_replication() -> None:
         "verdict": "SCOPED_RELEASE_CHECKS_PASSED",
     }
     output = repo_root / "audit_certificate.json"
-    output.write_text(json.dumps(certificate, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    atomic_write_text(output, json.dumps(certificate, indent=2, sort_keys=True) + "\n")
     print(f"PASS: scoped release certificate written to {output}")
 
 

@@ -1,7 +1,7 @@
 # Phase 3 Proof Sketch: 2-State MDP Reduction & Uniform-Equilibrium Bridge
 
 > **Status:** Local additive mathematical & Lean-architecture sketch for `matheconlib#856` Phase 3/5 planning (prep only; downstream integration stays in a `v4.37.0-rc2` workspace until MathEconLib Phase 3/5 interfaces land).
-> **Verified Sources:** `examples/solan_vieille_2002.json` (Solan & Vieille, *IJGT* 31(3), pp. 365–381, Vol. 31 2002/2003, Fig. 2, p. 370) and `docs/VERIFICATION_SOLAN_VIEILLE_2026-12-18.md` (landed on `main` via PR #12 at `bc75cb7`; current baseline `0ee1624`; internal pre-squash `feat/additive-rigor-suite` branch commit `c531c5320eded04761e8bbbc4f7d4c31df974a53`; Lean `4.36.0`).
+> **Verified Sources:** `examples/solan_vieille_2002.json` (Solan & Vieille, *IJGT* 31(3), pp. 365–381, 2003, Fig. 2, p. 370) and `docs/VERIFICATION_SOLAN_VIEILLE_2026-12-18.md` (landed on `main` via PR #12 at `bc75cb7`; current baseline `0ee1624`; internal pre-squash `feat/additive-rigor-suite` branch commit `c531c5320eded04761e8bbbc4f7d4c31df974a53`; Lean `4.36.0`).
 > **Note on Lean Snippets:** Every Lean block below is a **design skeleton (not a compiled proof)**.
 
 ---
@@ -94,7 +94,7 @@ Given any $\varepsilon > 32/6475$, define the positive slack $\delta := \varepsi
 
 > **Scope note:** All bridge glue below stays in a downstream `v4.37.0-rc2` workspace until MathEconLib's Phase 3/5 `UE` interfaces land upstream.
 
-| Target Bridge Slot | Mathematical Obligation | Concrete Instantiation for Solan–Vieille (2002) |
+| Target Bridge Slot | Mathematical Obligation | Concrete Instantiation for Solan–Vieille (2003) |
 | :--- | :--- | :--- |
 | **`UE.Game`** | Package players, finite action spaces, absorbing/continuation transition kernel, and bounded payoffs (`[-1, 1]` or bound `B`). | `Fin 4`, `Action = {cont, quit}`, `rescaledPayoffByMask` (values in `{-1/4, 0, 1/4, 1} ⊆ [-1, 1]`), continuation `(0, 0, 0, 0)`. |
 | **`UE.Deviation`** | Represent unilateral history-dependent behavioral deviations $\tau_i$ against fixed $\sigma_{-i}$, inducing a stage-payoff stream `stream_t`. | 2-state MDP reduction: prove `sup_{τ_i} E[X_t] ≤ v_i^*(0) + 2*(27/64)^⌊t/2⌋` via Bellman supermartingale `M_t` and contraction modulus `27/64`. |

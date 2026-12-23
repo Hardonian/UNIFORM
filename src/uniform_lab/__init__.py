@@ -1,5 +1,7 @@
 """UNIFORM Lab: exact, scoped evidence for repeated and stochastic games."""
 
+from __future__ import annotations
+
 from .algebraic import AlgebraicField, RationalPolynomial
 from .bivariate import (
     BivariateBox,

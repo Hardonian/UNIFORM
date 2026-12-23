@@ -17,7 +17,17 @@ The library pins Lean 4 and Mathlib 4.36.0. `lake build` compiles the theorem st
 - `Uniform.Certificate` proves general rational-arithmetic identities used when reasoning about regret, convex combinations, a one-phase recurrence, and simple bounds.
 - `Uniform.Indifference` proves that a binary rational mixture is affine and that equality at two distinct mixing probabilities forces a zero coefficient. It is not yet connected to a formal finite-game model.
 - `Uniform.AdversarialCandidate46876` encodes a concrete payoff table and proves by decision procedure that none of its 16 pure profiles is a pure equilibrium. Its reported grid constants are data declarations; the comparison theorems do not formalize the external enumeration.
-- `Uniform.OnePlayerZero`, `Uniform.TwoPlayerCycle`, `Uniform.ThreePlayerMesh`, and `Uniform.FourPlayerCandidate` contain small concrete arithmetic facts.
+- `Uniform.OnePlayerZero`, `Uniform.TwoPlayerCycle`, `Uniform.ThreePlayerMesh`, and
+  `Uniform.FourPlayerCandidate` contain small concrete arithmetic facts.
+- `Uniform.MathEconLib991` is the additive adapter for MathEconLib design issue #991
+  (UG1--UG4): `JointAction`, `Game`, `History`, `Strategy`, `Profile`, `jointLaw`,
+  `deviation_iff`, `average`, `discounted`, `betaOfLambda` / `lambdaOfRate`, `Game.stage`,
+  `Game.stream`, `Game.evaluated`, `Game.Delivers`, `Game.IsUniformEquilibriumPayoff`,
+  `Game.delivers_iff`, `Game.periodTwoProfile`, and `QuittingGame.toStochasticGame`.
+- `Uniform.MathEconLib991SolanVieille` instantiates the adapter with the four-player
+  Solan--Vieille (2003) example and kernel-checks the raw payoff bound `4`, the `1/4`
+  rescaling into `[-1, 1]`, and exact period-2 regrets `128/6475` (raw) and `32/6475`
+  (rescaled).
 
 The Python Lean exporter produces files that recompute reported rational regrets as `bestDeviation - value` and prove via kernel `norm_num` (zero `native_decide`) that every listed regret is bounded by the reported maximum. Generated files do not derive values from a game tensor or formalize arbitrary deviations.
 

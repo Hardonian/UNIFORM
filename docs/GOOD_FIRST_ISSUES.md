@@ -80,7 +80,7 @@ In the Windows verification snapshot ([docs/VERIFICATION_SOLAN_VIEILLE_2026-12-1
 Implement the Phase 1 Lean 4 export adapter targeting `MathEconLibExamples/SolanVieille2002.lean` as specified in [docs/matheconlib_prep/PHASE1_SOLAN_VIEILLE_SPEC.md](matheconlib_prep/PHASE1_SOLAN_VIEILLE_SPEC.md).
 
 ### Scope & Deliverables (Once Unblocked)
-1. Encode the Solan & Vieille (*IJGT* 31(3), pp. 365–381, Vol. 31 2002/2003, Fig. 2, p. 370) four-player quitting game from [examples/solan_vieille_2002.json](../examples/solan_vieille_2002.json):
+1. Encode the Solan & Vieille (*IJGT* 31(3), pp. 365–381, 2003, Fig. 2, p. 370) four-player quitting game from [examples/solan_vieille_2002.json](../examples/solan_vieille_2002.json):
    - Raw payoff table (`{-1, 0, 1, 4}`, $B = 4$) and `1/4`-rescaled payoff table (`{-1/4, 0, 1/4, 1} ⊆ [-1, 1]`, $B = 1$).
    - Exact rational period-2 canary witness `(x, z) = (1/4, 1/4)` with max unilateral period-2 regret `128/6475` (raw) and `32/6475` (rescaled).
 2. Follow the MathEconLib PR hygiene checklist in [PHASE1_SOLAN_VIEILLE_SPEC.md](matheconlib_prep/PHASE1_SOLAN_VIEILLE_SPEC.md):

@@ -12,7 +12,7 @@
 
 For MathEconLib's Phase 1 docstring requirement (`docBlame` + bibliographic provenance), `MathEconLibExamples/SolanVieille2002.lean` should cite:
 
-- **Primary source:** Eilon Solan and Nicolas Vieille, *"Quitting games — an example"*, *International Journal of Game Theory* (*IJGT*) 31(3), pp. 365–381, Vol. 31 2002/2003, Fig. 2, p. 370.
+- **Primary source:** Eilon Solan and Nicolas Vieille, *"Quitting games — an example"*, *International Journal of Game Theory* (*IJGT*) 31(3), pp. 365–381, 2003, Fig. 2, p. 370.
 - **Preprint / PDF URL:** <https://www.math.tau.ac.il/~eilons/notequitting4.pdf>
 - **Transcription convention (from `examples/solan_vieille_2002.json`):**
   - Player 1 = row, Player 2 = column, Player 3 = top/bottom pair, Player 4 = left/right pair; `continue` is top/left.
@@ -101,7 +101,7 @@ Solving $v_0 = (c_0 + s_0 c_1) / (1 - s_0 s_1)$ and $v_1 = (c_1 + s_1 c_0) / (1 
 
 ## 4. `#254` API Recommendation: Fixed `[-1, 1]` vs. Parameterized `B` Payoff Bounds
 
-Solan & Vieille (2002) Fig. 2 naturally uses integer payoffs in `{-1, 0, 1, 4}` ($B = 4$), whereas many stochastic-game uniform-equilibrium papers (and Schiffner-style normalizations) normalize payoffs into `[-1, 1]` ($B = 1$). Both conventions are mathematically equivalent by positive affine scaling, so `#254` has two clean options:
+Solan & Vieille (2003) Fig. 2 naturally uses integer payoffs in `{-1, 0, 1, 4}` ($B = 4$), whereas many stochastic-game uniform-equilibrium papers (and Schiffner-style normalizations) normalize payoffs into `[-1, 1]` ($B = 1$). Both conventions are mathematically equivalent by positive affine scaling, so `#254` has two clean options:
 
 | Dimension | Option A: Fixed `[-1, 1]` Core (`B = 1`) | Option B: Parameterized Bound `B : ℝ` (`0 ≤ B`) |
 | :--- | :--- | :--- |
@@ -130,12 +130,12 @@ public import Mathlib.Data.Rat.Defs
 -- public import MathEconLib.GameTheory.QuittingGame  -- placeholder (#254)
 
 /-!
-# Solan–Vieille (2002) Four-Player Quitting Game
+# Solan–Vieille (2003) Four-Player Quitting Game
 
 This file encodes the four-player quitting game from Figure 2 of:
 
 * E. Solan and N. Vieille, *Quitting games — an example*,
-  IJGT 31(3), pp. 365–381, Vol. 31 2002/2003, Fig. 2, p. 370.
+  IJGT 31(3), pp. 365–381, 2003, Fig. 2, p. 370.
 
 It provides both the raw integer-valued payoff table (`{-1, 0, 1, 4}`, bound `B = 4`)
 and the `1/4`-rescaled payoff table in `[-1, 1]`, together with the exact rational
@@ -161,7 +161,7 @@ def actionMask (a : Fin 4 → Action) : Fin 16 :=
    (if a 3 = .quit then 8 else 0), by
     repeat' split_ifs <;> omega⟩
 
-/-- Raw absorbing/continuation payoff table from Solan & Vieille (2002), Fig. 2. -/
+/-- Raw absorbing/continuation payoff table from Solan & Vieille (2003), Fig. 2. -/
 def rawPayoffByMask : Fin 16 → Fin 4 → ℚ
   | ⟨0, _⟩  => ![0, 0, 0, 0]
   | ⟨1, _⟩  => ![1, 4, 0, 0]

@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import csv
+import io as stdlib_io
 import time
 from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
+from .io import atomic_write_text
 from .quitting import Profile, QuittingGame, periodic_regret_certificate
 from .rational import Q, rational_text
 
@@ -136,17 +138,20 @@ def write_grid_csv(result: GridSearchResult, path: str | Path) -> None:
     columns = [
         f"q_{phase}_{player}" for phase in range(result.period) for player in range(result.players)
     ]
-    target = Path(path)
-    target.parent.mkdir(parents=True, exist_ok=True)
-    with target.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=["rank", "maximum_regret", *columns])
-        writer.writeheader()
-        for rank, candidate in enumerate(result.candidates, 1):
-            row = {
-                "rank": str(rank),
-                "maximum_regret": rational_text(candidate.maximum_regret),
-            }
-            for phase in range(result.period):
-                for player in range(result.players):
-                    row[f"q_{phase}_{player}"] = rational_text(candidate.profile[phase][player])
-            writer.writerow(row)
+    buffer = stdlib_io.StringIO(newline="")
+    writer = csv.DictWriter(
+        buffer,
+        fieldnames=["rank", "maximum_regret", *columns],
+        lineterminator="\n",
+    )
+    writer.writeheader()
+    for rank, candidate in enumerate(result.candidates, 1):
+        row = {
+            "rank": str(rank),
+            "maximum_regret": rational_text(candidate.maximum_regret),
+        }
+        for phase in range(result.period):
+            for player in range(result.players):
+                row[f"q_{phase}_{player}"] = rational_text(candidate.profile[phase][player])
+        writer.writerow(row)
+    atomic_write_text(path, buffer.getvalue())
