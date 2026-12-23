@@ -154,7 +154,7 @@ def main(argv: list[str] | None = None) -> int:
                 file=sys.stderr,
             )
         if result.get("error"):
-            print(result["error"], file=sys.stderr)
+            print("secret scan backend error (details redacted)", file=sys.stderr)
     return 0 if result["ok"] else 1
 
 
