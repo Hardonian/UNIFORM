@@ -12,6 +12,8 @@ This project follows Semantic Versioning and keeps versioned JSON schema identif
 - Every public theorem is audited strictly inside `{propext, Classical.choice, Quot.sound}`; zero `sorry`/`admit`/`native_decide`/`Lean.ofReduceBool`/custom axioms.
 - Added `scripts/verify_all.sh` one-command gate, grouped conservative Dependabot configuration, workflow concurrency/timeouts/permissions, LF `.gitattributes`, expanded `.gitignore`, `docs/ARCHITECTURE.md`, `CITATION.cff`, `SECURITY.md`, `CONTRIBUTING.md`, and PR template.
 - Scope caveat: `Uniform.MathEconLib991Detection` formalizes the one-step finite-tree `Tree.weighted` layer; arbitrary-depth recursion remains out of scope pending MathEconLib #991 upstream work.
+- Pinned Python `cvc5` bindings to `>=1.4.2,<1.5` after the 1.5.0 binding round-trip failures; Dependabot ignores `cvc5 >=1.5.0` until compatible.
+- Removed tracked generated `audit_certificate.json` (local paths and stale timings) from git; it remains a local, gitignored audit output.
 
 ## 1.0.0rc1 — 2026-10-16
 

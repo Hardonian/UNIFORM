@@ -22,6 +22,9 @@ updates:
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+      # cvc5 1.5.0 Python bindings currently fail the binding round-trip tests.
+      - dependency-name: "cvc5"
+        versions: [">=1.5.0"]
 
   - package-ecosystem: cargo
     directory: "/rust-scanner"

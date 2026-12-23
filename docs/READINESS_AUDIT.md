@@ -1,7 +1,7 @@
 # MathEconLib #991 Readiness Audit
 
 **Date:** 2026-12-23
-**Branch:** `feat/uniform-lean-phase4` (stacked on `feat/uniform-lean-phase3-core`, PR #20, on `main` after PR #19 merge `edd423a`)
+**Branch:** `main` (Phase 4 landed through PR #21; PR #22 hardened repository gates and docs)
 **Base:** local `main` (`ddbc638`) merged with `origin/main` (`9b465b6`) and the unmerged
 Codex branch `origin/feat/matheconlib-companion-foundation` (`ac3231e`).
 
@@ -31,7 +31,7 @@ Command:
 python3 scripts/check_lean_axioms.py
 ```
 
-Result: `PASS: 129 public theorem(s) depend only on ['Classical.choice', 'Quot.sound', 'propext']`.
+Result: `PASS: 174 public theorem(s) depend only on ['Classical.choice', 'Quot.sound', 'propext']`.
 Representative output (from `lake env lean` inside `lean/`; long names wrap in raw output):
 
 ```text
@@ -44,7 +44,7 @@ Representative output (from `lake env lean` inside `lean/`; long names wrap in r
 'Uniform.MathEconLib991.SolanVieille2002.rawPayoff_abs_le_four' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Uniform.MathEconLib991.SolanVieille2002.solanVieille2002RegretMax' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Uniform.MathEconLib991.SolanVieille2002.solanVieille2002RegretMaxRescaled' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Uniform.MathEconLib991.abel_avg_to_disc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Uniform.MathEconLib991.abel_avg_to_disc_l0' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Uniform.MathEconLib991.Game.Floor.le_target' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 

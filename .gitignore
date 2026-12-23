@@ -51,3 +51,4 @@ lean/.lake/
 .cache/
 scratch/
 tmp/
+audit_certificate.json

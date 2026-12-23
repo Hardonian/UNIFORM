@@ -39,7 +39,7 @@ dev = [
   "ruff>=0.9",
   "twine>=6.0",
 ]
-solvers = ["z3-solver>=4.13", "cvc5>=1.2"]
+solvers = ["z3-solver>=4.13", "cvc5>=1.4.2,<1.5"]
 
 [project.scripts]
 uniform = "uniform_lab.cli:main"

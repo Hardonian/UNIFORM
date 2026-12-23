@@ -9,7 +9,7 @@ uv sync --frozen --extra dev --extra solvers
 uv run python scripts/reproduce_all.py
 ```
 
-Success produces `audit_certificate.json` with verdict `SCOPED_RELEASE_CHECKS_PASSED`. Inspect the `scope` field before interpreting any result.
+Success produces the local, gitignored `audit_certificate.json` with verdict `SCOPED_RELEASE_CHECKS_PASSED`. Inspect the `scope` field before interpreting any result.
 
 ## Claim-to-artifact matrix
 
