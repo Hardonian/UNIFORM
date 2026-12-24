@@ -49,14 +49,14 @@ machine-checked in the adapter.
 `Uniform.MathEconLib991.SolanVieille2002` defines the four-player Figure 2 payoff table of
 Solan & Vieille (2003), the exact rational period-2 profile
 `(1/4, 0, 1/4, 0), (0, 1/4, 0, 1/4)`, and the #991 stochastic-game instance
-`solan_vieille_2002 := solanVieilleQuittingGame.toStochasticGame` with absorbing payoff states
+`solanVieille2002 := solanVieilleQuittingGame.toStochasticGame` with absorbing payoff states
 as constant self-loops. Kernel-checked theorems:
 
 * `rawPayoff_abs_le_four` and `rawPayoff_attains_four`: raw payoff bound is exactly `4`.
 * `rescaledPayoff_abs_le_one`: the `1/4`-rescaled table lies in `[-1, 1]`.
-* `solan_vieille_2002_regret_max`: maximum raw unilateral period-2 regret is
+* `solanVieille2002RegretMax`: maximum raw unilateral period-2 regret is
   `128/6475`.
-* `solan_vieille_2002_regret_max_rescaled`: maximum `1/4`-rescaled regret is `32/6475`
+* `solanVieille2002RegretMaxRescaled`: maximum `1/4`-rescaled regret is `32/6475`
   (via positive-scaling lemmas `stageReward_scale`, `value0_scale`, `value1_scale`,
   `max_scale_of_pos`, `bestDeviationValue0_scale`, `bestDeviationValue1_scale`,
   `regret0_scale`, `regret1_scale`, `maxPlayerRegret_scale`, `maxRegret_scale`).

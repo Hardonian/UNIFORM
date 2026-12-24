@@ -30,13 +30,23 @@ The library pins Lean 4 and Mathlib 4.36.0. `lake build` compiles the theorem st
   `exists_zero_of_deg_ne_zero`.
 - `Uniform.MathEconLib991Minmax` adds the discounted minmax operator `Tgamma`, its
   `1 / (1 + γ)` contraction, fixed point `wGamma`, and uniform `B`-bounds.
+- `Uniform.MathEconLib991BellmanBridge` aligns the Phase 3 one-player reduction with
+  `StochasticBellman.Model` (MathEconLib #856): minimal `Model`/`score`/`bellman` shim
+  and one-player `Game` embedding, explicit `1 / λ` discount-scaling conversions
+  (`0 < λ ≤ 1`, `β = 1 - λ`), action-subtype `Equiv` adapters (`menuUnivEquiv`,
+  `menuMapEquiv`, `sigmaFiberEquiv`, `onePlayerMDPMenuEquiv`), the `(S × Φ)` one-player
+  MDP conditional-law bridge for arbitrary history-dependent deviators, one-step Bellman
+  bounds, and the infinite-horizon Bellman superharmonic verification theorem.
 - `Uniform.MathEconLib991Core` adds average-to-discounted uniform payoff transfer
   (`IsUniformEquilibriumPayoff.of_average`, `hasUniformPayoffs_iff_joint`), one-plan /
   continuation assembly (`OnePlan.of_statewise`, `Continuation.assemble`,
   `Continuation.assemble_stage_succ`), and the compactness limit-point reduction
   (`fixed_target`).
 - `Uniform.MathEconLib991PeriodTwo` adds the Solan--Vieille period-2 phase profiles,
-  zero/successor/two-step stream recurrences, and payoff-bound / `1/4`-scaling checks.
+  zero/successor/two-step stream recurrences, payoff-bound / `1/4`-scaling checks, and
+  `StochasticBellman.Model` bridge regressions on `(QuittingState Player × Fin 2)`
+  (conditional reward and next-state kernel agreement, active-state `27/64` two-step
+  survival product, and discounted Bellman bounds for history-dependent deviators).
 - `Uniform.MathEconLib991Phase3` adds boundedness (`average_abs_le`, `discounted_abs_le`,
   `Game.abs_average_stream_le_payoffBound`, `Game.abs_discounted_stream_le_payoffBound`),
   positive payoff scaling (`Game.scale`, `stage_scale`, `stream_scale`,

@@ -5,6 +5,7 @@ public import Uniform.Certificate
 public import Uniform.FourPlayerCandidate
 public import Uniform.Indifference
 public import Uniform.MathEconLib991
+public import Uniform.MathEconLib991BellmanBridge
 public import Uniform.MathEconLib991Core
 public import Uniform.MathEconLib991Degree
 public import Uniform.MathEconLib991Detection
