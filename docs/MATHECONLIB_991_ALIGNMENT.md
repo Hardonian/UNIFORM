@@ -15,7 +15,7 @@ surface.
 | Work item | MathEconLib #991 signature | UNIFORM adapter declaration | Status |
 | :--- | :--- | :--- | :--- |
 | UG1 | `JointAction A s := ∀ i, A s i` | `abbrev JointAction (s : S) := ∀ i, A s i` | Exact |
-| UG1 | `Game A` with `transition : ∀ s, JointAction A s → FinDist S` and `stageGame : ∀ s, StrategicGame I (A s) ℝ`, no manual bound field | `structure Game` with the same two fields; `Game.payoffBound := ∑ i, ∑ s, ∑ a, |r_i(s, a)|`; `abs_payoff_le_payoffBound` | Exact + derived bound |
+| UG1 | `Game A` with `transition : ∀ s, JointAction A s → FinDist S` and `stageGame : ∀ s, StrategicGame I (A s) ℝ`, no manual bound field | `structure Game` with the same two fields; `Game.payoffBound := ∑ i, ∑ s, ∑ a, \|r_i(s, a)\|`; `abs_payoff_le_payoffBound` | Exact + derived bound |
 | UG2 | `History A := List (Σ s, JointAction A s)` (unrestricted finite lists, newest stage prepended `⟨s, a⟩ :: h`) | `abbrev History := List (Σ s, JointAction A s)`; `Game.stage` recurses on `⟨s, a⟩ :: h` | Exact |
 | UG2 | `Strategy A i := History A → (s : S) → FinDist (A s i)`; `Profile A := ∀ i, Strategy A i` | Same two abbrevs | Exact |
 | UG2 | `jointLaw σ h s := FinDist.productD fun i => σ i h s` | `def jointLaw ... := FinDist.productD fun i => σ i h s` | Exact |
@@ -39,9 +39,9 @@ resulting one-step flip directly.
 
 ### Discounting convention note
 
-In the #991 normalized-discounted convention, `l` is the first-stage weight. Bo Cowgill's
-#991 agreement records the continuation-discount bridge as **`β = 1 - l`**. Introducing the
-rate `γ = l / (1 - l)` gives the inverse relation **`l = γ / (1 + γ)`**. Both directions are
+In the #991 normalized-discounted convention, `l` is the first-stage weight. Bo Cowgill's #991
+agreement records the continuation-discount bridge as **`β = 1 - l`**. Introducing the rate
+`γ = l / (1 - l)` gives the inverse relation **`l = γ / (1 + γ)`**. Both directions are
 machine-checked in the adapter.
 
 ### Solan--Vieille (2003) canary
