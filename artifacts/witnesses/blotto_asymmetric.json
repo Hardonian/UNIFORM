@@ -1,0 +1,195 @@
+{
+  "equilibrium_value": {
+    "strong": {
+      "den": 6,
+      "num": 7,
+      "str": "7/6"
+    },
+    "weak": {
+      "den": 6,
+      "num": -7,
+      "str": "-7/6"
+    }
+  },
+  "headline_theorems": [
+    "Uniform.Examples.BlottoAsymmetric.strong_guarantee_ge_seven_sixths",
+    "Uniform.Examples.BlottoAsymmetric.weak_cap_le_seven_sixths",
+    "Uniform.Examples.BlottoAsymmetric.blottoAsymMixedGame_isNash",
+    "Uniform.Examples.BlottoAsymmetric.no_pure_nash_equilibrium",
+    "Uniform.Examples.BlottoAsymmetric.blottoAsymRepeatedGame_isUniformEquilibriumPayoff"
+  ],
+  "id": "blotto_asymmetric",
+  "lean_module": "Uniform.Examples.BlottoAsymmetric",
+  "parameters": {
+    "budget_strong": 5,
+    "budget_weak": 3,
+    "fronts": 3,
+    "strong_pure_allocations": 21,
+    "weak_pure_allocations": 10
+  },
+  "players": [
+    "strong",
+    "weak"
+  ],
+  "schema": "uniform.witness.v1",
+  "strategies": {
+    "strong_mixed_equilibrium": [
+      {
+        "allocation": [
+          2,
+          2,
+          1
+        ],
+        "prob": {
+          "den": 6,
+          "num": 1,
+          "str": "1/6"
+        }
+      },
+      {
+        "allocation": [
+          2,
+          1,
+          2
+        ],
+        "prob": {
+          "den": 6,
+          "num": 1,
+          "str": "1/6"
+        }
+      },
+      {
+        "allocation": [
+          1,
+          2,
+          2
+        ],
+        "prob": {
+          "den": 6,
+          "num": 1,
+          "str": "1/6"
+        }
+      },
+      {
+        "allocation": [
+          3,
+          1,
+          1
+        ],
+        "prob": {
+          "den": 6,
+          "num": 1,
+          "str": "1/6"
+        }
+      },
+      {
+        "allocation": [
+          1,
+          3,
+          1
+        ],
+        "prob": {
+          "den": 6,
+          "num": 1,
+          "str": "1/6"
+        }
+      },
+      {
+        "allocation": [
+          1,
+          1,
+          3
+        ],
+        "prob": {
+          "den": 6,
+          "num": 1,
+          "str": "1/6"
+        }
+      }
+    ],
+    "weak_mixed_equilibrium": [
+      {
+        "allocation": [
+          3,
+          0,
+          0
+        ],
+        "prob": {
+          "den": 6,
+          "num": 1,
+          "str": "1/6"
+        }
+      },
+      {
+        "allocation": [
+          0,
+          3,
+          0
+        ],
+        "prob": {
+          "den": 6,
+          "num": 1,
+          "str": "1/6"
+        }
+      },
+      {
+        "allocation": [
+          0,
+          0,
+          3
+        ],
+        "prob": {
+          "den": 6,
+          "num": 1,
+          "str": "1/6"
+        }
+      },
+      {
+        "allocation": [
+          2,
+          1,
+          0
+        ],
+        "prob": {
+          "den": 6,
+          "num": 1,
+          "str": "1/6"
+        }
+      },
+      {
+        "allocation": [
+          1,
+          0,
+          2
+        ],
+        "prob": {
+          "den": 6,
+          "num": 1,
+          "str": "1/6"
+        }
+      },
+      {
+        "allocation": [
+          0,
+          2,
+          1
+        ],
+        "prob": {
+          "den": 6,
+          "num": 1,
+          "str": "1/6"
+        }
+      }
+    ]
+  },
+  "verdict": {
+    "mixed_nash_exact": true,
+    "pure_nash_exists": false,
+    "strong_win_margin_floor": {
+      "den": 6,
+      "num": 7,
+      "str": "7/6"
+    },
+    "uniform_equilibrium_repeated": true
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "equilibrium_value": {
+    "colA": {
+      "den": 1,
+      "num": 0,
+      "str": "0"
+    },
+    "colB": {
+      "den": 1,
+      "num": 0,
+      "str": "0"
+    }
+  },
+  "headline_theorems": [
+    "Uniform.Examples.Blotto3Front.no_pure_nash_equilibrium",
+    "Uniform.Examples.Blotto3Front.blottoMixedGame_isNash",
+    "Uniform.Examples.Blotto3Front.blottoRepeatedGame_isUniformEquilibriumPayoff"
+  ],
+  "id": "blotto_3front",
+  "lean_module": "Uniform.Examples.Blotto3Front",
+  "parameters": {
+    "budget_colA": 4,
+    "budget_colB": 4,
+    "fronts": 3,
+    "pure_allocation_count": 15
+  },
+  "players": [
+    "colA",
+    "colB"
+  ],
+  "schema": "uniform.witness.v1",
+  "strategies": {
+    "colA_mixed_equilibrium": [
+      {
+        "allocation": [
+          2,
+          2,
+          0
+        ],
+        "prob": {
+          "den": 3,
+          "num": 1,
+          "str": "1/3"
+        }
+      },
+      {
+        "allocation": [
+          2,
+          0,
+          2
+        ],
+        "prob": {
+          "den": 3,
+          "num": 1,
+          "str": "1/3"
+        }
+      },
+      {
+        "allocation": [
+          0,
+          2,
+          2
+        ],
+        "prob": {
+          "den": 3,
+          "num": 1,
+          "str": "1/3"
+        }
+      }
+    ],
+    "colB_mixed_equilibrium": [
+      {
+        "allocation": [
+          2,
+          2,
+          0
+        ],
+        "prob": {
+          "den": 3,
+          "num": 1,
+          "str": "1/3"
+        }
+      },
+      {
+        "allocation": [
+          2,
+          0,
+          2
+        ],
+        "prob": {
+          "den": 3,
+          "num": 1,
+          "str": "1/3"
+        }
+      },
+      {
+        "allocation": [
+          0,
+          2,
+          2
+        ],
+        "prob": {
+          "den": 3,
+          "num": 1,
+          "str": "1/3"
+        }
+      }
+    ]
+  },
+  "verdict": {
+    "mixed_nash_exact": true,
+    "pure_nash_exists": false,
+    "uniform_equilibrium_repeated": true
+  }
+}

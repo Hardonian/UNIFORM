@@ -1,0 +1,143 @@
+{
+  "headline_theorems": [
+    "Uniform.Examples.TariffWarMonitoring.grimTrigger_discounted_coop",
+    "Uniform.Examples.TariffWarMonitoring.grimTrigger_equilibrium_iff",
+    "Uniform.Examples.TariffWarMonitoring.witness_patience_threshold_iff",
+    "Uniform.Examples.TariffWarMonitoring.witness_tariff_monitoring"
+  ],
+  "id": "tariff_war_monitoring",
+  "lean_module": "Uniform.Examples.TariffWarMonitoring",
+  "parameters": {
+    "detection_pi": {
+      "den": 10,
+      "num": 9,
+      "str": "9/10"
+    },
+    "false_alarm_alpha": {
+      "den": 10,
+      "num": 1,
+      "str": "1/10"
+    },
+    "stage_payoffs": {
+      "high_high": [
+        {
+          "den": 1,
+          "num": 1,
+          "str": "1"
+        },
+        {
+          "den": 1,
+          "num": 1,
+          "str": "1"
+        }
+      ],
+      "high_low": [
+        {
+          "den": 1,
+          "num": 4,
+          "str": "4"
+        },
+        {
+          "den": 1,
+          "num": 0,
+          "str": "0"
+        }
+      ],
+      "low_high": [
+        {
+          "den": 1,
+          "num": 0,
+          "str": "0"
+        },
+        {
+          "den": 1,
+          "num": 4,
+          "str": "4"
+        }
+      ],
+      "low_low": [
+        {
+          "den": 1,
+          "num": 3,
+          "str": "3"
+        },
+        {
+          "den": 1,
+          "num": 3,
+          "str": "3"
+        }
+      ]
+    }
+  },
+  "players": [
+    "countryA",
+    "countryB"
+  ],
+  "schema": "uniform.witness.v1",
+  "strategies": {
+    "grim_trigger": {
+      "coop": "low_tariff",
+      "tariffWar": "high_tariff"
+    }
+  },
+  "thresholds": {
+    "cooperation_beta_ge": {
+      "den": 5,
+      "num": 2,
+      "str": "2/5"
+    },
+    "cooperation_lambda_le": {
+      "den": 5,
+      "num": 3,
+      "str": "3/5"
+    }
+  },
+  "witness_points": {
+    "impatient_breakdown": {
+      "beta": {
+        "den": 4,
+        "num": 1,
+        "str": "1/4"
+      },
+      "coop_value": {
+        "den": 31,
+        "num": 91,
+        "str": "91/31"
+      },
+      "deviation_gain": {
+        "den": 124,
+        "num": 45,
+        "str": "45/124"
+      },
+      "is_discounted_nash": false,
+      "lambda": {
+        "den": 4,
+        "num": 3,
+        "str": "3/4"
+      },
+      "one_shot_defect_payoff": {
+        "den": 124,
+        "num": 409,
+        "str": "409/124"
+      }
+    },
+    "patient_cooperation": {
+      "beta": {
+        "den": 2,
+        "num": 1,
+        "str": "1/2"
+      },
+      "coop_value": {
+        "den": 11,
+        "num": 31,
+        "str": "31/11"
+      },
+      "is_discounted_nash": true,
+      "lambda": {
+        "den": 2,
+        "num": 1,
+        "str": "1/2"
+      }
+    }
+  }
+}

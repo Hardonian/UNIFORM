@@ -71,7 +71,7 @@ theorem exists_zero_of_deg_ne_zero (D : DegreeInterface n)
     (hopen : IsOpen Ω) (hf : Continuous f) (hne : D.deg f Ω ≠ 0) :
     ∃ x ∈ Ω, f x = 0 := by
   by_contra hno
-  push_neg at hno
+  push Not at hno
   exact hne (D.homotopy_invariance.2 f Ω hopen hf hno)
 
 /-- Nonzero degree implies the domain is nonempty. -/

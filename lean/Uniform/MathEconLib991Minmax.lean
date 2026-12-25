@@ -302,7 +302,6 @@ lemma contractingWith (G : MinmaxGame S D Y) [Nonempty D] [Nonempty Y]
   have hKcoef : (K : ℝ) = 1 / (1 + γ) := rfl
   have hK' : (K : ℝ) < (1 : ℝ) := by
     rw [hKcoef]
-    change 1 / (1 + γ) < (1 : ℝ)
     rw [div_lt_one hpos]
     linarith
   have hK : K < 1 := NNReal.coe_lt_coe.mp hK'

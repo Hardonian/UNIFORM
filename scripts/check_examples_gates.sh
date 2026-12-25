@@ -17,7 +17,7 @@ if [[ -d "$HOME/.elan/bin" ]]; then
   export PATH="$HOME/.elan/bin:$PATH"
 fi
 
-echo "=== Gate 1: Forbidden proof-escape scan in Uniform/Examples/ and UniformTest/ ==="
+echo "=== Gate 1: Forbidden proof-escape scan in Uniform/ (excl. Frontier/), Uniform/Examples/, and UniformTest/ ==="
 FORBIDDEN_REGEX='\b(sorry|sorryAx|admit|native_decide|Lean\.ofReduceBool|ofReduceBool)\b'
 SCAN_FAIL=0
 while IFS= read -r -d '' f; do
@@ -25,12 +25,13 @@ while IFS= read -r -d '' f; do
     echo "FAIL: forbidden token found in $f" >&2
     SCAN_FAIL=1
   fi
-done < <(find "$LEAN_DIR/Uniform/Examples" "$LEAN_DIR/UniformTest" -type f -name '*.lean' -print0)
+done < <(find "$LEAN_DIR/Uniform" "$LEAN_DIR/UniformTest" -type f -name '*.lean' \
+  ! -path "$LEAN_DIR/Uniform/Frontier/*" -print0)
 
 if [[ "$SCAN_FAIL" -ne 0 ]]; then
   exit 1
 fi
-echo "PASS: zero sorry/admit/native_decide/ofReduceBool in Uniform/Examples/ and UniformTest/"
+echo "PASS: zero sorry/admit/native_decide/ofReduceBool in Uniform/ (excl. Frontier/), Uniform/Examples/, and UniformTest/"
 
 echo "=== Gate 2: Uniform/Frontier/ isolation from root library and default build ==="
 FRONTIER_IMPORT_FAIL=0

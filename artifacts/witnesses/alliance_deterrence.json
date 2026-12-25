@@ -1,0 +1,122 @@
+{
+  "headline_theorems": [
+    "Uniform.Examples.AllianceDeterrence.nato_credible_iff",
+    "Uniform.Examples.AllianceDeterrence.witness_nato_threshold_iff",
+    "Uniform.Examples.AllianceDeterrence.cheapTalkCollapseProfile_isSPE",
+    "Uniform.Examples.AllianceDeterrence.witness_alliance_deterrence"
+  ],
+  "id": "alliance_deterrence",
+  "lean_module": "Uniform.Examples.AllianceDeterrence",
+  "parameters": {
+    "beta": {
+      "den": 4,
+      "num": 3,
+      "str": "3/4"
+    },
+    "defense_cost_cA": {
+      "den": 2,
+      "num": 1,
+      "str": "1/2"
+    },
+    "lambda": {
+      "den": 4,
+      "num": 1,
+      "str": "1/4"
+    }
+  },
+  "players": [
+    "challenger",
+    "target",
+    "ally"
+  ],
+  "schema": "uniform.witness.v1",
+  "strategies": {
+    "cheap_talk_collapse": {
+      "ally": {
+        "attack": "abandon"
+      },
+      "challenger": {
+        "peace": "invade"
+      },
+      "target": {
+        "attack": "yield"
+      }
+    },
+    "nato_deterrence": {
+      "ally": {
+        "attack": "defend"
+      },
+      "challenger": {
+        "peace": "hold"
+      },
+      "target": {
+        "attack": "resist"
+      }
+    }
+  },
+  "thresholds": {
+    "nato_spe_credible_R_ge": {
+      "den": 2,
+      "num": 1,
+      "str": "1/2"
+    }
+  },
+  "witness_points": {
+    "cheap_talk": {
+      "R": {
+        "den": 4,
+        "num": 1,
+        "str": "1/4"
+      },
+      "collapse_payoffs": {
+        "ally": {
+          "den": 16,
+          "num": -3,
+          "str": "-3/16"
+        },
+        "challenger": {
+          "den": 4,
+          "num": 3,
+          "str": "3/4"
+        },
+        "target": {
+          "den": 4,
+          "num": -3,
+          "str": "-3/4"
+        }
+      },
+      "collapse_profile_is_spe": true,
+      "nato_profile_is_spe": false
+    },
+    "credible_commitment": {
+      "R": {
+        "den": 4,
+        "num": 3,
+        "str": "3/4"
+      },
+      "ally_attack_subgame_margin": {
+        "den": 4,
+        "num": 1,
+        "str": "1/4"
+      },
+      "nato_profile_is_spe": true,
+      "on_path_payoffs": {
+        "ally": {
+          "den": 1,
+          "num": 1,
+          "str": "1"
+        },
+        "challenger": {
+          "den": 1,
+          "num": 0,
+          "str": "0"
+        },
+        "target": {
+          "den": 1,
+          "num": 1,
+          "str": "1"
+        }
+      }
+    }
+  }
+}

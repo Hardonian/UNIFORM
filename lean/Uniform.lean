@@ -2,9 +2,13 @@ module  -- shake: keep-all --deprecated_module: ignore
 
 public import Uniform.AdversarialCandidate46876
 public import Uniform.Certificate
+public import Uniform.Examples.AllianceDeterrence
 public import Uniform.Examples.Blotto3Front
+public import Uniform.Examples.BlottoAsymmetric
 public import Uniform.Examples.FearonPreventiveWar
+public import Uniform.Examples.RubinsteinSanctions
 public import Uniform.Examples.SchellingEscalation
+public import Uniform.Examples.TariffWarMonitoring
 public import Uniform.FourPlayerCandidate
 public import Uniform.Indifference
 public import Uniform.MathEconLib991

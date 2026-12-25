@@ -82,7 +82,7 @@ def blameLeaf (hN : 0 < N) (lam : Fin N → ℝ) : Fin N :=
 
 lemma blameLeaf_spec (hN : 0 < N) (lam : Fin N → ℝ) :
     ∀ j, lam j ≤ lam (blameLeaf hN lam) := by
-  letI : Nonempty (Fin N) := ⟨⟨0, hN⟩⟩
+  let : Nonempty (Fin N) := ⟨⟨0, hN⟩⟩
   have hspec := Classical.choose_spec
     (Finset.exists_max_image Finset.univ lam Finset.univ_nonempty)
   intro j
@@ -178,7 +178,7 @@ lemma leafLambda_self_pos (T : OneStepTree N A) (i : Fin N) (a : A)
       · simp [rootLambda]
 
 lemma sum_erase_one (i : Fin N) (hN : 0 < N) :
-    ∑ j ∈ Finset.univ.erase i, (1 : ℝ) = (N : ℝ) - 1 := by
+    ∑ _j ∈ Finset.univ.erase i, (1 : ℝ) = (N : ℝ) - 1 := by
   rw [Finset.sum_const]
   have hcard : (Finset.univ.erase i).card = N - 1 := by
     rw [Finset.card_erase_of_mem (Finset.mem_univ i)]
@@ -194,7 +194,7 @@ lemma rootPotential_eq_of_pos (T : OneStepTree N A) (i : Fin N) (c : ℝ)
     T.rootPotential i c = c ^ 2 * T.baselineMarkProb + ((N : ℝ) - 1) := by
   unfold rootPotential potential
   have hli : rootLambda N i = (1 : ℝ) := rfl
-  simp only [hli, div_one, if_neg (ne_of_gt hp)]
+  simp only [hli, div_one, ite_eq_right (ne_of_gt hp)]
   have hsum : ∑ j ∈ Finset.univ.erase i, (rootLambda N j : ℝ) = (N : ℝ) - 1 := by
     simpa [rootLambda] using sum_erase_one (N := N) i hN
   rw [hsum]
@@ -203,7 +203,7 @@ lemma rootPotential_eq_of_zero (T : OneStepTree N A) (i : Fin N) (c : ℝ)
     (hp : T.baselineMarkProb = 0) (hN : 0 < N) :
     T.rootPotential i c = ((N : ℝ) - 1) := by
   unfold rootPotential potential
-  simp only [if_pos hp]
+  simp only [ite_eq_left hp]
   have hsum : ∑ j ∈ Finset.univ.erase i, (rootLambda N j : ℝ) = (N : ℝ) - 1 := by
     simpa [rootLambda] using sum_erase_one (N := N) i hN
   rw [hsum]
@@ -259,7 +259,7 @@ lemma leafPotential_owner_self (T : OneStepTree N A) (i : Fin N)
     have hlam : T.leafLambda a i = 1 / T.baselineMarkProb := by
       simp [leafLambda, howner, rootLambda, edgeFactor, ne_of_gt hp, hmi]
     rw [hmi, hlam]
-    simp only [if_neg (by norm_num : (1 : ℝ) ≠ 0)]
+    simp only [ite_eq_right (by norm_num : (1 : ℝ) ≠ 0)]
     have hpne : T.baselineMarkProb ≠ 0 := ne_of_gt hp
     field_simp [hpne]
   · have hmi : T.markIndicator a = 0 := by simp [markIndicator, hm]
@@ -290,7 +290,7 @@ lemma leafPotential_owner_other (T : OneStepTree N A) (hN : 0 < N) (i : Fin N)
     have hef : T.edgeFactor a = 1 / T.baselineMarkProb := by
       simp [edgeFactor, ne_of_gt hp, hmi]
     rw [hmi, hef]
-    simp only [if_neg (by norm_num : (1 : ℝ) ≠ 0)]
+    simp only [ite_eq_right (by norm_num : (1 : ℝ) ≠ 0)]
     have hpne : T.baselineMarkProb ≠ 0 := ne_of_gt hp
     field_simp [hpne]
     ring
@@ -317,7 +317,7 @@ lemma leafPotential_owner_none (T : OneStepTree N A) (hN : 0 < N) (i : Fin N)
   by_cases hm : T.marked a
   · have hmi : T.markIndicator a = 1 := by simp [markIndicator, hm]
     rw [hmi]
-    simp only [if_neg (by norm_num : (1 : ℝ) ≠ 0)]
+    simp only [ite_eq_right (by norm_num : (1 : ℝ) ≠ 0)]
     ring
   · have hmi : T.markIndicator a = 0 := by simp [markIndicator, hm]
     rw [hmi]; simp
@@ -388,7 +388,7 @@ lemma leafPotential_nonneg (T : OneStepTree N A) (i : Fin N)
   by_cases hm : T.marked a
   · have hmi : T.markIndicator a = 1 := by simp [markIndicator, hm]
     rw [hmi]
-    simp only [if_neg (by norm_num : (1 : ℝ) ≠ 0), mul_one]
+    simp only [ite_eq_right (by norm_num : (1 : ℝ) ≠ 0), mul_one]
     have hli := T.leafLambda_self_pos i a hm
     have hfirst : 0 ≤ c ^ 2 / T.leafLambda a i :=
       div_nonneg (sq_nonneg c) (le_of_lt hli)
@@ -435,7 +435,7 @@ lemma leafLambda_blamed_ge (T : OneStepTree N A) (hN : 0 < N) (i : Fin N) (a : A
           · have hppos : 0 < T.baselineMarkProb :=
               lt_of_le_of_ne T.baselineMarkProb_nonneg (Ne.symm hp0)
             have hp_le : T.baselineMarkProb ≤ 1 := T.baselineMarkProb_le_one
-            simp only [hp0, if_false, hmi]
+            simp only [hp0, ite_false, hmi]
             rw [le_div_iff₀ hppos, one_mul]
             exact hp_le
         linarith
@@ -467,7 +467,7 @@ lemma marked_leaf_potential_lower_bound (T : OneStepTree N A) (hN : 0 < N)
       ∑ j ∈ Finset.univ.erase i, T.leafLambda a j := by
     unfold leafPotential potential
     rw [hmi]
-    simp only [if_neg (by norm_num : (1 : ℝ) ≠ 0), mul_one]
+    simp only [ite_eq_right (by norm_num : (1 : ℝ) ≠ 0), mul_one]
   refine ⟨?_, ?_⟩
   · rw [hpot]
     linarith [hsum_ge]

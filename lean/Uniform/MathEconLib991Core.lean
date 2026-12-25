@@ -124,7 +124,8 @@ theorem delivers_average_to_discounted (G : Game A) (σ : Profile A) {v : S → 
         simpa [average_const (v s i) hn1] using hle
       have hdiscUpper : discounted (G.stream s σ i) l ≤
           discounted (fun _ : ℕ => v s i) l + 2 * ε :=
-        hthreshold.2.2 (u := G.stream s σ i) (w := fun _ : ℕ => v s i) hstreamA hconstA hconstAvgLine l hl0 hl_le'
+        hthreshold.2.2 (u := G.stream s σ i) (w := fun _ : ℕ => v s i)
+          hstreamA hconstA hconstAvgLine l hl0 hl_le'
       have hl1 : l < 1 := by
         have hlt : l₀ < 1 := by
           simpa [l₀, Btot] using hthreshold.2.1
@@ -146,7 +147,8 @@ theorem delivers_average_to_discounted (G : Game A) (σ : Profile A) {v : S → 
         simpa [average_const (v s i) hn1] using hle
       have hdiscLower : discounted (fun _ : ℕ => v s i) l ≤
           discounted (G.stream s σ i) l + 2 * ε :=
-        hthreshold.2.2 (u := fun _ : ℕ => v s i) (w := G.stream s σ i) hconstA hstreamA hconstAvgLine2 l hl0 hl_le'
+        hthreshold.2.2 (u := fun _ : ℕ => v s i) (w := G.stream s σ i)
+          hconstA hstreamA hconstAvgLine2 l hl0 hl_le'
       have hdiscConst : discounted (fun _ : ℕ => v s i) l = v s i :=
         discounted_const (v s i) l hl0 hl1
       rw [hdiscConst] at hdiscLower
@@ -161,7 +163,8 @@ theorem delivers_average_to_discounted (G : Game A) (σ : Profile A) {v : S → 
         intro n hn
         have hdel := havg n hn
         exact ((delivers_iff G (fun x => average x n) v ε σ).mp hdel s i).2 τ
-      have hdisc := hthreshold.2.2 (u := G.stream s (Function.update σ i τ) i) (w := G.stream s σ i) hstreamDev hstreamBase hAvgLine l hl0 hl_le'
+      have hdisc := hthreshold.2.2 (u := G.stream s (Function.update σ i τ) i)
+        (w := G.stream s σ i) hstreamDev hstreamBase hAvgLine l hl0 hl_le'
       exact hdisc
 
 /-- Average-only uniform payoff witness transfers to discounted delivery at a uniform threshold. -/
@@ -336,7 +339,8 @@ noncomputable def Continuation.assemble (s₀ : S) (α : ∀ i, FinDist (A s₀ 
         else fallback i h s
 
 omit [DecidableEq I] [Fintype S] in
-@[simp, nolint unusedArguments] lemma Continuation.assemble_nil_self (s₀ : S) (α : ∀ i, FinDist (A s₀ i))
+@[simp, nolint unusedArguments]
+lemma Continuation.assemble_nil_self (s₀ : S) (α : ∀ i, FinDist (A s₀ i))
     (κ : JointAction A s₀ → S → Profile A) (fallback : Profile A) (i : I) :
     Continuation.assemble s₀ α κ fallback i [] s₀ = α i := by
   classical

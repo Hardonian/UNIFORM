@@ -1,0 +1,112 @@
+{
+  "headline_theorems": [
+    "Uniform.Examples.SchellingEscalation.escalation_equilibrium_iff",
+    "Uniform.Examples.SchellingEscalation.witness_deterrence_threshold_iff",
+    "Uniform.Examples.SchellingEscalation.witness_defender_credible_against_test_iff",
+    "Uniform.Examples.SchellingEscalation.witness_schelling_credibility_window"
+  ],
+  "id": "schelling_escalation",
+  "lean_module": "Uniform.Examples.SchellingEscalation",
+  "parameters": {
+    "beta": {
+      "den": 4,
+      "num": 3,
+      "str": "3/4"
+    },
+    "catastrophe_cost_D": {
+      "den": 1,
+      "num": 3,
+      "str": "3"
+    },
+    "lambda": {
+      "den": 4,
+      "num": 1,
+      "str": "1/4"
+    }
+  },
+  "players": [
+    "defender",
+    "challenger"
+  ],
+  "schema": "uniform.witness.v1",
+  "strategies": {
+    "challenger_period_two_test": {
+      "even_phase_mod2_0": "escalate",
+      "odd_phase_mod2_1": "retreat"
+    },
+    "escalation_equilibrium": {
+      "challenger": {
+        "crisis": "retreat"
+      },
+      "defender": {
+        "crisis": "escalate"
+      }
+    }
+  },
+  "thresholds": {
+    "defender_test_credible_q_le": {
+      "den": 4,
+      "num": 1,
+      "str": "1/4"
+    },
+    "deterrence_q_ge": {
+      "den": 9,
+      "num": 1,
+      "str": "1/9"
+    }
+  },
+  "witness_points": {
+    "below_deterrence_threshold": {
+      "challenger_payoff_vs_escalate": {
+        "den": 16,
+        "num": 1,
+        "str": "1/16"
+      },
+      "is_discounted_nash": false,
+      "q": {
+        "den": 12,
+        "num": 1,
+        "str": "1/12"
+      }
+    },
+    "credible_deterrent": {
+      "defender_payoff_vs_test": {
+        "den": 4,
+        "num": 1,
+        "str": "1/4"
+      },
+      "is_discounted_nash": true,
+      "on_path_payoffs": {
+        "challenger": {
+          "den": 1,
+          "num": 0,
+          "str": "0"
+        },
+        "defender": {
+          "den": 1,
+          "num": 1,
+          "str": "1"
+        }
+      },
+      "q": {
+        "den": 6,
+        "num": 1,
+        "str": "1/6"
+      }
+    },
+    "deterministic_doom": {
+      "credible_against_one_round_test": false,
+      "defender_payoff_vs_test": {
+        "den": 4,
+        "num": -9,
+        "str": "-9/4"
+      },
+      "is_discounted_nash": true,
+      "q": {
+        "den": 1,
+        "num": 1,
+        "str": "1"
+      }
+    }
+  }
+}

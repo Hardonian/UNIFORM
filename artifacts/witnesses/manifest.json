@@ -1,0 +1,91 @@
+{
+  "lean_toolchain": "leanprover/lean4:v4.36.0",
+  "schema": "uniform.witness.v1",
+  "wafer_state_compatible": true,
+  "witness_count": 7,
+  "witnesses": [
+    {
+      "file": "alliance_deterrence.json",
+      "headline_theorems": [
+        "Uniform.Examples.AllianceDeterrence.nato_credible_iff",
+        "Uniform.Examples.AllianceDeterrence.witness_nato_threshold_iff",
+        "Uniform.Examples.AllianceDeterrence.cheapTalkCollapseProfile_isSPE",
+        "Uniform.Examples.AllianceDeterrence.witness_alliance_deterrence"
+      ],
+      "id": "alliance_deterrence",
+      "lean_module": "Uniform.Examples.AllianceDeterrence",
+      "sha256": "b8e12e005ded2d35d6192bd5d123f9ac0d83e0eec56c414484072bfa64e2ac3d"
+    },
+    {
+      "file": "blotto_3front.json",
+      "headline_theorems": [
+        "Uniform.Examples.Blotto3Front.no_pure_nash_equilibrium",
+        "Uniform.Examples.Blotto3Front.blottoMixedGame_isNash",
+        "Uniform.Examples.Blotto3Front.blottoRepeatedGame_isUniformEquilibriumPayoff"
+      ],
+      "id": "blotto_3front",
+      "lean_module": "Uniform.Examples.Blotto3Front",
+      "sha256": "a316292deb45d635c2271621c1f082f8fe9f563c801ef14663edfd9f5ec4bd6e"
+    },
+    {
+      "file": "blotto_asymmetric.json",
+      "headline_theorems": [
+        "Uniform.Examples.BlottoAsymmetric.strong_guarantee_ge_seven_sixths",
+        "Uniform.Examples.BlottoAsymmetric.weak_cap_le_seven_sixths",
+        "Uniform.Examples.BlottoAsymmetric.blottoAsymMixedGame_isNash",
+        "Uniform.Examples.BlottoAsymmetric.no_pure_nash_equilibrium",
+        "Uniform.Examples.BlottoAsymmetric.blottoAsymRepeatedGame_isUniformEquilibriumPayoff"
+      ],
+      "id": "blotto_asymmetric",
+      "lean_module": "Uniform.Examples.BlottoAsymmetric",
+      "sha256": "315a33c84b98f2188af123b846a690ec7dc1051f76a90fa90f516872f83a653c"
+    },
+    {
+      "file": "fearon_preventive_war.json",
+      "headline_theorems": [
+        "Uniform.Examples.FearonPreventiveWar.no_peaceful_SPE",
+        "Uniform.Examples.FearonPreventiveWar.witness_threshold_iff",
+        "Uniform.Examples.FearonPreventiveWar.witness_fearon_paradox"
+      ],
+      "id": "fearon_preventive_war",
+      "lean_module": "Uniform.Examples.FearonPreventiveWar",
+      "sha256": "be958b5922a2bb083f6b626bc8e593da4dc211c912115cbdf75ac0ebd2b90179"
+    },
+    {
+      "file": "rubinstein_sanctions.json",
+      "headline_theorems": [
+        "Uniform.Examples.RubinsteinSanctions.rubinstein_unique_spe_split",
+        "Uniform.Examples.RubinsteinSanctions.outside_option_binds_iff",
+        "Uniform.Examples.RubinsteinSanctions.witness_binding_threshold_iff",
+        "Uniform.Examples.RubinsteinSanctions.witness_rubinstein_sanctions"
+      ],
+      "id": "rubinstein_sanctions",
+      "lean_module": "Uniform.Examples.RubinsteinSanctions",
+      "sha256": "ba69d84f33bdf4f6bf67d6f251933dffa62d1bb6d3a63661fbe0bfbd3894582d"
+    },
+    {
+      "file": "schelling_escalation.json",
+      "headline_theorems": [
+        "Uniform.Examples.SchellingEscalation.escalation_equilibrium_iff",
+        "Uniform.Examples.SchellingEscalation.witness_deterrence_threshold_iff",
+        "Uniform.Examples.SchellingEscalation.witness_defender_credible_against_test_iff",
+        "Uniform.Examples.SchellingEscalation.witness_schelling_credibility_window"
+      ],
+      "id": "schelling_escalation",
+      "lean_module": "Uniform.Examples.SchellingEscalation",
+      "sha256": "a719fefa7d4af903c7d71bd5e9771b71743b38e20c03479f228ce964affe51e5"
+    },
+    {
+      "file": "tariff_war_monitoring.json",
+      "headline_theorems": [
+        "Uniform.Examples.TariffWarMonitoring.grimTrigger_discounted_coop",
+        "Uniform.Examples.TariffWarMonitoring.grimTrigger_equilibrium_iff",
+        "Uniform.Examples.TariffWarMonitoring.witness_patience_threshold_iff",
+        "Uniform.Examples.TariffWarMonitoring.witness_tariff_monitoring"
+      ],
+      "id": "tariff_war_monitoring",
+      "lean_module": "Uniform.Examples.TariffWarMonitoring",
+      "sha256": "38552d5c4cb40ea873383a428a19001e7c67232cb9397fb3e9c4c4ee9f045cd8"
+    }
+  ]
+}

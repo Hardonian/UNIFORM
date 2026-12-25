@@ -1,0 +1,151 @@
+{
+  "headline_theorems": [
+    "Uniform.Examples.FearonPreventiveWar.no_peaceful_SPE",
+    "Uniform.Examples.FearonPreventiveWar.witness_threshold_iff",
+    "Uniform.Examples.FearonPreventiveWar.witness_fearon_paradox"
+  ],
+  "id": "fearon_preventive_war",
+  "lean_module": "Uniform.Examples.FearonPreventiveWar",
+  "parameters": {
+    "beta": {
+      "den": 5,
+      "num": 4,
+      "str": "4/5"
+    },
+    "c0": {
+      "den": 10,
+      "num": 1,
+      "str": "1/10"
+    },
+    "c1": {
+      "den": 10,
+      "num": 1,
+      "str": "1/10"
+    },
+    "lambda": {
+      "den": 5,
+      "num": 1,
+      "str": "1/5"
+    },
+    "offers": [
+      {
+        "den": 5,
+        "num": 1,
+        "str": "1/5"
+      },
+      {
+        "den": 5,
+        "num": 4,
+        "str": "4/5"
+      },
+      {
+        "den": 1,
+        "num": 1,
+        "str": "1"
+      }
+    ],
+    "p0": {
+      "den": 5,
+      "num": 4,
+      "str": "4/5"
+    },
+    "p1": {
+      "den": 5,
+      "num": 1,
+      "str": "1/5"
+    }
+  },
+  "payoffs": {
+    "decliner_min_attack_gain": {
+      "den": 50,
+      "num": 13,
+      "str": "13/50"
+    },
+    "decliner_peaceful_ceiling": {
+      "den": 25,
+      "num": 11,
+      "str": "11/25"
+    },
+    "peace_profile": {
+      "decliner": {
+        "den": 5,
+        "num": 4,
+        "str": "4/5"
+      },
+      "riser": {
+        "den": 5,
+        "num": 1,
+        "str": "1/5"
+      }
+    },
+    "war0": {
+      "decliner": {
+        "den": 10,
+        "num": 7,
+        "str": "7/10"
+      },
+      "riser": {
+        "den": 10,
+        "num": 1,
+        "str": "1/10"
+      }
+    },
+    "war1": {
+      "decliner": {
+        "den": 10,
+        "num": 1,
+        "str": "1/10"
+      },
+      "riser": {
+        "den": 10,
+        "num": 7,
+        "str": "7/10"
+      }
+    }
+  },
+  "players": [
+    "decliner",
+    "riser"
+  ],
+  "schema": "uniform.witness.v1",
+  "strategies": {
+    "pareto_dominating_peace": {
+      "decliner": {
+        "peace0": "peace",
+        "peace1": "peace"
+      },
+      "riser": {
+        "peace0": {
+          "den": 5,
+          "num": 4,
+          "str": "4/5"
+        },
+        "peace1": {
+          "den": 5,
+          "num": 4,
+          "str": "4/5"
+        }
+      }
+    },
+    "unilateral_attack_decliner": {
+      "peace0": "attack",
+      "peace1": "attack"
+    }
+  },
+  "thresholds": {
+    "commitment_failure_beta_gt": {
+      "den": 7,
+      "num": 3,
+      "str": "3/7"
+    },
+    "commitment_failure_lambda_lt": {
+      "den": 7,
+      "num": 4,
+      "str": "4/7"
+    }
+  },
+  "verdict": {
+    "peace_pareto_dominates_war": true,
+    "peaceful_spe_exists_at_witness": false
+  }
+}
