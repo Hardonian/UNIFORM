@@ -49,7 +49,7 @@ def mixStartDist (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) : FinDist (Fin 2) whe
     simp [Fin.sum_univ_two]
 
 /-- Mixed starting behavioral profile on `UG2Pins.machine`: mixes with probability `p` on action
-`1` (start) when stopped (`false`), and plays the unique action `0 : Fin 1` when running (`true`). -/
+`1` (start) when stopped (`false`), and plays the unique action `0 : Fin 1` when running. -/
 def mixStartProfile (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) : Profile UG2Pins.MachineActions :=
   fun _ _ s =>
     match s with

@@ -20,3 +20,4 @@ name = "Uniform"
 
 [[lean_lib]]
 name = "UniformTest"
+roots = ["UniformTest.ExamplesAudit"]
