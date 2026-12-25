@@ -7,7 +7,7 @@
 
 Exact-arithmetic research workbench for finite multiplayer quitting/stochastic games, with a Lean 4 library and explicit trust boundaries.
 
-[Quickstart](#quickstart) · [Architecture](docs/ARCHITECTURE.md) · [MathEconLib #991 alignment](docs/MATHECONLIB_991_ALIGNMENT.md) · [Citation](CITATION.cff)
+[Quickstart](#quickstart) · [Worked Examples](#worked-examples) · [Architecture](docs/ARCHITECTURE.md) · [MathEconLib #991 alignment](docs/MATHECONLIB_991_ALIGNMENT.md) · [Citation](CITATION.cff)
 
 The package is deliberately scoped. A finite grid minimum is evidence about that grid, an SMT result is about the emitted bounded formula, and an elimination polynomial supplies necessary interior-candidate conditions unless back-substitution is completed. None of these artifacts alone proves or disproves the general uniform-equilibrium conjecture.
 
@@ -104,6 +104,15 @@ uniform serve --host 127.0.0.1 --port 8080 --open
 ```
 
 Run `uniform --help` and see [docs/CLI.md](docs/CLI.md) for the complete command surface. JSON interfaces are versioned in [schemas](schemas); those schemas and representative examples are bundled in the wheel and available through `uniform_lab.load_schema()` and `uniform_lab.load_example()`.
+
+## Worked Examples
+
+Beyond the four-player Solan–Vieille (2002/2003) quitting game, [`lean/Uniform/Examples/`](lean/Uniform/Examples/README.md) contains machine-checked geopolitical and strategic examples built directly on UNIFORM's `Uniform.MathEconLib991` stochastic-game and Bellman-verification engine (exact `ℚ`/`ℝ` arithmetic, zero `sorry`, `#print axioms ⊆ {propext, Classical.choice, Quot.sound}`):
+
+- **[Fearon (1995) Preventive War](lean/Uniform/Examples/FearonPreventiveWar.lean):** Two-state shifting-power bargaining (`p₀ = 4/5 → p₁ = 1/5`, `c₀ = c₁ = 1/10`, `λ = 1/5`, threshold `λ < 4/7`) proving that peace `(4/5, 1/5)` strictly Pareto-dominates war `(7/10, 1/10)` yet no peaceful SPE exists.
+- **[Schelling (1960) / Powell Escalation](lean/Uniform/Examples/SchellingEscalation.lean):** Absorbing brinkmanship with exogenous disaster risk `q ∈ ℚ` (`D = 3`, `λ = 1/4`), proving the exact deterrence threshold `q ≥ 1/9` over arbitrary history-dependent strategies and defender credibility window `q ∈ [1/9, 1/4]` (witness `q = 1/6`).
+- **[3-Front Discrete Colonel Blotto](lean/Uniform/Examples/Blotto3Front.lean):** Minimal strictly mixed discrete 3-battlefield Blotto (`B = 4`, 15 allocations), proving no pure Nash equilibrium exists, verifying the exact `1/3` cyclic equilibrium on `{(2,2,0), (2,0,2), (0,2,2)}`, and establishing `IsUniformEquilibriumPayoff (fun _ _ => 0)` in the repeated game.
+- **Audit & Frontier Isolation:** Signature pins, `#print axioms` checks, and a mixed-row reward-timing pin live in [`lean/UniformTest/ExamplesAudit.lean`](lean/UniformTest/ExamplesAudit.lean) and are enforced by `bash scripts/check_examples_gates.sh`. An unimported statement-only `UNPROVED` frontier stub for finite `n`-player absorbing uniform equilibrium (arXiv:2612.27766v1) sits separately in [`lean/Uniform/Frontier/CardozoAbsorbing2026.lean`](lean/Uniform/Frontier/CardozoAbsorbing2026.lean). See also [docs/WORKED_EXAMPLES.md](docs/WORKED_EXAMPLES.md) for Python/Big Match worked examples.
 
 ## Candidate experiments
 
