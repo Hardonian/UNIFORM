@@ -13,6 +13,7 @@ public import Uniform.MathEconLib991Minmax
 public import Uniform.MathEconLib991PeriodTwo
 public import Uniform.MathEconLib991Phase3
 public import Uniform.MathEconLib991SolanVieille
+public import Uniform.MathEconLib991UG2Bridge
 public import Uniform.OnePlayerZero
 public import Uniform.ThreePlayerMesh
 public import Uniform.TwoPlayerCycle
