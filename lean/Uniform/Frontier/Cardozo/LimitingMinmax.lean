@@ -761,7 +761,7 @@ lemma mem_openCell_or_mem_roots (rs : List ℝ) (hsorted : rs.Pairwise (· < ·)
       have hle2 := Finset.card_le_card hsup
       omega
 
-/-- Two strictly increasing lists `rs₁, rs₂` that admit a strictly order-preserving bijection
+/-- Two strictly increasing lists `rs₁, rs₂` with a strictly order-preserving bijection
 between their elements have identical lengths and the bijection matches their `j`-th elements! -/
 lemma pairwise_lt_eq_map_of_order_bij {rs₁ rs₂ : List ℝ}
     (h₁ : rs₁.Pairwise (· < ·)) (h₂ : rs₂.Pairwise (· < ·))

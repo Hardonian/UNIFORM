@@ -1572,8 +1572,8 @@ lemma sum_kuhnBary_gt {d : ℕ} (N : ℕ) (σ : KuhnSimplex d) (u : Fin d → �
   rw [if_pos hrle, hd0, sub_zero]
   simp only [kuhnTail, hrne, hrlt, ↓reduceIte, ↓reduceDIte]
   congr 2
-  apply Fin.ext
-  simp
+
+
 
 /-- Exact matrix-vector identity: `homMat (kuhnPt N σ) *ᵥ kuhnBary N σ u = homVec u`. -/
 lemma homMat_kuhnPt_mulVec_kuhnBary {d : ℕ} {N : ℕ} (hN : 1 ≤ N)
@@ -1982,7 +1982,7 @@ lemma plInterp_eq_simplex_affine {d : ℕ} {N : ℕ} (hN : 1 ≤ N)
         by_cases hma : a = m + 1
         · subst hma
           have hempty : Finset.univ.filter (fun j : Fin (L.length - 1) => m + 1 ≤ j.1 ∧ j.1 < m + 1) = ∅ := by
-            ext j; simp; omega
+            ext j; simp
           rw [hempty, Finset.sum_empty, sub_self]
         · have ham' : a ≤ m := by omega
           let jm : Fin (L.length - 1) := ⟨m, by omega⟩
@@ -2179,6 +2179,7 @@ lemma perm_eq_of_strictAnti {d : ℕ} (p₁ p₂ : Equiv.Perm (Fin d)) (g : Fin 
       have hlt : (⟨m, by omega⟩ : Fin d) < s := by change m < s.1; omega
       have h1 := ih ⟨m, by omega⟩ rfl
       have h2 : (f ⟨m, by omega⟩).1 < (f s).1 := hmono hlt
+      dsimp only at h1
       omega
   have hle : ∀ m : ℕ, ∀ s : Fin d, d - 1 - s.1 = m → (f s).1 ≤ s.1 := by
     intro m
@@ -2189,6 +2190,7 @@ lemma perm_eq_of_strictAnti {d : ℕ} (p₁ p₂ : Equiv.Perm (Fin d)) (g : Fin 
       have hlt : s < ⟨s.1 + 1, by omega⟩ := by change s.1 < s.1 + 1; omega
       have h1 := ih ⟨s.1 + 1, by omega⟩ (by dsimp only; omega)
       have h2 : (f s).1 < (f ⟨s.1 + 1, by omega⟩).1 := hmono hlt
+      dsimp only at h1
       omega
   have hid : ∀ r : Fin d, f r = r := fun r =>
     Fin.ext (le_antisymm (hle (d - 1 - r.1) r rfl) (hge r.1 r rfl))
@@ -2276,7 +2278,7 @@ theorem cellDeg_refine_plInterp {d N k : ℕ} (hN : 1 ≤ N) (hk : 1 ≤ k)
       have hq : (q₁ i).1 = (q₂ i).1 := by
         have hm := congrArg (· % (k : ℤ)) hi
         have hk0 : (0 : ℤ) < (k : ℤ) := by omega
-        rw [Int.mul_add_emod_self, Int.mul_add_emod_self,
+        rw [Int.mul_add_emod_self_left, Int.mul_add_emod_self_left,
           Int.emod_eq_of_lt (Int.natCast_nonneg _) (by omega),
           Int.emod_eq_of_lt (Int.natCast_nonneg _) (by omega)] at hm
         omega
@@ -2651,7 +2653,7 @@ theorem cellDeg_refine_plInterp {d N k : ℕ} (hN : 1 ≤ N) (hk : 1 ≤ k)
         rw [hmat_fac p hp, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
           homMat_kuhnPt_mulVec_kuhnBary hKN (subSimplex p) (uOf ε), ← hM_aff_hom ε]
         simp only [M_aff, Matrix.mulVec_mulVec, ← Matrix.mul_assoc]
-        rw [Matrix.nonsing_inv_mul _ hunit_σ, Matrix.one_mul,
+        rw [Matrix.mul_assoc (homMat wCoarse) _ (homMat (kuhnPt N σ)), Matrix.nonsing_inv_mul _ hunit_σ, Matrix.mul_one,
           Matrix.mul_nonsing_inv _ hunit_w, Matrix.one_mulVec]
       constructor
       · rintro ⟨lam, hlam, hpos⟩
@@ -2795,7 +2797,7 @@ theorem cellDeg_refine_plInterp {d N k : ℕ} (hN : 1 ≤ N) (hk : 1 ≤ k)
       have hfracFine_eq : ∀ i : Fin d,
           fracFine i = (k : ℝ) * kuhnFrac N z (uOf ε) i - (⌊(k : ℝ) * kuhnFrac N z (uOf ε) i⌋ : ℝ) := by
         intro i
-        simp only [fracFine, kuhnFrac, Nat.cast_mul, Int.cast_add, Int.cast_mul, hqStar_cast]
+        simp only [fracFine, kuhnFrac, Nat.cast_mul, Int.cast_add, Int.cast_mul, hqStar_cast, Int.cast_natCast]
         ring
       have hfracFine_bnd : ∀ i : Fin d, 0 < fracFine i ∧ fracFine i < 1 := fun i => by
         rw [hfracFine_eq i]
@@ -2855,7 +2857,7 @@ theorem cellDeg_refine_plInterp {d N k : ℕ} (hN : 1 ≤ N) (hk : 1 ≤ k)
         exact perm_eq_of_strictAnti (parentPerm qStar τStar) π (kuhnFrac N z (uOf ε)) hpar_anti hordC
       -- Uniqueness: no OTHER `p ∈ bucket π` can satisfy `∀ m, 0 < kuhnBary (k * N) (subSimplex p) (uOf ε) m`!
       rw [Finset.sum_eq_single pStar]
-      · simp [hpStar_pos]
+      · simp [hpStar_pos, σ]
       · intro p _ hne
         have hnot_pos : ¬ ∀ m : Fin (d + 1), 0 < kuhnBary (k * N) (subSimplex p) (uOf ε) m := by
           intro hpos

@@ -5,13 +5,14 @@ Authors: UNIFORM Contributors
 -/
 module
 
-public import Uniform.Frontier.Cardozo.ExitDecomposition
+public import Uniform.Frontier.Cardozo.GeneralNPlayer
 public import Uniform.MathEconLib991PeriodTwo
 public import Uniform.MathEconLib991SolanVieille
 public import Uniform.MathEconLib991UG2Bridge
+public import Mathlib.Tactic.LinearCombination
 
 /-!
-# Complete One- and Two-Player & Non-Rectangular Quitting Subcases + Solan--Vieille Check
+# Small-player absorbing and quitting games + Solan--Vieille Check
 
 Complete, placeholder-free proofs of stepping-stone existence theorems and benchmark sanity
 checks in UNIFORM's `Game.IsUniformEquilibriumPayoff` / `Game.Delivers` semantics:
@@ -26,7 +27,9 @@ checks in UNIFORM's `Game.IsUniformEquilibriumPayoff` / `Game.Delivers` semantic
    equilibrium payoff selected from `{continuation, r({1}), r({2}), r({1,2})}`, covering all
    four pure regimes, the Solan--Vieille stationary 1-mixer indifference regime `(p₁*, 0)`, and
    the cyclic Hawk--Dove stage-0 `(C, Q)` + post-deviation `δ`-punishment threat regime.
-3. **General `n`-Player / 3-Player Non-Rectangular Quitting Subcases:**
+3. **Three-player L-shaped absorption and general quitting subcases**
+   * `threePlayer_lShape_isUniformEquilibrium` handles two safe switches with a risky joint
+     switch and a third player with an immediate exit option.
    * `quitting_allContinue_isUniformEquilibrium`: stationary all-continue equilibrium,
    * `quitting_multiQuit_isUniformEquilibrium`: multi-quitter pure absorbing equilibrium,
    * `quitting_singleMixer_isUniformEquilibrium`: Solan (1999) single-controller mixed-line
@@ -35,7 +38,7 @@ checks in UNIFORM's `Game.IsUniformEquilibriumPayoff` / `Game.Delivers` semantic
    (`solanVieille2002_isAbsorbingGame`, `solanVieille2002_delivers_discounted_of_gt_regret`):**
    Connects `SolanVieille2002.solanVieille2002` to `IsAbsorbingGame` and proves full statewise
    `Game.Delivers (fun x => discounted x l)` across all 17 states `QuittingState Player` for
-   every tolerance `ε > 128 / 6475` (and `ε > 32 / 6475` rescaled).
+   every tolerance `ε > 128 / 6475`.
 -/
 
 @[expose] public noncomputable section
@@ -204,7 +207,9 @@ end SubsingletonPlayers
 
 section QuittingSubcases
 
-/-- `DecidableEq` instance for state-dependent quitting actions (`Bool` at `none`, `Unit` at `some`). -/
+
+
+/-- Equality for state-dependent quitting actions. -/
 instance instDecidableEqQuittingAction {I : Type} (s : QuittingState I) (i : I) :
     DecidableEq (quittingAction s i) := by
   cases s with
@@ -233,11 +238,14 @@ lemma soloRow_pureQuittingRow (b : I → Bool) (i : I) (a : quittingAction none 
   · subst hj
     ext x
     simp only [soloRow, Function.update_self, pureQuittingRow]
+    have he : Function.update b j (a : Bool) j = (a : Bool) := Function.update_self ..
+    rw [he]
     unfold FinDist.pure
     dsimp only
     by_cases hax : a = x <;> simp [hax]
   · ext x
     simp only [soloRow, Function.update_of_ne hj, pureQuittingRow]
+    rw [show Function.update b i (a : Bool) j = b j from Function.update_of_ne hj _ _]
 
 /-- Active-state (`none`) mixed row for a quitting game given per-player quitting probabilities. -/
 def quittingMixedRow (q : I → ℝ) (hq : ∀ i, 0 ≤ q i ∧ q i ≤ 1) :
@@ -359,14 +367,13 @@ theorem quitting_allContinue_isUniformEquilibrium (Q : QuittingGame I)
         quitting_exitProb_none, ha] at ha_pos
       have hupd : Function.update (fun _ : I => false) i false = fun _ => false := by
         funext j; by_cases hj : j = i <;> simp [hj]
-      simp [qJoint, hupd] at ha_pos
+      simp [qJoint] at ha_pos
     | true =>
-      rw [ha]
       have hupd : Function.update (fun _ : I => false) i true = singleQuitAct i := by
         funext j; by_cases hj : j = i <;> simp [singleQuitAct, hj]
       rw [hupd, quitting_exitReward_none, quitting_exitProb_none]
       have hq : ∃ j : I, (qJoint (singleQuitAct i) j : Bool) = true :=
-        ⟨i, by simp [qJoint, singleQuitAct]⟩
+        ⟨i, by simp [qJoint, singleQuitAct]; rfl⟩
       simp only [hq, ↓reduceIte, one_mul]
       have hfn : (fun j : I => (qJoint (singleQuitAct i) j : Bool)) = singleQuitAct i := rfl
       rw [hfn]
@@ -381,17 +388,16 @@ theorem quitting_allContinue_isUniformEquilibrium (Q : QuittingGame I)
       quitting_stagePayoff_none]
     cases ha : (a : Bool) with
     | false =>
-      rw [ha]
       have hupd : Function.update (fun _ : I => false) i false = fun _ => false := by
         funext j; by_cases hj : j = i <;> simp [hj]
-      simp [qJoint, hupd]
+      simp [qJoint]
     | true =>
       unfold soloHazard hazard at ha0
       dsimp only [x0] at ha0
       rw [soloRow_pureQuittingRow, productD_pureQuittingRow, FinDist.expect_pure,
         quitting_exitProb_none, ha] at ha0
       have hq : ∃ j : I, (qJoint (Function.update (fun _ => false) i true) j : Bool) = true :=
-        ⟨i, by simp [qJoint]⟩
+        ⟨i, by simp [qJoint]; rfl⟩
       simp [hq] at ha0
 
 /-- **`n`-Player Multi-Quitter Pure Absorbing Equilibrium:**
@@ -411,9 +417,9 @@ theorem quitting_multiQuit_isUniformEquilibrium (Q : QuittingGame I) (b : I → 
     by_cases hi1 : j₁ = i
     · refine ⟨j₂, ?_⟩
       have hne2 : j₂ ≠ i := fun h => hjne (hi1.trans h.symm)
-      simp [qJoint, Function.update_of_ne hne2, hb2]
+      simp [qJoint, Function.update_of_ne hne2, hb2]; rfl
     · refine ⟨j₁, ?_⟩
-      simp [qJoint, Function.update_of_ne hi1, hb1]
+      simp [qJoint, Function.update_of_ne hi1, hb1]; rfl
   have hQuit_b : ∃ k : I, (qJoint b k : Bool) = true := ⟨j₁, hb1⟩
   have hhaz_b : hazard Q.toStochasticGame none xb = 1 := by
     unfold hazard
@@ -476,7 +482,8 @@ theorem quitting_singleMixer_isUniformEquilibrium (Q : QuittingGame I) (m : I)
     split_ifs <;> constructor <;> linarith
   let xm : MixedRow (@quittingAction I) none := quittingMixedRow qVec hqBounds
   have hupd_pure : ∀ bm : Bool,
-      Function.update xm m (by classical exact FinDist.pure (bm : quittingAction none m)) =
+      Function.update xm m (@FinDist.pure _ _ (fun x y => Classical.propDecidable (x = y))
+                    (bm : quittingAction none m)) =
         pureQuittingRow (fun j => if j = m then bm else false) := by
     intro bm
     funext j
@@ -489,7 +496,7 @@ theorem quitting_singleMixer_isUniformEquilibrium (Q : QuittingGame I) (m : I)
       by_cases hbx : (bm : quittingAction none j) = x <;> simp [hbx]
     · ext x
       cases (x : Bool) <;>
-        simp [hj, xm, quittingMixedRow, qVec, boolFinDist, pureQuittingRow, FinDist.pure]
+        simp [hj, xm, quittingMixedRow, qVec, boolFinDist, pureQuittingRow, FinDist.pure]; rfl
   have hexp_xm : ∀ F : JointAction (@quittingAction I) none → ℝ,
       (FinDist.productD xm).expect F =
         (1 - p) * F (qJoint (fun _ => false)) + p * F (qJoint (singleQuitAct m)) := by
@@ -510,7 +517,7 @@ theorem quitting_singleMixer_isUniformEquilibrium (Q : QuittingGame I) (m : I)
     rw [hexp_xm, quitting_exitProb_none, quitting_exitProb_none]
     have hq1 : ¬ ∃ j : I, (qJoint (fun _ => false) j : Bool) = true := by simp [qJoint]
     have hq2 : ∃ j : I, (qJoint (singleQuitAct m) j : Bool) = true :=
-      ⟨m, by simp [qJoint, singleQuitAct]⟩
+      ⟨m, by simp [qJoint, singleQuitAct]; rfl⟩
     simp [hq1, hq2]
   have hPos : 0 < hazard Q.toStochasticGame none xm := by rw [hhaz]; exact hp0
   have hRecItem : ∀ i : I, expectedExitReward Q.toStochasticGame none xm i /
@@ -522,7 +529,7 @@ theorem quitting_singleMixer_isUniformEquilibrium (Q : QuittingGame I) (m : I)
     rw [hexp_xm, quitting_exitReward_none, quitting_exitReward_none]
     have hq1 : ¬ ∃ j : I, (qJoint (fun _ => false) j : Bool) = true := by simp [qJoint]
     have hq2 : ∃ j : I, (qJoint (singleQuitAct m) j : Bool) = true :=
-      ⟨m, by simp [qJoint, singleQuitAct]⟩
+      ⟨m, by simp [qJoint, singleQuitAct]; rfl⟩
     simp only [hq1, ↓reduceIte, mul_zero, zero_add, hq2]
     have hfn : (fun j : I => (qJoint (singleQuitAct m) j : Bool)) = singleQuitAct m := rfl
     rw [hfn, mul_div_cancel_left₀ _ (ne_of_gt hp0)]
@@ -548,18 +555,19 @@ theorem quitting_singleMixer_isUniformEquilibrium (Q : QuittingGame I) (m : I)
         simp [qJoint] at ha_pos
       | true =>
         unfold soloScore
-        rw [hsr, ha, productD_pureQuittingRow, FinDist.expect_pure,
+        rw [← ha, hsr, ha, productD_pureQuittingRow, FinDist.expect_pure,
           quitting_exitReward_none, quitting_exitProb_none]
         have hq : ∃ j : I,
             (qJoint (fun j => if j = i then true else false) j : Bool) = true :=
-          ⟨i, by simp [qJoint]⟩
+          ⟨i, by simp [qJoint]; rfl⟩
         have hact : (fun j : I => (qJoint (fun k => if k = i then true else false) j : Bool)) =
             singleQuitAct i := by
-          funext j; by_cases hj : j = i <;> simp [qJoint, singleQuitAct, hj]
-        simp [hq, hact]
+          funext j; by_cases hj : j = i <;> simp [qJoint, singleQuitAct, hj] <;> rfl
+        rw [ite_eq_left hq, ite_eq_left hq, hact, one_mul, sub_self]
     · have hupd_i_m : ∀ bm : Bool,
           Function.update (soloRow xm i a) m
-            (by classical exact FinDist.pure (bm : quittingAction none m)) =
+            (@FinDist.pure _ _ (fun x y => Classical.propDecidable (x = y))
+                    (bm : quittingAction none m)) =
           pureQuittingRow
             (fun j => if j = m then bm else if j = i then (a : Bool) else false) := by
         intro bm
@@ -582,7 +590,7 @@ theorem quitting_singleMixer_isUniformEquilibrium (Q : QuittingGame I) (m : I)
           · ext x
             cases (x : Bool) <;>
               simp [soloRow, hji, hjm, xm, quittingMixedRow, qVec, boolFinDist,
-                pureQuittingRow, FinDist.pure]
+                pureQuittingRow, FinDist.pure]; rfl
       have hexp_i : ∀ F : JointAction (@quittingAction I) none → ℝ,
           (FinDist.productD (soloRow xm i a)).expect F =
             (1 - p) * F (qJoint (fun j => if j = i then (a : Bool) else false)) +
@@ -606,13 +614,12 @@ theorem quitting_singleMixer_isUniformEquilibrium (Q : QuittingGame I) (m : I)
           funext j
           by_cases hjm : j = m
           · subst hjm; simp [Ne.symm him]
-          · simp [hjm]
-        rw [hf0]
+          · simp [hjm]; rfl
+        rw [hf0]; rfl
       unfold soloScore
       rw [hexp_i]
       cases ha : (a : Bool) with
       | false =>
-        rw [ha]
         have hf1 : (fun j : I => if j = i then false else false) = fun _ => false := by
           funext j; simp
         have hf2 : (fun j : I => if j = m then true else if j = i then false else false) =
@@ -622,12 +629,11 @@ theorem quitting_singleMixer_isUniformEquilibrium (Q : QuittingGame I) (m : I)
           quitting_exitReward_none, quitting_exitProb_none]
         have hq1 : ¬ ∃ j : I, (qJoint (fun _ => false) j : Bool) = true := by simp [qJoint]
         have hq2 : ∃ j : I, (qJoint (singleQuitAct m) j : Bool) = true :=
-          ⟨m, by simp [qJoint, singleQuitAct]⟩
+          ⟨m, by simp [qJoint, singleQuitAct]; rfl⟩
         simp only [hq1, ↓reduceIte, zero_mul, sub_zero, mul_zero, zero_add, hq2, one_mul]
         have hfn : (fun j : I => (qJoint (singleQuitAct m) j : Bool)) = singleQuitAct m := rfl
         rw [hfn, sub_self, mul_zero]
       | true =>
-        rw [ha]
         have hf1 : (fun j : I => if j = i then true else false) = singleQuitAct i := by
           funext j; by_cases hji : j = i <;> simp [singleQuitAct, hji]
         have hf2 : (fun j : I => if j = m then true else if j = i then true else false) =
@@ -639,9 +645,9 @@ theorem quitting_singleMixer_isUniformEquilibrium (Q : QuittingGame I) (m : I)
         rw [hf1, hf2, quitting_exitReward_none, quitting_exitProb_none,
           quitting_exitReward_none, quitting_exitProb_none]
         have hq1 : ∃ j : I, (qJoint (singleQuitAct i) j : Bool) = true :=
-          ⟨i, by simp [qJoint, singleQuitAct]⟩
+          ⟨i, by simp [qJoint, singleQuitAct]; rfl⟩
         have hq2 : ∃ j : I, (qJoint (pairQuitAct m i) j : Bool) = true :=
-          ⟨m, by simp [qJoint, pairQuitAct]⟩
+          ⟨m, by simp [qJoint, pairQuitAct]; rfl⟩
         simp only [hq1, ↓reduceIte, one_mul, hq2]
         have hfn1 : (fun j : I => (qJoint (singleQuitAct i) j : Bool)) = singleQuitAct i := rfl
         have hfn2 : (fun j : I => (qJoint (pairQuitAct m i) j : Bool)) = pairQuitAct m i := rfl
@@ -657,7 +663,7 @@ theorem quitting_singleMixer_isUniformEquilibrium (Q : QuittingGame I) (m : I)
       cases ha : (a : Bool) with
       | false =>
         unfold soloLiveMean liveMean
-        rw [hsr, ha, productD_pureQuittingRow, FinDist.expect_pure, quitting_stagePayoff_none]
+        rw [← ha, hsr, ha, productD_pureQuittingRow, FinDist.expect_pure, quitting_stagePayoff_none]
         have hno : ¬ ∃ j : I,
             (qJoint (fun k => if k = i then false else false) j : Bool) = true := by
           simp [qJoint]
@@ -669,8 +675,9 @@ theorem quitting_singleMixer_isUniformEquilibrium (Q : QuittingGame I) (m : I)
           quitting_exitProb_none] at ha0
         have hq : ∃ j : I,
             (qJoint (fun k => if k = i then true else false) j : Bool) = true :=
-          ⟨i, by simp [qJoint]⟩
-        simp [hq] at ha0
+          ⟨i, by simp [qJoint]; rfl⟩
+        rw [ite_eq_left hq] at ha0
+        exact absurd ha0 one_ne_zero
     · exfalso
       have hge : p ≤ soloHazard Q.toStochasticGame none xm i a := by
         unfold soloHazard hazard FinDist.expect
@@ -684,7 +691,7 @@ theorem quitting_singleMixer_isUniformEquilibrium (Q : QuittingGame I) (m : I)
           (Finset.mem_univ actM)
         have hexit1 : exitProb Q.toStochasticGame none actM = 1 := by
           rw [quitting_exitProb_none]
-          have hq : ∃ j : I, (actM j : Bool) = true := ⟨m, by simp [actM, qJoint]⟩
+          have hq : ∃ j : I, (actM j : Bool) = true := ⟨m, by simp [actM, qJoint]; rfl⟩
           simp [hq]
         have hpmf : (FinDist.productD (soloRow xm i a)).pmf actM = p := by
           unfold FinDist.productD
@@ -693,8 +700,7 @@ theorem quitting_singleMixer_isUniformEquilibrium (Q : QuittingGame I) (m : I)
           have hm : (soloRow xm i a m).pmf (actM m) = p := by
             unfold soloRow
             rw [Function.update_of_ne (Ne.symm him)]
-            change (boolFinDist (qVec m) _ _).pmf true = p
-            simp [qVec, boolFinDist]
+            simp [xm, quittingMixedRow, actM, qJoint, qVec, boolFinDist]
           have hrest : ∏ j ∈ Finset.univ.erase m, (soloRow xm i a j).pmf (actM j) = 1 := by
             refine Finset.prod_eq_one fun j hj => ?_
             have hjm : j ≠ m := Finset.ne_of_mem_erase hj
@@ -730,7 +736,7 @@ lemma twoPlayer_singleQuit_isUniformEquilibrium (Q : QuittingGame I)
       (extendPayoff Q.toStochasticGame none (fun i => (Q.payoff (singleQuitAct pA) i : ℝ))) := by
   let xA : MixedRow (@quittingAction I) none := pureQuittingRow (singleQuitAct pA)
   have hqA : ∃ j : I, (qJoint (singleQuitAct pA) j : Bool) = true :=
-    ⟨pA, by simp [qJoint, singleQuitAct]⟩
+    ⟨pA, by simp [qJoint, singleQuitAct]; rfl⟩
   have hhaz : hazard Q.toStochasticGame none xA = 1 := by
     unfold hazard
     dsimp only [xA]
@@ -775,7 +781,6 @@ lemma twoPlayer_singleQuit_isUniformEquilibrium (Q : QuittingGame I)
           · simp [qJoint, hji, singleQuitAct] at hj
         simp [hno] at ha_pos
       | true =>
-        rw [ha]
         have hupd : Function.update (singleQuitAct i) i true = singleQuitAct i := by
           funext j; by_cases hj : j = i <;> simp [hj, singleQuitAct]
         rw [hupd]
@@ -784,7 +789,6 @@ lemma twoPlayer_singleQuit_isUniformEquilibrium (Q : QuittingGame I)
         rw [hfn, sub_self]
     · cases ha : (a : Bool) with
       | false =>
-        rw [ha]
         have hupd : Function.update (singleQuitAct pA) i false = singleQuitAct pA := by
           funext j
           by_cases hj : j = i
@@ -795,7 +799,6 @@ lemma twoPlayer_singleQuit_isUniformEquilibrium (Q : QuittingGame I)
         have hfn : (fun j : I => (qJoint (singleQuitAct pA) j : Bool)) = singleQuitAct pA := rfl
         rw [hfn, sub_self]
       | true =>
-        rw [ha]
         have hupd : Function.update (singleQuitAct pA) i true = fun _ => true := by
           funext j
           rcases hUniv j with rfl | rfl
@@ -816,7 +819,6 @@ lemma twoPlayer_singleQuit_isUniformEquilibrium (Q : QuittingGame I)
     rcases hUniv i with rfl | rfl
     · cases ha : (a : Bool) with
       | false =>
-        rw [ha]
         have hno : ¬ ∃ j : I,
             (qJoint (Function.update (singleQuitAct i) i false) j : Bool) = true := by
           rintro ⟨j, hj⟩
@@ -832,7 +834,7 @@ lemma twoPlayer_singleQuit_isUniformEquilibrium (Q : QuittingGame I)
           quitting_exitProb_none] at ha0
         have hq : ∃ j : I,
             (qJoint (Function.update (singleQuitAct i) i true) j : Bool) = true :=
-          ⟨i, by simp [qJoint]⟩
+          ⟨i, by simp [qJoint]; rfl⟩
         simp [hq] at ha0
     · unfold soloHazard hazard at ha0
       dsimp only [xA] at ha0
@@ -840,7 +842,8 @@ lemma twoPlayer_singleQuit_isUniformEquilibrium (Q : QuittingGame I)
         quitting_exitProb_none] at ha0
       have hq : ∃ j : I,
           (qJoint (Function.update (singleQuitAct pA) i (a : Bool)) j : Bool) = true :=
-        ⟨pA, by simp [qJoint, hne, singleQuitAct]⟩
+        ⟨pA, (Function.update_of_ne hne (a : Bool) (singleQuitAct pA)).trans
+                  (by simp [singleQuitAct]; rfl)⟩
       simp [hq] at ha0
 
 /-- Stage-0 `(Continue, Quit)` + post-deviation `δ`-punishment threat equilibrium in a
@@ -885,7 +888,7 @@ lemma twoPlayer_stageZeroThreat_isUniformEquilibrium (Q : QuittingGame I)
     rw [hrow0]
     exact productD_pureQuittingRow (singleQuitAct pB)
   have hqpB : ∃ j : I, (qJoint (singleQuitAct pB) j : Bool) = true :=
-    ⟨pB, by simp [qJoint, singleQuitAct]⟩
+    ⟨pB, by simp [qJoint, singleQuitAct]; rfl⟩
   have hbase_stream : ∀ (k : I) (t : ℕ), G.stream none σ k t = w k := by
     intro k t
     cases t with
@@ -947,7 +950,8 @@ lemma twoPlayer_stageZeroThreat_isUniformEquilibrium (Q : QuittingGame I)
           rw [hcEq, hcondA a, FinDist.expect_pure]
           let bAct := Function.update (singleQuitAct pB) i (a : Bool)
           have hq : ∃ j : I, (qJoint bAct j : Bool) = true :=
-            ⟨pB, by simp [qJoint, bAct, hne.symm, singleQuitAct]⟩
+            ⟨pB, (Function.update_of_ne hne.symm (a : Bool) (singleQuitAct pB)).trans
+                  (by simp [singleQuitAct]; rfl)⟩
           have hex1 : exitProb G none (qJoint bAct) = 1 := by
             rw [quitting_exitProb_none]; simp [hq]
           have hst0 : stayProb G none (qJoint bAct) = 0 := by
@@ -966,7 +970,8 @@ lemma twoPlayer_stageZeroThreat_isUniformEquilibrium (Q : QuittingGame I)
               funext j
               rcases hUniv j with rfl | rfl
               · simp [bAct, ha, singleQuitAct, hne]
-              · simp [bAct, singleQuitAct, hne.symm]
+              · exact (Function.update_of_ne hne.symm (a : Bool) (singleQuitAct j)).trans
+                  (by simp [singleQuitAct]; rfl)
             rw [hact]
             dsimp only [w]
             linarith
@@ -975,7 +980,8 @@ lemma twoPlayer_stageZeroThreat_isUniformEquilibrium (Q : QuittingGame I)
               funext j
               rcases hUniv j with rfl | rfl
               · simp [bAct, ha]
-              · simp [bAct, hne.symm, singleQuitAct]
+              · exact (Function.update_of_ne hne.symm (a : Bool) (singleQuitAct j)).trans
+                  (by simp [singleQuitAct]; rfl)
             rw [hact]
             dsimp only [w]
             have hk0 : (0 : ℝ) ≤ (k : ℝ) := Nat.cast_nonneg k
@@ -1015,28 +1021,30 @@ lemma twoPlayer_stageZeroThreat_isUniformEquilibrium (Q : QuittingGame I)
                 rcases hUniv j with rfl | rfl
                 · simp [hne, singleQuitAct]
                 · simp
-              rw [ha, hupd, quitting_stagePayoff_none, quitting_exitReward_none,
+              rw [hupd, quitting_stagePayoff_none, quitting_exitReward_none,
                 quitting_exitProb_none]
               have hno : ¬ ∃ j : I, (qJoint (fun _ => false) j : Bool) = true := by simp [qJoint]
-              have hst1 : stayProb G none (qJoint (fun _ => false)) = 1 := by
+              have hst1 : stayProb Q.toStochasticGame none (qJoint (fun _ => false)) = 1 := by
                 have := stayProb_add_exitProb G none (qJoint (fun _ => false))
                 rw [quitting_exitProb_none] at this
                 simp [hno] at this
                 linarith
               simp only [hno, ↓reduceIte, zero_mul, sub_zero, mul_zero, add_zero, hst1, one_mul]
-              have hc_abs : |(Q.continuation i : ℝ)| ≤ B :=
-                G.abs_payoff_le_payoffBound i none (qJoint (fun _ => false))
+              have hc_abs : |(Q.continuation i : ℝ)| ≤ B := by
+                have h := G.abs_payoff_le_payoffBound i none (qJoint (fun _ => false))
+                rw [quitting_stagePayoff_none, ite_eq_right hno] at h
+                exact h
               dsimp only [zδ, Ctot]
               have hδB : 0 ≤ 2 * (B + 1) * δ := by positivity
               linarith [(abs_le.mp hc_abs).2, (abs_le.mp hw_abs).1, hδB]
             | true =>
               have hupd : Function.update (singleQuitAct i) i true = singleQuitAct i := by
                 funext j; by_cases hj : j = i <;> simp [hj, singleQuitAct]
-              rw [ha, hupd, quitting_stagePayoff_none, quitting_exitReward_none,
+              rw [hupd, quitting_stagePayoff_none, quitting_exitReward_none,
                 quitting_exitProb_none]
               have hq : ∃ j : I, (qJoint (singleQuitAct i) j : Bool) = true :=
-                ⟨i, by simp [qJoint, singleQuitAct]⟩
-              have hst0 : stayProb G none (qJoint (singleQuitAct i)) = 0 := by
+                ⟨i, by simp [qJoint, singleQuitAct]; rfl⟩
+              have hst0 : stayProb Q.toStochasticGame none (qJoint (singleQuitAct i)) = 0 := by
                 have := stayProb_add_exitProb G none (qJoint (singleQuitAct i))
                 rw [quitting_exitProb_none] at this
                 simp [hq] at this
@@ -1057,10 +1065,11 @@ lemma twoPlayer_stageZeroThreat_isUniformEquilibrium (Q : QuittingGame I)
               funext j
               by_cases hj : j = i
               · subst hj; simp
-              · simp [hj, σ, hnil]
+              · simp [hj, σ, show h ≠ [] from mt List.isEmpty_iff.mpr hnil]
             have hupd_pA : ∀ bA : Bool,
                 Function.update (soloRow rowCons i a) pA
-                  (by classical exact FinDist.pure (bA : quittingAction none pA)) =
+                  (@FinDist.pure _ _ (fun x y => Classical.propDecidable (x = y))
+                    (bA : quittingAction none pA)) =
                 pureQuittingRow (fun j => if j = pA then bA else (a : Bool)) := by
               intro bA
               funext j
@@ -1098,7 +1107,6 @@ lemma twoPlayer_stageZeroThreat_isUniformEquilibrium (Q : QuittingGame I)
             simp only [hnil, List.isEmpty_cons, Bool.false_eq_true, ↓reduceIte]
             cases ha : (a : Bool) with
             | false =>
-              rw [ha]
               have hf1 : (fun j : I => if j = pA then false else false) = fun _ => false := by
                 funext j; simp
               have hf2 : (fun j : I => if j = pA then true else false) = singleQuitAct pA := by
@@ -1108,11 +1116,11 @@ lemma twoPlayer_stageZeroThreat_isUniformEquilibrium (Q : QuittingGame I)
                 quitting_exitProb_none]
               have hno : ¬ ∃ j : I, (qJoint (fun _ => false) j : Bool) = true := by simp [qJoint]
               have hqA : ∃ j : I, (qJoint (singleQuitAct pA) j : Bool) = true :=
-                ⟨pA, by simp [qJoint, singleQuitAct]⟩
-              have hst1 : stayProb G none (qJoint (fun _ => false)) = 1 := by
+                ⟨pA, by simp [qJoint, singleQuitAct]; rfl⟩
+              have hst1 : stayProb Q.toStochasticGame none (qJoint (fun _ => false)) = 1 := by
                 have := stayProb_add_exitProb G none (qJoint (fun _ => false))
                 rw [quitting_exitProb_none] at this; simp [hno] at this; linarith
-              have hst0 : stayProb G none (qJoint (singleQuitAct pA)) = 0 := by
+              have hst0 : stayProb Q.toStochasticGame none (qJoint (singleQuitAct pA)) = 0 := by
                 have := stayProb_add_exitProb G none (qJoint (singleQuitAct pA))
                 rw [quitting_exitProb_none] at this; simp [hqA] at this; linarith
               simp only [hno, ↓reduceIte, zero_mul, sub_zero, mul_zero, add_zero, hst1, one_mul,
@@ -1120,8 +1128,10 @@ lemma twoPlayer_stageZeroThreat_isUniformEquilibrium (Q : QuittingGame I)
               have hfn : (fun j : I => (qJoint (singleQuitAct pA) j : Bool)) =
                   singleQuitAct pA := rfl
               rw [hfn]
-              have hc_abs : |(Q.continuation i : ℝ)| ≤ B :=
-                G.abs_payoff_le_payoffBound i none (qJoint (fun _ => false))
+              have hc_abs : |(Q.continuation i : ℝ)| ≤ B := by
+                have h := G.abs_payoff_le_payoffBound i none (qJoint (fun _ => false))
+                rw [quitting_stagePayoff_none, ite_eq_right hno] at h
+                exact h
               have hrA_le : (Q.payoff (singleQuitAct pA) i : ℝ) - zδ ≤ 0 := by
                 dsimp only [zδ, w]
                 nlinarith [hPunish, hB_nn, hδ_pos]
@@ -1134,7 +1144,6 @@ lemma twoPlayer_stageZeroThreat_isUniformEquilibrium (Q : QuittingGame I)
               have hcancel : (1 - δ) * (2 * (B + 1) / δ) = 2 * (B + 1) / δ - 2 * (B + 1) := by
                 have hδne : δ ≠ 0 := ne_of_gt hδ_pos
                 field_simp [hδne]
-                ring
               have hterm1 : (1 - δ) * (((Q.continuation i : ℝ) - zδ) + 2 * (B + 1) / δ) ≤
                   2 * (B + 1) / δ := by
                 have hm := mul_le_mul_of_nonneg_left hc_diff h1δ
@@ -1148,7 +1157,6 @@ lemma twoPlayer_stageZeroThreat_isUniformEquilibrium (Q : QuittingGame I)
                 exact mul_nonpos_of_nonneg_of_nonpos (le_of_lt hδ_pos) hsum_nonpos
               linarith
             | true =>
-              rw [ha]
               have hf1 : (fun j : I => if j = pA then false else true) = singleQuitAct i := by
                 funext j
                 rcases hUniv j with rfl | rfl
@@ -1160,12 +1168,12 @@ lemma twoPlayer_stageZeroThreat_isUniformEquilibrium (Q : QuittingGame I)
                 quitting_exitProb_none, quitting_stagePayoff_none, quitting_exitReward_none,
                 quitting_exitProb_none]
               have hqi : ∃ j : I, (qJoint (singleQuitAct i) j : Bool) = true :=
-                ⟨i, by simp [qJoint, singleQuitAct]⟩
+                ⟨i, by simp [qJoint, singleQuitAct]; rfl⟩
               have hqall : ∃ j : I, (qJoint (fun _ => true) j : Bool) = true := ⟨i, rfl⟩
-              have hst0a : stayProb G none (qJoint (singleQuitAct i)) = 0 := by
+              have hst0a : stayProb Q.toStochasticGame none (qJoint (singleQuitAct i)) = 0 := by
                 have := stayProb_add_exitProb G none (qJoint (singleQuitAct i))
                 rw [quitting_exitProb_none] at this; simp [hqi] at this; linarith
-              have hst0b : stayProb G none (qJoint (fun _ => true)) = 0 := by
+              have hst0b : stayProb Q.toStochasticGame none (qJoint (fun _ => true)) = 0 := by
                 have := stayProb_add_exitProb G none (qJoint (fun _ => true))
                 rw [quitting_exitProb_none] at this; simp [hqall] at this; linarith
               simp only [hqi, ↓reduceIte, one_mul, hst0a, zero_mul, add_zero, hqall, hst0b]
@@ -1241,7 +1249,7 @@ theorem exists_uniform_equilibrium_quitting_card_le_two
       omega
     have hUniv : ∀ i : I, i = p1 ∨ i = p2 := by
       intro i
-      have h := e.right_inv i
+      have h := e.apply_symm_apply i
       rcases Fin.exists_fin_two.mp ⟨e.symm i, rfl⟩ with h0 | h1
       · left; rw [← h, h0]
       · right; rw [← h, h1]
@@ -1377,6 +1385,78 @@ end TwoPlayerQuitting
 
 /-! ## 4. Sanity Check Against UNIFORM's 4-Player Solan--Vieille (2002/2003) Witness -/
 
+section SafeSwitches
+
+variable {I S : Type} [Fintype I] [DecidableEq I] [Fintype S] [DecidableEq S]
+variable {A : S → I → Type} [∀ s i, Fintype (A s i)] [∀ s i, Nonempty (A s i)]
+
+/-- An opponent row bounding both kinds of replies gives a restartable punishment. -/
+theorem hasPunishment_of_stationary_cap
+    {G : Game A} {s₀ : S} (hAbs : IsAbsorbingGame G s₀)
+    (y : MixedRow A s₀) (i : I) {z : ℝ} (hz : |z| ≤ G.payoffBound)
+    (hr : bestSoloReceiptLe G s₀ y i z)
+    (hg : ∀ a, soloHazard G s₀ y i a = 0 → soloLiveMean G s₀ y i a ≤ z) :
+    HasPunishment G s₀ i z := by
+  obtain ⟨C, hC, hdev⟩ := exists_slack_of_bestSoloReceiptLe hAbs y i hz hr hg
+  intro η hη
+  refine ⟨stationaryProfile s₀ y, C, hC, fun τ n => ?_⟩
+  cases n with
+  | zero => simpa using hC
+  | succ n =>
+    have hn : 0 < ((n + 1 : ℕ) : ℝ) := by positivity
+    have h := hdev τ (Nat.succ_pos n)
+    rw [average_stream_eq_cumStage_div, div_le_iff₀ hn, add_mul,
+      div_mul_cancel₀ _ hn.ne'] at h
+    unfold centeredCum
+    linarith [mul_pos hn hη]
+
+/-- A three-player L-shaped quitting subgame. Players 0 and 1 each have two actions.
+At the prescribed row neither can cause absorption alone. Against the other player's
+switch, staying pays at most the prescribed mean and switching causes absorption at
+a weakly worse receipt. Player 2's safe replies and exit receipts are capped at the
+prescribed row. This allows either switch to be profitable in live play, and imposes
+no lower bound on the external payoff to player 2 at the missing corner. -/
+theorem threePlayer_lShape_isUniformEquilibrium
+    {B : S → Fin 3 → Type} [∀ s i, Fintype (B s i)] [∀ s i, Nonempty (B s i)]
+    {G : Game B} {s₀ : S} (hAbs : IsAbsorbingGame G s₀)
+    (x : MixedRow B s₀) (hs : IsSafeProduct G s₀ x)
+    (stay switch : ∀ i, B s₀ i)
+    (hbin : ∀ i, i ≠ 2 → ∀ a : B s₀ i, a = stay i ∨ a = switch i)
+    (hsafe : ∀ i, i ≠ 2 → ∀ a, soloHazard G s₀ x i a = 0)
+    (hcorner : ∀ i, i ≠ 2 →
+      let j := Equiv.swap (0 : Fin 3) 1 i
+      let y := soloRow x j (switch j)
+      soloHazard G s₀ y i (stay i) = 0 ∧
+      soloLiveMean G s₀ y i (stay i) ≤ liveMean G s₀ x i ∧
+      0 < soloHazard G s₀ y i (switch i) ∧
+      soloScore G s₀ y i (switch i) (liveMean G s₀ x i) ≤ 0)
+    (hr : bestSoloReceiptLe G s₀ x 2 (liveMean G s₀ x 2))
+    (hg : ∀ a, soloHazard G s₀ x 2 a = 0 → soloLiveMean G s₀ x 2 a ≤ liveMean G s₀ x 2) :
+    G.IsUniformEquilibriumPayoff (extendPayoff G s₀ (liveMean G s₀ x)) := by
+  refine isUniformEquilibrium_of_safe_play hAbs x hs (liveMean G s₀ x) ?_ (fun _ => le_rfl) ?_
+  · intro i
+    by_cases hi : i = 2
+    · subst i; exact hr
+    intro a ha
+    exact absurd (hsafe i hi a) ha.ne'
+  · intro i
+    have hb := abs_liveMean_le_payoffBound G s₀ x i
+    by_cases hi : i = 2
+    · subst i; exact hasPunishment_of_stationary_cap hAbs x 2 hb hr hg
+    let j := Equiv.swap (0 : Fin 3) 1 i
+    obtain ⟨h0, h1, h2, h3⟩ := hcorner i hi
+    refine hasPunishment_of_stationary_cap hAbs (soloRow x j (switch j)) i hb ?_ ?_
+    · intro a ha
+      rcases hbin i hi a with rfl | rfl
+      · exact absurd h0 ha.ne'
+      · exact h3
+    · intro a ha
+      rcases hbin i hi a with rfl | rfl
+      · exact h1
+      · exact absurd ha h2.ne'
+
+end SafeSwitches
+
 section SolanVieilleSanity
 
 open SolanVieille2002
@@ -1436,12 +1516,12 @@ lemma sv_stage_zero_even_odd (i : Player) {h : History (@quittingAction Player)}
       have hbit : ((maskEquiv (fun k => b k)).val / 2 ^ j.val) % 2 = 1 ↔ b j = true := by
         have hinv : maskBit (maskEquiv (fun k => b k)) j = b j :=
           congrFun (maskEquiv.left_inv (fun k => b k)) j
-        rw [← maskBit_eq_true_iff, hinv]
+        rw [← maskBit_eq_true_iff, hinv]; rfl
       rw [periodTwoProfile_eq_quittingPeriodTwoProfile]
       unfold quittingPeriodTwoProfile quittingPeriodTwoStrategy quittingPhaseDist boolFinDist
       dsimp only [qPhase]
       by_cases hlen : h'.length % 2 = 0 <;> by_cases hbj : (b j : Bool) = true <;>
-        simp [hlen, hbj, hbit]
+        simp [quittingAction, hlen, hbj, hbit]
     unfold FinDist.expect
     have hsum :
         (∑ b : JointAction (@quittingAction Player) none,
@@ -1463,18 +1543,20 @@ lemma sv_stage_zero_even_odd (i : Player) {h : History (@quittingAction Player)}
       · have hq : ∃ j : Player, (b j : Bool) = true := by
           by_contra hno
           apply h0
-          rw [maskEquiv_eq_zero_iff]
+          apply (maskEquiv_eq_zero_iff _).mpr
           intro j
           cases hbj : (b j : Bool)
-          · exact hbj
+          · rfl
           · exact absurd ⟨j, hbj⟩ hno
         simp only [h0, ↓reduceIte, hq]
         rfl
-    rw [hsum, Equiv.sum_comp maskEquiv]
+    rw [hsum, Equiv.sum_comp maskEquiv (fun m =>
+      (weight qPhase m : ℝ) * (if m = 0 then 0 else (rawPayoff m i : ℝ)))]
     unfold stageReward
     push_cast
     refine Finset.sum_congr rfl fun m _ => ?_
-    split_ifs <;> ring
+    dsimp only [qPhase]
+    split_ifs <;> push_cast <;> ring
   refine ⟨fun he => ?_, fun ho => ?_⟩
   · simpa [he] using hexp (h' := h)
   · have hne : h.length % 2 ≠ 0 := by omega
@@ -1503,7 +1585,9 @@ lemma sv_stage_succ_even_odd (i : Player) (t : ℕ) {h : History (@quittingActio
     by_cases hq : ∃ j : Player, (a j : Bool) = true
     · simp [hq]
     · simp [hq, solanVieilleQuittingGame]
-  rw [FinDist.expect_congr _ hcongr, FinDist.expect_add, FinDist.expect_mul_const]
+  rw [FinDist.expect_congr _ hcongr, FinDist.expect_add]
+  simp_rw [mul_comm (stayProb solanVieille2002 none _)]
+  rw [FinDist.expect_mul_const]
   have hfirst : (jointLaw periodTwoProfile h none).expect
       ((solanVieille2002.stageGame none).payoff i) =
       (stageReward rawPayoff (if h.length % 2 = 0 then phase0 else phase1) i : ℝ) := by
@@ -1524,20 +1608,19 @@ lemma sv_stage_succ_even_odd (i : Player) (t : ℕ) {h : History (@quittingActio
         have hst := stayProb_add_exitProb solanVieilleQuittingGame.toStochasticGame none
           (qJoint (fun _ => false))
         rw [quitting_exitProb_none] at hst
-        simp [qJoint] at hst
-        exact (by linarith : stayProb solanVieille2002 none (qJoint (fun _ => false)) = 1)
+        simpa [solanVieille2002, qJoint] using hst
       · intro a _ ha
         have hq : ∃ j : Player, (a j : Bool) = true := by
           by_contra hno
           apply ha
           funext j
           cases haj : (a j : Bool)
-          · exact haj
+          · rfl
           · exact absurd ⟨j, haj⟩ hno
         have hst := stayProb_add_exitProb solanVieilleQuittingGame.toStochasticGame none a
         rw [quitting_exitProb_none] at hst
-        simp [hq] at hst
-        have hst0 : stayProb solanVieille2002 none a = 0 := by linarith
+        have hst0 : stayProb solanVieille2002 none a = 0 := by
+          simpa [solanVieille2002, hq] using hst
         rw [hst0, mul_zero]
       · intro hnot
         exact absurd (Finset.mem_univ _) hnot
@@ -1616,8 +1699,9 @@ theorem solanVieille2002_delivers_discounted_of_gt_regret
         rw [hsp, hsum1.tsum_add hsum2]
         change discounted (fun _ => c0) l + discounted (fun t => (9 / 16 : ℝ) * str1 t) l = _
         rw [discounted_const c0 l hl0 hl1, discounted_const_mul]
+        rfl
       change discounted str0 l = _
-      unfold StochasticBellman.tail at hs ⊢
+      unfold tail at hs
       rw [hs, hz, htail]
     have hstep1 : discounted str1 l =
         l * c1 + (1 - l) * (c1 + (9 / 16 : ℝ) * discounted str0 l) := by
@@ -1626,7 +1710,7 @@ theorem solanVieille2002_delivers_discounted_of_gt_regret
       have hfn : (fun t => str1 (t + 1)) = fun t => c1 + (9 / 16 : ℝ) * str0 t :=
         funext fun t => by
           have hrec := sv_stage_succ_even_odd i t (h := [st0]) st0
-          have hinv := sv_stage_phase_invariant i t (h₁ := [st0, st0]) (h₂ := []) rfl none
+          have hinv := sv_stage_phase_invariant i t (h₁ := [st0, st0]) (h₂ := []) (by simp) none
           rw [hinv] at hrec
           simpa [c1, str0] using hrec
       have hsum1 : Summable (fun t : ℕ => l * (1 - l) ^ t * c1) :=
@@ -1646,6 +1730,7 @@ theorem solanVieille2002_delivers_discounted_of_gt_regret
         rw [hsp, hsum1.tsum_add hsum2]
         change discounted (fun _ => c1) l + discounted (fun t => (9 / 16 : ℝ) * str0 t) l = _
         rw [discounted_const c1 l hl0 hl1, discounted_const_mul]
+        rfl
       change discounted str1 l = _
       rw [hs, hz]
       exact congrArg (fun z => l * c1 + (1 - l) * z) htail
@@ -1714,7 +1799,7 @@ theorem solanVieille2002_delivers_discounted_of_gt_regret
         linear_combination hstep1
       have hcomb : discounted str0 l =
           c0 + (1 - l) * (9 / 16 : ℝ) * (c1 + (1 - l) * (9 / 16 : ℝ) * discounted str0 l) := by
-        rw [h0', h1']
+        conv_lhs => rw [h0', h1']
       have hlin : (175 / 256 : ℝ) *
           (discounted str0 l - (c0 + (9 / 16 : ℝ) * c1) / (175 / 256 : ℝ)) =
           -(9 / 16 : ℝ) * l * (c1 + (9 / 16 : ℝ) * (2 - l) * discounted str0 l) := by
