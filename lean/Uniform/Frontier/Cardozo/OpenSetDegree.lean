@@ -623,10 +623,11 @@ theorem openDeg_union_disjoint {Ω₁ Ω₂ : Set (Fin d → ℝ)}
         Set.univ.pi fun i : Fin d =>
           Set.Icc ((z i : ℝ) / (N : ℝ)) (((z i : ℝ) + 1) / (N : ℝ)) := by
       ext x
-      simp [cubeSet, Set.mem_Icc]
+      simp only [cubeSet, Set.mem_Icc, Set.mem_univ_pi, forall_and]
+      rfl
     have hpre : IsPreconnected (cubeSet N z) := by
       rw [hcube_eq]
-      exact isPreconnected_univ_pi fun _ _ => isPreconnected_Icc
+      exact isPreconnected_univ_pi fun _ => isPreconnected_Icc
     let p₀ := fun i : Fin d => (z i : ℝ) / (N : ℝ)
     have hp₀ : p₀ ∈ cubeSet N z := basePt_mem_cubeSet hN z
     rcases hsub hp₀ with hp1 | hp2
