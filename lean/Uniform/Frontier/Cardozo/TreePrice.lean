@@ -303,7 +303,7 @@ theorem continuous_treePrice (G : Game A) (s₀ : S) (ℓ : I → ℝ) (h : ℝ)
 whole box. The last field also bounds solo receipts at every equilibrium at D. -/
 structure PriceMinimum (G : Game A) (s₀ : S) (ℓ : I → ℝ) (h W : ℝ) (D : I → ℝ) : Prop where
   weight : 0 ≤ W
-  large : 1 + Fintype.card I * (2 * G.payoffBound + 1 + h) + 2 * h ≤ W * h
+  large : 4 * (1 + Fintype.card I * (2 * G.payoffBound + 1 + h) + 2 * h) ≤ W * h
   continuous : Continuous fun E => treePrice G s₀ ℓ E h W
   mem : D ∈ priceBox G ℓ h
   min : ∀ E ∈ priceBox G ℓ h, treePrice G s₀ ℓ D h W ≤ treePrice G s₀ ℓ E h W
@@ -317,12 +317,15 @@ structure PriceMinimum (G : Game A) (s₀ : S) (ℓ : I → ℝ) (h W : ℝ) (D 
 theorem TreeGap.exists_priceMinimum (gap : TreeGap G s₀ ℓ h)
     (hl : HasLimitingMinmax G s₀ ℓ) (hh : 0 < h) :
     ∃ W D, PriceMinimum G s₀ ℓ h W D := by
-  let W := (1 + Fintype.card I * (2 * G.payoffBound + 1 + h) + 2 * h) / h
+  let W := 4 * (1 + Fintype.card I * (2 * G.payoffBound + 1 + h) + 2 * h) / h
   have hB := G.payoffBound_nonneg
   have hW : 0 ≤ W := by unfold W; positivity
-  have hw : 1 + Fintype.card I * (2 * G.payoffBound + 1 + h) + 2 * h ≤ W * h := by
+  have hw4 : 4 * (1 + Fintype.card I * (2 * G.payoffBound + 1 + h) + 2 * h) ≤ W * h := by
     unfold W
     rw [div_mul_cancel₀ _ hh.ne']
+  have hw : 1 + Fintype.card I * (2 * G.payoffBound + 1 + h) + 2 * h ≤ W * h := by
+    have : 0 ≤ 1 + (Fintype.card I : ℝ) * (2 * G.payoffBound + 1 + h) + 2 * h := by positivity
+    linarith
   have hc := continuous_treePrice G s₀ ℓ h hW
   have hne : (priceBox G ℓ h).Nonempty := by
     refine ⟨ℓ, fun i => ?_, fun i => ?_⟩
@@ -332,7 +335,7 @@ theorem TreeGap.exists_priceMinimum (gap : TreeGap G s₀ ℓ h)
       linarith [(abs_le.mp (hl i).1).2]
   have hk : IsCompact (priceBox G ℓ h) := isCompact_Icc
   obtain ⟨D, hd, hm⟩ := hk.exists_isMinOn hne hc.continuousOn
-  refine ⟨W, D, hW, hw, hc, hd, fun _ he => hm he,
+  refine ⟨W, D, hW, hw4, hc, hd, fun _ he => hm he,
     fun _ he _ hy => treePrice_descent gap hl hh hW hw he hy, fun y hy => ?_⟩
   have hdec := treePrice_descent gap hl hh hW hw hd hy
   have hmin : treePrice G s₀ ℓ D h W ≤ treePrice G s₀ ℓ (oneStepAux G s₀ y D) h W :=
