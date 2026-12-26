@@ -478,17 +478,8 @@ theorem expect_soloLiveMean_eq_liveMean (G : Game A) (s₀ : S) (x : MixedRow A 
     (x i).expect (soloLiveMean G s₀ x i) = liveMean G s₀ x i := by
   have h := FinDist.expect_productD_update x i (x i) ((G.stageGame s₀).payoff i)
   rw [Function.update_eq_self] at h
-  unfold liveMean
-  rw [h]
-  refine FinDist.expect_congr (x i) fun a => ?_
-  unfold soloLiveMean liveMean
-  refine FinDist.expect_eq_of_pmf_eq (fun b => ?_) _
-  unfold FinDist.productD soloRow
-  dsimp only
-  refine Finset.prod_congr rfl fun j _ => ?_
-  by_cases hj : j = i
-  · subst hj; simp
-  · simp [hj]
+  unfold liveMean soloLiveMean soloRow
+  exact h.symm
 
 omit [DecidableEq S] in
 /-- Averaging `soloHazard` over `x i` recovers `hazard`. -/
@@ -496,17 +487,8 @@ theorem expect_soloHazard_eq_hazard (G : Game A) (s₀ : S) (x : MixedRow A s₀
     (x i).expect (soloHazard G s₀ x i) = hazard G s₀ x := by
   have h := FinDist.expect_productD_update x i (x i) (exitProb G s₀)
   rw [Function.update_eq_self] at h
-  unfold hazard
-  rw [h]
-  refine FinDist.expect_congr (x i) fun a => ?_
-  unfold soloHazard hazard
-  refine FinDist.expect_eq_of_pmf_eq (fun b => ?_) _
-  unfold FinDist.productD soloRow
-  dsimp only
-  refine Finset.prod_congr rfl fun j _ => ?_
-  by_cases hj : j = i
-  · subst hj; simp
-  · simp [hj]
+  unfold hazard soloHazard soloRow
+  exact h.symm
 
 /-- If `x` is a safe product, every action `a` in the support of `x i` has `soloHazard = 0`. -/
 theorem soloHazard_eq_zero_of_isSafeProduct_of_pos

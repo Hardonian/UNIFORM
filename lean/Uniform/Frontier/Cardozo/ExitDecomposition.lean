@@ -181,8 +181,10 @@ theorem centeredCum_succ_live [∀ s i, Nonempty (A s i)]
     exact Finset.sum_congr rfl fun a _ => by ring
   rw [hsub]
   refine FinDist.expect_congr (jointLaw σ h s₀) fun a => ?_
-  have h1 := stayProb_add_exitProb G s₀ a
-  linear_combination -(n : ℝ) * z * h1
+  have h1 : stayProb G s₀ a = 1 - exitProb G s₀ a := by
+    linarith [stayProb_add_exitProb G s₀ a]
+  rw [h1]
+  ring
 
 /-! ## 2. Closed-Form Stationary Stream, Cesàro Rate, and Cardozo Discounted Formula -/
 
@@ -232,9 +234,12 @@ theorem stream_stationary_succ_live [∀ s i, Nonempty (A s i)]
   rw [FinDist.expect_congr _ hcongr, FinDist.expect_add]
   congr 1
   unfold FinDist.expect hazard
+  dsimp only
+  simp_rw [← mul_assoc]
   rw [← Finset.sum_mul]
   congr 1
   simp_rw [mul_sub, mul_one, Finset.sum_sub_distrib, (FinDist.productD x).sum_one]
+  rfl
 
 /-- Under a safe product `x` (`hazard = 0`), the live stream is constant at `liveMean`. -/
 theorem stream_stationary_safe_eq [∀ s i, Nonempty (A s i)]
@@ -310,8 +315,12 @@ theorem abs_average_stationary_sub_receipt_le [∀ s i, Nonempty (A s i)]
   have havg_sub :
       average (G.stream s₀ (stationaryProfile s₀ x) i) n - R =
         (∑ t ∈ Finset.range n, (1 - q) ^ t * (liveMean G s₀ x i - R)) / (n : ℝ) := by
-    rw [← average_const R hn, average_sub]
     unfold average
+    have hR : R = (∑ _t ∈ Finset.range n, R) / (n : ℝ) := by
+      rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul,
+        mul_div_cancel_left₀ R (ne_of_gt hnpos)]
+    conv_lhs => rw [hR]
+    rw [← sub_div, ← Finset.sum_sub_distrib]
     congr 1
     refine Finset.sum_congr rfl fun t _ => ?_
     rw [stream_stationary_pos_hazard_eq hAbs hq i t]
@@ -359,9 +368,9 @@ theorem discounted_stationary_live_eq_cardozo_ratio [∀ s i, Nonempty (A s i)]
     unfold str Game.stream Game.stage liveMean
     rw [jointLaw_stationaryProfile_live]
   have htail :
-      discounted (fun t => str (t + 1)) l =
+      discounted (tail str) l =
         expectedExitReward G s₀ x i + (1 - hazard G s₀ x) * discounted str l := by
-    have hfn : (fun t => str (t + 1)) =
+    have hfn : tail str =
         fun t => expectedExitReward G s₀ x i + (1 - hazard G s₀ x) * str t :=
       funext fun t => stream_stationary_succ_live hAbs x i t
     rw [hfn]
@@ -384,7 +393,8 @@ theorem discounted_stationary_live_eq_cardozo_ratio [∀ s i, Nonempty (A s i)]
       ring
     rw [hsplit, hs1.tsum_add hs2]
     change discounted (fun _ => expectedExitReward G s₀ x i) l +
-        discounted (fun t => (1 - hazard G s₀ x) * str t) l = _
+        discounted (fun t => (1 - hazard G s₀ x) * str t) l =
+      expectedExitReward G s₀ x i + (1 - hazard G s₀ x) * discounted str l
     rw [discounted_const _ l hl0 hl1, discounted_const_mul]
   change discounted str l = _
   have hbell :
@@ -405,11 +415,9 @@ theorem discounted_stationary_live_eq_cardozo_ratio [∀ s i, Nonempty (A s i)]
   rw [eq_div_iff hden_ne]
   unfold rateOfLambda
   have hmul := congrArg (fun z => z / (1 - l)) hlin
-  dsimp only at hmul
   have hlhs : ((l + (1 - l) * hazard G s₀ x) * discounted str l) / (1 - l) =
       discounted str l * (l / (1 - l) + hazard G s₀ x) := by
     field_simp [h1l_ne]
-    ring
   have hrhs : (l * liveMean G s₀ x i + (1 - l) * expectedExitReward G s₀ x i) / (1 - l) =
       l / (1 - l) * liveMean G s₀ x i + expectedExitReward G s₀ x i := by
     field_simp [h1l_ne]
@@ -503,14 +511,18 @@ theorem average_update_stationary_le [∀ s i, Nonempty (A s i)]
             (fun b => stayProb G s₀ b * C) =
             (1 - soloHazard G s₀ x i a) * C := by
           unfold soloHazard hazard FinDist.expect
+          dsimp only
+          simp_rw [← mul_assoc]
           rw [← Finset.sum_mul]
           congr 1
           have hst : ∀ b, (FinDist.productD (soloRow x i a)).pmf b * stayProb G s₀ b =
               (FinDist.productD (soloRow x i a)).pmf b -
                 (FinDist.productD (soloRow x i a)).pmf b * exitProb G s₀ b := by
             intro b
-            have := stayProb_add_exitProb G s₀ b
-            nlinarith
+            have hsb : stayProb G s₀ b = 1 - exitProb G s₀ b := by
+              linarith [stayProb_add_exitProb G s₀ b]
+            rw [hsb]
+            ring
           simp_rw [hst, Finset.sum_sub_distrib, (FinDist.productD (soloRow x i a)).sum_one]
         rw [FinDist.expect_add, FinDist.expect_add, h1, h2, h3]
       rw [hsplit]
@@ -525,7 +537,6 @@ theorem average_update_stationary_le [∀ s i, Nonempty (A s i)]
   rw [div_le_iff₀ hnpos]
   have hcalc : (z + C / (n : ℝ)) * (n : ℝ) = (n : ℝ) * z + C := by
     field_simp [ne_of_gt hnpos]
-    ring
   linarith [hpot, hcalc]
 
 /-- Automatic finite-slack constructor: if `bestSoloReceiptLe G s₀ x i z` holds (`|z| ≤ B`) and
@@ -570,7 +581,8 @@ theorem exists_slack_of_bestSoloReceiptLe [∀ s i, Nonempty (A s i)]
       · have hmem : a ∈ posSet := Finset.mem_filter.mpr ⟨Finset.mem_univ a, hpos⟩
         have hge : pMin ≤ soloHazard G s₀ x i a := Finset.inf'_le _ hmem
         have hdiff : soloLiveMean G s₀ x i a - z ≤ 2 * G.payoffBound := by
-          have hg := abs_liveMean_le_payoffBound G s₀ (soloRow x i a) i
+          have hg : |soloLiveMean G s₀ x i a| ≤ G.payoffBound :=
+            abs_liveMean_le_payoffBound G s₀ (soloRow x i a) i
           linarith [(abs_le.mp hg).2, (abs_le.mp hz).1]
         have hratio : 1 ≤ soloHazard G s₀ x i a / pMin :=
           (one_le_div hpMin_pos).mpr hge
