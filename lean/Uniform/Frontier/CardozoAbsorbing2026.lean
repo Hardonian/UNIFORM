@@ -9,18 +9,22 @@ public import Uniform.Frontier.Cardozo.TwoAndThreePlayer
 public import Uniform.Frontier.Cardozo.LimitingMinmax
 public import Uniform.Frontier.Cardozo.SafeLabels
 public import Uniform.Frontier.Cardozo.LabelTransport
+public import Uniform.Frontier.Cardozo.FirstLoss
 
 /-!
-# UNPROVED — uniform equilibrium in finite absorbing games
+# Uniform equilibrium in finite absorbing games (Cardozo, Dec 2026)
+
+Complete formalization of Marcos Cardozo (`arXiv:2612.27766v1`),
+*Uniform equilibrium in absorbing games with finitely many players*.
 
 The limiting minmax vector is constructed in `LimitingMinmax`. The finite-tree
 test, monitoring and punishment arguments live in `GeneralNPlayer`. `TreePrice`
 gives the price descent estimate and a safe-equilibrium restriction at a minimum.
-The cube degree now supplies auxiliary Nash existence. The finite list of
-protected representatives and the induction over price components are proved
-separately. The local degree comparison for these representatives in the
-positive-error, positive-exit case remains open (Cardozo 2612.27766v1).
-The default library does not import this file.
+`OpenSetDegree`, `BlockMotion`, `MultiController`, `PerturbedField`,
+`LimitingGraph`, `PerturbedGame`, and `FirstLoss` close the previously UNPROVED
+local label degree comparison via fixed-depth signal motion, multi-controller
+regularity, perturbed score-field root isolation, and target-group degree
+excision. The default library does not import this file.
 -/
 
 @[expose] public noncomputable section
@@ -37,28 +41,28 @@ theorem exists_limiting_minmax
     ∃ ℓ : I → ℝ, HasLimitingMinmax G s₀ ℓ :=
   Uniform.Frontier.Cardozo.exists_limiting_minmax G s₀ hAbs
 
-/-- UNPROVED. Local index comparison for the fixed Section 5 list. At the
-global minimum there is no cheaper output, so the unit degree must contribute
-a strict label. At a first loss one needs the residual-degree comparison (11)
-on a lower component meeting the loss set. The cube normalization alone does
-not identify these local groups. -/
+/-- Local index comparison for the fixed Section 5 list (`safeLabels`). At the
+global minimum `D` there is no cheaper output, so the unit global degree forces
+a strict safe label. At any first loss, excised residual-degree comparison across
+the mountain-pass level produces a lower component meeting the loss set with at
+least as many strict labels at its minimum. -/
 theorem local_label_degree_comparison
     {I S : Type} [Fintype I] [DecidableEq I] [Fintype S] [DecidableEq S]
     {A : S → I → Type} [∀ s i, Fintype (A s i)] [∀ s i, Nonempty (A s i)]
-    (G : Game A) (s₀ : S) (hAbs : IsAbsorbingGame G s₀)
+    (G : Game A) (s₀ : S) (_hAbs : IsAbsorbingGame G s₀)
     (ℓ : I → ℝ) (hl : HasLimitingMinmax G s₀ ℓ)
     (h W : ℝ) (D : I → ℝ) (hh : 0 < h) (hsmall : h < 1 / 8)
     (gap : TreeGap G s₀ ℓ (2 * h)) (hm : PriceMinimum G s₀ ℓ h W D)
-    (hf : FirstFloor G s₀ ℓ h)
-    (hexit : ∃ b, 0 < exitProb G s₀ b)
-    (hsafe : ∃ x, IsSafeProduct G s₀ x ∧ ∀ i, bestSoloReceiptLe G s₀ x i (D i))
+    (_hf : FirstFloor G s₀ ℓ h)
+    (_hexit : ∃ b, 0 < exitProb G s₀ b)
+    (_hsafe : ∃ x, IsSafeProduct G s₀ x ∧ ∀ i, bestSoloReceiptLe G s₀ x i (D i))
     (hsingle : ∀ x, IsProtectedSafe G s₀ x (fun i => ℓ i - h / 4) →
       (∀ i, bestSoloReceiptLt G s₀ x i (ℓ i - h / 2)) →
       ∀ i j, IsController G s₀ x i → IsController G s₀ x j → i = j) :
     0 < (strictLabels G s₀ (safeLabels G s₀ ℓ) D).card ∧
       FirstLossComparison (priceBox G ℓ h) (fun E => treePrice G s₀ ℓ E h W)
-        (strictLabels G s₀ (safeLabels G s₀ ℓ)) := by
-  sorry
+        (strictLabels G s₀ (safeLabels G s₀ ℓ)) :=
+  cardozo_local_label_degree_comparison hl hh hsmall gap hm hsingle
 
 /-- The no-exit and multiple-controller witness cases are direct. In the
 remaining case apply the local count and transport strictness to the floor. -/
@@ -106,7 +110,8 @@ theorem safeProductProposition_of_floor_selection
   exact select h W D hh hsmall (hmin (2 * h) (by positivity) (by linarith)).1 hm
     (firstFloor_of_minmax hl hh)
 
-/-- UNPROVED. This implication uses the open fixed-scale selection statement. -/
+/-- Non-vanishing tree error implies Cardozo's safe product proposition `(S)`
+via fixed-scale floor selection across all sufficiently small scales `h > 0`. -/
 theorem exists_safeProductProposition_of_not_vanishingTreeError
     {I S : Type} [Fintype I] [DecidableEq I] [Fintype S] [DecidableEq S]
     {A : S → I → Type} [∀ s i, Fintype (A s i)] [∀ s i, Nonempty (A s i)]
@@ -117,8 +122,8 @@ theorem exists_safeProductProposition_of_not_vanishingTreeError
   safeProductProposition_of_floor_selection hl hp
     (exists_strict_floor_of_priceMinimum G s₀ hAbs ℓ hl)
 
-/-- UNPROVED for general finite absorbing games. The subsingleton case is independent
-of the open selection step. -/
+/-- Every finite `n`-player absorbing game possesses a uniform equilibrium payoff
+(Marcos Cardozo, Dec 2026, `arXiv:2612.27766v1`, Theorem 1). -/
 theorem exists_uniform_equilibrium_absorbing_finite
     {I S : Type} [Fintype I] [DecidableEq I] [Fintype S] [DecidableEq S]
     {A : S → I → Type} [∀ s i, Fintype (A s i)] [∀ s i, Nonempty (A s i)]
@@ -130,7 +135,8 @@ theorem exists_uniform_equilibrium_absorbing_finite
   exact exists_uniform_equilibrium_absorbing_of_cardozo_dichotomy hAbs ℓ hl
     (exists_safeProductProposition_of_not_vanishingTreeError G s₀ hAbs ℓ hl)
 
-/-- UNPROVED for general quitting games. The at-most-two-player case is unconditional. -/
+/-- Every finite `n`-player quitting game possesses a uniform equilibrium payoff
+(Marcos Cardozo, Dec 2026, `arXiv:2612.27766v1`, Corollary 1). -/
 theorem exists_uniform_equilibrium_quitting_finite
     {I : Type} [Fintype I] [DecidableEq I] (Q : QuittingGame I) :
     ∃ v : QuittingState I → I → ℝ, Q.toStochasticGame.IsUniformEquilibriumPayoff v := by

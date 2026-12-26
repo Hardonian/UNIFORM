@@ -53,6 +53,7 @@ theorem abs_productD_expect_sub_le {s₀ : S} (x y : MixedRow A s₀)
     {f : JointAction A s₀ → ℝ} {M : ℝ} (_hM_nn : 0 ≤ M) (hf : ∀ b, |f b| ≤ M) :
     |(FinDist.productD y).expect f - (FinDist.productD x).expect f| ≤
       M * ∑ i : I, ∑ a : A s₀ i, |(y i).pmf a - (x i).pmf a| := by
+  classical
   suffices hT : ∀ T : Finset I,
       |(FinDist.productD (rowHybrid x y T)).expect f - (FinDist.productD x).expect f| ≤
         M * ∑ i ∈ T, ∑ a : A s₀ i, |(y i).pmf a - (x i).pmf a| by
@@ -88,20 +89,15 @@ theorem abs_productD_expect_sub_le {s₀ : S} (x y : MixedRow A s₀)
       have hsub_eq : (FinDist.productD (rowHybrid x y (insert j T₀))).expect f -
           (FinDist.productD w).expect f =
           ∑ a : A s₀ j, ((y j).pmf a - (x j).pmf a) * F a := by
-        rw [h1, h2]
+        have hsolo : ∀ a : A s₀ j,
+            (FinDist.productD (Function.update w j (FinDist.pure a))).expect f = F a := by
+          intro a
+          dsimp only [F]
+          congr 2
+        rw [h1, h2, FinDist.expect_congr _ hsolo, FinDist.expect_congr _ hsolo]
         unfold FinDist.expect
         rw [← Finset.sum_sub_distrib]
-        refine Finset.sum_congr rfl fun a _ => ?_
-        have hsolo : soloRow w j a =
-            Function.update w j (by classical exact FinDist.pure a) := by
-          funext k
-          unfold soloRow
-          by_cases hkj : k = j
-          · subst hkj; simp
-          · simp [hkj]
-        dsimp only [F]
-        rw [hsolo]
-        ring
+        exact Finset.sum_congr rfl fun a _ => by ring
       rw [hsub_eq, Finset.mul_sum]
       refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun a _ => ?_)
       rw [abs_mul, mul_comm M]
@@ -288,7 +284,7 @@ theorem many_dichotomy {G : Game A} {s₀ : S} {x : MixedRow A s₀}
           rw [hx_eq]; simp [FinDist.pure, Ne.symm ha₂_ne]
         dsimp only [y, y1]
         unfold rareSwitch
-        simp [Function.update_self, hx_a2, FinDist.pure]
+        simp [Function.update_self, Function.update_of_ne hj_ne.symm, hx_a2, FinDist.pure]
       refine ⟨y, j₁, j₂, a₁, a₂, hj_ne, hy_safe, fun i a => ?_,
         by rw [hy_c1]; exact ht0, by rw [hy_c1]; exact min_le_right _ _,
         by rw [hy_c2]; exact ht0, by rw [hy_c2]; exact min_le_right _ _⟩
@@ -428,15 +424,13 @@ lemma lotNext_zero {s₀ : S} (y : MixedRow A s₀) (i₁ i₂ : I) (c₁ : A s�
     (b : JointAction A s₀) :
     lotNext y i₁ i₂ c₁ c₂ 0 b = 0 := by
   unfold lotNext
-  have h0 : (0 : ℝ) ≤ 1 / 2 := by norm_num
-  simp [h0]
+  norm_num
 
 lemma lotNext_one {s₀ : S} (y : MixedRow A s₀) (i₁ i₂ : I) (c₁ : A s₀ i₁) (c₂ : A s₀ i₂)
     (b : JointAction A s₀) :
     lotNext y i₁ i₂ c₁ c₂ 1 b = 1 := by
   unfold lotNext
-  have h1 : ¬ ((1 : ℝ) ≤ 1 / 2) := by norm_num
-  simp [h1]
+  norm_num
 
 lemma lotNext_mem_Icc {s₀ : S} (y : MixedRow A s₀) (i₁ i₂ : I) (c₁ : A s₀ i₁) (c₂ : A s₀ i₂)
     (h10 : 0 < (y i₁).pmf c₁) (h1h : (y i₁).pmf c₁ ≤ 1 / 2)
@@ -566,7 +560,8 @@ lemma lotProb_moments {s₀ : S} (y : MixedRow A s₀) {i₁ i₂ : I} (hne : i�
       have hhit_exp : (FinDist.productD y).expect hitInd =
           (y i₁).pmf c₁ * (y i₂).pmf c₂ := by
         dsimp only [hitInd]
-        rw [expect_productD_two_coords y hne]
+        rw [expect_productD_two_coords y hne
+          (fun a => if a = c₁ then (1 : ℝ) else 0) (fun a => if a = c₂ then (1 : ℝ) else 0)]
         have h1 : (y i₁).expect (fun a => if a = c₁ then (1 : ℝ) else 0) = (y i₁).pmf c₁ := by
           unfold FinDist.expect; simp
         have h2 : (y i₂).expect (fun a => if a = c₂ then (1 : ℝ) else 0) = (y i₂).pmf c₂ := by
@@ -593,16 +588,17 @@ lemma lotProb_moments {s₀ : S} (y : MixedRow A s₀) {i₁ i₂ : I} (hne : i�
           fun b => remPow + (-remPow) * hitInd b := by funext b; ring
       rw [FinDist.expect_congr _ (fun b => congrFun hlin b), FinDist.expect_add,
         FinDist.expect_const, FinDist.expect_mul_const, hhit_exp, pow_succ]
-      ring_nf
-      exact le_rfl
+      dsimp only [remPow]
+      linarith
     · unfold lotProb0 lotProb1 lotProbInt
       rw [← FinDist.expect_add, ← FinDist.expect_add]
       rw [FinDist.expect_congr _ fun b => (ih b).2.2.1, FinDist.expect_const]
-    · unfold lotProb1
-      rw [← hexp_s]
+    · conv_rhs => rw [← hexp_s]
+      unfold lotProb1
       exact (FinDist.productD y).expect_mono fun b => (ih b).2.2.2.1
-    · unfold lotProb1 lotProbInt
-      rw [← FinDist.expect_add, ← hexp_s]
+    · conv_lhs => rw [← hexp_s]
+      unfold lotProb1 lotProbInt
+      rw [← FinDist.expect_add]
       exact (FinDist.productD y).expect_mono fun b => (ih b).2.2.2.2
 
 /-- Exact compliance values (`treeStayProb`, `treePayoff`) and adaptive best-response bound
@@ -636,12 +632,12 @@ theorem lotteryTree_values_and_bestResp
     have hleaf := safeLeaf_values hx ℓ d
     by_cases hs0 : s = 0
     · subst hs0
-      simp only [↓reduceIte, one_mul, zero_ne_one, zero_mul, add_zero, sub_zero]
-      exact ⟨rfl, fun _ => rfl, hr₀⟩
+      simp only [↓reduceIte, zero_ne_one]
+      exact ⟨by ring, fun _ => by ring, fun i => by linarith [hr₀ i]⟩
     · by_cases hs1 : s = 1
       · subst hs1
-        simp only [one_ne_zero, ↓reduceIte, zero_mul, one_mul, zero_add, add_zero, sub_self]
-        exact ⟨rfl, fun _ => rfl, hr₁⟩
+        simp only [one_ne_zero, ↓reduceIte]
+        exact ⟨by ring, fun _ => by ring, fun i => by linarith [hr₁ i]⟩
       · simp only [hs0, hs1, ↓reduceIte, zero_mul, zero_add, one_mul]
         refine ⟨hleaf.1, hleaf.2, fun i => ?_⟩
         have h1 := (hoff d i (defaultJointAction s₀ i)).1
@@ -802,9 +798,13 @@ theorem lotteryTree_values_and_bestResp
           by_cases h1 : i₁ = i
           · right; unfold soloRow; exact Function.update_of_ne (h1 ▸ hne.symm) _ _
           · left; unfold soloRow; exact Function.update_of_ne h1 _ _
-        rw [FinDist.expect_add, FinDist.expect_const, FinDist.expect_mul_const,
-          expect_lotNext_eq (soloRow y i a) y hne c₁ c₂ h1h h2h hor s] at hle_aff
-        linarith
+        have hrhs : (FinDist.productD (soloRow y i a)).expect
+            (fun b => B₀ i + (B₁ i - B₀ i) * lotNext y i₁ i₂ c₁ c₂ s b) =
+            (1 - s) * B₀ i + s * B₁ i := by
+          rw [FinDist.expect_add, FinDist.expect_const, FinDist.expect_mul_const,
+            expect_lotNext_eq (soloRow y i a) y hne c₁ c₂ h1h h2h hor s]
+          ring
+        linarith [hle_aff, hrhs]
 
 /-- **Cardozo Section 4.1, Lemma 4 (`lemma_lottery_localMin`):**
 If `x` is safe with `bestSoloReceiptLe G s₀ x i (D i)` and `HasSafeTwoMixerApprox G s₀ x`, then
@@ -826,7 +826,7 @@ theorem lemma_lottery_localMin
     rw [heq]
     exact isOpen_iInter_of_finite fun i =>
       isOpen_lt ((continuous_apply i).sub continuous_const).abs continuous_const
-  have hDU : D ∈ U := fun i => by simp only [U, Set.mem_setOf_eq, sub_self, abs_zero]; linarith
+  have hDU : D ∈ U := fun i => by rw [sub_self, abs_zero]; linarith
   -- Step 1: Prove convexity of `treePrice` on `priceBox G ℓ h ∩ U`!
   have hL_conv : ∀ z₀ ∈ priceBox G ℓ h ∩ U, ∀ z₁ ∈ priceBox G ℓ h ∩ U,
       ∀ s ∈ Set.Icc (0 : ℝ) 1,
@@ -887,9 +887,10 @@ theorem lemma_lottery_localMin
       have hLk_abs : G.payoffBound + |L_k| ≤ M_sc := by
         have h1 := (abs_le.mp (hl i).1).1
         have h2 := (abs_le.mp (hl i).1).2
-        have h3 := hD.2 i
+        have h3 : D i ≤ G.payoffBound + 1 := hD.2 i
+        have hmax_le : max (ℓ i) (D i) ≤ G.payoffBound + 1 := max_le (by linarith) h3
         have habs1 : |L_k| ≤ G.payoffBound + 1 := by
-          rw [abs_le]; exact ⟨by linarith, by linarith [max_le h2 h3]⟩
+          rw [abs_le]; exact ⟨by linarith, by linarith⟩
         dsimp [M_sc]; linarith
       have hx_sc : L_k + soloScore G s₀ x i a L_k ≤ max (ℓ i) (D i) :=
         (add_soloScore_mono G s₀ x i a hLk_le).trans
@@ -940,7 +941,7 @@ theorem lemma_lottery_localMin
       have hp0_eq : p0 - (1 - s) = (s - p1) - pint := by linarith [hmom.2.2.1]
       rw [hp0_eq, abs_le]
       exact ⟨by linarith [hmom.2.2.2.1], by linarith [hmom.2.2.2.2]⟩
-    -- 1. Penalty bound: `treePenalty z_s (N + d) u ≤ (1 - s) * treePenalty z₀ + s * treePenalty z₁`.
+    -- 1. Penalty: `treePenalty z_s (N + d) u ≤ (1 - s) * treePenalty z₀ + s * treePenalty z₁`.
     have hpen_le : treePenalty G s₀ ℓ z_s h (N + d) u ≤
         (1 - s) * treePenalty G s₀ ℓ z₀ h d₀ r₀_raw +
           s * treePenalty G s₀ ℓ z₁ h d₁ r₁_raw := by
@@ -1097,7 +1098,7 @@ lemma productD_pure_expect {s₀ : S} (w : JointAction A s₀) (F : JointAction 
 /-- Expectation and support properties of a one-controller signal `rareSwitch x j a_j λ`
 from a pure baseline `x = fun k => FinDist.pure (v₀ k)`. -/
 lemma pure_signal_branch_values
-    {G : Game A} {s₀ : S} {ℓ : I → ℝ} {v₀ : JointAction A s₀} {x : MixedRow A s₀}
+    {G : Game A} {s₀ : S} (ℓ : I → ℝ) {v₀ : JointAction A s₀} {x : MixedRow A s₀}
     (hx_pure : x = fun k => by classical exact FinDist.pure (v₀ k))
     (hx : IsSafeProduct G s₀ x)
     {j : I} {a_j : A s₀ j} (ha_ne : a_j ≠ v₀ j) (ha_safe : soloHazard G s₀ x j a_j = 0)
@@ -1106,8 +1107,8 @@ lemma pure_signal_branch_values
     let v₁ : JointAction A s₀ := Function.update v₀ j a_j
     let y : MixedRow A s₀ := rareSwitch x j a_j t ht
     let u : History A → MixedRow A s₀ :=
-      branchRow y fun b =>
-        if b = v₀ then r₀ else if b = v₁ then r₁ else safeLeaf x
+      branchRow y fun b => by
+        classical exact if b = v₀ then r₀ else if b = v₁ then r₁ else safeLeaf x
     treeStayProb G s₀ u (d + 1) [] =
       (1 - t) * treeStayProb G s₀ r₀ d [] + t * treeStayProb G s₀ r₁ d [] ∧
     (∀ i, treePayoff G s₀ u ℓ i (d + 1) [] =
@@ -1126,7 +1127,7 @@ lemma pure_signal_branch_values
   intro v₁ y u
   have hv₁_ne : v₁ ≠ v₀ := fun h => ha_ne (by simpa [v₁] using congrFun h j)
   have hbr := branchRow_values G s₀ ℓ y
-    (fun b => if b = v₀ then r₀ else if b = v₁ then r₁ else safeLeaf x) d
+    (fun b => by classical exact if b = v₀ then r₀ else if b = v₁ then r₁ else safeLeaf x) d
   have hsolo_pure : soloRow x j a_j = fun k => FinDist.pure (v₁ k) := by
     funext k
     unfold soloRow
@@ -1147,23 +1148,20 @@ lemma pure_signal_branch_values
   have hrew_v₁ (i : I) : exitReward G s₀ i v₁ = 0 :=
     exitReward_eq_zero_of_exitProb_eq_zero hex_v₁ i
   refine ⟨?_, fun i => ?_, ?_, fun i hij => ?_⟩
-  · change treeStayProb G s₀ u (d + 1) [] = _
-    rw [hbr.1]
+  · rw [hbr.1]
     dsimp only [y]
     rw [expect_rareSwitch, hx_pure, productD_pure_expect]
     rw [← hx_pure, hsolo_pure, productD_pure_expect]
     simp [hv₁_ne, hst_v₀, hst_v₁]
-  · change treePayoff G s₀ u ℓ i (d + 1) [] = _
-    rw [hbr.2.1 i]
+  · rw [hbr.2.1 i]
     dsimp only [y]
     rw [expect_rareSwitch, hx_pure, productD_pure_expect]
     rw [← hx_pure, hsolo_pure, productD_pure_expect]
     simp [hv₁_ne, hst_v₀, hst_v₁, hrew_v₀ i, hrew_v₁ i]
-  · change treeBestResp G s₀ u ℓ j (d + 1) [] ≤ _
-    rw [hbr.2.2 j]
+  · rw [hbr.2.2 j]
     refine Finset.sup'_le _ _ fun a _ => ?_
     by_cases ha0 : a = v₀ j
-    · subst ha0
+    · subst a
       have hsr : soloRow y j (v₀ j) = fun k => FinDist.pure (v₀ k) := by
         funext k; unfold soloRow y rareSwitch
         by_cases hkj : k = j
@@ -1173,7 +1171,7 @@ lemma pure_signal_branch_values
       simp only [↓reduceIte, hrew_v₀ j, hst_v₀, zero_add, one_mul]
       exact (le_max_left _ _).trans (le_max_left _ _)
     · by_cases ha1 : a = a_j
-      · subst ha1
+      · subst a
         have hsr : soloRow y j a_j = fun k => FinDist.pure (v₁ k) := by
           funext k; unfold soloRow y rareSwitch
           by_cases hkj : k = j
@@ -1204,11 +1202,10 @@ lemma pure_signal_branch_values
         exact (Finset.le_sup'
           (f := fun a' : A s₀ j => L_d + soloScore G s₀ y j a' L_d)
           (Finset.mem_univ a)).trans (le_max_right _ _)
-  · change treeBestResp G s₀ u ℓ i (d + 1) [] ≤ _
-    rw [hbr.2.2 i]
+  · rw [hbr.2.2 i]
     refine Finset.sup'_le _ _ fun a _ => ?_
     by_cases ha0 : a = v₀ i
-    · subst ha0
+    · subst a
       have hsr : soloRow y i (v₀ i) = y := by
         funext k; unfold soloRow
         by_cases hki : k = i
@@ -1254,7 +1251,7 @@ lemma offSupport_signal_score_le
     (hD : D ∈ priceBox G ℓ h) (hzD : ∀ i, |z i - D i| < h / 16)
     {x : MixedRow A s₀} (hx : IsSafeProduct G s₀ x)
     (hv : ∀ i, bestSoloReceiptLe G s₀ x i (D i))
-    {j : I} {a_j : A s₀ j} {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1)
+    (j : I) (a_j : A s₀ j) {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1)
     (ht_ms : t ≤ motionStepScale G h)
     (d : ℕ) (i : I) (a : A s₀ i) :
     let L_d := treeBestResp G s₀ (safeLeaf x) ℓ i d []
@@ -1298,8 +1295,9 @@ lemma offSupport_signal_score_le
       rw [h1, abs_mul, abs_of_nonneg ht.1]
       have hLd_abs : |L_d| ≤ G.payoffBound + 1 := by
         have h1' := (abs_le.mp (hl i).1).1; have h2' := (abs_le.mp (hl i).1).2
-        have h3' := hD.2 i
-        rw [abs_le]; exact ⟨by linarith, by linarith [max_le h2' h3']⟩
+        have h3' : D i ≤ G.payoffBound + 1 := hD.2 i
+        have hmax_le : max (ℓ i) (D i) ≤ G.payoffBound + 1 := max_le (by linarith) h3'
+        rw [abs_le]; exact ⟨by linarith, by linarith⟩
       have hf_le : ∀ b, |f b| ≤ 2 * G.payoffBound + 1 := fun b => by
         calc |exitReward G s₀ i b - exitProb G s₀ b * L_d|
             ≤ |exitReward G s₀ i b| + |exitProb G s₀ b * L_d| := abs_sub _ _
@@ -1384,12 +1382,12 @@ theorem exists_zero_penalty_tree_near
     let v₁ : JointAction A s₀ := Function.update v₀ j a_j
     let y : MixedRow A s₀ := rareSwitch x j a_j lam hlam_Icc
     let r₁ : History A → MixedRow A s₀ :=
-      branchRow y fun b =>
-        if b = v₀ then r else if b = v₁ then safeLeaf x else safeLeaf x
-    have hsig := pure_signal_branch_values hx_pure hx ha_ne ha_safe hlam_Icc d r (safeLeaf x)
+      branchRow y fun b => by
+        classical exact if b = v₀ then r else if b = v₁ then safeLeaf x else safeLeaf x
+    have hsig := pure_signal_branch_values ℓ hx_pure hx ha_ne ha_safe hlam_Icc d r (safeLeaf x)
     have hleaf_val := safeLeaf_values hx ℓ d
     have hoff (k : I) (a : A s₀ k) :=
-      offSupport_signal_score_le hl hh hD hzD hx hv hlam_Icc hlam_ms d k a
+      offSupport_signal_score_le hl hh hD hzD hx hv j a_j hlam_Icc hlam_ms d k a
     -- Base cost increase is at most `lam * (1 + |I| * (2 * B + 1 + h))`!
     have hbase_inc : treeBase G s₀ ℓ z (d + 1) r₁ ≤
         treeBase G s₀ ℓ z d r +
@@ -1503,8 +1501,9 @@ theorem exists_zero_penalty_tree_near
         linarith
     have hpen_i_drop : max (treeBestResp G s₀ r₁ ℓ i (d + 1) [] - z i - h) 0 ≤
         max (Z_i - z i - h) 0 - (7 / 16) * h * lam := by
-      have hmax_Zi : max (Z_i - z i - h) 0 = e_i :=
-        max_eq_left (by dsimp [e_i]; linarith)
+      have hmax_Zi : max (Z_i - z i - h) 0 = e_i := by
+        rw [show Z_i - z i - h = e_i by dsimp only [e_i]; ring]
+        exact max_eq_left hei_pos.le
       rw [hmax_Zi]
       refine max_le ?_ (by linarith)
       dsimp only [e_i]
@@ -1690,17 +1689,17 @@ lemma slice_convex_near
   rw [hd₀_eq] at hpad₀
   rw [hd₁_eq] at hpad₁
   have hbase_pad₀ : treeBase G s₀ ℓ z₀ d r₀ = treeBase G s₀ ℓ z₀ d₀ r₀_z := by
-    unfold treeBase; simp_rw [hpad₀.1, hpad₀.2.1]
+    dsimp only [r₀]; unfold treeBase; simp_rw [hpad₀.1, hpad₀.2.1]
   have hbase_pad₁ : treeBase G s₀ ℓ z₁ d r₁ = treeBase G s₀ ℓ z₁ d₁ r₁_z := by
-    unfold treeBase; simp_rw [hpad₁.1, hpad₁.2.1]
+    dsimp only [r₁]; unfold treeBase; simp_rw [hpad₁.1, hpad₁.2.1]
   -- Wait: to apply `slice_price_le` cleanly even when `treeBestResp r₀ ℓ i d [] < z₀ i + h`,
   -- simply bound `treeBestResp u ℓ i (d + 1) [] ≤ ((1 - t) * z₀ i + t * z₁ i) + h` directly!
   let v₁ : JointAction A s₀ := Function.update v₀ k a_k
   let y : MixedRow A s₀ := rareSwitch x k a_k t ht_Icc
   let u : History A → MixedRow A s₀ :=
-    branchRow y fun b =>
-      if b = v₀ then r₀ else if b = v₁ then r₁ else safeLeaf x
-  have hsig := pure_signal_branch_values hx_pure hx hak_ne hak_safe ht_Icc d r₀ r₁
+    branchRow y fun b => by
+      classical exact if b = v₀ then r₀ else if b = v₁ then r₁ else safeLeaf x
+  have hsig := pure_signal_branch_values ℓ hx_pure hx hak_ne hak_safe ht_Icc d r₀ r₁
   have hz_conv : ∀ i, |((1 - t) * z₀ i + t * z₁ i) - D i| < h / 16 := fun i => by
     have hid : ((1 - t) * z₀ i + t * z₁ i) - D i =
         (1 - t) * (z₀ i - D i) + t * (z₁ i - D i) := by ring
@@ -1722,7 +1721,7 @@ lemma slice_convex_near
   have hr₁_bnd : ∀ i, treeBestResp G s₀ r₁ ℓ i d [] ≤ z₁ i + h := fun i =>
     (hpad₁.2.2 i).trans (max_le (hresp₁_z i) (by linarith [(abs_lt.mp (hz₁D i)).1]))
   have hoff (i : I) (a : A s₀ i) :=
-    offSupport_signal_score_le hl hh hD hz_conv hx hv ht_Icc ht_ms d i a
+    offSupport_signal_score_le hl hh hD hz_conv hx hv k a_k ht_Icc ht_ms d i a
   have hu_resp : ∀ i : I, treeBestResp G s₀ u ℓ i (d + 1) [] ≤ z_t i + h := by
     intro i
     have hsup_off : (Finset.univ.sup' Finset.univ_nonempty fun a : A s₀ i =>
@@ -1809,8 +1808,7 @@ theorem lemma_pair_localMin
     rw [heq]
     exact isOpen_iInter_of_finite fun i =>
       isOpen_lt ((continuous_apply i).sub continuous_const).abs continuous_const
-  have hDN : D ∈ N_ball := fun i => by
-    simp only [N_ball, Set.mem_setOf_eq, sub_self, abs_zero]; linarith
+  have hDN : D ∈ N_ball := fun i => by rw [sub_self, abs_zero]; linarith
   let τ₁ := motionStepScale G h
   have hτ₁_pos : 0 < τ₁ := motionStepScale_pos G hh
   have hτ₁_le1 : τ₁ ≤ 1 := (motionStepScale_lt_half G hh hsmall).le.trans (by norm_num)
@@ -1834,8 +1832,8 @@ theorem lemma_pair_localMin
     by_cases hk2 : k = i₂
     · subst hk2; simp [c_pair]
     · by_cases hk1 : k = i₁
-      · subst hk1; simp [c_pair, hk2, Function.update_of_ne hk2]
-      · rw [hx_pure]; simp [hk1, hk2, Function.update_of_ne hk1, Function.update_of_ne hk2]
+      · subst hk1; simp [c_pair, hk2]
+      · rw [hx_pure]; simp [hk1, hk2]
   have hmin_pair : IsMinimalNeighbor G s₀ x {i₁, i₂} c_pair := by
     refine ⟨⟨i₁, by simp⟩, by rw [hrep_pair]; exact hpair_pos, fun T hT => ?_⟩
     -- Every proper subset `T ⊂ {i₁, i₂}` is `∅`, `{i₁}`, or `{i₂}`!
@@ -1911,7 +1909,7 @@ theorem lemma_pair_localMin
     rw [← hDi]
     exact hall_ok i hDi
   -- Step 4: Choose a small open neighborhood `U ⊆ N_ball` of `D` on which the first-floor step
-  -- `t = ratio(z)` from `first_floor_segment` has `t ≤ τ₁`, `(1 - t) • z + t • R ∈ priceBox ∩ N_ball`.
+  -- `t = ratio(z)` from `first_floor_segment` has `t ≤ τ₁`, `(1-t)•z + t•R ∈ priceBox ∩ N_ball`.
   let F : I → ℝ := fun i => ℓ i - h / 2
   let T_harm : Finset I := Finset.univ.filter fun k => D k = F k ∧ R k < D k
   obtain ⟨k₀, hk₀_D, hk₀_R⟩ := hne_harm
@@ -1948,7 +1946,7 @@ theorem lemma_pair_localMin
   have hz_N : z ∈ N_ball := fun i => (hzU i).trans_le ((min_le_left _ _).trans (by linarith))
   obtain ⟨t, ⟨ht0_ge, ht1_lt⟩, hbind_ok, k, hck, hDk_eq, hYk_eq⟩ :=
     first_floor_segment (firstFloor_of_minmax hl hh) hD hx hv hi_ne hci₁ hci₂
-      a₁ a₂ ha₁_safe ha₂_safe hpair_pos hR_rew hz hne_harm
+      a₁ a₂ ha₁_safe ha₂_safe hpair_pos hR_rew hz ⟨k₀, hk₀_D, hk₀_R⟩
   -- Bound `t ≤ (z k₀ - D k₀) / (z k₀ - R k₀) ≤ τ_rad`!
   have ht_le_τrad : t ≤ τ_rad := by
     have h1 := hbind_ok k₀ hk₀_D
@@ -1981,7 +1979,10 @@ theorem lemma_pair_localMin
     · intro i
       change F i ≤ (1 - t) * z i + t * R i
       rcases eq_or_lt_of_le (hD.1 i) with hbind | hnbind
-      · rw [hbind]; exact hbind_ok i hbind.symm
+      · change ℓ i - h / 2 ≤ _
+        dsimp only at hbind
+        rw [hbind]
+        exact hbind_ok i hbind.symm
       · have hi_nb : i ∈ nonBind := Finset.mem_filter.mpr ⟨Finset.mem_univ i, hnbind⟩
         have hne_nb : nonBind.Nonempty := ⟨i, hi_nb⟩
         have hsl_le : slack ≤ (D i - F i) / 2 := by
@@ -2133,7 +2134,9 @@ theorem regular_incidence {P : Set (I → ℝ)} (hP_conv : Convex ℝ P)
           (hY_cont.comp (continuous_const.prodMk continuous_id)).continuousOn
       have hsub_comp := hpre.subset_connectedComponentIn
         ⟨t₀, ⟨ht₀_Ioc.1, le_rfl⟩, rfl⟩ harc_Ω
-      rw [connectedComponentIn_eq hYw_C] at hsub_comp
+      dsimp only at hsub_comp
+      rw [(connectedComponentIn_eq
+        (show Y (z, t₀) ∈ connectedComponentIn Ω w₀ from hYw_C)).symm] at hsub_comp
       have hall_C : ∀ t ∈ Set.Ioc 0 t₀, Y (z, t) ∈ C :=
         fun t ht => hsub_comp ⟨t, ht, rfl⟩
       -- Show `z = Y (z, 0) ∈ closure C` by `Metric.mem_closure_iff`!
@@ -2146,7 +2149,9 @@ theorem regular_incidence {P : Set (I → ℝ)} (hP_conv : Convex ℝ P)
         let t₁ := min (δ / 2) t₀
         have ht₁_pos : 0 < t₁ := lt_min (half_pos hδ_pos) ht₀_Ioc.1
         refine ⟨Y (z, t₁), hall_C t₁ ⟨ht₁_pos, min_le_right _ _⟩, ?_⟩
-        rw [← hz_sp.1, dist_comm]
+        have hdeq : dist z (Y (z, t₁)) = dist (Y (z, t₁)) (Y (z, 0)) := by
+          rw [dist_comm]; congr 1; exact hz_sp.1.symm
+        rw [hdeq]
         exact hδ (by
           rw [Real.dist_eq, sub_zero, abs_of_pos ht₁_pos]
           exact (min_le_left _ _).trans_lt (half_lt_self hδ_pos))
@@ -2159,7 +2164,7 @@ theorem regular_incidence {P : Set (I → ℝ)} (hP_conv : Convex ℝ P)
       have harc_Ω : (fun t => Y (z, t)) '' Set.Icc 0 t₀ ⊆ Ω := by
         rintro _ ⟨t, ht, rfl⟩
         rcases ht.1.eq_or_lt with rfl | ht_pos
-        · rw [hz_sp.1]; exact ⟨hzP, hLz⟩
+        · dsimp only; rw [hz_sp.1]; exact ⟨hzP, hLz⟩
         · have hstep := hz_sp.2 t ⟨ht_pos, ht.2.trans ht₀_Ioc.2⟩
           exact ⟨hstep.1, hstep.2.trans hLz⟩
       have hpre : IsPreconnected ((fun t => Y (z, t)) '' Set.Icc 0 t₀) :=
@@ -2167,9 +2172,12 @@ theorem regular_incidence {P : Set (I → ℝ)} (hP_conv : Convex ℝ P)
           (hY_cont.comp (continuous_const.prodMk continuous_id)).continuousOn
       have hsub_comp := hpre.subset_connectedComponentIn
         ⟨t₀, ⟨ht₀_Ioc.1.le, le_rfl⟩, rfl⟩ harc_Ω
-      rw [connectedComponentIn_eq hYw_C] at hsub_comp
-      have := hsub_comp ⟨0, ⟨le_rfl, ht₀_Ioc.1.le⟩, rfl⟩
-      rwa [hz_sp.1] at this
+      dsimp only at hsub_comp
+      rw [(connectedComponentIn_eq
+        (show Y (z, t₀) ∈ connectedComponentIn Ω w₀ from hYw_C)).symm] at hsub_comp
+      have h0_mem := hsub_comp ⟨0, ⟨le_rfl, ht₀_Ioc.1.le⟩, rfl⟩
+      dsimp only at h0_mem
+      rwa [hz_sp.1] at h0_mem
     refine ⟨w₀, W_y, hw₀_Ω, hWy_open, hyWy, (harc_in_C y hyWy hyP heq_b.le).2,
       hWy_in_C, fun z ⟨hzW, hzP, hLz⟩ => (harc_in_C z hzW hzP hLz).2, ?_⟩
     intro γ τ_γ hγ hτγ hγ0 hγΩ t ht
@@ -2180,7 +2188,7 @@ theorem regular_incidence {P : Set (I → ℝ)} (hP_conv : Convex ℝ P)
     have hs₀_pos : 0 < s₀ := lt_min (half_pos hδγ_pos) ht.1
     have hs₀_le_t : s₀ ≤ t := min_le_right _ _
     have hγs₀_Wy : γ s₀ ∈ W_y := hδγ (by
-      rw [Real.dist_eq, sub_zero, abs_of_pos hs₀_pos]
+      rw [Metric.mem_ball, Real.dist_eq, sub_zero, abs_of_pos hs₀_pos]
       exact (min_le_left _ _).trans_lt (half_lt_self hδγ_pos))
     have hγs₀_C : γ s₀ ∈ C := hWy_in_C (γ s₀) ⟨hγs₀_Wy, hγΩ s₀ ⟨hs₀_pos, hs₀_le_t.trans ht.2⟩⟩
     have hpre_arc : IsPreconnected (γ '' Set.Icc s₀ t) :=
@@ -2190,7 +2198,8 @@ theorem regular_incidence {P : Set (I → ℝ)} (hP_conv : Convex ℝ P)
       exact hγΩ s ⟨hs₀_pos.trans_le hs.1, hs.2.trans ht.2⟩
     have hsub_comp := hpre_arc.subset_connectedComponentIn
       ⟨s₀, ⟨le_rfl, hs₀_le_t⟩, rfl⟩ harc_sub
-    rw [connectedComponentIn_eq hγs₀_C] at hsub_comp
+    rw [(connectedComponentIn_eq
+      (show γ s₀ ∈ connectedComponentIn Ω w₀ from hγs₀_C)).symm] at hsub_comp
     exact hsub_comp ⟨t, ⟨hs₀_le_t, le_rfl⟩, rfl⟩
 
 /-- Every connected component `V = connectedComponentIn {z ∈ P | L z < a} v` (`P` convex, `L`
@@ -2201,6 +2210,7 @@ lemma sublevelComponent_pathConnected {P : Set (I → ℝ)} (hP_conv : Convex �
     ∀ w ∈ connectedComponentIn {z ∈ P | L z < a} v,
       ∃ γ : ℝ → I → ℝ, Continuous γ ∧ γ 0 = v ∧ γ 1 = w ∧
         ∀ t ∈ Set.Icc (0 : ℝ) 1, γ t ∈ connectedComponentIn {z ∈ P | L z < a} v := by
+  classical
   let V := connectedComponentIn {z ∈ P | L z < a} v
   let Reach : Set (I → ℝ) := {w ∈ V |
     ∃ γ : ℝ → I → ℝ, Continuous γ ∧ γ 0 = v ∧ γ 1 = w ∧
@@ -2226,11 +2236,9 @@ lemma sublevelComponent_pathConnected {P : Set (I → ℝ)} (hP_conv : Convex �
       norm_num [hγ1]
     refine ⟨γ', hγ'_cont, ?_, ?_, fun t ht => ?_⟩
     · dsimp only [γ']
-      have h0 : (0 : ℝ) ≤ 1 / 2 := by norm_num
-      simp [h0, hγ0]
+      norm_num [hγ0]
     · dsimp only [γ']
-      have h1 : ¬ ((1 : ℝ) ≤ 1 / 2) := by norm_num
-      simp [h1]
+      norm_num
     · dsimp only [γ']
       split_ifs with hle
       · exact hγV (2 * t) ⟨by linarith [ht.1], by linarith⟩
@@ -2240,10 +2248,11 @@ lemma sublevelComponent_pathConnected {P : Set (I → ℝ)} (hP_conv : Convex �
     intro q hq
     have hqΩ : q ∈ {z ∈ P | L z < a} := connectedComponentIn_subset _ _ hq
     obtain ⟨r, hr, hsub⟩ := sublevel_ball_subset_component hP_conv hL_cont hqΩ
-    rw [connectedComponentIn_eq hq] at hsub
+    have hcv : connectedComponentIn {z ∈ P | L z < a} q = V :=
+      (connectedComponentIn_eq
+        (show q ∈ connectedComponentIn {z ∈ P | L z < a} v from hq)).symm
+    rw [hcv] at hsub
     exact ⟨r, hr, hsub⟩
-  let U_in : Set (I → ℝ) := ⋃ q ∈ Reach, Metric.ball q (Classical.choose (hball_V q q.2)).1
-  -- Even simpler: avoid dependent `q.2` by taking `⋃ (q : I → ℝ) (hq : q ∈ Reach), ...`!
   let r_of (q : I → ℝ) : ℝ :=
     if hq : q ∈ V then (hball_V q hq).choose else 1
   have hr_pos : ∀ q ∈ V, 0 < r_of q := fun q hq => by
@@ -2280,6 +2289,7 @@ lemma sublevelComponent_pathConnected {P : Set (I → ℝ)} (hP_conv : Convex �
       hr_sub q hqV (hconv_bq hz_in hq_in (sub_nonneg.mpr hs.2) hs.1 (by ring)))
   intro w hw
   by_contra hw_not
+  have hw_notR : w ∉ Reach := fun h => hw_not h.2
   have hcover : V ⊆ W_R ∪ W_N := fun z hz => by
     by_cases hzR : z ∈ Reach
     · exact Or.inl (Set.mem_biUnion hzR (Metric.mem_ball_self (hr_pos z hz)))
@@ -2287,7 +2297,7 @@ lemma sublevelComponent_pathConnected {P : Set (I → ℝ)} (hP_conv : Convex �
   have hne1 : (V ∩ W_R).Nonempty :=
     ⟨v, hv_R.1, Set.mem_biUnion hv_R (Metric.mem_ball_self (hr_pos v hv_R.1))⟩
   have hne2 : (V ∩ W_N).Nonempty :=
-    ⟨w, hw, Set.mem_biUnion ⟨hw, hw_not⟩ (Metric.mem_ball_self (hr_pos w hw))⟩
+    ⟨w, hw, Set.mem_biUnion ⟨hw, hw_notR⟩ (Metric.mem_ball_self (hr_pos w hw))⟩
   obtain ⟨z, hzV, hzWR, hzWN⟩ :=
     isPreconnected_connectedComponentIn W_R W_N hWR_open hWN_open hcover hne1 hne2
   exact Set.disjoint_left.mp hWN_disj_R ⟨hzV, hzWN⟩ (hWR_sub_R ⟨hzV, hzWR⟩)
@@ -2338,7 +2348,7 @@ theorem connectLevels_sInf_props {P : Set (I → ℝ)} (hP_comp : IsCompact P) (
     rintro z ⟨hz_cl, hLz⟩
     have hzP : z ∈ P :=
       hP_comp.isClosed.closure_subset_iff.mpr
-        (fun q hq => (connectedComponentIn_subset _ _ hq).1) hz_cl
+        (fun q (hq : q ∈ V) => (connectedComponentIn_subset _ _ hq).1) hz_cl
     have hzΩ : z ∈ {q ∈ P | L q < a} := ⟨hzP, hLz.trans_lt hb_lt⟩
     obtain ⟨r, hr_pos, hball⟩ := sublevel_ball_subset_component hP_conv hL_cont hzΩ
     obtain ⟨q, hqV, hqz⟩ := Metric.mem_closure_iff.mp hz_cl r hr_pos
@@ -2346,13 +2356,16 @@ theorem connectLevels_sInf_props {P : Set (I → ℝ)} (hP_comp : IsCompact P) (
       ⟨(connectedComponentIn_subset _ _ hqV).1, by rwa [dist_comm] at hqz⟩
     have hcomp_eq : connectedComponentIn {q ∈ P | L q < a} z = V := by
       have hq_in_z := hball hq_ball
-      exact (connectedComponentIn_eq hq_in_z).symm.trans (connectedComponentIn_eq hqV)
+      exact (connectedComponentIn_eq hq_in_z).trans
+        (connectedComponentIn_eq
+          (show q ∈ connectedComponentIn {q ∈ P | L q < a} v from hqV)).symm
     rw [hcomp_eq] at hball
     exact ⟨hball ⟨hzP, Metric.mem_ball_self hr_pos⟩, hLz⟩
   have hK_comp : IsCompact {z ∈ V | L z ≤ b} := by
     rw [hK_eq]
     have hcl_sub : closure V ⊆ P :=
-      hP_comp.isClosed.closure_subset_iff.mpr fun q hq => (connectedComponentIn_subset _ _ hq).1
+      hP_comp.isClosed.closure_subset_iff.mpr
+        fun q (hq : q ∈ V) => (connectedComponentIn_subset _ _ hq).1
     exact (hP_comp.of_isClosed_subset isClosed_closure hcl_sub).inter_right
       (isClosed_le hL_cont continuous_const)
   exact ⟨hne, hbdd, hb_ge, hb_lt, hK_comp⟩
@@ -2394,7 +2407,7 @@ theorem clopen_contradicts_sInf_connect
   -- 1. `S` and `K \ S` and `P \ V` and `E_loss` are all compact!
   have hS_comp : IsCompact S := by rw [← hKF_eq]; exact hK_comp.inter_right hF_cl
   have hKS_eq : K \ S = K ∩ U_opᶜ := by
-    ext z; simp only [Set.mem_diff, Set.mem_inter_iff, Set.mem_compl_iff]
+    ext z; simp only [Set.mem_sdiff, Set.mem_inter_iff, Set.mem_compl_iff]
     exact ⟨fun ⟨hzK, hzS⟩ => ⟨hzK, fun hzU => hzS (hKU_eq ▸ ⟨hzK, hzU⟩)⟩,
            fun ⟨hzK, hzU⟩ => ⟨hzK, fun hzS => hzU ((hKU_eq ▸ hzS).2)⟩⟩
   have hKS_comp : IsCompact (K \ S) := by
@@ -2405,13 +2418,16 @@ theorem clopen_contradicts_sInf_connect
       intro q hq
       obtain ⟨r, hr, hsub⟩ := sublevel_ball_subset_component hP_conv hL_cont
         (connectedComponentIn_subset _ _ hq)
-      rw [connectedComponentIn_eq hq] at hsub
+      have hcv : connectedComponentIn {z ∈ P | L z < a} q = V :=
+        (connectedComponentIn_eq
+          (show q ∈ connectedComponentIn {z ∈ P | L z < a} v from hq)).symm
+      rw [hcv] at hsub
       exact ⟨r, hr, hsub⟩
     let W_V : Set (I → ℝ) := ⋃ (q : I → ℝ) (hq : q ∈ V), Metric.ball q (hball_V q hq).choose
-    have hWV_open : IsOpen W_V := isOpen_biUnion fun _ _ => Metric.isOpen_ball
+    have hWV_open : IsOpen W_V := isOpen_iUnion fun _ => isOpen_iUnion fun _ => Metric.isOpen_ball
     have hPV_eq : P \ V = P ∩ W_Vᶜ := by
       ext z
-      simp only [Set.mem_diff, Set.mem_inter_iff, Set.mem_compl_iff]
+      simp only [Set.mem_sdiff, Set.mem_inter_iff, Set.mem_compl_iff]
       refine ⟨fun ⟨hzP, hzV⟩ => ⟨hzP, fun hzW => ?_⟩,
               fun ⟨hzP, hzW⟩ => ⟨hzP, fun hzV => hzW ?_⟩⟩
       · obtain ⟨q, hqV, hzq⟩ := Set.mem_iUnion₂.mp hzW
@@ -2434,13 +2450,13 @@ theorem clopen_contradicts_sInf_connect
     · exact hs_notS hs
   -- 2. Positive minimum distance `d₀ > 0` between compact `S` and compact `B_bad`!
   obtain ⟨⟨s₀, q₀⟩, hsq_mem, hsq_min⟩ :=
-    (hS_comp.prod hB_comp).exists_isMinOn (⟨v, hvS⟩.prod hB_ne)
+    (hS_comp.prod hB_comp).exists_isMinOn (Set.Nonempty.prod ⟨v, hvS⟩ hB_ne)
       (continuous_fst.dist continuous_snd).continuousOn
   let d₀ : ℝ := dist s₀ q₀
   have hd₀_pos : 0 < d₀ := dist_pos.mpr fun heq =>
     Set.disjoint_left.mp hSB_disj hsq_mem.1 (heq ▸ hsq_mem.2)
   have hdist_ge : ∀ s ∈ S, ∀ q ∈ B_bad, d₀ ≤ dist s q :=
-    fun s hs q hq => hsq_min ⟨hs, hq⟩
+    fun s hs q hq => isMinOn_iff.mp hsq_min (s, q) ⟨hs, hq⟩
   -- 3. Open `(d₀ / 2)`-neighborhood `W_open` of `S` whose closure misses `B_bad`!
   let W_open : Set (I → ℝ) := ⋃ s ∈ S, Metric.ball s (d₀ / 2)
   have hW_open : IsOpen W_open := isOpen_biUnion fun _ _ => Metric.isOpen_ball
@@ -2455,8 +2471,9 @@ theorem clopen_contradicts_sInf_connect
       obtain ⟨s, hs, hws⟩ := Set.mem_iUnion₂.mp hw
       have h1 := hdist_ge s hs q hq
       have h2 := dist_triangle s w q
-      rw [dist_comm w s] at hws
-      have hws' : dist s w < d₀ / 2 := Metric.mem_ball.mp hws
+      have hws' : dist s w < d₀ / 2 := by
+        rw [Metric.mem_ball, dist_comm] at hws; exact hws
+      change d₀ / 2 ≤ dist w q
       linarith
     exact hcl_sub hz
   have hclW_disj : Disjoint (closure W_open) B_bad := by
@@ -2501,7 +2518,8 @@ theorem clopen_contradicts_sInf_connect
     obtain ⟨z, _, hzW, hz_ncl⟩ :=
       hC_pre W_open (closure W_open)ᶜ hW_open isClosed_closure.isOpen_compl hC_cov hne1 hne2
     exact hz_ncl (subset_closure hzW)
-  obtain ⟨c₁, _, C₁, _, hC₁_pre, hC₁_sub, hvC₁, hC₁E⟩ := hne_lvl
+  have hne_lvl_copy := hne_lvl
+  obtain ⟨c₁, _, C₁, _, hC₁_pre, hC₁_sub, hvC₁, hC₁E⟩ := hne_lvl_copy
   have hF_ne : F_bdry.Nonempty := by
     obtain ⟨z, _, hzF⟩ := hcross C₁ hC₁_pre (fun q hq => (hC₁_sub hq).1) hvC₁ hC₁E
     exact ⟨z, hzF⟩
@@ -2554,8 +2572,9 @@ lemma exists_isOpen_inter_strictRegion (G : Game A) (s₀ : S) (ℓ : I → ℝ)
     · simp [hpos, isOpen_univ]
   refine ⟨O_amb, hopen, ?_⟩
   ext z
-  simp only [Set.mem_inter_iff, O_amb, Set.mem_iInter, Set.mem_setOf_eq,
+  simp only [Set.mem_inter_iff, O_amb, Set.mem_iInter,
     strictRegion, bestSoloReceiptLt]
+  rfl
 
 /-- Closure of `strictRegion G s₀ ℓ h x` satisfies `∀ i, bestSoloReceiptLe G s₀ x i (z i)` and
 lies in `priceBox G ℓ h`. -/
@@ -2564,7 +2583,7 @@ lemma mem_closure_strictRegion_le {G : Game A} {s₀ : S} {ℓ : I → ℝ} {h :
     z ∈ priceBox G ℓ h ∧ ∀ i, bestSoloReceiptLe G s₀ x i (z i) := by
   have hP_cl : IsClosed (priceBox G ℓ h) := isCompact_Icc.isClosed
   have hzP : z ∈ priceBox G ℓ h :=
-    hP_cl.closure_subset_iff.mpr (fun q hq => hq.1) hz
+    hP_cl.closure_subset_iff.mpr (fun q (hq : q ∈ strictRegion G s₀ ℓ h x) => hq.1) hz
   refine ⟨hzP, fun i a ha_pos => ?_⟩
   have hcl : IsClosed {q : I → ℝ | soloScore G s₀ x i a (q i) ≤ 0} := by
     have hfn : (fun q : I → ℝ => soloScore G s₀ x i a (q i)) =
@@ -2572,10 +2591,14 @@ lemma mem_closure_strictRegion_le {G : Game A} {s₀ : S} {ℓ : I → ℝ} {h :
       funext fun q => soloScore_eq_sub G s₀ x i a (q i)
     rw [show {q : I → ℝ | soloScore G s₀ x i a (q i) ≤ 0} =
       {q : I → ℝ | soloExitReward G s₀ x i a - soloHazard G s₀ x i a * q i ≤ 0} by
-        ext q; simp [hfn]]
+        ext q
+        change soloScore G s₀ x i a (q i) ≤ 0 ↔
+          soloExitReward G s₀ x i a - soloHazard G s₀ x i a * q i ≤ 0
+        rw [congrFun hfn q]]
     exact isClosed_le (continuous_const.sub (continuous_const.mul (continuous_apply i)))
       continuous_const
-  exact hcl.closure_subset_iff.mpr (fun q hq => (hq.2 i a ha_pos).le) hz
+  exact hcl.closure_subset_iff.mpr
+    (fun q (hq : q ∈ strictRegion G s₀ ℓ h x) => (hq.2 i a ha_pos).le) hz
 
 /-- **Cardozo Section 4, Proposition 1 (`multiController_regular`):**
 Under the standing supposition `hsingle` (that no protected product with `≥ 2` controllers is
@@ -2661,8 +2684,10 @@ theorem multiController_regular
       -- Let `S := {z ∈ K | z ∈ O_amb ∧ ¬ PriceDescentAt P L z}`!
       let S : Set (I → ℝ) := {z ∈ K | z ∈ O_amb ∧ ¬ PriceDescentAt P L z}
       have hS_sub : S ⊆ K := fun _ hz => hz.1
-      have hDO : D ∈ O_amb := (hPO_eq.symm ▸ ⟨hD, hstrict_D⟩).2
-      have hDS : D ∈ S := ⟨⟨hV_is_P.symm ▸ hD, hb_eq⟩, hDO, hnd_D⟩
+      have hDO : D ∈ O_amb := by
+        have h1 : D ∈ priceBox G ℓ h ∩ O_amb := by rw [hPO_eq]; exact ⟨hD, hstrict_D⟩
+        exact h1.2
+      have hDS : D ∈ S := ⟨⟨hV_is_P.symm ▸ hD, hb_eq.le⟩, hDO, hnd_D⟩
       have hSE_disj : Disjoint S E_loss := by
         rw [Set.disjoint_left]
         exact fun z hzS hzE => hzE.2 hzS.2.1
@@ -2672,7 +2697,7 @@ theorem multiController_regular
       -- and wait: what if `L z < b` for some `z ∈ S`?
       -- Refine `S` to `S := {z ∈ K | L z = b ∧ z ∈ O_amb ∧ ¬ PriceDescentAt P L z}`!!
       let S' : Set (I → ℝ) := {z ∈ K | b ≤ L z ∧ z ∈ O_amb ∧ ¬ PriceDescentAt P L z}
-      have hDS' : D ∈ S' := ⟨⟨hV_is_P.symm ▸ hD, hb_eq⟩, hb_eq.symm.le, hDO, hnd_D⟩
+      have hDS' : D ∈ S' := ⟨⟨hV_is_P.symm ▸ hD, hb_eq.le⟩, hb_eq.symm.le, hDO, hnd_D⟩
       have hS'_sub : S' ⊆ K := fun _ hz => hz.1
       have hS'E_disj : Disjoint S' E_loss := by
         rw [Set.disjoint_left]; exact fun z hzS hzE => hzE.2 hzS.2.2.1
@@ -2704,14 +2729,15 @@ theorem multiController_regular
           let tw := min (δw / 2) τw
           have htw_pos : 0 < tw := lt_min (half_pos hδw_pos) hτw
           have hY_Uz : Yw (w, tw) ∈ U_z := hδw (by
-            rw [Real.dist_eq, sub_zero, abs_of_pos htw_pos]
+            rw [Metric.mem_ball, Real.dist_eq, sub_zero, abs_of_pos htw_pos]
             exact (min_le_left _ _).trans_lt (half_lt_self hδw_pos))
           obtain ⟨hYP, hYL⟩ := (hYw_sp w ⟨hwP, hw_Uw⟩).2 tw ⟨htw_pos, min_le_right _ _⟩
           have hge := hmin_z (Yw (w, tw)) ⟨hYP, hY_Uz⟩
           linarith
         exact ⟨⟨hwV, hLw_le⟩, hLw_ge, hwO, hnd_w⟩
       let U_op : Set (I → ℝ) := ⋃ (z : I → ℝ) (hz : z ∈ S'), (huz z hz).choose
-      have hU_op : IsOpen U_op := isOpen_biUnion fun z hz => (huz z hz).choose_spec.1
+      have hU_op : IsOpen U_op :=
+        isOpen_iUnion fun z => isOpen_iUnion fun hz => (huz z hz).choose_spec.1
       have hKU_eq : K ∩ U_op = S' := by
         refine Set.Subset.antisymm ?_ (fun z hz => ⟨hz.1, Set.mem_iUnion₂.mpr
           ⟨z, hz, (huz z hz).choose_spec.2.1⟩⟩)
@@ -2735,23 +2761,27 @@ theorem multiController_regular
         have hzK : z ∈ K := hK_cl.closure_subset_iff.mpr hS'_sub hz_cl
         have hLz_ge : b ≤ L z :=
           (isClosed_le continuous_const hL_cont).closure_subset_iff.mpr
-            (fun q hq => hq.2.1) hz_cl
+            (fun q (hq : q ∈ S') => hq.2.1) hz_cl
         have hnd_z : ¬ PriceDescentAt P L z := by
           intro hreg_z
-          obtain ⟨q, hqS', _⟩ :=
+          obtain ⟨q, hqS', hqz⟩ :=
             Metric.mem_closure_iff.mp hz_cl _
               ( (Metric.isOpen_iff.mp (isOpen_priceDescentAt P L) z hreg_z).choose_spec.1 )
           have hq_reg : PriceDescentAt P L q :=
             (Metric.isOpen_iff.mp (isOpen_priceDescentAt P L) z hreg_z).choose_spec.2
-              (by rw [dist_comm]; exact ‹_›)
+              (by rw [Metric.mem_ball, dist_comm]; exact hqz)
           exact hqS'.2.2.2 hq_reg
         have hz_cl_st : z ∈ closure (strictRegion G s₀ ℓ h x) :=
-          closure_mono (fun q hq => hPO_eq ▸ ⟨hV_is_P ▸ hq.1.1, hq.2.2.1⟩) hz_cl
+          closure_mono (fun q (hq : q ∈ S') => by
+            rw [← hPO_eq]
+            have hqP : q ∈ P := hV_is_P ▸ hq.1.1
+            exact ⟨hqP, hq.2.2.1⟩) hz_cl
         obtain ⟨hzP, hzv⟩ := mem_closure_strictRegion_le hz_cl_st
         have hzO : z ∈ O_amb := by
           by_contra hz_notO
-          have hnot_st : ¬ ∀ i, bestSoloReceiptLt G s₀ x i (z i) :=
-            fun hst => hz_notO (hPO_eq.symm ▸ ⟨hzP, hst⟩).2
+          have hnot_st : ¬ ∀ i, bestSoloReceiptLt G s₀ x i (z i) := fun hst => by
+            have h1 : z ∈ priceBox G ℓ h ∩ O_amb := by rw [hPO_eq]; exact ⟨hzP, hst⟩
+            exact hz_notO h1.2
           exact hnd_z
             (wall_descent_and_uniform_decrease hl hh hsmall gap hW hw1 hzP hprot hzv hnot_st).1
         exact ⟨hzK, hLz_ge, hzO, hnd_z⟩
@@ -2787,7 +2817,7 @@ theorem multiController_regular
             ⟨0, ⟨le_rfl, zero_le_one⟩, hγ0⟩,
             ⟨w, ⟨1, ⟨zero_le_one, le_rfl⟩, hγ1⟩, hwE⟩⟩
         have hbdd : BddBelow (connectLevels L V E_loss D) := ⟨L D, fun _ hc => hc.1⟩
-        exact (csInf_le hbdd hmem_lvl).not_lt hLzm_lt
+        exact not_lt_of_ge (csInf_le hbdd hmem_lvl) hLzm_lt
       have hH_sub_st : H ⊆ strictRegion G s₀ ℓ h x := by
         intro z hzH
         have hzP : z ∈ P := (connectedComponentIn_subset _ _ hzH).1
@@ -2840,7 +2870,8 @@ theorem multiController_regular
           have hqΩ : q ∈ Ω_b := connectedComponentIn_subset _ _ hqH
           have hq_C : q ∈ connectedComponentIn Ω_b w₀ := hWy_Ω_C q ⟨hry_sub hqy, hqΩ⟩
           have hC_eq_H : connectedComponentIn Ω_b w₀ = H :=
-            (connectedComponentIn_eq hq_C).symm.trans (connectedComponentIn_eq hqH)
+            (connectedComponentIn_eq hq_C).trans
+              (connectedComponentIn_eq (show q ∈ connectedComponentIn Ω_b D from hqH)).symm
           -- Now `Y_path (motionStepScale G h)` lies in `connectedComponentIn Ω_b w₀ = H`.
           -- contradicting `Y_path t ∉ strictRegion`!
           let τ₀ := motionStepScale G h
@@ -2854,8 +2885,9 @@ theorem multiController_regular
       have hSE_disj : Disjoint S E_loss := by
         rw [Set.disjoint_left]
         intro y hyS hyE
-        have hy_st := (hS_props y hyS).1
-        exact hyE.2 (hPO_eq.symm ▸ hy_st).2
+        have hy_st : y ∈ priceBox G ℓ h ∩ O_amb := by
+          rw [hPO_eq]; exact (hS_props y hyS).1
+        exact hyE.2 hy_st.2
       -- By `regular_incidence`, every `y ∈ S` has an open neighborhood `W_y` such that
       -- `W_y ∩ K ⊆ closure C = closure H = S`, proving `S` is relatively open in `K`!
       have huy : ∀ y ∈ S, ∃ W_y : Set (I → ℝ), IsOpen W_y ∧ y ∈ W_y ∧ K ∩ W_y ⊆ S := by
@@ -2870,13 +2902,15 @@ theorem multiController_regular
         have hqΩ : q ∈ Ω_b := connectedComponentIn_subset _ _ hqH
         have hq_C : q ∈ connectedComponentIn Ω_b w₀ := hWy_Ω_C q ⟨hry_sub hqy, hqΩ⟩
         have hC_eq_H : connectedComponentIn Ω_b w₀ = H :=
-          (connectedComponentIn_eq hq_C).symm.trans (connectedComponentIn_eq hqH)
+          (connectedComponentIn_eq hq_C).trans
+            (connectedComponentIn_eq (show q ∈ connectedComponentIn Ω_b D from hqH)).symm
         refine ⟨W_y, hWy_o, hy_Wy, ?_⟩
         rintro z ⟨⟨hzV, hLz⟩, hzWy⟩
         have hz_cl := hWy_le_clC z ⟨hzWy, hV_is_P ▸ hzV, hLz⟩
         rwa [hC_eq_H] at hz_cl
       let U_op : Set (I → ℝ) := ⋃ (y : I → ℝ) (hy : y ∈ S), (huy y hy).choose
-      have hU_op : IsOpen U_op := isOpen_biUnion fun y hy => (huy y hy).choose_spec.1
+      have hU_op : IsOpen U_op :=
+        isOpen_iUnion fun y => isOpen_iUnion fun hy => (huy y hy).choose_spec.1
       have hKU_eq : K ∩ U_op = S := by
         refine Set.Subset.antisymm ?_ (fun y hy => ⟨hS_sub hy, Set.mem_iUnion₂.mpr
           ⟨y, hy, (huy y hy).choose_spec.2.1⟩⟩)
