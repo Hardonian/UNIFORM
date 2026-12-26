@@ -5,11 +5,30 @@
 [![Lean 4](https://img.shields.io/badge/Lean_4-machine_checked-111827)](https://lean-lang.org/)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 
-Exact-arithmetic research workbench for finite multiplayer quitting/stochastic games, with a Lean 4 library and explicit trust boundaries.
+Exact-arithmetic research workbench and Lean 4.36.0 formalization suite for finite multiplayer absorbing, quitting, and stochastic games — including a complete, `0 sorry` formalization of Cardozo (Dec 2026, [`arXiv:2612.27766v1`](https://arxiv.org/abs/2612.27766v1)) in [`lean/Uniform/CardozoAbsorbing2026.lean`](lean/Uniform/CardozoAbsorbing2026.lean) (`exists_uniform_equilibrium_absorbing_finite` and `exists_uniform_equilibrium_quitting_finite`).
 
-[Quickstart](#quickstart) · [Worked Examples](#worked-examples) · [Architecture](docs/ARCHITECTURE.md) · [MathEconLib #991 alignment](docs/MATHECONLIB_991_ALIGNMENT.md) · [Citation](CITATION.cff)
+[Quickstart](#quickstart) · [Cardozo 2026 Proof](#cardozo-2026-formalization-arxiv261227766v1) · [Worked Examples](#worked-examples) · [Architecture](docs/ARCHITECTURE.md) · [MathEconLib #991 alignment](docs/MATHECONLIB_991_ALIGNMENT.md) · [Citation](CITATION.cff)
 
-The package is deliberately scoped. A finite grid minimum is evidence about that grid, an SMT result is about the emitted bounded formula, and an elimination polynomial supplies necessary interior-candidate conditions unless back-substitution is completed. None of these artifacts alone proves or disproves the general uniform-equilibrium conjecture.
+The package keeps strict trust boundaries between computational and formal claims: finite grid minima apply to the stated grid, bounded SMT queries apply to the emitted formula, and Lean 4 theorems are machine-checked by the Lean 4.36.0 kernel strictly inside standard axioms `{propext, Classical.choice, Quot.sound}` (`0 sorry`).
+
+## Cardozo (2026) Formalization (`arXiv:2612.27766v1`)
+
+[`lean/Uniform/CardozoAbsorbing2026.lean`](lean/Uniform/CardozoAbsorbing2026.lean) (backed by 18 supporting modules in [`lean/Uniform/Cardozo/`](lean/Uniform/Cardozo/)) machine-checks Theorem 1 and Corollary 1 of Marcos Cardozo, *Uniform equilibrium in absorbing games with finitely many players* (`arXiv:2612.27766v1`):
+
+- **`Uniform.CardozoAbsorbing2026.exists_uniform_equilibrium_absorbing_finite`**: Every finite *n*-player absorbing game possesses a uniform equilibrium payoff.
+- **`Uniform.CardozoAbsorbing2026.exists_uniform_equilibrium_quitting_finite`**: Every finite *n*-player quitting game possesses a uniform equilibrium payoff.
+- **Verification scope:** 19 Cardozo modules (`0 sorry`, `0` custom axioms) inside 43 non-frontier `lean/Uniform/**/*.lean` files (1,052 total machine-checked theorems and lemmas under `leanprover/lean4:v4.36.0`).
+
+Verify directly from a clean checkout:
+
+```bash
+cd lean && lake build Uniform.CardozoAbsorbing2026
+lake env lean -c /dev/null --stdin <<'EOF'
+import Uniform.CardozoAbsorbing2026
+#print axioms Uniform.CardozoAbsorbing2026.exists_uniform_equilibrium_absorbing_finite
+#print axioms Uniform.CardozoAbsorbing2026.exists_uniform_equilibrium_quitting_finite
+EOF
+```
 
 ## Quickstart
 
@@ -45,9 +64,9 @@ Rust and Lean are optional for the Python package. They are required for the com
 | Layer | Status | Exact Scope & Trust Boundary |
 | :--- | :--- | :--- |
 | **Exact Python arithmetic** | Verified | `fractions.Fraction` periodic evaluation, Sturm root isolation + exact bisection, Farkas checks, and exact rational polytopes; strictly scoped to the stated finite-period or finite-horizon class. |
-| **Lean 4 kernel-checked** | Verified | 174 public theorems in `lean/Uniform/*.lean` plus freshly exported arithmetic regret certificates compiled with `lake env lean`; `#print axioms` audited strictly inside `{propext, Classical.choice, Quot.sound}` (zero `sorry`/`admit`/`native_decide`/`Lean.ofReduceBool`/custom axioms). One-step `Tree.weighted` scope caveat: see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). |
+| **Lean 4.36.0 kernel-checked** | Verified | 43 non-frontier modules in `lean/Uniform/**/*.lean` (1,052 theorems & lemmas, `0 sorry`) including the complete promoted Cardozo (`arXiv:2612.27766v1`) proof in [`lean/Uniform/CardozoAbsorbing2026.lean`](lean/Uniform/CardozoAbsorbing2026.lean) plus freshly exported arithmetic regret certificates compiled with `lake env lean`; `#print axioms` audited strictly inside `{propext, Classical.choice, Quot.sound}` (zero `sorry`/`admit`/`native_decide`/`Lean.ofReduceBool`/custom axioms). |
 | **Optional external SMT checkers (`carcara` / `drat-trim`)** | Optional (`SKIP` when absent) | `scripts/check_smt_proofs.py` invokes `carcara` (Alethe/cvc5) and `drat-trim` (DRAT/LRAT) when on `PATH`; when absent, semantic UNSAT proof checking is honestly `SKIP`ped and only structural trace auditing runs. |
-| **Not yet formalized in Lean** | Scoped / paused | Arbitrary-depth `Tree.weighted` recursion, history-dependent 2-state MDP reduction, and general uniform-equilibrium proofs over arbitrary strategies; MathEconLib #991 alignment status and pause boundary are documented in [docs/MATHECONLIB_991_ALIGNMENT.md](docs/MATHECONLIB_991_ALIGNMENT.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). |
+| **Active frontier (isolated)** | Scoped / in progress | Subgame-perfect equilibrium (SPE) extensions (`arXiv:2612.27767v1`, [`lean/Uniform/Frontier/CardozoSPE/`](lean/Uniform/Frontier/CardozoSPE/)) remain isolated under `lean/Uniform/Frontier/` and unimported by the root `Uniform` library. MathEconLib #991 alignment status is documented in [docs/MATHECONLIB_991_ALIGNMENT.md](docs/MATHECONLIB_991_ALIGNMENT.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). |
 
 ### Optional external semantic proof checking
 
@@ -116,7 +135,7 @@ Beyond the four-player Solan–Vieille (2002/2003) quitting game, [`lean/Uniform
 - **[3-Player NATO Alliance Deterrence](lean/Uniform/Examples/AllianceDeterrence.lean):** Extended deterrence (`Challenger`, `Target`, `Ally`, `cA = 1/2`, `λ = 1/4`), proving exact SPE credibility threshold `R ≥ 1/2` (`R = 3/4` credible deterrence `(0, 1, 1)` vs `R = 1/4` cheap-talk conquest collapse `(3/4, -3/4, -3/16)`).
 - **[Tariff War with Imperfect Public Monitoring](lean/Uniform/Examples/TariffWarMonitoring.lean):** Repeated trade war (`α = 1/10`, `π = 9/10`), proving exact cooperative value `1 + 2λ/(λ + (1-λ)α)` and exact grim-trigger patience threshold `λ ≤ 3/5` (`β ≥ 2/5`; witness `λ = 1/2 ↦ 31/11` vs `λ = 3/4` defection gain `+45/124`).
 - **[Asymmetric 3-Front Colonel Blotto](lean/Uniform/Examples/BlottoAsymmetric.lean):** Asymmetric-budget Blotto (`B₁ = 5` vs `B₂ = 3`), proving exact 6-point rational `1/6` mixed equilibria, strong win-margin floor `7/6`, non-existence of pure Nash equilibria (`7/6 ∉ ℤ`), and repeated `IsUniformEquilibriumPayoff (7/6, -7/6)`.
-- **Exports, Audit, Oracle & Frontier Isolation:** Signature pins, `#print axioms` checks, and 1-/2-/3-player mixed-row timing pins live in [`lean/UniformTest/ExamplesAudit.lean`](lean/UniformTest/ExamplesAudit.lean) (`bash scripts/check_examples_gates.sh`). Exact-rational JSON witnesses for all 7 examples are emitted to [`artifacts/witnesses/`](artifacts/witnesses/manifest.json) via `scripts/export_witnesses.py`, and [`scripts/verify_oracle.sh`](scripts/verify_oracle.sh) provides a deterministic machine-readable JSON PASS/FAIL verifier oracle. An unimported `UNPROVED` frontier stub (`arXiv:2612.27766v1`) sits isolated in [`lean/Uniform/Frontier/CardozoAbsorbing2026.lean`](lean/Uniform/Frontier/CardozoAbsorbing2026.lean). See also [docs/WORKED_EXAMPLES.md](docs/WORKED_EXAMPLES.md).
+- **Exports, Audit, Oracle & Frontier Isolation:** Signature pins, `#print axioms` checks, and 1-/2-/3-player mixed-row timing pins live in [`lean/UniformTest/ExamplesAudit.lean`](lean/UniformTest/ExamplesAudit.lean) (`bash scripts/check_examples_gates.sh`). Exact-rational JSON witnesses for all 7 examples are emitted to [`artifacts/witnesses/`](artifacts/witnesses/manifest.json) via `scripts/export_witnesses.py`, and [`scripts/verify_oracle.sh`](scripts/verify_oracle.sh) provides a deterministic machine-readable JSON PASS/FAIL verifier oracle. The promoted Cardozo (`arXiv:2612.27766v1`) absorbing/quitting proof lives in [`lean/Uniform/CardozoAbsorbing2026.lean`](lean/Uniform/CardozoAbsorbing2026.lean), while in-progress SPE follow-on work (`arXiv:2612.27767v1`) stays isolated under [`lean/Uniform/Frontier/`](lean/Uniform/Frontier/). See also [docs/WORKED_EXAMPLES.md](docs/WORKED_EXAMPLES.md).
 
 ## Candidate experiments
 
