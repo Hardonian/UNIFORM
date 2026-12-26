@@ -1226,8 +1226,9 @@ lemma signTable_eq_of_subset {n : ℕ}
             rw [← hkeq]
             exact lt_of_lt_of_le (h0.2 h0lt) hle
       · have hjpos : 0 < j.1 := Nat.pos_of_ne_zero hj0
+        have hj1 : j.1 - 1 < (sortedRoots F x).length := by omega
         obtain ⟨k, hk, hkeq⟩ :=
-          List.getElem_of_mem (hF_sub_H x _ (List.getElem_mem (i := j.1 - 1) (by omega)))
+          List.getElem_of_mem (hF_sub_H x _ (List.getElem_mem hj1))
         have hkeq_y : (sortedRoots H y)[k]'(by omega) = (sortedRoots F y)[j.1 - 1]'(by omega) := by
           have h1 : ((sortedRoots F x).map ψ)[j.1 - 1]'(by rw [List.length_map]; omega) =
               (sortedRoots F y)[j.1 - 1]'(by omega) := by congr 1
@@ -1292,7 +1293,7 @@ lemma signTable_eq_of_lower_closure {n : ℕ} (D : ℕ)
     (hF_spoly : ∀ P ∈ F, ∀ Q ∈ F,
       C (Q.coeff (D + 1)) * P - C (P.coeff (D + 1)) * Q ∈ G₂)
     (hG₂_trunc : ∀ H ∈ G₂, ∀ k ≤ D + 1, polyTrunc H k ∈ G₂)
-    (hG₃_prem : ∀ P ∈ F, ∀ H ∈ G₂, pseudoRem P H ∈ G₃)
+    (hG₃_prem : ∀ P ∈ F, ∀ H ∈ G₂, 1 ≤ H.natDegree → pseudoRem P H ∈ G₃)
     {x y : Fin n → ℝ}
     (hTab : signTable G₃ x = signTable G₃ y)
     (hCoeff : ∀ H ∈ F ∪ G₃, ∀ k ≤ D + 1,
@@ -1463,14 +1464,14 @@ lemma signTable_eq_of_lower_closure {n : ℕ} (D : ℕ)
       · rfl
       · rcases eq_or_lt_of_le (not_lt.mp hk) with rfl | hgt
         · rw [hx0, map_zero]
-        · rw [Polynomial.coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt (hFdeg P hP) hgt), map_zero, map_zero]
+        · rw [Polynomial.coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt (hFdeg P hP) hgt), map_zero]
     · ext k
       rw [evalParam_coeff, evalParam_coeff, coeff_polyTrunc]
       split_ifs with hk
       · rfl
       · rcases eq_or_lt_of_le (not_lt.mp hk) with rfl | hgt
         · rw [hy0, map_zero]
-        · rw [Polynomial.coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt (hFdeg P hP) hgt), map_zero, map_zero]
+        · rw [Polynomial.coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt (hFdeg P hP) hgt), map_zero]
   have hF_G₂_root_sign : ∀ (j : ℕ) (hj : j < (sortedRoots G₂ x).length)
       (P : Polynomial (MvPolynomial (Fin n) ℝ)), P ∈ F →
       signOf ((evalParam x P).eval ((sortedRoots G₂ x)[j]'hj)) =
@@ -1508,44 +1509,54 @@ lemma signTable_eq_of_lower_closure {n : ℕ} (D : ℕ)
       rw [← evalParam_coeff, hH'_x]
       exact Polynomial.leadingCoeff_ne_zero.mpr hHx_ne
     have hH'_deg : H'.natDegree = m := by
-      apply le_antisymm (natDegree_polyTrunc_le H m)
+      apply le_antisymm (by simpa [hH'_def] using natDegree_polyTrunc_le H (m + 1))
       exact Polynomial.le_natDegree_of_ne_zero (fun h0 => hH'_lc_x_ne (by simp [h0]))
+    have hm_pos : 1 ≤ m := by
+      by_contra hm0
+      have hm_eq : m = 0 := by omega
+      have hC := Polynomial.eq_C_of_natDegree_eq_zero hm_eq
+      rw [hC, Polynomial.eval_C] at hHx_root
+      exact hHx_ne (by rw [hC, hHx_root, map_zero])
     have hH'_lc_eq : H'.leadingCoeff = H.coeff m := by
-      rw [Polynomial.leadingCoeff, hH'_deg, coeff_polyTrunc, if_pos (Nat.lt_succ_self m)]
+      rw [Polynomial.leadingCoeff, hH'_deg, hH'_def, coeff_polyTrunc]
+      simp
     have hax_ne : MvPolynomial.eval x H'.leadingCoeff ≠ 0 := by
       rw [Polynomial.leadingCoeff, hH'_deg]; exact hH'_lc_x_ne
     have hax_sign : signOf (MvPolynomial.eval x H'.leadingCoeff) =
         signOf (MvPolynomial.eval y H'.leadingCoeff) := by
       rw [hH'_lc_eq]
       exact hCoeff H (Finset.mem_union_right _ (hG₂sub hH)) m (by omega)
-    have hay_ne : MvPolynomial.eval y H'.leadingCoeff ≠ 0 := fun h0 =>
-      hax_ne (signOf_eq_eq.mp (hax_sign.trans (signOf_eq_eq.mpr h0)))
-    obtain ⟨Q, e, hspec⟩ := pseudoRem_spec P H' hH'_ne
-    have hR_mem : pseudoRem P H' ∈ G₃ := hG₃_prem P hP H' hH'_mem
+    obtain ⟨e, Q, hspec⟩ := pseudoRem_spec P H'
+    have hR_mem : pseudoRem P H' ∈ G₃ := hG₃_prem P hP H' hH'_mem (by omega)
     have heval_x : (MvPolynomial.eval x H'.leadingCoeff) ^ e *
         (evalParam x P).eval ((sortedRoots G₂ x)[j]'hj) =
         (evalParam x (pseudoRem P H')).eval ((sortedRoots G₂ x)[j]'hj) := by
-      have hmap := congrArg (evalParam x) hspec
-      simp only [evalParam, Polynomial.map_mul, Polynomial.map_C, Polynomial.map_add, map_pow] at hmap
-      have hev := congrArg (Polynomial.eval ((sortedRoots G₂ x)[j]'hj)) hmap
-      simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_add] at hev
-      change _ = (evalParam x Q).eval _ * (evalParam x H').eval _ +
-          (evalParam x (pseudoRem P H')).eval _ at hev
+      have hev := congrArg (fun q => (evalParam x q).eval ((sortedRoots G₂ x)[j]'hj)) hspec
+      simp only [evalParam, Polynomial.map_mul, Polynomial.map_add, Polynomial.map_C, map_pow,
+        Polynomial.map_pow, Polynomial.eval_mul, Polynomial.eval_add, Polynomial.eval_pow,
+        Polynomial.eval_C] at hev
+      change (MvPolynomial.eval x H'.leadingCoeff) ^ e *
+          (evalParam x P).eval ((sortedRoots G₂ x)[j]'hj) =
+          (evalParam x Q).eval ((sortedRoots G₂ x)[j]'hj) *
+          (evalParam x H').eval ((sortedRoots G₂ x)[j]'hj) +
+          (evalParam x (pseudoRem P H')).eval ((sortedRoots G₂ x)[j]'hj) at hev
       rw [hH'_x, hHx_root, mul_zero, zero_add] at hev
       exact hev
     have heval_y : (MvPolynomial.eval y H'.leadingCoeff) ^ e *
         (evalParam y P).eval ((sortedRoots G₂ y)[j]'(by omega)) =
         (evalParam y (pseudoRem P H')).eval ((sortedRoots G₂ y)[j]'(by omega)) := by
-      have hmap := congrArg (evalParam y) hspec
-      simp only [evalParam, Polynomial.map_mul, Polynomial.map_C, Polynomial.map_add, map_pow] at hmap
-      have hev := congrArg (Polynomial.eval ((sortedRoots G₂ y)[j]'(by omega))) hmap
-      simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_add] at hev
-      change _ = (evalParam y Q).eval _ * (evalParam y H').eval _ +
-          (evalParam y (pseudoRem P H')).eval _ at hev
+      have hev := congrArg (fun q => (evalParam y q).eval ((sortedRoots G₂ y)[j]'(by omega))) hspec
+      simp only [evalParam, Polynomial.map_mul, Polynomial.map_add, Polynomial.map_C, map_pow,
+        Polynomial.map_pow, Polynomial.eval_mul, Polynomial.eval_add, Polynomial.eval_pow,
+        Polynomial.eval_C] at hev
+      change (MvPolynomial.eval y H'.leadingCoeff) ^ e *
+          (evalParam y P).eval ((sortedRoots G₂ y)[j]'(by omega)) =
+          (evalParam y Q).eval ((sortedRoots G₂ y)[j]'(by omega)) *
+          (evalParam y H').eval ((sortedRoots G₂ y)[j]'(by omega)) +
+          (evalParam y (pseudoRem P H')).eval ((sortedRoots G₂ y)[j]'(by omega)) at hev
       rw [hH'_y, hHy_root, mul_zero, zero_add] at hev
       exact hev
-    refine signOf_eq_of_mul_eq (pow_ne_zero e hax_ne) (pow_ne_zero e hay_ne)
-      (signOf_pow_eq hax_sign e) ?_
+    refine signOf_eq_of_mul_eq (pow_ne_zero e hax_ne) (signOf_pow_eq hax_sign e) ?_
     rw [heval_x, heval_y]
     exact hG₂_root_sign j hj (pseudoRem P H') hR_mem
   -- Step 4: Active polynomial properties on every open cell `j` of `G₂`.
@@ -1558,10 +1569,10 @@ lemma signTable_eq_of_lower_closure {n : ℕ} (D : ℕ)
     have hy_ne : MvPolynomial.eval y (P.coeff (D + 1)) ≠ 0 := (hActive_iff P hP).mp hact
     have hdx : (evalParam x P).natDegree = D + 1 := by
       apply le_antisymm (le_trans Polynomial.natDegree_map_le (hFdeg P hP))
-      exact Polynomial.le_natDegree_of_ne_zero (by rwa [evalParam_coeff])
+      exact Polynomial.le_natDegree_of_ne_zero (by change (evalParam x P).coeff (D + 1) ≠ 0; rwa [evalParam_coeff])
     have hdy : (evalParam y P).natDegree = D + 1 := by
       apply le_antisymm (le_trans Polynomial.natDegree_map_le (hFdeg P hP))
-      exact Polynomial.le_natDegree_of_ne_zero (by rwa [evalParam_coeff])
+      exact Polynomial.le_natDegree_of_ne_zero (by change (evalParam y P).coeff (D + 1) ≠ 0; rwa [evalParam_coeff])
     refine ⟨hdx, hdy, ?_, ?_, ?_, ?_⟩
     · intro h0; exact hact (by rw [← evalParam_coeff, h0, coeff_zero])
     · intro h0; exact hy_ne (by rw [← evalParam_coeff, h0, coeff_zero])
@@ -1602,18 +1613,20 @@ lemma signTable_eq_of_lower_closure {n : ℕ} (D : ℕ)
       exact hCoeff P (Finset.mem_union_left _ hP) (D + 1) le_rfl
     constructor
     · unfold leftSign
-      split_ifs with h1 h2 h2
-      · exact hF_G₂_root_sign (j.1 - 1) (by omega) P hP
-      · dsimp only at h2; omega
-      · dsimp only at h2; omega
-      · rw [hdx, hdy]
+      by_cases h1 : 0 < j.1
+      · simp only [h1, ↓reduceDIte]
+        exact hF_G₂_root_sign (j.1 - 1) (by omega) P hP
+      · simp only [h1, ↓reduceDIte]
+        rw [hdx, hdy]
         exact signOf_mul_eq rfl hlc_sign
     · unfold rightSign
-      split_ifs with h1 h2 h2
-      · exact hF_G₂_root_sign j.1 h1 P hP
-      · dsimp only at h2; omega
-      · dsimp only at h2; omega
-      · exact hlc_sign
+      by_cases h1 : j.1 < (sortedRoots G₂ x).length
+      · have h2 : j.1 < (sortedRoots G₂ y).length := by omega
+        simp only [h1, h2, ↓reduceDIte]
+        exact hF_G₂_root_sign j.1 h1 P hP
+      · have h2 : ¬ j.1 < (sortedRoots G₂ y).length := by omega
+        simp only [h1, h2, ↓reduceDIte]
+        exact hlc_sign
   -- Derivative sign of active `P` is constant and nonzero (`pos` or `neg`) on `openCell G₂ j`
   -- and matches between `x` and `y`.
   have hActive_deriv_sign : ∀ P ∈ F, IsActive P → ∀ j : Fin ((sortedRoots G₂ x).length + 1),
@@ -1638,7 +1651,7 @@ lemma signTable_eq_of_lower_closure {n : ℕ} (D : ℕ)
         (mem_sortedRoots_iff G₂ x tx₀).mpr ((mem_paramRootSet_iff G₂ x tx₀).mpr
           ⟨Polynomial.derivative P, hder_mem, hdne_x, h0⟩)
       exact openCell_no_root (sortedRoots G₂ x) (sortedRoots_pairwise G₂ x) j htx₀ htx₀
-        tx₀ ⟨le_rfl, le_rfl⟩ hroot
+        tx₀ hroot (by simp)
     rcases lt_or_gt_of_ne hne0 with hneg | hpos
     · right
       constructor
@@ -1699,9 +1712,12 @@ lemma signTable_eq_of_lower_closure {n : ℕ} (D : ℕ)
         · rfl
         · linarith [hmy t₂ ht₂ t₁ ht₁ hgt]
       · intro hno tx htx ty hty
+        have hiff : (∃ t ∈ openCell (sortedRoots G₂ x) j, (evalParam x P).eval t = 0) ↔
+            (∃ t ∈ openCell (sortedRoots G₂ y) ⟨j.1, by omega⟩, (evalParam y P).eval t = 0) := by
+          rw [hexx, hexy, hl, hr]
         have hnoy : ∀ t ∈ openCell (sortedRoots G₂ y) ⟨j.1, by omega⟩, (evalParam y P).eval t ≠ 0 := by
           intro t ht h0
-          obtain ⟨u, hu, hu0⟩ := (by rw [hexx, hexy, hl, hr] : _ ↔ _).mpr ⟨t, ht, h0⟩
+          obtain ⟨u, hu, hu0⟩ := hiff.mpr ⟨t, ht, h0⟩
           exact hno u hu hu0
         rw [hcx hno tx htx, hcy hnoy ty hty, hl]
     · obtain ⟨hmx, hexx, hcx⟩ :=
@@ -1722,9 +1738,12 @@ lemma signTable_eq_of_lower_closure {n : ℕ} (D : ℕ)
         · rfl
         · linarith [hmy t₂ ht₂ t₁ ht₁ hgt]
       · intro hno tx htx ty hty
+        have hiff : (∃ t ∈ openCell (sortedRoots G₂ x) j, (evalParam x P).eval t = 0) ↔
+            (∃ t ∈ openCell (sortedRoots G₂ y) ⟨j.1, by omega⟩, (evalParam y P).eval t = 0) := by
+          rw [hexx, hexy, hl, hr]
         have hnoy : ∀ t ∈ openCell (sortedRoots G₂ y) ⟨j.1, by omega⟩, (evalParam y P).eval t ≠ 0 := by
           intro t ht h0
-          obtain ⟨u, hu, hu0⟩ := (by rw [hexx, hexy, hl, hr] : _ ↔ _).mpr ⟨t, ht, h0⟩
+          obtain ⟨u, hu, hu0⟩ := hiff.mpr ⟨t, ht, h0⟩
           exact hno u hu hu0
         rw [hcx hno tx htx, hcy hnoy ty hty, hl]
   -- Cross-sign between two active polynomials `P, Q ∈ F` at a root of `P` inside `openCell G₂ j`
@@ -1741,25 +1760,21 @@ lemma signTable_eq_of_lower_closure {n : ℕ} (D : ℕ)
     have hS_mem : S ∈ G₂ := hF_spoly P hP Q hQ
     have hSx : (evalParam x S).eval rx =
         (-(MvPolynomial.eval x (P.coeff (D + 1)))) * (evalParam x Q).eval rx := by
-      simp only [S, evalParam, Polynomial.map_sub, Polynomial.map_mul, Polynomial.map_C,
-        Polynomial.eval_sub, Polynomial.eval_mul, Polynomial.eval_C]
-      change MvPolynomial.eval x (Q.coeff (D + 1)) * (evalParam x P).eval rx -
-          MvPolynomial.eval x (P.coeff (D + 1)) * (evalParam x Q).eval rx = _
-      rw [hPx]; ring
+      unfold evalParam at hPx ⊢
+      simp only [S, Polynomial.map_sub, Polynomial.map_mul, Polynomial.map_C,
+        Polynomial.eval_sub, Polynomial.eval_mul, Polynomial.eval_C, hPx]
+      ring
     have hSy : (evalParam y S).eval ry =
         (-(MvPolynomial.eval y (P.coeff (D + 1)))) * (evalParam y Q).eval ry := by
-      simp only [S, evalParam, Polynomial.map_sub, Polynomial.map_mul, Polynomial.map_C,
-        Polynomial.eval_sub, Polynomial.eval_mul, Polynomial.eval_C]
-      change MvPolynomial.eval y (Q.coeff (D + 1)) * (evalParam y P).eval ry -
-          MvPolynomial.eval y (P.coeff (D + 1)) * (evalParam y Q).eval ry = _
-      rw [hPy]; ring
+      unfold evalParam at hPy ⊢
+      simp only [S, Polynomial.map_sub, Polynomial.map_mul, Polynomial.map_C,
+        Polynomial.eval_sub, Polynomial.eval_mul, Polynomial.eval_C, hPy]
+      ring
     have hax_ne : -(MvPolynomial.eval x (P.coeff (D + 1))) ≠ 0 := neg_ne_zero.mpr hactP
-    have hay_ne : -(MvPolynomial.eval y (P.coeff (D + 1))) ≠ 0 :=
-      neg_ne_zero.mpr ((hActive_iff P hP).mp hactP)
     have hsign_a : signOf (-(MvPolynomial.eval x (P.coeff (D + 1)))) =
         signOf (-(MvPolynomial.eval y (P.coeff (D + 1)))) :=
       signOf_neg_eq (hCoeff P (Finset.mem_union_left _ hP) (D + 1) le_rfl)
-    refine signOf_eq_of_mul_eq hax_ne hay_ne hsign_a ?_
+    refine signOf_eq_of_mul_eq hax_ne hsign_a ?_
     rw [← hSx, ← hSy]
     exact hG₂_cell_sign j S hS_mem rx ry hrx hry
   -- Order equivalence between roots of active `P, Q ∈ F` inside the same `openCell G₂ j`.
@@ -1867,9 +1882,9 @@ lemma signTable_eq_of_lower_closure {n : ℕ} (D : ℕ)
         ⟨P, hPG₂, hne, hev⟩)) hnot
   -- Define the bijection `φ : ℝ → ℝ` on `sortedRoots (F ∪ G₂) x → sortedRoots (F ∪ G₂) y`.
   let φ : ℝ → ℝ := fun r =>
-    if r ∈ sortedRoots G₂ x then ψ₃ r
+    if hG : r ∈ sortedRoots G₂ x then ψ₃ r
     else if h : r ∈ sortedRoots (F ∪ G₂) x then
-      let hEx := hNonG₂_root_x r h (by assumption)
+      let hEx := hNonG₂_root_x r h hG
       let j := Classical.choose hEx
       let P := Classical.choose (Classical.choose_spec hEx)
       let hSpec := Classical.choose_spec (Classical.choose_spec hEx)
@@ -1882,7 +1897,7 @@ lemma signTable_eq_of_lower_closure {n : ℕ} (D : ℕ)
       φ r ∈ openCell (sortedRoots G₂ y) ⟨j.1, by omega⟩ ∧ (evalParam y P).eval (φ r) = 0 := by
     intro r j P hP hact hrj hPr
     have hnotG₂ : r ∉ sortedRoots G₂ x := fun hmem =>
-      openCell_no_root (sortedRoots G₂ x) (sortedRoots_pairwise G₂ x) j hrj hrj r ⟨le_rfl, le_rfl⟩ hmem
+      openCell_no_root (sortedRoots G₂ x) (sortedRoots_pairwise G₂ x) j hrj hrj r hmem (by simp)
     have hmemFG₂ : r ∈ sortedRoots (F ∪ G₂) x :=
       (mem_sortedRoots_iff (F ∪ G₂) x r).mpr ((mem_paramRootSet_iff (F ∪ G₂) x r).mpr
         ⟨P, Finset.mem_union_left _ hP, (hActive_deg_lc P hP hact).2.2.1, hPr⟩)
@@ -1892,7 +1907,7 @@ lemma signTable_eq_of_lower_closure {n : ℕ} (D : ℕ)
         let P' := Classical.choose (Classical.choose_spec hEx)
         let hSpec := Classical.choose_spec (Classical.choose_spec hEx)
         Classical.choose ((hActive_cell P' hSpec.1 hSpec.2.1 j').1.mp ⟨r, hSpec.2.2.1, hSpec.2.2.2⟩) := by
-      simp only [φ, hnotG₂, ↓reduceIte, hmemFG₂, ↓reduceDIte]
+      simp only [φ, hnotG₂, ↓reduceDIte, hmemFG₂]
     set hEx := hNonG₂_root_x r hmemFG₂ hnotG₂
     set j' := Classical.choose hEx
     set P' := Classical.choose (Classical.choose_spec hEx)
@@ -1939,7 +1954,7 @@ lemma signTable_eq_of_lower_closure {n : ℕ} (D : ℕ)
       have h1 : rs[j.1 - 1]'(by omega) < t := ht.1 (by omega)
       rcases lt_or_eq_of_le (Nat.le_sub_one_of_lt hlt) with hlt' | heq
       · exact lt_trans ((pairwise_lt_getElem_iff hs _ _).mpr hlt') h1
-      · rwa [← heq] at h1
+      · subst heq; exact h1
   have hOpen_lt_open : ∀ (rs : List ℝ) (hs : rs.Pairwise (· < ·))
       (j₁ j₂ : Fin (rs.length + 1)) (t₁ t₂ : ℝ),
       t₁ ∈ openCell rs j₁ → t₂ ∈ openCell rs j₂ → j₁.1 < j₂.1 → t₁ < t₂ := by
@@ -2062,14 +2077,15 @@ lemma signTable_eq_of_lower_closure {n : ℕ} (D : ℕ)
         obtain ⟨H, hH, hne, hev⟩ := hmem
         exact ⟨H, Finset.mem_union_right _ hH, hne, hev⟩
       exact openCell_no_root (sortedRoots (F ∪ G₂) x) (sortedRoots_pairwise (F ∪ G₂) x)
-        k htx htx tx ⟨le_rfl, le_rfl⟩ hmem'
+        k htx htx tx hmem' (by simp)
     obtain ⟨j, htx_j⟩ :=
       (mem_openCell_or_mem_roots (sortedRoots G₂ x) (sortedRoots_pairwise G₂ x) tx).resolve_left htx_notG₂
     have hty_j : ty ∈ openCell (sortedRoots G₂ y) ⟨j.1, by omega⟩ := by
       constructor
       · intro hjpos
-        have hmem_g : (sortedRoots G₂ x)[j.1 - 1]'(by omega) ∈ sortedRoots (F ∪ G₂) x := by
-          have hm := List.getElem_mem (l := sortedRoots G₂ x) (i := j.1 - 1) (by omega)
+        have hj1 : j.1 - 1 < (sortedRoots G₂ x).length := by omega
+        have hmem_g : (sortedRoots G₂ x)[j.1 - 1]'hj1 ∈ sortedRoots (F ∪ G₂) x := by
+          have hm := List.getElem_mem hj1
           rw [mem_sortedRoots_iff, mem_paramRootSet_iff] at hm ⊢
           obtain ⟨H, hH, hne, hev⟩ := hm
           exact ⟨H, Finset.mem_union_right _ hH, hne, hev⟩
@@ -2159,7 +2175,7 @@ lemma signTable_eq_of_lower_closure {n : ℕ} (D : ℕ)
               have h2 := (poly_openCell_of_deriv_neg (evalParam y Q) hneQy (sortedRoots G₂ y)
                 (sortedRoots_pairwise G₂ y) ⟨j.1, by omega⟩ hny).1 (φ rxQ) hφQ_j ty hty_j hty_gt
               rw [signOf_eq_lt.mpr (by linarith), signOf_eq_lt.mpr (by linarith)]
-        · push_neg at hhas
+        · push Not at hhas
           exact (hActive_cell Q hQF hactQ j).2.2.2 hhas tx htx_j ty hty_j
       · obtain ⟨Q', hQ', hxQ, hyQ⟩ := hPassive_in_G₂ Q hQF hactQ
         rw [hxQ, hyQ]
@@ -2185,12 +2201,13 @@ theorem exists_semialg_partition_signTable {n : ℕ} : ∀ (D : ℕ)
       fun σ => ⋂ P : F, {x : Fin n → ℝ | signOf (MvPolynomial.eval x (P.1.coeff 0)) = σ P},
       ?_, ?_, ?_⟩
     · intro σ
+      dsimp only
       have heq : (⋂ P : F, {x : Fin n → ℝ | signOf (MvPolynomial.eval x (P.1.coeff 0)) = σ P}) =
           ⋂ P ∈ (Finset.univ : Finset F),
             {x : Fin n → ℝ | signOf (MvPolynomial.eval x (P.1.coeff 0)) = σ P} := by
         ext x; simp
       rw [heq]
-      exact IsSemialg.biInter _ fun P _ => IsSemialg.polySign _ _
+      exact isSemialg_biInter _ _ fun P _ => isSemialg_polySign _ _
     · intro x
       refine ⟨fun P => signOf (MvPolynomial.eval x (P.1.coeff 0)), ?_⟩
       simp
@@ -2209,7 +2226,7 @@ theorem exists_semialg_partition_signTable {n : ℕ} : ∀ (D : ℕ)
         exact hne (by rw [hC, hev, map_zero])
       unfold signTable
       rw [hroot_empty x, hroot_empty y]
-      simp only [samplePts, samplePtsAux, List.map_cons, List.map_nil, List.cons.injEq, and_true]
+      simp only [samplePts, List.map_cons, List.map_nil, List.cons.injEq, and_true]
       funext ⟨P, hP⟩
       have hd0 : ∀ z, (evalParam z P).natDegree = 0 := fun z =>
         Nat.eq_zero_of_le_zero (le_trans Polynomial.natDegree_map_le (hFdeg P hP))
@@ -2232,8 +2249,8 @@ theorem exists_semialg_partition_signTable {n : ℕ} : ∀ (D : ℕ)
       simp only [G₁, Finset.mem_union, Finset.mem_filter, Finset.mem_image, Finset.mem_product] at hH
       rcases hH with (((⟨_, hle⟩ | ⟨P, _, rfl⟩) | ⟨P, hP, rfl⟩) | ⟨⟨P, Q⟩, ⟨hP, hQ⟩, rfl⟩)
       · exact hle
-      · exact natDegree_polyTrunc_le P D
-      · exact le_trans Polynomial.natDegree_derivative_le (Nat.sub_le_of_le_add (hFdeg P hP))
+      · simpa using natDegree_polyTrunc_le P (D + 1)
+      · exact le_trans (Polynomial.natDegree_derivative_le P) (Nat.sub_le_of_le_add (hFdeg P hP))
       · refine Polynomial.natDegree_le_iff_coeff_eq_zero.mpr fun k hk => ?_
         simp only [Polynomial.coeff_sub, Polynomial.coeff_C_mul]
         rcases eq_or_lt_of_le (Nat.succ_le_of_lt hk) with rfl | hgt
@@ -2267,19 +2284,15 @@ theorem exists_semialg_partition_signTable {n : ℕ} : ∀ (D : ℕ)
         simp only [coeff_polyTrunc, lt_min_iff]
         split_ifs <;> simp_all
     let G₃ : Finset (Polynomial (MvPolynomial (Fin n) ℝ)) :=
-      G₂ ∪ ((F ×ˢ G₂).image (fun PH => pseudoRem PH.1 PH.2))
+      G₂ ∪ ((F ×ˢ (G₂.filter fun H => 1 ≤ H.natDegree)).image (fun PH => pseudoRem PH.1 PH.2))
     have hG₃deg : ∀ H ∈ G₃, H.natDegree ≤ D := by
       intro H hH
       rcases Finset.mem_union.mp hH with hG₂ | hrem
       · exact hG₂deg H hG₂
-      · obtain ⟨⟨P, Q⟩, ⟨_, hQ⟩, rfl⟩ := Finset.mem_image.mp hrem
-        by_cases hQ0 : Q = 0
-        · simp [hQ0, pseudoRem]
-        · by_cases hQd : Q.natDegree = 0
-          · simp [pseudoRem, hQ0, hQd]
-          · exact Nat.le_of_lt_succ (lt_of_lt_of_le
-              (natDegree_pseudoRem_lt P Q hQ0 (Nat.pos_of_ne_zero hQd))
-              (Nat.le_succ_of_le (hG₂deg Q hQ)))
+      · obtain ⟨⟨P, Q⟩, hPQ, rfl⟩ := Finset.mem_image.mp hrem
+        have hQf := Finset.mem_filter.mp (Finset.mem_product.mp hPQ).2
+        exact Nat.le_of_lt_succ (lt_of_lt_of_le (natDegree_pseudoRem_lt P Q hQf.2)
+          (Nat.le_succ_of_le (hG₂deg Q hQf.1)))
     obtain ⟨ι₀, hfin₀, C₀, hC₀_sa, hC₀_cov, hC₀_tab⟩ := ih G₃ hG₃deg
     let K : Finset (MvPolynomial (Fin n) ℝ) :=
       (F ∪ G₃).biUnion (fun H => (Finset.range (D + 2)).image (fun k => H.coeff k))
@@ -2287,12 +2300,13 @@ theorem exists_semialg_partition_signTable {n : ℕ} : ∀ (D : ℕ)
       fun p => C₀ p.1 ∩ ⋂ q : K, {x : Fin n → ℝ | signOf (MvPolynomial.eval x q.1) = p.2 q},
       ?_, ?_, ?_⟩
     · intro ⟨i, σ⟩
+      dsimp only
       refine IsSemialg.inter (hC₀_sa i) ?_
       have heq : (⋂ q : K, {x : Fin n → ℝ | signOf (MvPolynomial.eval x q.1) = σ q}) =
           ⋂ q ∈ (Finset.univ : Finset K), {x : Fin n → ℝ | signOf (MvPolynomial.eval x q.1) = σ q} := by
         ext x; simp
       rw [heq]
-      exact IsSemialg.biInter _ fun q _ => IsSemialg.polySign _ _
+      exact isSemialg_biInter _ _ fun q _ => isSemialg_polySign _ _
     · intro x
       obtain ⟨i, hi⟩ := hC₀_cov x
       refine ⟨(i, fun q => signOf (MvPolynomial.eval x q.1)), hi, ?_⟩
@@ -2304,7 +2318,8 @@ theorem exists_semialg_partition_signTable {n : ℕ} : ∀ (D : ℕ)
         (fun P hP => hG₁_sub_G₂ (by simp only [G₁, Finset.mem_union, Finset.mem_image]; left; right; exact ⟨P, hP, rfl⟩))
         (fun P hP Q hQ => hG₁_sub_G₂ (by simp only [G₁, Finset.mem_union, Finset.mem_image, Finset.mem_product]; right; exact ⟨(P, Q), ⟨hP, hQ⟩, rfl⟩))
         hG₂_trunc
-        (fun P hP H hH => Finset.mem_union_right _ (Finset.mem_image.mpr ⟨(P, H), Finset.mem_product.mpr ⟨hP, hH⟩, rfl⟩))
+        (fun P hP H hH hHd => Finset.mem_union_right _
+          (Finset.mem_image.mpr ⟨(P, H), Finset.mem_product.mpr ⟨hP, Finset.mem_filter.mpr ⟨hH, hHd⟩⟩, rfl⟩))
         (hC₀_tab i x hx.1 y hy.1) ?_
       intro H hH k hk
       have hq : H.coeff k ∈ K :=
@@ -2318,11 +2333,21 @@ lemma eval_evalParam_finSuccEquiv {n : ℕ} (p : MvPolynomial (Fin (n + 1)) ℝ)
     (t : ℝ) (x : Fin n → ℝ) :
     (evalParam x (MvPolynomial.finSuccEquiv ℝ n p)).eval t =
       MvPolynomial.eval (Fin.cons t x) p := by
-  unfold evalParam
-  have h := MvPolynomial.eval_eq_eval_mv_eval' (Fin.cons t x) p
-  simp only [Fin.cons_zero, Fin.cons_succ] at h
-  rw [h, Polynomial.eval_map]
-  rfl
+  induction p using MvPolynomial.induction_on with
+  | C a =>
+    have hC : MvPolynomial.finSuccEquiv ℝ n (MvPolynomial.C a) = Polynomial.C (MvPolynomial.C a) := by
+      simpa using (MvPolynomial.finSuccEquiv ℝ n).commutes a
+    rw [hC]
+    simp [evalParam]
+  | add p q ihp ihq =>
+    simp only [map_add, evalParam, Polynomial.map_add, Polynomial.eval_add] at ihp ihq ⊢
+    rw [ihp, ihq]
+  | mul_X p i ih =>
+    simp only [map_mul, evalParam, Polynomial.map_mul, Polynomial.eval_mul] at ih ⊢
+    rw [ih]
+    cases i using Fin.cases with
+    | zero => simp [MvPolynomial.finSuccEquiv_X_zero]
+    | succ j => simp [MvPolynomial.finSuccEquiv_X_succ]
 
 /-- Every `IsSemialg` set is defined by membership of a finite polynomial sign-vector in a finite
 set of sign patterns. -/
@@ -2380,10 +2405,11 @@ lemma isSemialg_exists_finset_sign {n : ℕ}
       refine ⟨t, fun p => ?_⟩
       have hpF : MvPolynomial.finSuccEquiv ℝ n p.1 ∈ F := Finset.mem_image_of_mem _ p.2
       have h1 := congrFun ht ⟨MvPolynomial.finSuccEquiv ℝ n p.1, hpF⟩
-      rw [← eval_evalParam_finSuccEquiv p.1 t x, h1, eval_evalParam_finSuccEquiv p.1 t₀ x₀]
+      dsimp only at h1
+      rw [← eval_evalParam_finSuccEquiv p.1 t x, ← h1, eval_evalParam_finSuccEquiv p.1 t₀ x₀]
       exact ht₀ p
   rw [heq]
-  exact IsSemialg.biUnion good fun i _ => hC_sa i
+  exact isSemialg_biUnion good _ fun i _ => hC_sa i
 
 /-- **Tarski--Seidenberg Real Quantifier Elimination (1-variable existential projection):**
 If `A ⊆ ℝ^{n+1}` is semialgebraic, then `{x : Fin n → ℝ | ∃ t, Fin.cons t x ∈ A}` is
@@ -2405,8 +2431,9 @@ theorem isSemialg_proj {n : ℕ} {A : Set (Fin (n + 1) → ℝ)} (hA : IsSemialg
       refine ⟨t, ?_⟩
       have hfn : (fun p : S => signOf (MvPolynomial.eval (Fin.cons t x) p.1)) = σ := funext ht
       rwa [hfn]
+  simp only [Set.mem_ofPred_eq]
   rw [heq]
-  exact IsSemialg.biUnion T fun σ _ => isSemialg_exists_finset_sign S σ
+  exact isSemialg_biUnion T _ fun σ _ => isSemialg_exists_finset_sign S σ
 
 /-- Iterated `k`-variable existential projection of a semialgebraic set on `Fin (k + m) → ℝ`
 onto the last `m` coordinates is `IsSemialg`. -/
@@ -2440,31 +2467,12 @@ theorem isSemialg_proj_iter : ∀ (k m : ℕ) {A : Set (Fin (k + m) → ℝ)},
       | polyPos p =>
         convert IsSemialg.polyPos (MvPolynomial.rename e p) using 1
         ext y
-        simp [MvPolynomial.eval_rename]
+        simp [MvPolynomial.eval_rename, Function.comp_def]
       | inter _ _ ih1 ih2 => exact IsSemialg.inter ih1 ih2
       | compl _ ih => exact IsSemialg.compl ih
     exact hren (finCongr (Nat.zero_add m)) hA
   | succ k ih =>
     intro m A hA
-    -- Re-index `Fin ((k + 1) + m) ≃ Fin (k + m + 1)` placing coordinate `0` first, then `k`, then `m`.
-    let e : Fin ((k + 1) + m) ≃ Fin ((k + m) + 1) :=
-      (finCongr (by omega : (k + 1) + m = (k + m) + 1))
-    -- Actually `Fin.cons` places the new variable at index `0` of `Fin (n + 1)`!
-    -- And `Fin.append (Fin.cons t w) y = Fin.cons t (Fin.append w y)` up to `finCongr`!
-    let e0 : Fin ((k + 1) + m) ≃ Fin ((k + m) + 1) :=
-      Equiv.ofBijective
-        (fun i => if h : i.1 = 0 then ⟨0, by omega⟩
-          else ⟨i.1, by omega⟩)
-        ⟨fun a b hab => by
-          apply Fin.ext
-          by_cases ha : a.1 = 0 <;> by_cases hb : b.1 = 0
-          · omega
-          · simp [ha, hb] at hab; omega
-          · simp [ha, hb] at hab; omega
-          · simp [ha, hb] at hab; exact hab,
-         fun j => ⟨⟨j.1, by omega⟩, by
-          by_cases hj : j.1 = 0 <;> simp [hj] <;> apply Fin.ext <;> simp [hj]⟩⟩
-    -- Even simpler: `finCongr (Nat.succ_add k m)` directly maps `Fin ((k + 1) + m) ≃ Fin ((k + m) + 1)`!
     let ec : Fin ((k + 1) + m) ≃ Fin ((k + m) + 1) := finCongr (Nat.succ_add k m)
     have hren : ∀ {a b : ℕ} (f : Fin a ≃ Fin b) {B : Set (Fin a → ℝ)}, IsSemialg B →
         IsSemialg {z : Fin b → ℝ | (fun i => z (f i)) ∈ B} := by
@@ -2473,11 +2481,12 @@ theorem isSemialg_proj_iter : ∀ (k m : ℕ) {A : Set (Fin (k + m) → ℝ)},
       | polyPos p =>
         convert IsSemialg.polyPos (MvPolynomial.rename f p) using 1
         ext z
-        simp [MvPolynomial.eval_rename]
+        simp [MvPolynomial.eval_rename, Function.comp_def]
       | inter _ _ ih1 ih2 => exact IsSemialg.inter ih1 ih2
       | compl _ ih => exact IsSemialg.compl ih
     have hA' : IsSemialg {z : Fin ((k + m) + 1) → ℝ | (fun i => z (ec i)) ∈ A} := hren ec hA
-    have hproj : IsSemialg {u : Fin (k + m) → ℝ | ∃ t : ℝ, (fun i => Fin.cons t u (ec i)) ∈ A} :=
+    have hproj : IsSemialg {u : Fin (k + m) → ℝ |
+        ∃ t : ℝ, (fun i => (Fin.cons (α := fun _ => ℝ) t u) (ec i)) ∈ A} :=
       isSemialg_proj hA'
     have hih := ih m hproj
     convert hih using 1
@@ -2489,9 +2498,10 @@ theorem isSemialg_proj_iter : ∀ (k m : ℕ) {A : Set (Fin (k + m) → ℝ)},
       convert hw using 1
       funext i
       by_cases hi : i.1 = 0
-      · have hi0 : i = ⟨0, by omega⟩ := Fin.ext hi
+      · have hi0 : i = 0 := Fin.ext hi
         subst hi0
         simp [ec, Fin.append, Fin.addCases]
+        rfl
       · have hpos : 0 < i.1 := Nat.pos_of_ne_zero hi
         have heci : ec i = Fin.succ ⟨i.1 - 1, by omega⟩ := by
           apply Fin.ext; simp [ec]; omega
@@ -2508,18 +2518,20 @@ theorem isSemialg_proj_iter : ∀ (k m : ℕ) {A : Set (Fin (k + m) → ℝ)},
       convert hwt using 1
       funext i
       by_cases hi : i.1 = 0
-      · have hi0 : i = ⟨0, by omega⟩ := Fin.ext hi
+      · have hi0 : i = 0 := Fin.ext hi
         subst hi0
         simp [ec, Fin.append, Fin.addCases]
+        rfl
       · have hpos : 0 < i.1 := Nat.pos_of_ne_zero hi
         have heci : ec i = Fin.succ ⟨i.1 - 1, by omega⟩ := by
           apply Fin.ext; simp [ec]; omega
         rw [heci, Fin.cons_succ]
         by_cases hik : i.1 < k + 1
         · have h1 : i.1 - 1 < k := by omega
-          have hi_succ : (⟨i.1, hik⟩ : Fin (k + 1)) = Fin.succ ⟨i.1 - 1, h1⟩ := by
+          simp [Fin.append, Fin.addCases, hik, h1]
+          have hcast : i.castLT hik = Fin.succ ⟨i.1 - 1, h1⟩ := by
             apply Fin.ext; simp; omega
-          simp [Fin.append, Fin.addCases, hik, h1, hi_succ]
+          rw [hcast, Fin.cons_succ]
         · have h1 : ¬ (i.1 - 1 < k) := by omega
           simp [Fin.append, Fin.addCases, hik, h1]
           congr 1; apply Fin.ext; simp; omega
@@ -2540,10 +2552,9 @@ theorem isSemialg_one_eventually_const {A : Set (Fin 1 → ℝ)} (hA : IsSemialg
     intro p u
     have h := eval_evalParam_finSuccEquiv p u Fin.elim0
     rw [show toPoly p = evalParam Fin.elim0 (MvPolynomial.finSuccEquiv ℝ 0 p) from rfl, h]
-    congr 1
-    funext i
-    fin_cases i
-    simp
+    have hfun : (Fin.cons (α := fun _ => ℝ) u Fin.elim0) = fun _ : Fin 1 => u := by
+      funext i; fin_cases i; simp
+    rw [hfun]
   let posRoots : Finset ℝ := S.biUnion fun p => (toPoly p).roots.toFinset.filter (0 < ·)
   let u₀ : ℝ := if h : posRoots.Nonempty then posRoots.min' h / 2 else 1
   have hu₀_pos : 0 < u₀ := by
@@ -2561,7 +2572,7 @@ theorem isSemialg_one_eventually_const {A : Set (Fin 1 → ℝ)} (hA : IsSemialg
       exact Multiset.mem_toFinset.mpr ((Polynomial.mem_roots hne).mpr h0)
     have hne_pr : posRoots.Nonempty := ⟨t, hmem⟩
     have hle_min : posRoots.min' hne_pr ≤ t := Finset.min'_le posRoots t hmem
-    have hu₀_eq : u₀ = posRoots.min' hne_pr / 2 := dif_pos hne_pr
+    have hu₀_eq : u₀ = posRoots.min' hne_pr / 2 := by simp [u₀, hne_pr]
     have hmin_pos : 0 < posRoots.min' hne_pr := by
       obtain ⟨q, _, hqm⟩ := Finset.mem_biUnion.mp (posRoots.min'_mem hne_pr)
       exact (Finset.mem_filter.mp hqm).2
@@ -2574,7 +2585,7 @@ theorem isSemialg_one_eventually_const {A : Set (Fin 1 → ℝ)} (hA : IsSemialg
     rw [← htoPoly p u, ← htoPoly p u₀]
     by_cases h0 : toPoly p = 0
     · simp [h0]
-    · exact signOf_const_of_no_zero_Icc (toPoly p) huu₀ fun t ht =>
+    · exact signOf_const_of_no_zero_Icc (toPoly p).continuous huu₀ fun t ht =>
         hno_root p hp h0 t ⟨le_of_lt (lt_of_lt_of_le hu ht.1), ht.2⟩ (lt_of_lt_of_le hu ht.1)
   refine ⟨u₀, hu₀_pos, ?_⟩
   by_cases hmem : (fun p : S => signOf (MvPolynomial.eval (fun _ : Fin 1 => u₀) p.1)) ∈ T
@@ -2647,11 +2658,16 @@ lemma isSemialg_upper_minmax_set (G : Game A) (s₀ : S) (i : I) (α : ℝ) :
   have hB : IsSemialg B :=
     IsSemialg.inter
       (IsSemialg.inter
-        (IsSemialg.biInter _ fun _ _ => IsSemialg.polyGe _)
-        (IsSemialg.biInter _ fun _ _ => IsSemialg.polyZero _))
-      (IsSemialg.biInter _ fun _ _ => IsSemialg.polyLe _)
+        (isSemialg_biInter _ _ fun _ _ => isSemialg_polyGe _)
+        (isSemialg_biInter _ _ fun _ _ => isSemialg_polyZero _))
+      (isSemialg_biInter _ _ fun _ _ => isSemialg_polyLe _)
   have hproj := isSemialg_proj_iter N 1 hB
   -- Helper: evaluate `soloProbPoly a b` on `Fin.append w u` when `w` encodes `x : MixedRow A s₀`.
+  have hsym_eval : ∀ (x : MixedRow A s₀) (j : I) (c : A s₀ j),
+      (x (e.symm (e ⟨j, c⟩)).1).pmf (e.symm (e ⟨j, c⟩)).2 = (x j).pmf c := by
+    intro x j c
+    have h := e.symm_apply_apply ⟨j, c⟩
+    exact congrArg (fun p : Idx => (x p.1).pmf p.2) h
   have heval_prob : ∀ (x : MixedRow A s₀) (u : Fin 1 → ℝ) (a : A s₀ i) (b : JointAction A s₀),
       MvPolynomial.eval (Fin.append (fun k => (x (e.symm k).1).pmf (e.symm k).2) u)
         (soloProbPoly a b) =
@@ -2663,12 +2679,13 @@ lemma isSemialg_upper_minmax_set (G : Game A) (s₀ : S) (i : I) (α : ℝ) :
     · subst hji
       simp only [↓reduceDIte, soloRow, Function.update_self, FinDist.pure]
       split_ifs with h1 h2 h2
-      · rfl
+      · simp
       · exact absurd h1.symm h2
       · exact absurd h2.symm h1
-      · rfl
+      · simp
     · simp only [hji, ↓reduceDIte, varW, MvPolynomial.eval_X, Fin.append_left,
-        Equiv.symm_apply_apply, soloRow, Function.update_of_ne hji]
+        soloRow, Function.update_of_ne hji]
+      exact hsym_eval x j (b j)
   have heval_score : ∀ (x : MixedRow A s₀) (u : Fin 1 → ℝ) (a : A s₀ i),
       MvPolynomial.eval (Fin.append (fun k => (x (e.symm k).1).pmf (e.symm k).2) u)
         (soloScorePoly a) =
@@ -2682,8 +2699,6 @@ lemma isSemialg_upper_minmax_set (G : Game A) (s₀ : S) (i : I) (α : ℝ) :
             u 0 * ((G.stageGame s₀).payoff i b - α))) =
         soloScore G s₀ x i a α + u 0 * (soloLiveMean G s₀ x i a - α) := by
       unfold soloScore soloLiveMean liveMean FinDist.expect
-      have hsum1 : (FinDist.productD (soloRow x i a)).sum_one = 1 :=
-        (FinDist.productD (soloRow x i a)).sum_one
       have hsub : (∑ b : JointAction A s₀,
           (FinDist.productD (soloRow x i a)).pmf b * ((G.stageGame s₀).payoff i b - α)) =
           (∑ b : JointAction A s₀,
@@ -2710,7 +2725,8 @@ lemma isSemialg_upper_minmax_set (G : Game A) (s₀ : S) (i : I) (α : ℝ) :
       exact (x (e.symm k).1).nonneg _
     · intro j
       simp only [map_sub, map_sum, map_one, varW, MvPolynomial.eval_X, Fin.append_left,
-        Equiv.symm_apply_apply, sub_eq_zero]
+        sub_eq_zero]
+      simp_rw [hsym_eval x j]
       exact (x j).sum_one
     · intro a
       rw [heval_score x u a]
@@ -2808,8 +2824,8 @@ theorem exists_limiting_minmax
   · -- `HasLowerMinmax G s₀ i ℓi`
     intro z hz
     let z' : ℝ := (z + ℓi) / 2
-    have hzz' : z < z' := by linarith
-    have hz'ℓ : z' < ℓi := by linarith
+    have hzz' : z < z' := by dsimp only [z']; linarith
+    have hz'ℓ : z' < ℓi := by dsimp only [z']; linarith
     have hz'_notE : z' ∉ E := fun hmem =>
       not_le.mpr hz'ℓ (csInf_le hE_bdd hmem)
     obtain ⟨u₀, hu₀, hconst⟩ :=
@@ -2836,7 +2852,7 @@ theorem exists_limiting_minmax
       have hnotP := hneg u₁ hu₁_pos hu₁_le
       have hex : ∃ a : A s₀ i, 0 < soloScore G s₀ x i a z' + u₁ * (soloLiveMean G s₀ x i a - z') := by
         by_contra hall
-        push_neg at hall
+        push Not at hall
         exact hnotP ⟨x, hall⟩
       obtain ⟨a, ha⟩ := hex
       have hle_z : soloScore G s₀ x i a z' + u₁ * (soloLiveMean G s₀ x i a - z') ≤
@@ -2864,7 +2880,7 @@ theorem exists_limiting_minmax
       have hnotP := hneg u hupos huu₀
       have hex : ∃ a : A s₀ i, 0 < soloScore G s₀ x i a z' + u * (soloLiveMean G s₀ x i a - z') := by
         by_contra hall
-        push_neg at hall
+        push Not at hall
         exact hnotP ⟨x, hall⟩
       obtain ⟨a, ha⟩ := hex
       refine ⟨a, ?_⟩
