@@ -364,4 +364,43 @@ theorem priceMinimum_of_not_vanishing (hl : HasLimitingMinmax G s₀ ℓ)
     exact ⟨i, by linarith⟩
   exact ⟨gap, gap.exists_priceMinimum hl hh⟩
 
+
+/-- At a binding floor, a player outside a risky pair who loses on that pair must
+be a controller. Only the input bound on solo receipts is used, so the result
+also applies away from a price minimum. -/
+def FirstFloor (G : Game A) (s₀ : S) (ℓ : I → ℝ) (h : ℝ) : Prop :=
+  ∀ E ∈ priceBox G ℓ h, ∀ y, IsSafeProduct G s₀ y →
+    (∀ l, bestSoloReceiptLe G s₀ y l (E l)) →
+    ∀ i j k : I, i ≠ j → i ≠ k → j ≠ k → E k = ℓ k - h / 2 →
+    ∀ (a : A s₀ i) (b : A s₀ j), soloHazard G s₀ y i a = 0 →
+    soloHazard G s₀ y j b = 0 →
+    let pair := soloRow (soloRow y i a) j b
+    0 < hazard G s₀ pair →
+    expectedExitReward G s₀ pair k < hazard G s₀ pair * E k →
+    IsController G s₀ y k
+
+theorem firstFloor_of_minmax (hl : HasLimitingMinmax G s₀ ℓ) (hh : 0 < h) :
+    FirstFloor G s₀ ℓ h := by
+  intro E _ y hy hv i j k hij hik hjk hk a b ha hb pair hp harm
+  have hlt : E k < ℓ k := by linarith
+  exact (two_controllers_harm_third_at_floor hy hij hik hjk a b ha hb hp hlt
+    (hl k).2.2 (hv k) harm).2.2
+
+/-- A sufficient condition involving only auxiliary stage games. If the box admits
+a positive-hazard equilibrium at every input for all small h, the finite-tree
+error must vanish. No lower bound on the hazards across inputs is required. -/
+theorem vanishingTreeError_of_positive_aux (hl : HasLimitingMinmax G s₀ ℓ)
+    {η : ℝ} (hη : 0 < η)
+    (hn : ∀ t : ℝ, 0 < t → t < η → ∀ E ∈ priceBox G ℓ t,
+      ∃ y, AuxNash G s₀ y E ∧ 0 < hazard G s₀ y) :
+    HasVanishingTreeError G s₀ ℓ := by
+  by_contra hp
+  obtain ⟨δ, hd, hmin⟩ := priceMinimum_of_not_vanishing hl hp
+  let t := min δ η / 2
+  have ht : 0 < t := half_pos (lt_min hd hη)
+  have hlt : t < min δ η := half_lt_self (lt_min hd hη)
+  obtain ⟨_, _, _, hm⟩ := hmin t ht (lt_of_lt_of_le hlt (min_le_left _ _))
+  obtain ⟨y, hy, hq⟩ := hn t ht (lt_of_lt_of_le hlt (min_le_right _ _)) _ hm.mem
+  exact hq.ne' (hm.safe y hy).1
+
 end Uniform.Frontier.Cardozo

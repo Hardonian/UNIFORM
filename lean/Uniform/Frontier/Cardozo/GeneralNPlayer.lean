@@ -823,7 +823,7 @@ theorem exists_two_guarantees_of_hasLowerMinmax
       intro a ha
       rw [← hf_eq (φ ℓi a)]
       exact hfu _ (subset_convexHull ℝ _ ⟨a, ha, rfl⟩)
-    -- Choose `z < ℓi` sufficiently close to `ℓi` so both unsafe replies and safe weighted
+    -- Choose `z < ℓi` sufficiently close to `ℓi` so both exit replies and safe weighted
     -- derivatives remain strictly negative.
     let unsafeActs : Finset (A s₀ i) :=
       Finset.univ.filter fun a => 0 < soloHazard G s₀ x i a
@@ -4676,5 +4676,196 @@ theorem exists_uniform_equilibrium_absorbing_of_cardozo_dichotomy
   · exact exists_uniform_equilibrium_of_safeProductProposition hAbs hLim (hDichotomy hMu)
 
 end CardozoDichotomy
+
+section TwoControllers
+
+open Filter
+
+variable {I S : Type} [Fintype I] [DecidableEq I] [Fintype S] [DecidableEq S]
+variable {A : S → I → Type} [∀ s i, Fintype (A s i)] [∀ s i, Nonempty (A s i)]
+variable {G : Game A} {s₀ : S} {x : MixedRow A s₀}
+
+/-- Cardozo Section 4. A controller has at least two distinct pure safe replies. -/
+def IsController (G : Game A) (s₀ : S) (x : MixedRow A s₀) (i : I) : Prop :=
+  ∃ a b : A s₀ i, a ≠ b ∧ soloHazard G s₀ x i a = 0 ∧ soloHazard G s₀ x i b = 0
+
+/-- A noncontroller at a safe row plays its unique safe action with certainty. -/
+lemma unique_safe_reply (hx : IsSafeProduct G s₀ x) {k : I}
+    (hk : ¬ IsController G s₀ x k) :
+    ∃ c, soloRow x k c = x ∧ ∀ a, a ≠ c → 0 < soloHazard G s₀ x k a := by
+  classical
+  obtain ⟨c, hc⟩ : ∃ c, 0 < (x k).pmf c := by
+    by_contra! hn
+    have h := sum_nonpos (s := univ) (fun a _ => hn a)
+    rw [(x k).sum_one] at h
+    linarith
+  have hpos (a) (ha : a ≠ c) : 0 < soloHazard G s₀ x k a := by
+    refine lt_of_le_of_ne (soloHazard_nonneg G s₀ x k a) fun he => ?_
+    exact hk ⟨a, c, ha, he.symm, soloHazard_eq_zero_of_isSafeProduct_of_pos hx hc⟩
+  refine ⟨c, ?_, hpos⟩
+  have hz (a) (ha : a ≠ c) : (x k).pmf a = 0 := by
+    by_contra hn
+    exact (hpos a ha).ne' (soloHazard_eq_zero_of_isSafeProduct_of_pos hx
+      (lt_of_le_of_ne ((x k).nonneg a) (Ne.symm hn)))
+  have h1 := (x k).sum_one
+  rw [sum_eq_single c (fun a _ ha => hz a ha) (by simp)] at h1
+  funext j
+  by_cases hj : j = k
+  · subst j
+    ext a
+    rw [soloRow, Function.update_self]
+    by_cases ha : a = c
+    · subst a; simp [FinDist.pure, h1]
+    · simp [FinDist.pure, Ne.symm ha, hz a ha]
+  · exact Function.update_of_ne hj _ _
+
+/-- Replace one coordinate by an independent mixture of the baseline and a pure switch. -/
+def rareSwitch (x : MixedRow A s₀) (i : I) (a : A s₀ i)
+    (t : ℝ) (ht : t ∈ Set.Icc (0 : ℝ) 1) : MixedRow A s₀ := by
+  classical
+  exact Function.update x i {
+    pmf := fun b => (1 - t) * (x i).pmf b + t * (FinDist.pure a).pmf b
+    nonneg := fun b => add_nonneg (mul_nonneg (sub_nonneg.mpr ht.2) ((x i).nonneg b))
+      (mul_nonneg ht.1 ((FinDist.pure a).nonneg b))
+    sum_one := by
+      rw [sum_add_distrib, ← mul_sum, ← mul_sum, (x i).sum_one, FinDist.sum_one]
+      ring }
+
+lemma expect_rareSwitch (x : MixedRow A s₀) (i : I) (a : A s₀ i)
+    (t : ℝ) (ht : t ∈ Set.Icc (0 : ℝ) 1) (f : JointAction A s₀ → ℝ) :
+    (FinDist.productD (rareSwitch x i a t ht)).expect f =
+      (1 - t) * (FinDist.productD x).expect f +
+        t * (FinDist.productD (soloRow x i a)).expect f := by
+  classical
+  have he := FinDist.expect_productD_update x i (x i) f
+  rw [Function.update_eq_self] at he
+  unfold rareSwitch
+  rw [FinDist.expect_productD_update, he]
+  let F := fun b : A s₀ i => (FinDist.productD (soloRow x i b)).expect f
+  change (∑ b, ((1 - t) * (x i).pmf b + t * (FinDist.pure a).pmf b) * F b) =
+    (1 - t) * (x i).expect F + t * F a
+  simp_rw [add_mul, mul_assoc]
+  rw [sum_add_distrib, ← mul_sum, ← mul_sum, ← FinDist.expect, ← FinDist.expect,
+    FinDist.expect_pure]
+
+lemma soloRow_rareSwitch (x : MixedRow A s₀) {i j : I} (hij : i ≠ j)
+    (a : A s₀ i) (b : A s₀ j) (t : ℝ) (ht : t ∈ Set.Icc (0 : ℝ) 1) :
+    soloRow (rareSwitch x i a t ht) j b = rareSwitch (soloRow x j b) i a t ht := by
+  unfold soloRow rareSwitch
+  rw [Function.update_comm hij]
+  simp only [Function.update_of_ne hij]
+
+/-- Bilinear interpolation of the four joint rows, including the missing corner. -/
+def switchPolynomial (x : MixedRow A s₀) {i j : I} (a : A s₀ i) (b : A s₀ j)
+    (f : JointAction A s₀ → ℝ) (t : ℝ) : ℝ :=
+  let E := fun y : MixedRow A s₀ => (FinDist.productD y).expect f
+  (1 - t) * ((1 - t) * E x + t * E (soloRow x i a)) +
+    t * ((1 - t) * E (soloRow x j b) + t * E (soloRow (soloRow x i a) j b))
+
+lemma expect_two_switches (x : MixedRow A s₀) {i j : I} (hij : i ≠ j)
+    (a : A s₀ i) (b : A s₀ j) (t : ℝ) (ht : t ∈ Set.Icc (0 : ℝ) 1)
+    (f : JointAction A s₀ → ℝ) :
+    (FinDist.productD (rareSwitch (rareSwitch x i a t ht) j b t ht)).expect f =
+      switchPolynomial x a b f t := by
+  rw [expect_rareSwitch, expect_rareSwitch, soloRow_rareSwitch x hij, expect_rareSwitch]
+  unfold switchPolynomial soloRow
+  rw [Function.update_comm hij]
+
+lemma switchPolynomial_zero (x : MixedRow A s₀) {i j : I} (a : A s₀ i) (b : A s₀ j)
+    (f : JointAction A s₀ → ℝ) :
+    switchPolynomial x a b f 0 = (FinDist.productD x).expect f := by
+  simp [switchPolynomial]
+
+lemma switchPolynomial_continuous (x : MixedRow A s₀) {i j : I} (a : A s₀ i) (b : A s₀ j)
+    (f : JointAction A s₀ → ℝ) : Continuous (switchPolynomial x a b f) := by
+  unfold switchPolynomial
+  fun_prop
+
+/-- Cardozo Section 4.2, first floor of Lemma 6. If two individually safe switches
+jointly absorb below a third player's floor, that player must also be a controller.
+The argument only uses initial-history incentives. No sequential optimality of a
+punishment after a deviation is assumed. -/
+theorem two_controllers_harm_third_at_floor
+    (hx : IsSafeProduct G s₀ x) {i j k : I} (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k)
+    (a : A s₀ i) (b : A s₀ j)
+    (hi : soloHazard G s₀ x i a = 0) (hj : soloHazard G s₀ x j b = 0)
+    (hp : 0 < hazard G s₀ (soloRow (soloRow x i a) j b))
+    {F L : ℝ} (hFL : F < L) (hl : HasLowerMinmax G s₀ k L)
+    (hv : bestSoloReceiptLe G s₀ x k F)
+    (harm : expectedExitReward G s₀ (soloRow (soloRow x i a) j b) k <
+      hazard G s₀ (soloRow (soloRow x i a) j b) * F) :
+    IsController G s₀ x i ∧ IsController G s₀ x j ∧ IsController G s₀ x k := by
+  classical
+  have ctrl (l : I) (z : A s₀ l) (hs : soloHazard G s₀ x l z = 0)
+      (hne : soloRow x l z ≠ x) : IsController G s₀ x l := by
+    by_contra hn
+    obtain ⟨c, hc, hz⟩ := unique_safe_reply hx hn
+    exact (hz z (fun he => hne (he ▸ hc))).ne' hs
+  refine ⟨ctrl i a hi ?_, ctrl j b hj ?_, ?_⟩
+  · intro he
+    rw [he] at hp
+    exact hp.ne' hj
+  · intro he
+    have comm : soloRow (soloRow x i a) j b = soloRow (soloRow x j b) i a :=
+      Function.update_comm hij _ _ _
+    rw [comm, he] at hp
+    exact hp.ne' hi
+  by_contra hn
+  obtain ⟨c, hc, hcpos⟩ := unique_safe_reply hx hn
+  let f := fun u : JointAction A s₀ => exitReward G s₀ k u - exitProb G s₀ u * L
+  have lin (y : MixedRow A s₀) : (FinDist.productD y).expect f =
+      expectedExitReward G s₀ y k - hazard G s₀ y * L := by
+    have he (u : JointAction A s₀) : f u = exitReward G s₀ k u + (-L) * exitProb G s₀ u :=
+      by unfold f; ring
+    rw [FinDist.expect_congr _ he, FinDist.expect_add, FinDist.expect_mul_const]
+    unfold expectedExitReward hazard
+    ring
+  have zero (y : MixedRow A s₀) (hy : hazard G s₀ y = 0) :
+      (FinDist.productD y).expect f = 0 := by
+    have h := abs_expectedExitReward_le_hazard_mul_payoffBound G s₀ y k
+    rw [hy, zero_mul, abs_nonpos_iff] at h
+    rw [lin, hy, h, zero_mul, sub_zero]
+  have neg : ∀ᶠ t in nhds (0 : ℝ), ∀ z : A s₀ k, z ≠ c →
+      switchPolynomial (soloRow x k z) a b f t < 0 := by
+    refine Filter.eventually_all.mpr fun z => ?_
+    by_cases hz : z = c
+    · exact Filter.Eventually.of_forall fun _ h => absurd hz h
+    have h0 : switchPolynomial (soloRow x k z) a b f 0 < 0 := by
+      rw [switchPolynomial_zero]
+      change soloScore G s₀ x k z L < 0
+      have hvz := hv z (hcpos z hz)
+      rw [soloScore_eq_sub] at hvz ⊢
+      linarith [mul_lt_mul_of_pos_left hFL (hcpos z hz)]
+    have ct := (switchPolynomial_continuous (soloRow x k z) a b f).continuousAt (x := 0)
+    exact (ct.eventually (gt_mem_nhds h0)).mono fun _ ht _ => ht
+  obtain ⟨δ, hd, hδ⟩ := Metric.eventually_nhds_iff.mp neg
+  let t := min (δ / 2) 1
+  have ht : 0 < t := lt_min (half_pos hd) zero_lt_one
+  have ht1 : t ∈ Set.Icc (0 : ℝ) 1 := ⟨ht.le, min_le_right _ _⟩
+  have htδ : dist t 0 < δ := by
+    rw [Real.dist_eq, sub_zero, abs_of_pos ht]
+    exact lt_of_le_of_lt (min_le_left _ _) (by linarith)
+  let y := rareSwitch (rareSwitch x i a t ht1) j b t ht1
+  have hresp := le_oneStepResp_of_hasLowerMinmax hl y
+  unfold oneStepResp at hresp
+  obtain ⟨z, _, hz⟩ := Finset.exists_mem_eq_sup' univ_nonempty
+    (fun z : A s₀ k => L + soloScore G s₀ y k z L)
+  rw [hz] at hresp
+  have hs : 0 ≤ (FinDist.productD (soloRow y k z)).expect f :=
+    by change 0 ≤ soloScore G s₀ y k z L; linarith
+  unfold y at hs
+  rw [soloRow_rareSwitch _ hjk, soloRow_rareSwitch _ hik, expect_two_switches _ hij] at hs
+  by_cases hzc : z = c
+  · subst z
+    rw [hc] at hs
+    simp only [switchPolynomial, zero x hx, zero _ hi, zero _ hj, mul_zero, add_zero,
+      zero_add] at hs
+    have hbad : (FinDist.productD (soloRow (soloRow x i a) j b)).expect f < 0 := by
+      rw [lin]
+      exact sub_neg.mpr (harm.trans (mul_lt_mul_of_pos_left hFL hp))
+    exact (mul_neg_of_pos_of_neg ht (mul_neg_of_pos_of_neg ht hbad)).not_ge hs
+  · exact (hδ htδ z hzc).not_ge hs
+
+end TwoControllers
 
 end Uniform.Frontier.Cardozo

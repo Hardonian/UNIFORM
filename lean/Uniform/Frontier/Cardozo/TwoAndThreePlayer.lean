@@ -1383,7 +1383,7 @@ theorem exists_uniform_equilibrium_quitting_card_le_two
 
 end TwoPlayerQuitting
 
-/-! ## 4. Sanity Check Against UNIFORM's 4-Player Solan--Vieille (2002/2003) Witness -/
+/-! ## 4. Safe switches and a missing corner -/
 
 section SafeSwitches
 
@@ -1456,6 +1456,8 @@ theorem threePlayer_lShape_isUniformEquilibrium
       · exact absurd ha h2.ne'
 
 end SafeSwitches
+
+/-! ## 5. Solan--Vieille witness -/
 
 section SolanVieilleSanity
 
