@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Algebra.Polynomial.Roots
 public import Mathlib.Analysis.Normed.Lp.PiLp
+public import Mathlib.Data.Fin.Tuple.Sort
 public import Mathlib.GroupTheory.Perm.Sign
 public import Mathlib.LinearAlgebra.Matrix.Block
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
@@ -1555,12 +1556,12 @@ lemma sum_kuhnBary_gt {d : ℕ} (N : ℕ) (σ : KuhnSimplex d) (u : Fin d → �
         simp only [hrm, h1, h2, ↓reduceIte, one_mul]
         ring
       · by_cases hre : r.1 = m
-        · have h1 : ¬ r.1 + 1 ≤ m := by omega
-          have h2 : r.1 + 1 ≤ m + 1 := by omega
-          simp only [hrm, h1, h2, ↓reduceIte, zero_mul, add_zero, hre, sub_self]
+        · subst hre
+          simp
         · have h1 : ¬ r.1 + 1 ≤ m := by omega
           have h2 : ¬ r.1 + 1 ≤ m + 1 := by omega
           simp [hrm, h1, h2]
+  unfold kuhnBary
   rw [Fin.sum_univ_eq_sum_range (fun j => (if r.1 < j then (1 : ℝ) else 0) *
     (kuhnTail N σ u j - kuhnTail N σ u (j + 1)))]
   rw [haux (d + 1) le_rfl]
@@ -1568,7 +1569,8 @@ lemma sum_kuhnBary_gt {d : ℕ} (N : ℕ) (σ : KuhnSimplex d) (u : Fin d → �
   have hrne : r.1 + 1 ≠ 0 := Nat.succ_ne_zero r.1
   have hrlt : r.1 + 1 - 1 < d := by omega
   have hd0 : kuhnTail N σ u (d + 1) = 0 := by simp [kuhnTail]
-  simp only [hrle, ↓reduceIte, hd0, sub_zero, kuhnTail, hrne, hrlt, ↓reduceDIte]
+  rw [if_pos hrle, hd0, sub_zero]
+  simp only [kuhnTail, hrne, hrlt, ↓reduceIte, ↓reduceDIte]
   congr 2
   apply Fin.ext
   simp
@@ -1599,14 +1601,14 @@ lemma det_homMat_kuhnPt {d : ℕ} {N : ℕ} (σ : KuhnSimplex d) :
   -- Factor `edgeMat (kuhnPt N σ) = (1 / N) • (P * U)` where `P` is the permutation matrix of `σ.2`
   -- and `U` is the unit upper-triangular matrix `U j k = if j ≤ k then 1 else 0`.
   let P : Matrix (Fin d) (Fin d) ℝ := fun r j => if r = σ.2 j then 1 else 0
-  let U : Matrix (Fin d) (Fin d) ℝ := fun j k => if j.1 ≤ k.1 then 1 else 0
+  let U : Matrix (Fin d) (Fin d) ℝ := fun j k => if j ≤ k then 1 else 0
   have hfac : edgeMat (kuhnPt N σ) = ((1 : ℝ) / (N : ℝ)) • (P * U) := by
     ext r k
     simp only [edgeMat, kuhnPt, kuhnVertex, Matrix.smul_apply, smul_eq_mul]
     rw [Matrix.mul_apply]
     have hPU : ∑ j : Fin d, P r j * U j k = if (σ.2.symm r).1 ≤ k.1 then 1 else 0 := by
       rw [Finset.sum_eq_single (σ.2.symm r)]
-      · simp [P, U]
+      · simp only [P, U, Equiv.apply_symm_apply, ↓reduceIte, one_mul, Fin.le_def]
       · intro j _ hj
         have hne : r ≠ σ.2 j := fun h => hj ((Equiv.symm_apply_eq _).mpr h).symm
         simp [P, hne]
@@ -1615,10 +1617,12 @@ lemma det_homMat_kuhnPt {d : ℕ} {N : ℕ} (σ : KuhnSimplex d) :
     simp only [Fin.val_zero, Nat.not_lt_zero, ↓reduceIte, add_zero, Fin.val_succ, Int.cast_add]
     have hiff : (σ.2.symm r).1 < k.1 + 1 ↔ (σ.2.symm r).1 ≤ k.1 := by omega
     simp only [hiff]
-    split_ifs <;> simp <;> ring
+    split_ifs
+    · push_cast; ring
+    · push_cast; ring
   have hU_tri : Matrix.BlockTriangular U id := by
     intro a b hab
-    have hnot : ¬ a.1 ≤ b.1 := not_le.mpr hab
+    have hnot : ¬ a ≤ b := not_le.mpr hab
     simp [U, hnot]
   have hU_det : U.det = 1 := by
     rw [Matrix.det_of_isUpperTriangular hU_tri]
@@ -1665,39 +1669,20 @@ lemma norm_canonPt_sub_le {d : ℕ} {N : ℕ} (hN : 1 ≤ N) (u : Fin d → ℝ)
   rw [Pi.sub_apply, canonPt, canonVertex, Real.norm_eq_abs]
   have hfl : (⌊(N : ℝ) * u i⌋ : ℝ) ≤ (N : ℝ) * u i := Int.floor_le _
   have hlt : (N : ℝ) * u i < (⌊(N : ℝ) * u i⌋ : ℝ) + 1 := Int.lt_floor_add_one _
+  let c : ℝ := if t ≤ (N : ℝ) * u i - (⌊(N : ℝ) * u i⌋ : ℝ) then 1 else 0
+  have hc0 : 0 ≤ c := by dsimp only [c]; split_ifs <;> norm_num
+  have hc1 : c ≤ 1 := by dsimp only [c]; split_ifs <;> norm_num
+  have hcast : ((⌊(N : ℝ) * u i⌋ + if t ≤ (N : ℝ) * u i - (⌊(N : ℝ) * u i⌋ : ℝ) then (1 : ℤ) else 0 : ℤ) : ℝ) =
+      (⌊(N : ℝ) * u i⌋ : ℝ) + c := by
+    dsimp only [c]; split_ifs <;> push_cast <;> ring
+  rw [hcast]
+  have hdiff_eq : ((⌊(N : ℝ) * u i⌋ : ℝ) + c) / (N : ℝ) - u i =
+      ((⌊(N : ℝ) * u i⌋ : ℝ) + c - (N : ℝ) * u i) / (N : ℝ) := by
+    field_simp [ne_of_gt hNpos]
+  rw [hdiff_eq, abs_div, abs_of_pos hNpos]
+  refine div_le_div_of_nonneg_right ?_ (le_of_lt hNpos)
   rw [abs_le]
-  split_ifs
-  · constructor
-    · rw [div_sub' (ne_of_gt hNpos)]
-      push_cast
-      rw [div_le_iff₀ hNpos] at *
-      -- Wait: prove directly using `div_le_div_of_nonneg_right`
-      have h1 : -1 ≤ ((⌊(N : ℝ) * u i⌋ : ℝ) + 1) - (N : ℝ) * u i := by linarith
-      have h2 := div_le_div_of_nonneg_right h1 (le_of_lt hNpos)
-      have h3 : (((⌊(N : ℝ) * u i⌋ : ℝ) + 1) - (N : ℝ) * u i) / (N : ℝ) =
-          ((⌊(N : ℝ) * u i⌋ : ℝ) + 1) / (N : ℝ) - u i := by field_simp [ne_of_gt hNpos]
-      have h4 : (-1 : ℝ) / (N : ℝ) = -(1 / (N : ℝ)) := by ring
-      linarith
-    · push_cast
-      have h1 : ((⌊(N : ℝ) * u i⌋ : ℝ) + 1) - (N : ℝ) * u i ≤ 1 := by linarith
-      have h2 := div_le_div_of_nonneg_right h1 (le_of_lt hNpos)
-      have h3 : (((⌊(N : ℝ) * u i⌋ : ℝ) + 1) - (N : ℝ) * u i) / (N : ℝ) =
-          ((⌊(N : ℝ) * u i⌋ : ℝ) + 1) / (N : ℝ) - u i := by field_simp [ne_of_gt hNpos]
-      linarith
-  · constructor
-    · push_cast
-      have h1 : -1 ≤ (⌊(N : ℝ) * u i⌋ : ℝ) - (N : ℝ) * u i := by linarith
-      have h2 := div_le_div_of_nonneg_right h1 (le_of_lt hNpos)
-      have h3 : ((⌊(N : ℝ) * u i⌋ : ℝ) - (N : ℝ) * u i) / (N : ℝ) =
-          (⌊(N : ℝ) * u i⌋ : ℝ) / (N : ℝ) - u i := by field_simp [ne_of_gt hNpos]
-      have h4 : (-1 : ℝ) / (N : ℝ) = -(1 / (N : ℝ)) := by ring
-      linarith
-    · push_cast
-      have h1 : (⌊(N : ℝ) * u i⌋ : ℝ) - (N : ℝ) * u i ≤ 1 := by linarith
-      have h2 := div_le_div_of_nonneg_right h1 (le_of_lt hNpos)
-      have h3 : ((⌊(N : ℝ) * u i⌋ : ℝ) - (N : ℝ) * u i) / (N : ℝ) =
-          (⌊(N : ℝ) * u i⌋ : ℝ) / (N : ℝ) - u i := by field_simp [ne_of_gt hNpos]
-      linarith
+  constructor <;> linarith
 
 /-- Sorted list of distinct Choquet thresholds in `[0, 1]` for `u : Fin d → ℝ` at mesh `N`. -/
 def threshSet {d : ℕ} (N : ℕ) (u : Fin d → ℝ) : Finset ℝ := by
@@ -1735,26 +1720,29 @@ lemma mem_threshList_bounds {d : ℕ} (N : ℕ) (u : Fin d → ℝ) {x : ℝ} (h
 
 lemma threshList_getElem_zero {d : ℕ} (N : ℕ) (u : Fin d → ℝ) :
     (threshList N u)[0]'(by have := threshList_length_ge_two N u; omega) = 0 := by
+  have hlen : 0 < (threshList N u).length := by have := threshList_length_ge_two N u; omega
   have h0mem : (0 : ℝ) ∈ threshList N u := by rw [threshList, Finset.mem_sort]; simp [threshSet]
   obtain ⟨idx, hidx, hval⟩ := List.getElem_of_mem h0mem
-  have hle : (threshList N u)[0]'(by have := threshList_length_ge_two N u; omega) ≤ 0 := by
+  have hle : (threshList N u)[0]'hlen ≤ 0 := by
     rcases Nat.eq_zero_or_pos idx with rfl | hpos
     · exact le_of_eq hval
     · rw [← hval]
-      exact le_of_lt (List.pairwise_iff_getElem.mp (threshList_pairwise N u) 0 idx _ hidx hpos)
-  have hge := (mem_threshList_bounds N u (List.getElem_mem _)).1
+      exact le_of_lt (List.pairwise_iff_getElem.mp (threshList_pairwise N u) 0 idx hlen hidx hpos)
+  have hge := (mem_threshList_bounds N u (List.getElem_mem hlen)).1
   linarith
 
 lemma threshList_getElem_last {d : ℕ} (N : ℕ) (u : Fin d → ℝ) :
     (threshList N u)[(threshList N u).length - 1]'(by have := threshList_length_ge_two N u; omega) = 1 := by
+  have hlen : (threshList N u).length - 1 < (threshList N u).length := by
+    have := threshList_length_ge_two N u; omega
   have h1mem : (1 : ℝ) ∈ threshList N u := by rw [threshList, Finset.mem_sort]; simp [threshSet]
   obtain ⟨idx, hidx, hval⟩ := List.getElem_of_mem h1mem
-  have hge : 1 ≤ (threshList N u)[(threshList N u).length - 1]'(by have := threshList_length_ge_two N u; omega) := by
+  have hge : 1 ≤ (threshList N u)[(threshList N u).length - 1]'hlen := by
     rcases eq_or_lt_of_le (Nat.le_sub_one_of_lt hidx) with heq | hlt
     · simp only [← heq]; exact le_of_eq hval.symm
     · rw [← hval]
-      exact le_of_lt (List.pairwise_iff_getElem.mp (threshList_pairwise N u) idx _ hidx _ hlt)
-  have hle := (mem_threshList_bounds N u (List.getElem_mem _)).2
+      exact le_of_lt (List.pairwise_iff_getElem.mp (threshList_pairwise N u) idx _ hidx hlen hlt)
+  have hle := (mem_threshList_bounds N u (List.getElem_mem hlen)).2
   linarith
 
 /-- Choquet piecewise-linear interpolation of `f : (Fin d → ℝ) → (Fin d → ℝ)` on the Kuhn
@@ -1770,36 +1758,48 @@ def plInterp {d : ℕ} (N : ℕ) (f : (Fin d → ℝ) → (Fin d → ℝ)) (u : 
 /-- Uniform approximation bound for `plInterp`: if `‖f v - f u‖ ≤ η` on the `1/N`-ball around `u`,
 then `‖plInterp N f u - f u‖ ≤ η`. -/
 lemma norm_plInterp_sub_le {d : ℕ} {N : ℕ} (hN : 1 ≤ N)
-    (f : (Fin d → ℝ) → (Fin d → ℝ)) (u : Fin d → ℝ) {η : ℝ} (hη : 0 ≤ η)
+    (f : (Fin d → ℝ) → (Fin d → ℝ)) (u : Fin d → ℝ) {η : ℝ} (_hη : 0 ≤ η)
     (hosc : ∀ v : Fin d → ℝ, ‖v - u‖ ≤ 1 / (N : ℝ) → ‖f v - f u‖ ≤ η) :
     ‖plInterp N f u - f u‖ ≤ η := by
   set L := threshList N u with hL_def
   have hlen : 2 ≤ L.length := threshList_length_ge_two N u
+  have hpw : L.Pairwise (· < ·) := threshList_pairwise N u
   let w : Fin (L.length - 1) → ℝ := fun k =>
     L[k.1 + 1]'(by omega) - L[k.1]'(by omega)
   have hw_nn : ∀ k, 0 ≤ w k := fun k => by
     dsimp only [w]
-    have hlt := List.pairwise_iff_getElem.mp (threshList_pairwise N u) k.1 (k.1 + 1)
+    have hlt := List.pairwise_iff_getElem.mp hpw k.1 (k.1 + 1)
       (by omega) (by omega) (Nat.lt_succ_self k.1)
     linarith
   have hw_sum : ∑ k : Fin (L.length - 1), w k = 1 := by
+    have hw_eq : ∀ k : Fin (L.length - 1),
+        w k = if h : k.1 + 1 < L.length then L[k.1 + 1]'h - L[k.1]'(by omega) else 0 := fun k => by
+      have hklt : k.1 + 1 < L.length := by omega
+      simp only [w, hklt, ↓reduceDIte]
+    simp_rw [hw_eq]
     rw [Fin.sum_univ_eq_sum_range (fun j =>
       if h : j + 1 < L.length then L[j + 1]'h - L[j]'(by omega) else 0)]
-    · have htel : ∀ m ≤ L.length - 1,
-          ∑ j ∈ Finset.range m, (if h : j + 1 < L.length then L[j + 1]'h - L[j]'(by omega) else 0) =
-            L[m]'(by omega) - L[0]'(by omega) := by
-        intro m
-        induction m with
-        | zero => intro _; simp
-        | succ m ih =>
-          intro hm
-          rw [Finset.sum_range_succ, ih (by omega), dif_pos (by omega)]
-          ring
-      rw [htel (L.length - 1) le_rfl, threshList_getElem_last, threshList_getElem_zero, sub_zero]
+    have htel : ∀ (m : ℕ) (hm : m ≤ L.length - 1),
+        ∑ j ∈ Finset.range m, (if h : j + 1 < L.length then L[j + 1]'h - L[j]'(by omega) else 0) =
+          L[m]'(by omega) - L[0]'(by omega) := by
+      intro m
+      induction m with
+      | zero => intro _; simp
+      | succ m ih =>
+        intro hm
+        have hm1 : m + 1 < L.length := by omega
+        rw [Finset.sum_range_succ, ih (by omega)]
+        simp only [hm1, ↓reduceDIte]
+        ring
+    rw [htel (L.length - 1) le_rfl]
+    simp only [hL_def, threshList_getElem_last, threshList_getElem_zero, sub_zero]
+  have hpl_eq : plInterp N f u =
+      ∑ k : Fin (L.length - 1), w k •
+        f (canonPt N u ((L[k.1]'(by omega) + L[k.1 + 1]'(by omega)) / 2)) := rfl
   have hdiff : plInterp N f u - f u =
       ∑ k : Fin (L.length - 1), w k •
         (f (canonPt N u ((L[k.1]'(by omega) + L[k.1 + 1]'(by omega)) / 2)) - f u) := by
-    unfold plInterp
+    rw [hpl_eq]
     simp_rw [smul_sub, Finset.sum_sub_distrib, ← Finset.sum_smul, hw_sum, one_smul]
   rw [hdiff]
   calc ‖∑ k : Fin (L.length - 1), w k •
@@ -1849,7 +1849,9 @@ lemma plInterp_eq_simplex_affine {d : ℕ} {N : ℕ} (hN : 1 ≤ N)
     have ht := htail_bounds (r.1 + 1) (by omega)
     have heq : kuhnTail N σ u (r.1 + 1) = kuhnFrac N σ.1 u i := by
       simp only [kuhnTail, Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte,
-        Nat.add_sub_cancel, r.2, ↓reduceDIte, Fin.eta, Equiv.apply_symm_apply]
+        Nat.add_sub_cancel, r.2, ↓reduceDIte, Fin.eta]
+      dsimp only [r]
+      rw [Equiv.apply_symm_apply]
     rwa [heq] at ht
   -- Step 2: Every `kuhnTail N σ u m` (`m ≤ d + 1`) belongs to `threshSet N u`!
   have htail_in_thresh : ∀ m ≤ d + 1, kuhnTail N σ u m ∈ threshSet N u := by
@@ -1884,22 +1886,25 @@ lemma plInterp_eq_simplex_affine {d : ℕ} {N : ℕ} (hN : 1 ≤ N)
     let r := σ.2.symm i
     have htr : kuhnTail N σ u (r.1 + 1) = kuhnFrac N σ.1 u i := by
       simp only [kuhnTail, Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte,
-        Nat.add_sub_cancel, r.2, ↓reduceDIte, Fin.eta, Equiv.apply_symm_apply]
+        Nat.add_sub_cancel, r.2, ↓reduceDIte, Fin.eta]
+      dsimp only [r]
+      rw [Equiv.apply_symm_apply]
     have hfb := hfrac_bounds i
     simp only [canonVertex, kuhnVertex]
     rcases eq_or_lt_of_le hfb.2 with h1 | hlt1
     · -- `N * u i = σ.1 i + 1`, so `⌊N * u i⌋ = σ.1 i + 1`, frac is `0 < t`, and `r.1 < k.1`!
       have hfl : ⌊(N : ℝ) * u i⌋ = σ.1 i + 1 := by
         rw [Int.floor_eq_iff]; unfold kuhnFrac at h1; push_cast; constructor <;> linarith
-      have hfrac0 : (N : ℝ) * u i - (⌊(N : ℝ) * u i⌋ : ℝ) = 0 := by
-        rw [hfl]; unfold kuhnFrac at h1; push_cast; linarith
+      have hfrac0 : (N : ℝ) * u i - ((σ.1 i + 1 : ℤ) : ℝ) = 0 := by
+        unfold kuhnFrac at h1; push_cast; linarith
       have hrk : r.1 < k.1 := by
         by_contra hnot
         have h1' : kuhnTail N σ u (k.1 + 1) ≥ kuhnTail N σ u (r.1 + 1) :=
           htail_anti (k.1 + 1) (r.1 + 1) (by omega) (by omega)
         have h2' := (htail_bounds k.1 (by omega)).2
         linarith
-      simp only [hfl, hfrac0, not_le.mpr ht_pos, ↓reduceIte, add_zero, hrk, r]
+      rw [hfl, hfrac0]
+      simp [not_le.mpr ht_pos, hrk, r]
     · have hfl : ⌊(N : ℝ) * u i⌋ = σ.1 i := by
         rw [Int.floor_eq_iff]; unfold kuhnFrac at hfb hlt1; exact ⟨by linarith, by linarith⟩
       rw [hfl]
@@ -1919,8 +1924,9 @@ lemma plInterp_eq_simplex_affine {d : ℕ} {N : ℕ} (hN : 1 ≤ N)
   -- `kuhnTail (k + 1) ≤ L[j] < L[j + 1] ≤ kuhnTail k`!
   set L := threshList N u with hL_def
   have hlen : 2 ≤ L.length := threshList_length_ge_two N u
+  have hpw : L.Pairwise (· < ·) := threshList_pairwise N u
   have hL_lt : ∀ j : Fin (L.length - 1), L[j.1]'(by omega) < L[j.1 + 1]'(by omega) := fun j =>
-    List.pairwise_iff_getElem.mp (threshList_pairwise N u) j.1 (j.1 + 1) (by omega) (by omega)
+    List.pairwise_iff_getElem.mp hpw j.1 (j.1 + 1) (by omega) (by omega)
       (Nat.lt_succ_self j.1)
   -- For every interval `j`, there is a unique `k` with `kuhnTail (k + 1) ≤ L[j]` and `L[j + 1] ≤ kuhnTail k`.
   have hsub_sum : ∀ k : Fin (d + 1),
@@ -1936,7 +1942,7 @@ lemma plInterp_eq_simplex_affine {d : ℕ} {N : ℕ} (hN : 1 ≤ N)
     obtain ⟨b, hb, hLb⟩ := List.getElem_of_mem hmem_hi
     have hab : a ≤ b := by
       by_contra hnot
-      have hgt := List.pairwise_iff_getElem.mp (threshList_pairwise N u) b a hb ha (not_le.mp hnot)
+      have hgt := List.pairwise_iff_getElem.mp hpw b a hb ha (not_le.mp hnot)
       have hle := htail_anti k.1 (k.1 + 1) (Nat.le_succ _) (by omega)
       linarith
     have hfilt_eq : Finset.univ.filter (fun j : Fin (L.length - 1) =>
@@ -1947,21 +1953,21 @@ lemma plInterp_eq_simplex_affine {d : ℕ} {N : ℕ} (hN : 1 ≤ N)
       have hiff1 : L[a]'ha ≤ L[j.1]'(by omega) ↔ a ≤ j.1 := by
         constructor
         · intro h; by_contra hlt
-          exact not_lt_of_ge h (List.pairwise_iff_getElem.mp (threshList_pairwise N u) _ _ _ _ (not_le.mp hlt))
+          exact not_lt_of_ge h (List.pairwise_iff_getElem.mp hpw _ _ _ _ (not_le.mp hlt))
         · intro h; rcases eq_or_lt_of_le h with rfl | hlt
           · exact le_rfl
-          · exact le_of_lt (List.pairwise_iff_getElem.mp (threshList_pairwise N u) _ _ _ _ hlt)
+          · exact le_of_lt (List.pairwise_iff_getElem.mp hpw _ _ _ _ hlt)
       have hiff2 : L[j.1 + 1]'(by omega) ≤ L[b]'hb ↔ j.1 < b := by
         constructor
         · intro h; by_contra hle
           have hlt : b < j.1 + 1 := by omega
-          exact not_lt_of_ge h (List.pairwise_iff_getElem.mp (threshList_pairwise N u) _ _ _ _ hlt)
+          exact not_lt_of_ge h (List.pairwise_iff_getElem.mp hpw _ _ _ _ hlt)
         · intro h; rcases eq_or_lt_of_le (Nat.succ_le_of_lt h) with heq | hlt
-          · simp [heq]
-          · exact le_of_lt (List.pairwise_iff_getElem.mp (threshList_pairwise N u) _ _ _ _ hlt)
+          · exact le_of_eq (by congr 1)
+          · exact le_of_lt (List.pairwise_iff_getElem.mp hpw _ _ _ _ hlt)
       rw [hiff1, hiff2]
     rw [hfilt_eq]
-    have htel : ∀ m ≤ b, a ≤ m →
+    have htel : ∀ (m : ℕ) (hmb : m ≤ b), a ≤ m →
         ∑ j ∈ Finset.univ.filter (fun j : Fin (L.length - 1) => a ≤ j.1 ∧ j.1 < m),
           (L[j.1 + 1]'(by omega) - L[j.1]'(by omega)) = L[m]'(by omega) - L[a]'ha := by
       intro m
@@ -2005,15 +2011,18 @@ lemma plInterp_eq_simplex_affine {d : ℕ} {N : ℕ} (hN : 1 ≤ N)
     have hS_ne : S.Nonempty := by
       refine ⟨0, Finset.mem_filter.mpr ⟨Finset.mem_univ 0, ?_⟩⟩
       have h0 : kuhnTail N σ u 0 = 1 := by simp [kuhnTail]
-      rw [h0]
-      exact le_of_lt (lt_of_lt_of_le hmid_lt (mem_threshList_bounds N u (List.getElem_mem _)).2)
+      rw [Fin.val_zero, h0]
+      exact le_of_lt (lt_of_lt_of_le hmid_lt
+        (mem_threshList_bounds N u (hL_def ▸ List.getElem_mem (show j.1 + 1 < L.length by omega))).2)
     let k := S.max' hS_ne
     have hk_ge : mid ≤ kuhnTail N σ u k.1 := (Finset.mem_filter.mp (S.max'_mem hS_ne)).2
     have hk_lt : kuhnTail N σ u (k.1 + 1) < mid := by
       by_cases hkd : k.1 = d
       · have hd0 : kuhnTail N σ u (k.1 + 1) = 0 := by rw [hkd]; simp [kuhnTail]
         rw [hd0]
-        exact lt_of_le_of_lt (mem_threshList_bounds N u (List.getElem_mem _)).1 hmid_gt
+        exact lt_of_le_of_lt
+          (mem_threshList_bounds N u (hL_def ▸ List.getElem_mem (show j.1 < L.length by omega))).1
+          hmid_gt
       · by_contra hnot
         have hmem : (⟨k.1 + 1, by omega⟩ : Fin (d + 1)) ∈ S :=
           Finset.mem_filter.mpr ⟨Finset.mem_univ _, not_lt.mp hnot⟩
@@ -2028,11 +2037,11 @@ lemma plInterp_eq_simplex_affine {d : ℕ} {N : ℕ} (hN : 1 ≤ N)
       · left
         rcases eq_or_lt_of_le hj with rfl | hlt
         · exact le_rfl
-        · exact le_of_lt (List.pairwise_iff_getElem.mp (threshList_pairwise N u) _ _ _ _ hlt)
+        · exact le_of_lt (List.pairwise_iff_getElem.mp hpw _ _ _ _ hlt)
       · right
         rcases eq_or_lt_of_le (Nat.succ_le_of_lt (not_le.mp hj)) with heq | hlt
-        · simp [heq]
-        · exact le_of_lt (List.pairwise_iff_getElem.mp (threshList_pairwise N u) _ _ _ _ hlt)
+        · exact le_of_eq (by congr 1)
+        · exact le_of_lt (List.pairwise_iff_getElem.mp hpw _ _ _ _ hlt)
     have hlo : kuhnTail N σ u (k.1 + 1) ≤ L[j.1]'(by omega) := by
       have hm : kuhnTail N σ u (k.1 + 1) ∈ L := by
         rw [hL_def, threshList, Finset.mem_sort]; exact htail_in_thresh (k.1 + 1) (by omega)
@@ -2104,21 +2113,88 @@ def refineCells {d : ℕ} (k : ℕ) (Z : Finset (Fin d → ℤ)) : Finset (Fin d
 
 /-- Parent permutation `parentPerm q τ` of the unique coarse Kuhn simplex containing the fine
 simplex `(k * z + q, τ)`: sorts coordinates `i` by `q i` descending, breaking ties by `τ.symm i`
-ascending. -/
+ascending via the injective `ℕ` key `(k - 1 - q i) * (d + 1) + τ.symm i`. -/
 def parentPerm {d k : ℕ} (q : Fin d → Fin k) (τ : Equiv.Perm (Fin d)) : Equiv.Perm (Fin d) :=
-  let key : Fin d → ℕ × ℕ := fun i => (k - 1 - (q i).1, (τ.symm i).1)
+  let key : Fin d → ℕ := fun i => (k - 1 - (q i).1) * (d + 1) + (τ.symm i).1
   Tuple.sort key
 
-lemma parentPerm_key_strictMono {d k : ℕ} (q : Fin d → Fin k) (τ : Equiv.Perm (Fin d)) :
-    StrictMono (fun r : Fin d => (k - 1 - (q (parentPerm q τ r)).1, (τ.symm (parentPerm q τ r)).1)) := by
-  let key : Fin d → ℕ × ℕ := fun i => (k - 1 - (q i).1, (τ.symm i).1)
+lemma parentPerm_key_lt {d k : ℕ} (q : Fin d → Fin k) (τ : Equiv.Perm (Fin d))
+    {r₁ r₂ : Fin d} (hlt : r₁ < r₂) :
+    (q (parentPerm q τ r₂)).1 < (q (parentPerm q τ r₁)).1 ∨
+    ((q (parentPerm q τ r₁)).1 = (q (parentPerm q τ r₂)).1 ∧
+     (τ.symm (parentPerm q τ r₁)).1 < (τ.symm (parentPerm q τ r₂)).1) := by
+  let key : Fin d → ℕ := fun i => (k - 1 - (q i).1) * (d + 1) + (τ.symm i).1
   have hmono : Monotone (key ∘ Tuple.sort key) := Tuple.monotone_sort key
   have hinj : Function.Injective (key ∘ Tuple.sort key) := by
     intro a b hab
-    have h2 : (τ.symm (Tuple.sort key a)).1 = (τ.symm (Tuple.sort key b)).1 :=
-      congrArg Prod.snd hab
-    exact (Tuple.sort key).injective (τ.symm.injective (Fin.ext h2))
-  exact hmono.strictMono_of_injective hinj
+    have h1 := (τ.symm (Tuple.sort key a)).2
+    have h2 := (τ.symm (Tuple.sort key b)).2
+    have hmod : (τ.symm (Tuple.sort key a)).1 = (τ.symm (Tuple.sort key b)).1 := by
+      have hm := congrArg (· % (d + 1)) hab
+      simp only [Function.comp_apply, key, Nat.mul_add_mod_self_right,
+        Nat.mod_eq_of_lt (by omega : (τ.symm (Tuple.sort key a)).1 < d + 1),
+        Nat.mod_eq_of_lt (by omega : (τ.symm (Tuple.sort key b)).1 < d + 1)] at hm
+      exact hm
+    exact (Tuple.sort key).injective (τ.symm.injective (Fin.ext hmod))
+  have hlt_key : key (parentPerm q τ r₁) < key (parentPerm q τ r₂) :=
+    hmono.strictMono_of_injective hinj hlt
+  dsimp only [key] at hlt_key
+  have ht1 := (τ.symm (parentPerm q τ r₁)).2
+  have ht2 := (τ.symm (parentPerm q τ r₂)).2
+  have hq1 := (q (parentPerm q τ r₁)).2
+  have hq2 := (q (parentPerm q τ r₂)).2
+  by_cases hqeq : (q (parentPerm q τ r₁)).1 = (q (parentPerm q τ r₂)).1
+  · right
+    refine ⟨hqeq, ?_⟩
+    rw [hqeq] at hlt_key
+    omega
+  · left
+    by_contra hnot
+    have hlt_q : (q (parentPerm q τ r₁)).1 < (q (parentPerm q τ r₂)).1 := by omega
+    have hge_sub : k - 1 - (q (parentPerm q τ r₂)).1 + 1 ≤ k - 1 - (q (parentPerm q τ r₁)).1 := by omega
+    have hmul := Nat.mul_le_mul_right (d + 1) hge_sub
+    nlinarith
+
+/-- Two permutations of `Fin d` ordering the same function `g : Fin d → ℝ` strictly descending
+are equal. -/
+lemma perm_eq_of_strictAnti {d : ℕ} (p₁ p₂ : Equiv.Perm (Fin d)) (g : Fin d → ℝ)
+    (h1 : ∀ r₁ r₂ : Fin d, r₁ < r₂ → g (p₁ r₂) < g (p₁ r₁))
+    (h2 : ∀ r₁ r₂ : Fin d, r₁ < r₂ → g (p₂ r₂) < g (p₂ r₁)) : p₁ = p₂ := by
+  let f : Fin d → Fin d := fun r => p₂.symm (p₁ r)
+  have hmono : StrictMono f := by
+    intro r₁ r₂ hlt
+    by_contra hnot
+    rcases eq_or_lt_of_le (not_lt.mp hnot) with heq | hgt
+    · exact ne_of_lt hlt (p₁.injective (p₂.symm.injective heq.symm))
+    · have ha := h1 r₁ r₂ hlt
+      have hb := h2 (f r₂) (f r₁) hgt
+      simp only [f, Equiv.apply_symm_apply] at hb
+      linarith
+  have hge : ∀ m : ℕ, ∀ s : Fin d, s.1 = m → s.1 ≤ (f s).1 := by
+    intro m
+    induction m with
+    | zero => intro s hs; omega
+    | succ m ih =>
+      intro s hs
+      have hlt : (⟨m, by omega⟩ : Fin d) < s := by change m < s.1; omega
+      have h1 := ih ⟨m, by omega⟩ rfl
+      have h2 : (f ⟨m, by omega⟩).1 < (f s).1 := hmono hlt
+      omega
+  have hle : ∀ m : ℕ, ∀ s : Fin d, d - 1 - s.1 = m → (f s).1 ≤ s.1 := by
+    intro m
+    induction m with
+    | zero => intro s hs; omega
+    | succ m ih =>
+      intro s hs
+      have hlt : s < ⟨s.1 + 1, by omega⟩ := by change s.1 < s.1 + 1; omega
+      have h1 := ih ⟨s.1 + 1, by omega⟩ (by dsimp only; omega)
+      have h2 : (f s).1 < (f ⟨s.1 + 1, by omega⟩).1 := hmono hlt
+      omega
+  have hid : ∀ r : Fin d, f r = r := fun r =>
+    Fin.ext (le_antisymm (hle (d - 1 - r.1) r rfl) (hge r.1 r rfl))
+  ext r
+  have := congrArg p₂ (hid r)
+  exact congrArg Fin.val (by simpa [f] using this)
 
 /-- Every vertex of the fine simplex `(k * z + q, τ)` at scale `k * N` lies in the closed coarse
 simplex `(z, parentPerm q τ)` at scale `N`! -/
@@ -2149,23 +2225,13 @@ lemma kuhnPt_fine_mem_coarse {d N k : ℕ} (hN : 1 ≤ N) (hk : 1 ≤ k)
     intro r₁ r₂ hlt
     rw [hfrac, hfrac]
     refine div_le_div_of_nonneg_right ?_ (le_of_lt hkpos)
-    have hkey := parentPerm_key_strictMono q τ hlt
-    rw [Prod.lt_iff] at hkey
-    rcases hkey with ⟨h1, _⟩ | ⟨h1, h2⟩
-    · have hqlt : (q (π r₂)).1 < (q (π r₁)).1 := by
-        have hlt1 := (q (π r₁)).2
-        have hlt2 := (q (π r₂)).2
-        omega
-      have hqle : ((q (π r₂)).1 : ℝ) + 1 ≤ ((q (π r₁)).1 : ℝ) := by exact_mod_cast hqlt
+    rcases parentPerm_key_lt q τ hlt with hqlt | ⟨hqeq, hτlt⟩
+    · have hqle : ((q (π r₂)).1 : ℝ) + 1 ≤ ((q (π r₁)).1 : ℝ) := by exact_mod_cast hqlt
       split_ifs <;> linarith
-    · have hqeq : (q (π r₁)).1 = (q (π r₂)).1 := by
-        have hlt1 := (q (π r₁)).2
-        have hlt2 := (q (π r₂)).2
-        omega
-      rw [hqeq]
+    · rw [show (q (π r₁)).1 = (q (π r₂)).1 from hqeq]
       split_ifs with h_a h_b h_b
       · linarith
-      · omega
+      · have : (τ.symm (π r₁)).1 < (τ.symm (π r₂)).1 := hτlt; omega
       · linarith
       · linarith
   intro r
@@ -2204,18 +2270,27 @@ theorem cellDeg_refine_plInterp {d N k : ℕ} (hN : 1 ≤ N) (hk : 1 ≤ k)
       p₁ = p₂ := by
     rintro ⟨z₁, q₁⟩ _ ⟨z₂, q₂⟩ _ heq
     have hcoord : ∀ i : Fin d, z₁ i = z₂ i ∧ q₁ i = q₂ i := fun i => by
-      have hi := congrFun heq i
-      have h1 := (q₁ i).2
-      have h2 := (q₂ i).2
-      have hq : (q₁ i).1 = (q₂ i).1 := by omega
-      exact ⟨by omega, Fin.ext hq⟩
+      have hi : (k : ℤ) * z₁ i + (q₁ i).1 = (k : ℤ) * z₂ i + (q₂ i).1 := congrFun heq i
+      have h1 : (q₁ i).1 < k := (q₁ i).2
+      have h2 : (q₂ i).1 < k := (q₂ i).2
+      have hq : (q₁ i).1 = (q₂ i).1 := by
+        have hm := congrArg (· % (k : ℤ)) hi
+        have hk0 : (0 : ℤ) < (k : ℤ) := by omega
+        rw [Int.mul_add_emod_self, Int.mul_add_emod_self,
+          Int.emod_eq_of_lt (Int.natCast_nonneg _) (by omega),
+          Int.emod_eq_of_lt (Int.natCast_nonneg _) (by omega)] at hm
+        omega
+      have hz : z₁ i = z₂ i := by
+        have hmul : (k : ℤ) * z₁ i = (k : ℤ) * z₂ i := by omega
+        exact mul_left_cancel₀ (by omega : (k : ℤ) ≠ 0) hmul
+      exact ⟨hz, Fin.ext hq⟩
     exact Prod.ext (funext fun i => (hcoord i).1) (funext fun i => (hcoord i).2)
   unfold cellDeg
   rw [refineCells, Finset.sum_image hinj_ref, Finset.sum_product]
   -- Reduce to proving equality for each fixed coarse cube `z ∈ Z`!
   refine Finset.sum_congr rfl fun z _ => ?_
   -- Group the inner sum over `(q, τ)` by `π = parentPerm q τ`!
-  rw [← Finset.sum_product']
+  rw [← Finset.sum_product', Finset.univ_product_univ]
   let bucket : Equiv.Perm (Fin d) → Finset ((Fin d → Fin k) × Equiv.Perm (Fin d)) :=
     fun π => Finset.univ.filter fun p => parentPerm p.1 p.2 = π
   have hdisj : Set.PairwiseDisjoint (↑(Finset.univ : Finset (Equiv.Perm (Fin d)))) bucket := by
@@ -2248,16 +2323,24 @@ theorem cellDeg_refine_plInterp {d N k : ℕ} (hN : 1 ≤ N) (hk : 1 ≤ k)
     have hcol : (homMat (wFine p)).mulVec (Pi.single j 1) =
         (homMat wCoarse * ((homMat (kuhnPt N σ))⁻¹ * homMat (kuhnPt (k * N) (subSimplex p)))).mulVec
           (Pi.single j 1) := by
+      have hmul_single : ∀ (M : Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ) (a : Fin (d + 1)),
+          (M.mulVec (Pi.single j 1)) a = M a j := fun M a => by
+        simp only [Matrix.mulVec, dotProduct]
+        rw [Finset.sum_eq_single j]
+        · simp
+        · intro x _ hx; simp [Pi.single_eq_of_ne hx]
+        · intro h; exact absurd (Finset.mem_univ j) h
       have hLHS : (homMat (wFine p)).mulVec (Pi.single j 1) = homVec (wFine p j) := by
-        funext a; simp [Matrix.mulVec, dotProduct, homMat, homVec]
+        funext a; rw [hmul_single]; rfl
       have hRHS1 : (homMat (kuhnPt (k * N) (subSimplex p))).mulVec (Pi.single j 1) =
           homVec (kuhnPt (k * N) (subSimplex p) j) := by
-        funext a; simp [Matrix.mulVec, dotProduct, homMat, homVec]
+        funext a; rw [hmul_single]; rfl
       have hRHS2 : (homMat (kuhnPt N σ))⁻¹.mulVec (homVec (kuhnPt (k * N) (subSimplex p) j)) =
           kuhnBary N σ (kuhnPt (k * N) (subSimplex p) j) := by
         have h := congrArg (homMat (kuhnPt N σ))⁻¹.mulVec
           (homMat_kuhnPt_mulVec_kuhnBary hN σ (kuhnPt (k * N) (subSimplex p) j))
-        rwa [Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul _ hunit_σ, Matrix.one_mulVec] at h
+        rw [Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul _ hunit_σ, Matrix.one_mulVec] at h
+        exact h.symm
       rw [hLHS, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hRHS1, hRHS2]
       have hpl : wFine p j =
           ∑ m : Fin (d + 1), kuhnBary N σ (kuhnPt (k * N) (subSimplex p) j) m • wCoarse m := by
@@ -2271,8 +2354,22 @@ theorem cellDeg_refine_plInterp {d N k : ℕ} (hN : 1 ≤ N) (hk : 1 ≤ k)
       refine ⟨sum_kuhnBary N σ _, fun r => ?_⟩
       simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
       refine Finset.sum_congr rfl fun m _ => mul_comm _ _
-    have := congrFun hcol i
-    simpa [Matrix.mulVec, dotProduct] using this
+    have hi := congrFun hcol i
+    have h1 : ((homMat (wFine p)).mulVec (Pi.single j 1)) i = homMat (wFine p) i j := by
+      simp only [Matrix.mulVec, dotProduct]
+      rw [Finset.sum_eq_single j]
+      · simp
+      · intro x _ hx; simp [Pi.single_eq_of_ne hx]
+      · intro h; exact absurd (Finset.mem_univ j) h
+    have h2 : ((homMat wCoarse * ((homMat (kuhnPt N σ))⁻¹ * homMat (kuhnPt (k * N) (subSimplex p)))).mulVec
+        (Pi.single j 1)) i =
+        (homMat wCoarse * ((homMat (kuhnPt N σ))⁻¹ * homMat (kuhnPt (k * N) (subSimplex p)))) i j := by
+      simp only [Matrix.mulVec, dotProduct]
+      rw [Finset.sum_eq_single j]
+      · simp
+      · intro x _ hx; simp [Pi.single_eq_of_ne hx]
+      · intro h; exact absurd (Finset.mem_univ j) h
+    rwa [h1, h2] at hi
   -- Determinant formula for `p ∈ bucket π`:
   have hdet_fac : ∀ p ∈ bucket π,
       (homMat (wFine p)).det =
@@ -2291,7 +2388,8 @@ theorem cellDeg_refine_plInterp {d N k : ℕ} (hN : 1 ≤ N) (hk : 1 ≤ k)
       have hs_ne : (kuhnSign σ : ℝ) ≠ 0 := by
         intro h0; rw [h0, zero_mul] at hsign_sq; norm_num at hsign_sq
       field_simp [hN_ne, hk_ne, hs_ne]
-      nlinarith [hsign_sq]
+      have hsq2 : (kuhnSign σ : ℝ) ^ 2 = 1 := by rw [sq]; exact hsign_sq
+      rw [hsq2, one_mul]
     rw [h1]
   -- Case split on `(homMat wCoarse).det = 0`!
   by_cases hdet0 : (homMat wCoarse).det = 0
@@ -2299,6 +2397,7 @@ theorem cellDeg_refine_plInterp {d N k : ℕ} (hN : 1 ≤ N) (hk : 1 ≤ k)
     rw [hcoarse0, mul_zero]
     refine Finset.sum_eq_zero fun p hp => ?_
     have hfine0 : (homMat (wFine p)).det = 0 := by rw [hdet_fac p hp, hdet0, zero_mul]
+    change kuhnSign (subSimplex p) * simplexValDeg (wFine p) = 0
     simp [simplexValDeg, hfine0]
   · -- Nondegenerate case: `(homMat wCoarse).det ≠ 0`!
     have hunit_w : IsUnit (homMat wCoarse).det := isUnit_iff_ne_zero.mpr hdet0
@@ -2337,7 +2436,8 @@ theorem cellDeg_refine_plInterp {d N k : ℕ} (hN : 1 ≤ N) (hk : 1 ≤ k)
       funext a
       cases a using Fin.cases with
       | zero =>
-        simp only [homVec, Fin.cases_zero, M_aff, Matrix.mulVec_mulVec]
+        simp only [homVec, Fin.cases_zero, M_aff]
+        rw [← Matrix.mulVec_mulVec]
         have hrow0 : ∀ v : Fin (d + 1) → ℝ, ((homMat (kuhnPt N σ)).mulVec v) 0 = ∑ j, v j := fun v => by
           simp [Matrix.mulVec, dotProduct, homMat]
         rw [hrow0]
@@ -2356,17 +2456,10 @@ theorem cellDeg_refine_plInterp {d N k : ℕ} (hN : 1 ≤ N) (hk : 1 ≤ k)
       let β : Fin d → ℝ := fun r => ∑ i : Fin d, α i * M_aff i.succ r.succ
       have hβ_ne : β ≠ 0 := by
         intro hβ0
-        -- Let `a : Fin (d + 1) → ℝ := Fin.cases (-∑ i, α i * M_aff i.succ 0) α`?
-        -- Even simpler: let `a₀ : Fin (d + 1) → ℝ := Fin.cases 0 α`.
-        -- Then `a₀ ⬝ᵥ col_r(M_aff) = β r = 0` for all `r : Fin d`, so `M_affᵀ *ᵥ a₀` is supported ONLY
-        -- on coordinate `0`, i.e., `M_affᵀ *ᵥ a₀ = s • e₀`!
-        -- Multiply on the left by `(M_affᵀ)⁻¹ = ((homMat wCoarse) * (homMat (kuhnPt N σ))⁻¹)ᵀ`:
-        -- wait: row `0` of `M_aff⁻¹ = homMat wCoarse * (homMat (kuhnPt N σ))⁻¹` is `(1, 0, ..., 0)`!
-        -- So `(M_aff⁻¹)ᵀ *ᵥ e₀ = e₀`! Hence `a₀ = s • e₀`, so `α i = a₀ i.succ = 0`, contradicting `hα`!!
         have hM_unit : IsUnit M_aff.det := by
           rw [show M_aff = homMat (kuhnPt N σ) * (homMat wCoarse)⁻¹ from rfl,
-            Matrix.det_mul, Matrix.det_nonsing_inv]
-          exact hunit_σ.mul (Ring.isUnit_inverse.mpr hunit_w)
+            Matrix.det_mul, Matrix.det_nonsing_inv, Ring.inverse_eq_inv']
+          exact hunit_σ.mul (isUnit_iff_ne_zero.mpr (inv_ne_zero hdet0))
         let a₀ : Fin (d + 1) → ℝ := Fin.cases 0 α
         let s : ℝ := ∑ i : Fin d, α i * M_aff i.succ 0
         have hMa₀ : M_affᵀ.mulVec a₀ = Fin.cases s (fun _ => 0) := by
@@ -2378,8 +2471,6 @@ theorem cellDeg_refine_plInterp {d N k : ℕ} (hN : 1 ≤ N) (hk : 1 ≤ k)
             simp only [Matrix.mulVec, dotProduct, Matrix.transpose_apply, Fin.sum_univ_succ, a₀,
               Fin.cases_zero, Fin.cases_succ, mul_zero, zero_add]
             simpa [β, mul_comm] using hr
-        -- Check `M_aff * (homMat wCoarse * (homMat (kuhnPt N σ))⁻¹) = 1`, and row `0` of
-        -- `homMat wCoarse * (homMat (kuhnPt N σ))⁻¹` is `e₀`!
         have hM_inv : M_aff⁻¹ = homMat wCoarse * (homMat (kuhnPt N σ))⁻¹ := by
           apply Matrix.inv_eq_right_inv
           simp only [M_aff, Matrix.mul_assoc]
@@ -2387,27 +2478,6 @@ theorem cellDeg_refine_plInterp {d N k : ℕ} (hN : 1 ≤ N) (hk : 1 ≤ k)
             Matrix.one_mul, Matrix.mul_nonsing_inv _ hunit_σ]
         have hrow0_inv : ∀ j : Fin (d + 1), M_aff⁻¹ 0 j = if j = 0 then 1 else 0 := by
           intro j
-          -- Check `((M_aff⁻¹).mulVec (homMat (kuhnPt N σ) col_j))`? No, just compute `e₀ * M_aff = e₀`!
-          -- Wait: `M_aff 0 j = (if j = 0 then 1 else 0)` ALREADY! Let's prove `M_aff 0 j = (if j = 0 then 1 else 0)`!
-          -- Actually `M_aff *ᵥ homVec v = homVec _` for all `v`, so `(M_aff *ᵥ e_0) 0 = 1` and for `j ≠ 0`,
-          -- `M_aff 0 j = (M_aff *ᵥ (e_0 + e_j)) 0 - (M_aff *ᵥ e_0) 0 = 1 - 1 = 0`!
-          have hM_row0 : ∀ b : Fin (d + 1), M_aff 0 b = if b = 0 then 1 else 0 := by
-            intro b
-            have hrow : M_aff.mulVec (homMat wCoarse).col b = (homMat (kuhnPt N σ)).col b := rfl
-            -- Even simpler: `e0_row * homMat (kuhnPt N σ) = all_ones = e0_row * homMat wCoarse`!
-            -- So `e0_row * M_aff = (e0_row * homMat (kuhnPt N σ)) * (homMat wCoarse)⁻¹ = e0_row * homMat wCoarse * (homMat wCoarse)⁻¹ = e0_row`!
-            have he0_eq : (fun j => homMat (kuhnPt N σ) 0 j) = (fun j => homMat wCoarse 0 j) := by
-              funext j; simp [homMat]
-            have hmul0 : (Matrix.vecMul (fun a : Fin (d + 1) => if a = 0 then (1 : ℝ) else 0) M_aff) b =
-                if b = 0 then 1 else 0 := by
-              have h1 : Matrix.vecMul (fun a : Fin (d + 1) => if a = 0 then (1 : ℝ) else 0) (homMat (kuhnPt N σ)) =
-                  Matrix.vecMul (fun a : Fin (d + 1) => if a = 0 then (1 : ℝ) else 0) (homMat wCoarse) := by
-                funext j; simp [Matrix.vecMul, dotProduct, homMat]
-              rw [show M_aff = homMat (kuhnPt N σ) * (homMat wCoarse)⁻¹ from rfl,
-                ← Matrix.vecMul_vecMul, h1, Matrix.vecMul_vecMul,
-                Matrix.mul_nonsing_inv _ hunit_w, Matrix.vecMul_one]
-            simpa [Matrix.vecMul, dotProduct] using hmul0
-          -- Same for `M_aff⁻¹ = homMat wCoarse * (homMat (kuhnPt N σ))⁻¹`:
           have h1 : Matrix.vecMul (fun a : Fin (d + 1) => if a = 0 then (1 : ℝ) else 0) (homMat wCoarse) =
               Matrix.vecMul (fun a : Fin (d + 1) => if a = 0 then (1 : ℝ) else 0) (homMat (kuhnPt N σ)) := by
             funext c; simp [Matrix.vecMul, dotProduct, homMat]
@@ -2425,7 +2495,8 @@ theorem cellDeg_refine_plInterp {d N k : ℕ} (hN : 1 ≤ N) (hk : 1 ≤ k)
         have hi := congrFun ha₀_eq i.succ
         simp only [a₀, Fin.cases_succ, Matrix.mulVec, dotProduct, Matrix.transpose_apply,
           Fin.sum_univ_succ, Fin.cases_zero, mul_zero, Finset.sum_const_zero, add_zero] at hi
-        rw [hrow0_inv i.succ, if_neg (Fin.succ_ne_zero i), zero_mul] at hi
+        rw [hrow0_inv i.succ] at hi
+        simp [Fin.succ_ne_zero i] at hi
         exact hi
       let qpoly : Polynomial ℝ :=
         Polynomial.C c' + ∑ r : Fin d, Polynomial.C (β r) * Polynomial.X ^ (r.1 + 1)
@@ -2434,10 +2505,21 @@ theorem cellDeg_refine_plInterp {d N k : ℕ} (hN : 1 ≤ N) (hk : 1 ≤ k)
       refine ⟨ε₀, hε₀, fun ε hε hlt => ?_⟩
       have hev : qpoly.eval ε = c + ∑ i : Fin d, α i * uOf ε i := by
         rw [eval_perturb_linear_poly]
-        simp only [c', β, Finset.sum_mul, uOf, Matrix.mulVec, dotProduct, Fin.sum_univ_succ,
-          homVec, Fin.cases_zero, Fin.cases_succ, mul_one, Finset.mul_sum]
-        rw [Finset.sum_add_distrib, Finset.sum_comm]
-        ring_nf
+        have hu_exp : ∀ i : Fin d,
+            α i * uOf ε i = α i * M_aff i.succ 0 +
+              ∑ r : Fin d, α i * M_aff i.succ r.succ * perturbVec d ε r := fun i => by
+          simp only [uOf, Matrix.mulVec, dotProduct, Fin.sum_univ_succ, homVec, Fin.cases_zero,
+            Fin.cases_succ, mul_one, mul_add, Finset.mul_sum]
+          congr 1
+          refine Finset.sum_congr rfl fun r _ => by ring
+        simp_rw [hu_exp, Finset.sum_add_distrib]
+        have hswap : ∑ r : Fin d, β r * perturbVec d ε r =
+            ∑ i : Fin d, ∑ r : Fin d, α i * M_aff i.succ r.succ * perturbVec d ε r := by
+          simp_rw [β, Finset.sum_mul]
+          exact Finset.sum_comm
+        rw [hswap]
+        dsimp only [c']
+        ring
       rw [← hev]
       exact hnz ε hε hlt
     -- Avoid the finite set of hyperplanes `k * N * uOf ε i = m` (for `i : Fin d`, `m ∈ [k*z i, k*(z i + 1)]`)
@@ -2566,7 +2648,7 @@ theorem cellDeg_refine_plInterp {d N k : ℕ} (hN : 1 ≤ N) (hk : 1 ≤ k)
       have hunit_F : IsUnit (homMat (wFine p)).det := isUnit_iff_ne_zero.mpr hdetF
       have hsol_F : (homMat (wFine p)).mulVec (kuhnBary (k * N) (subSimplex p) (uOf ε)) =
           homVec (perturbVec d ε) := by
-        rw [hmat_fac p hp, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec,
+        rw [hmat_fac p hp, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
           homMat_kuhnPt_mulVec_kuhnBary hKN (subSimplex p) (uOf ε), ← hM_aff_hom ε]
         simp only [M_aff, Matrix.mulVec_mulVec, ← Matrix.mul_assoc]
         rw [Matrix.nonsing_inv_mul _ hunit_σ, Matrix.one_mul,
@@ -2592,7 +2674,7 @@ theorem cellDeg_refine_plInterp {d N k : ℕ} (hN : 1 ≤ N) (hk : 1 ≤ k)
         unfold kuhnSign
         rcases Int.units_eq_one_or (Equiv.Perm.sign (subSimplex p).2) with h1 | h1 <;>
           rcases Int.units_eq_one_or (Equiv.Perm.sign σ.2) with h2 | h2 <;>
-          simp [h1, h2, sgnZ, div_pos, div_neg_of_neg_of_pos, hkpow]
+          simp [h1, h2, sgnZ, div_neg_of_neg_of_pos, hkpow]
       rw [hdiv_sgn]
       have hsq : kuhnSign (subSimplex p) * kuhnSign (subSimplex p) = 1 := by
         unfold kuhnSign
@@ -2634,7 +2716,9 @@ theorem cellDeg_refine_plInterp {d N k : ℕ} (hN : 1 ≤ N) (hk : 1 ≤ k)
         · let r := σ'.2.symm i
           have ht : kuhnTail N' σ' u (r.1 + 1) = kuhnFrac N' σ'.1 u i := by
             simp only [kuhnTail, Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte,
-              Nat.add_sub_cancel, r.2, ↓reduceDIte, Fin.eta, Equiv.apply_symm_apply]
+              Nat.add_sub_cancel, r.2, ↓reduceDIte, Fin.eta]
+            dsimp only [r]
+            rw [Equiv.apply_symm_apply]
           have h0 : kuhnTail N' σ' u 0 = 1 := by simp [kuhnTail]
           have hd : kuhnTail N' σ' u (d + 1) = 0 := by simp [kuhnTail]
           rw [← ht]
@@ -2678,23 +2762,15 @@ theorem cellDeg_refine_plInterp {d N k : ℕ} (hN : 1 ≤ N) (hk : 1 ≤ k)
         exact ⟨div_pos (by linarith [(hbnd i).1]) hkpos, (div_lt_one hkpos).mpr (by linarith [(hbnd i).2])⟩
       · rw [hrel, hrel]
         refine div_lt_div_of_pos_right ?_ hkpos
-        rw [← hpar]
-        have hkey := parentPerm_key_strictMono p.1 p.2 hlt
-        rw [Prod.lt_iff] at hkey
-        rcases hkey with ⟨h1, _⟩ | ⟨h1, h2⟩
-        · have hqlt : (p.1 (parentPerm p.1 p.2 r₂)).1 < (p.1 (parentPerm p.1 p.2 r₁)).1 := by
-            have := (p.1 (parentPerm p.1 p.2 r₁)).2
-            have := (p.1 (parentPerm p.1 p.2 r₂)).2
-            omega
-          have hqle : ((p.1 (parentPerm p.1 p.2 r₂)).1 : ℝ) + 1 ≤ ((p.1 (parentPerm p.1 p.2 r₁)).1 : ℝ) := by
+        have hpar_eq : σ.2 = parentPerm p.1 p.2 := hpar.symm
+        rw [hpar_eq]
+        rcases parentPerm_key_lt p.1 p.2 hlt with hqlt | ⟨hqeq, hτlt⟩
+        · have hqle : ((p.1 (parentPerm p.1 p.2 r₂)).1 : ℝ) + 1 ≤ ((p.1 (parentPerm p.1 p.2 r₁)).1 : ℝ) := by
             exact_mod_cast hqlt
           linarith [(hbnd (parentPerm p.1 p.2 r₁)).1, (hbnd (parentPerm p.1 p.2 r₂)).2]
-        · have hqeq : (p.1 (parentPerm p.1 p.2 r₁)).1 = (p.1 (parentPerm p.1 p.2 r₂)).1 := by
-            have := (p.1 (parentPerm p.1 p.2 r₁)).2
-            have := (p.1 (parentPerm p.1 p.2 r₂)).2
-            omega
-          rw [hqeq]
-          have hord' := hord (p.2.symm (parentPerm p.1 p.2 r₁)) (p.2.symm (parentPerm p.1 p.2 r₂)) h2
+        · rw [hqeq]
+          have hord' := hord (p.2.symm (parentPerm p.1 p.2 r₁)) (p.2.symm (parentPerm p.1 p.2 r₂))
+            (by exact hτlt)
           simp only [subSimplex, Equiv.apply_symm_apply] at hord'
           linarith
     -- Now split on whether `uOf ε ∈ int(σ)`!
@@ -2727,11 +2803,11 @@ theorem cellDeg_refine_plInterp {d N k : ℕ} (hN : 1 ≤ N) (hk : 1 ≤ k)
         intro h0
         have hne := hεG_spec i ⟨(qStar i).1, by have := (qStar i).2; omega⟩ ε hε_pos (hε_lt_G i _)
         apply hne
-        have h1 : (k : ℝ) * kuhnFrac N z (uOf ε) i = ((qStar i).1 : ℝ) := by
-          have := hqStar_cast i
-          have h2 : (⌊(k : ℝ) * kuhnFrac N z (uOf ε) i⌋ : ℝ) = ((qStar i).1 : ℝ) := by exact_mod_cast this.symm
-          linarith
+        have h2 : (⌊(k : ℝ) * kuhnFrac N z (uOf ε) i⌋ : ℝ) = ((qStar i).1 : ℝ) := by
+          exact_mod_cast (hqStar_cast i).symm
+        have h1 : (k : ℝ) * kuhnFrac N z (uOf ε) i = ((qStar i).1 : ℝ) := by linarith
         unfold kuhnFrac at h1
+        dsimp only
         push_cast
         linarith
       have hfracFine_inj : Function.Injective fracFine := by
@@ -2755,135 +2831,54 @@ theorem cellDeg_refine_plInterp {d N k : ℕ} (hN : 1 ≤ N) (hk : 1 ≤ k)
         exact ⟨hfracFine_bnd, hτStar_anti⟩
       have hpStar_mem : pStar ∈ bucket π := by
         refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
-        -- Both `parentPerm qStar τStar` and `π` sort `kuhnFrac N z (uOf ε)` strictly descending!
         have hpar_anti : ∀ r₁ r₂ : Fin d, r₁ < r₂ →
             kuhnFrac N z (uOf ε) (parentPerm qStar τStar r₂) <
             kuhnFrac N z (uOf ε) (parentPerm qStar τStar r₁) := by
           intro r₁ r₂ hlt
           have hrel : ∀ i : Fin d, kuhnFrac N z (uOf ε) i = ((qStar i).1 + fracFine i) / (k : ℝ) := by
-            intro i; rw [hfracFine_eq i]; have h2 : (⌊(k : ℝ) * kuhnFrac N z (uOf ε) i⌋ : ℝ) = ((qStar i).1 : ℝ) := by
+            intro i; rw [hfracFine_eq i]
+            have h2 : (⌊(k : ℝ) * kuhnFrac N z (uOf ε) i⌋ : ℝ) = ((qStar i).1 : ℝ) := by
               exact_mod_cast (hqStar_cast i).symm
             rw [h2]; field_simp [ne_of_gt hkpos]; ring
           rw [hrel, hrel]
           refine div_lt_div_of_pos_right ?_ hkpos
-          have hkey := parentPerm_key_strictMono qStar τStar hlt
-          rw [Prod.lt_iff] at hkey
-          rcases hkey with ⟨h1, _⟩ | ⟨h1, h2⟩
-          · have hqlt : (qStar (parentPerm qStar τStar r₂)).1 < (qStar (parentPerm qStar τStar r₁)).1 := by
-              have := (qStar (parentPerm qStar τStar r₁)).2
-              have := (qStar (parentPerm qStar τStar r₂)).2
-              omega
-            have hqle : ((qStar (parentPerm qStar τStar r₂)).1 : ℝ) + 1 ≤
+          rcases parentPerm_key_lt qStar τStar hlt with hqlt | ⟨hqeq, hτlt⟩
+          · have hqle : ((qStar (parentPerm qStar τStar r₂)).1 : ℝ) + 1 ≤
                 ((qStar (parentPerm qStar τStar r₁)).1 : ℝ) := by exact_mod_cast hqlt
             linarith [(hfracFine_bnd (parentPerm qStar τStar r₁)).1,
                       (hfracFine_bnd (parentPerm qStar τStar r₂)).2]
-          · have hqeq : (qStar (parentPerm qStar τStar r₁)).1 = (qStar (parentPerm qStar τStar r₂)).1 := by
-              have := (qStar (parentPerm qStar τStar r₁)).2
-              have := (qStar (parentPerm qStar τStar r₂)).2
-              omega
-            rw [hqeq]
+          · rw [hqeq]
             have h := hτStar_anti (τStar.symm (parentPerm qStar τStar r₁))
-              (τStar.symm (parentPerm qStar τStar r₂)) h2
+              (τStar.symm (parentPerm qStar τStar r₂)) (by exact hτlt)
             simp only [Equiv.apply_symm_apply] at h
             linarith
-        -- Two permutations of `Fin d` making the same function strictly decreasing are EQUAL!
-        have hperm_eq : ∀ (p₁ p₂ : Equiv.Perm (Fin d)) (g : Fin d → ℝ),
-            (∀ r₁ r₂, r₁ < r₂ → g (p₁ r₂) < g (p₁ r₁)) →
-            (∀ r₁ r₂, r₁ < r₂ → g (p₂ r₂) < g (p₂ r₁)) → p₁ = p₂ := by
-          intro p₁ p₂ g h1 h2
-          -- `p₂⁻¹ * p₁` is strictly increasing on `Fin d`, hence the identity!
-          have hmono : StrictMono (fun r : Fin d => p₂.symm (p₁ r)) := by
-            intro r₁ r₂ hlt
-            by_contra hnot
-            rcases eq_or_lt_of_le (not_lt.mp hnot) with heq | hgt
-            · exact ne_of_lt hlt (p₁.injective (p₂.symm.injective heq.symm))
-            · have ha := h1 r₁ r₂ hlt
-              have hb := h2 (p₂.symm (p₁ r₂)) (p₂.symm (p₁ r₁)) hgt
-              simp only [Equiv.apply_symm_apply] at hb
-              linarith
-          have hid : ∀ r : Fin d, p₂.symm (p₁ r) = r := by
-            intro r
-            have hge : ∀ m : ℕ, ∀ s : Fin d, s.1 = m → s.1 ≤ (p₂.symm (p₁ s)).1 := by
-              intro m
-              induction m with
-              | zero => intro s hs; omega
-              | succ m ih =>
-                intro s hs
-                have hlt : (⟨m, by omega⟩ : Fin d) < s := by change m < s.1; omega
-                have h1 := ih ⟨m, by omega⟩ rfl
-                have h2 := hmono hlt
-                exact Nat.succ_le_of_lt (lt_of_le_of_lt h1 h2)
-            have hle : ∀ m : ℕ, ∀ s : Fin d, d - 1 - s.1 = m → (p₂.symm (p₁ s)).1 ≤ s.1 := by
-              intro m
-              induction m with
-              | zero => intro s hs; omega
-              | succ m ih =>
-                intro s hs
-                have hlt : s < ⟨s.1 + 1, by omega⟩ := by change s.1 < s.1 + 1; omega
-                have h1 := ih ⟨s.1 + 1, by omega⟩ (by dsimp only; omega)
-                have h2 := hmono hlt
-                omega
-            exact Fin.ext (le_antisymm (hle (d - 1 - r.1) r rfl) (hge r.1 r rfl))
-          ext r
-          have := congrArg p₂ (hid r)
-          simpa using this
-        exact hperm_eq (parentPerm qStar τStar) π (kuhnFrac N z (uOf ε)) hpar_anti hordC
+        exact perm_eq_of_strictAnti (parentPerm qStar τStar) π (kuhnFrac N z (uOf ε)) hpar_anti hordC
       -- Uniqueness: no OTHER `p ∈ bucket π` can satisfy `∀ m, 0 < kuhnBary (k * N) (subSimplex p) (uOf ε) m`!
       rw [Finset.sum_eq_single pStar]
       · simp [hpStar_pos]
       · intro p _ hne
-        rw [if_neg]
-        intro hpos
-        apply hne
-        obtain ⟨hbndP, hordP⟩ := (hbary_pos_iff (k * N) (subSimplex p) (uOf ε)).mp hpos
-        have hq_eq : p.1 = qStar := by
-          funext i
-          have h1 := hbndP i
-          have hfl : ((p.1 i).1 : ℤ) = ⌊(k : ℝ) * kuhnFrac N z (uOf ε) i⌋ := by
-            rw [Int.floor_eq_iff]
-            simp only [kuhnFrac, subSimplex, Nat.cast_mul, Int.cast_add, Int.cast_mul, Int.cast_natCast] at h1 ⊢
-            constructor <;> linarith
-          exact Fin.ext (by have := hqStar_cast i; omega)
-        have hτ_eq : p.2 = τStar := by
-          -- Both `p.2` and `τStar` sort `fracFine` strictly descending!
-          have hordP' : ∀ r₁ r₂ : Fin d, r₁ < r₂ → fracFine (p.2 r₂) < fracFine (p.2 r₁) := by
-            intro r₁ r₂ hlt
-            have h := hordP r₁ r₂ hlt
-            simpa [fracFine, subSimplex, hq_eq] using h
-          have hmono : StrictMono (fun r : Fin d => τStar.symm (p.2 r)) := by
-            intro r₁ r₂ hlt
-            by_contra hnot
-            rcases eq_or_lt_of_le (not_lt.mp hnot) with heq | hgt
-            · exact ne_of_lt hlt (p.2.injective (τStar.symm.injective heq.symm))
-            · have ha := hordP' r₁ r₂ hlt
-              have hb := hτStar_anti (τStar.symm (p.2 r₂)) (τStar.symm (p.2 r₁)) hgt
-              simp only [Equiv.apply_symm_apply] at hb
-              linarith
-          have hid : ∀ r : Fin d, τStar.symm (p.2 r) = r := by
-            intro r
-            have hge : ∀ m : ℕ, ∀ s : Fin d, s.1 = m → s.1 ≤ (τStar.symm (p.2 s)).1 := by
-              intro m
-              induction m with
-              | zero => intro s hs; omega
-              | succ m ih =>
-                intro s hs
-                have hlt : (⟨m, by omega⟩ : Fin d) < s := by change m < s.1; omega
-                exact Nat.succ_le_of_lt (lt_of_le_of_lt (ih ⟨m, by omega⟩ rfl) (hmono hlt))
-            have hle : ∀ m : ℕ, ∀ s : Fin d, d - 1 - s.1 = m → (τStar.symm (p.2 s)).1 ≤ s.1 := by
-              intro m
-              induction m with
-              | zero => intro s hs; omega
-              | succ m ih =>
-                intro s hs
-                have hlt : s < ⟨s.1 + 1, by omega⟩ := by change s.1 < s.1 + 1; omega
-                have h1 := ih ⟨s.1 + 1, by omega⟩ (by dsimp only; omega)
-                have h2 := hmono hlt
-                omega
-            exact Fin.ext (le_antisymm (hle (d - 1 - r.1) r rfl) (hge r.1 r rfl))
-          ext r
-          have := congrArg τStar (hid r)
-          simpa using this
-        exact Prod.ext hq_eq hτ_eq
+        have hnot_pos : ¬ ∀ m : Fin (d + 1), 0 < kuhnBary (k * N) (subSimplex p) (uOf ε) m := by
+          intro hpos
+          apply hne
+          obtain ⟨hbndP, hordP⟩ := (hbary_pos_iff (k * N) (subSimplex p) (uOf ε)).mp hpos
+          have hq_eq : p.1 = qStar := by
+            funext i
+            have h1 := hbndP i
+            have hfl : ((p.1 i).1 : ℤ) = ⌊(k : ℝ) * kuhnFrac N z (uOf ε) i⌋ := by
+              symm
+              rw [Int.floor_eq_iff]
+              simp only [kuhnFrac, subSimplex, Nat.cast_mul, Int.cast_add, Int.cast_mul,
+                Int.cast_natCast] at h1 ⊢
+              constructor <;> linarith
+            exact Fin.ext (by have := hqStar_cast i; omega)
+          have hτ_eq : p.2 = τStar := by
+            have hordP' : ∀ r₁ r₂ : Fin d, r₁ < r₂ → fracFine (p.2 r₂) < fracFine (p.2 r₁) := by
+              intro r₁ r₂ hlt
+              have h := hordP r₁ r₂ hlt
+              simpa [fracFine, subSimplex, hq_eq] using h
+            exact perm_eq_of_strictAnti p.2 τStar fracFine hordP' hτStar_anti
+          exact Prod.ext hq_eq hτ_eq
+        simp [hnot_pos]
       · intro hnot; exact absurd hpStar_mem hnot
     · simp only [hC, ↓reduceIte, mul_zero]
       refine Finset.sum_eq_zero fun p hp => ?_
