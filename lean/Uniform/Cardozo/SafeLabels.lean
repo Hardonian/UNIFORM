@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 
-public import Uniform.Frontier.Cardozo.ProtectedProduct
+public import Uniform.Cardozo.ProtectedProduct
 
 /-!
 # The fixed list of safe representatives (Cardozo, Section 5)
@@ -15,7 +15,7 @@ depends only on its opponents. A target with a second controller is discarded.
 
 @[expose] public noncomputable section
 open Finset Uniform.MathEconLib991
-namespace Uniform.Frontier.Cardozo
+namespace Uniform.Cardozo
 
 variable {I S : Type} [Fintype I] [DecidableEq I] [Fintype S] [DecidableEq S]
 variable {A : S → I → Type} [∀ s i, Fintype (A s i)] [∀ s i, Nonempty (A s i)]
@@ -82,4 +82,4 @@ theorem safeLabels_protected (hl : HasLimitingMinmax G s₀ ℓ)
     (FinDist.expect_mono _ fun a => sub_le_sub_left
       (mul_le_mul_of_nonneg_left hz (exitProb_nonneg G s₀ a)) _)⟩
 
-end Uniform.Frontier.Cardozo
+end Uniform.Cardozo

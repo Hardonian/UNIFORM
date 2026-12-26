@@ -5,8 +5,8 @@ Authors: UNIFORM Contributors
 -/
 module
 
-public import Uniform.Frontier.Cardozo.AbsorbingModel
-public import Uniform.Frontier.Cardozo.ExitDecomposition
+public import Uniform.Cardozo.AbsorbingModel
+public import Uniform.Cardozo.ExitDecomposition
 public import Mathlib.Analysis.LocallyConvex.Separation
 public import Mathlib.Analysis.Convex.Topology
 public import Mathlib.Analysis.Complex.ExponentialBounds
@@ -45,9 +45,9 @@ Formalizes the core analytical and game-theoretic machinery of Marcos Cardozo (2
 
 @[expose] public noncomputable section
 
-open Finset Uniform.MathEconLib991 Uniform.Frontier.CardozoAbsorbing2026
+open Finset Uniform.MathEconLib991 Uniform.CardozoAbsorbing2026
 
-namespace Uniform.Frontier.Cardozo
+namespace Uniform.Cardozo
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedFintypeInType false
@@ -4868,4 +4868,4 @@ theorem two_controllers_harm_third_at_floor
 
 end TwoControllers
 
-end Uniform.Frontier.Cardozo
+end Uniform.Cardozo

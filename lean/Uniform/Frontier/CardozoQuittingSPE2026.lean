@@ -5,10 +5,10 @@ Authors: UNIFORM Contributors
 -/
 module
 
-public import Uniform.Frontier.Cardozo.AbsorbingModel
+public import Uniform.Cardozo.AbsorbingModel
 
 /-!
-# Subgame Perfect Equilibria in Finite Quitting Games — Frontier Statement Stub
+# Subgame Perfect Equilibria in Finite Quitting Games — UNPROVED Frontier Statements
 
 Isolated, statement-only (`Prop`) frontier specification for Marcos Cardozo's
 companion paper *Subgame Perfect Equilibria in Finite Quitting Games* (`arXiv:2612.27767v1`,

@@ -5,7 +5,7 @@ Authors: UNIFORM Contributors
 -/
 module
 
-public import Uniform.Frontier.Cardozo.CubeDegree
+public import Uniform.Cardozo.CubeDegree
 
 /-!
 # Brouwer degree on bounded open sets
@@ -22,7 +22,7 @@ displacement normalization on `(-2, 2)^d`, and `+1` normalization for `u ↦ u -
 
 open Finset Matrix
 
-namespace Uniform.Frontier.Cardozo
+namespace Uniform.Cardozo
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedFintypeInType false
@@ -1262,5 +1262,5 @@ theorem finiteOpenDeg_sub_const {Ω : Set (J → ℝ)} (hopen : IsOpen Ω)
 
 end FiniteIndexDegree
 
-end Uniform.Frontier.Cardozo
+end Uniform.Cardozo
 

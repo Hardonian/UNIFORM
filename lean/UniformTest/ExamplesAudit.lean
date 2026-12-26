@@ -5,6 +5,7 @@ Authors: UNIFORM Contributors
 -/
 module
 
+public import Uniform.CardozoAbsorbing2026
 public import Uniform.Examples.AllianceDeterrence
 public import Uniform.Examples.Blotto3Front
 public import Uniform.Examples.BlottoAsymmetric
@@ -36,8 +37,8 @@ This test module (NOT imported by `Uniform.lean`) audits all seven worked exampl
    * 1-player `UG2Pins.machine` (`mixed_row_timing_pin`),
    * 2-player `SchellingEscalation` (`schelling_mixed_row_timing_pin`), and
    * 3-player `AllianceDeterrence` (`alliance_mixed_row_timing_pin`).
-3. **`#print axioms` checks** for every public theorem in `Uniform/Examples/`, parsed and enforced
-   by `scripts/check_examples_gates.sh` to stay strictly within
+3. **`#print axioms` checks** for the Cardozo results and every public theorem in `Uniform/Examples/`,
+   parsed and enforced by `scripts/check_examples_gates.sh` to stay strictly within
    `{propext, Classical.choice, Quot.sound}`.
 -/
 
@@ -407,7 +408,10 @@ end SignaturePins
 
 end UniformTest.ExamplesAudit
 
-/-! ## 3. `#print axioms` Audit for Every Theorem in `Uniform/Examples/` and `ExamplesAudit` -/
+/-! ## 3. `#print axioms` audit for the Cardozo results, worked examples and timing pins -/
+
+#print axioms Uniform.CardozoAbsorbing2026.exists_uniform_equilibrium_absorbing_finite
+#print axioms Uniform.CardozoAbsorbing2026.exists_uniform_equilibrium_quitting_finite
 
 -- FearonPreventiveWar theorems (15)
 #print axioms Uniform.Examples.FearonPreventiveWar.isSPE_iff_update

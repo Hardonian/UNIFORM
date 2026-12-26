@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 
-public import Uniform.Frontier.Cardozo.ProtectedProduct
+public import Uniform.Cardozo.ProtectedProduct
 
 /-!
 # Persistence of strict labels
@@ -16,7 +16,7 @@ is a separate input. In particular, a count at one minimum alone is insufficient
 
 @[expose] public noncomputable section
 open Finset Uniform.MathEconLib991
-namespace Uniform.Frontier.Cardozo
+namespace Uniform.Cardozo
 
 variable {X B : Type} [NormedAddCommGroup X] [NormedSpace ℝ X] {P : Set X} {L : X → ℝ}
 
@@ -131,4 +131,4 @@ theorem strict_floor_of_local_count (hm : PriceMinimum G s₀ ℓ h W D)
   obtain ⟨hx', hstrict⟩ := mem_filter.mp ha
   exact ⟨x, protected_of_controller_tests (ht x hx').1 hl hh (ht x hx').2, hstrict⟩
 
-end Uniform.Frontier.Cardozo
+end Uniform.Cardozo

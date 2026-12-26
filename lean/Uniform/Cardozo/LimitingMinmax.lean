@@ -5,8 +5,8 @@ Authors: UNIFORM Contributors
 -/
 module
 
-public import Uniform.Frontier.Cardozo.AbsorbingModel
-public import Uniform.Frontier.Cardozo.GeneralNPlayer
+public import Uniform.Cardozo.AbsorbingModel
+public import Uniform.Cardozo.GeneralNPlayer
 public import Mathlib.Algebra.MvPolynomial.Basic
 public import Mathlib.Algebra.MvPolynomial.Equiv
 public import Mathlib.Algebra.Polynomial.Derivative
@@ -41,9 +41,9 @@ unproved placeholders:
 
 @[expose] public noncomputable section
 
-open Polynomial Finset Uniform.MathEconLib991 Uniform.Frontier.CardozoAbsorbing2026
+open Polynomial Finset Uniform.MathEconLib991 Uniform.CardozoAbsorbing2026
 
-namespace Uniform.Frontier.Cardozo
+namespace Uniform.Cardozo
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedFintypeInType false
@@ -2950,4 +2950,4 @@ theorem exists_limiting_minmax
 
 end LimitingMinmaxProof
 
-end Uniform.Frontier.Cardozo
+end Uniform.Cardozo

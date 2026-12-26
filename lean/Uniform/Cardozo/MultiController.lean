@@ -5,7 +5,7 @@ Authors: UNIFORM Contributors
 -/
 module
 
-public import Uniform.Frontier.Cardozo.BlockMotion
+public import Uniform.Cardozo.BlockMotion
 
 /-!
 # Excluding protected products with multiple controllers (Cardozo, Section 4)
@@ -30,7 +30,7 @@ Formalizes Section 4 of Marcos Cardozo (Dec 2026, `arXiv:2612.27766v1`):
 
 open Finset Filter Uniform.MathEconLib991
 
-namespace Uniform.Frontier.Cardozo
+namespace Uniform.Cardozo
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedFintypeInType false
@@ -2924,5 +2924,5 @@ theorem multiController_regular
 
 end PropositionBox
 
-end Uniform.Frontier.Cardozo
+end Uniform.Cardozo
 

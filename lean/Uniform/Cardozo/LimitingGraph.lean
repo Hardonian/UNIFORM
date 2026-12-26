@@ -5,7 +5,7 @@ Authors: UNIFORM Contributors
 -/
 module
 
-public import Uniform.Frontier.Cardozo.PerturbedField
+public import Uniform.Cardozo.PerturbedField
 
 /-!
 # Limiting Graph, Binding-Floor Rate, & Safe Limit Identification (Cardozo, §§6–7.2)
@@ -24,7 +24,7 @@ Formalizes the limiting graph `Γ` of Section 6 and Sections 7.1–7.2 of Marcos
 
 open Finset Filter Topology Uniform.MathEconLib991
 
-namespace Uniform.Frontier.Cardozo
+namespace Uniform.Cardozo
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedFintypeInType false
@@ -2174,4 +2174,4 @@ theorem safe_limit_rates
 
 end LimitingGraph
 
-end Uniform.Frontier.Cardozo
+end Uniform.Cardozo

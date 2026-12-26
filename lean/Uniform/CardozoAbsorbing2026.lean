@@ -5,11 +5,11 @@ Authors: UNIFORM Contributors
 -/
 module
 
-public import Uniform.Frontier.Cardozo.TwoAndThreePlayer
-public import Uniform.Frontier.Cardozo.LimitingMinmax
-public import Uniform.Frontier.Cardozo.SafeLabels
-public import Uniform.Frontier.Cardozo.LabelTransport
-public import Uniform.Frontier.Cardozo.FirstLoss
+public import Uniform.Cardozo.TwoAndThreePlayer
+public import Uniform.Cardozo.LimitingMinmax
+public import Uniform.Cardozo.SafeLabels
+public import Uniform.Cardozo.LabelTransport
+public import Uniform.Cardozo.FirstLoss
 
 /-!
 # Uniform equilibrium in finite absorbing games (Cardozo, Dec 2026)
@@ -21,17 +21,17 @@ The limiting minmax vector is constructed in `LimitingMinmax`. The finite-tree
 test, monitoring and punishment arguments live in `GeneralNPlayer`. `TreePrice`
 gives the price descent estimate and a safe-equilibrium restriction at a minimum.
 `OpenSetDegree`, `BlockMotion`, `MultiController`, `PerturbedField`,
-`LimitingGraph`, `PerturbedGame`, and `FirstLoss` close the previously UNPROVED
+`LimitingGraph`, `PerturbedGame`, and `FirstLoss` close the
 local label degree comparison via fixed-depth signal motion, multi-controller
 regularity, perturbed score-field root isolation, and target-group degree
-excision. The default library does not import this file.
+excision.
 -/
 
 @[expose] public noncomputable section
 
-open Uniform.MathEconLib991 Uniform.Frontier.Cardozo
+open Uniform.MathEconLib991 Uniform.Cardozo
 
-namespace Uniform.Frontier.CardozoAbsorbing2026
+namespace Uniform.CardozoAbsorbing2026
 
 /-- Preserve the original interface using the semialgebraic projection proof. -/
 theorem exists_limiting_minmax
@@ -39,7 +39,7 @@ theorem exists_limiting_minmax
     {A : S → I → Type} [∀ s i, Fintype (A s i)] [∀ s i, Nonempty (A s i)]
     (G : Game A) (s₀ : S) (hAbs : IsAbsorbingGame G s₀) :
     ∃ ℓ : I → ℝ, HasLimitingMinmax G s₀ ℓ :=
-  Uniform.Frontier.Cardozo.exists_limiting_minmax G s₀ hAbs
+  Uniform.Cardozo.exists_limiting_minmax G s₀ hAbs
 
 /-- Local index comparison for the fixed Section 5 list (`safeLabels`). At the
 global minimum `D` there is no cheaper output, so the unit global degree forces
@@ -145,4 +145,4 @@ theorem exists_uniform_equilibrium_quitting_finite
   exact exists_uniform_equilibrium_absorbing_finite Q.toStochasticGame none
     (quittingGame_isAbsorbingGame Q)
 
-end Uniform.Frontier.CardozoAbsorbing2026
+end Uniform.CardozoAbsorbing2026

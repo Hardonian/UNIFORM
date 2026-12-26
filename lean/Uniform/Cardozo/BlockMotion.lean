@@ -5,7 +5,7 @@ Authors: UNIFORM Contributors
 -/
 module
 
-public import Uniform.Frontier.Cardozo.SafeLabels
+public import Uniform.Cardozo.SafeLabels
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
@@ -27,7 +27,7 @@ Implements:
 
 open Finset Filter Uniform.MathEconLib991
 
-namespace Uniform.Frontier.Cardozo
+namespace Uniform.Cardozo
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedFintypeInType false
@@ -3307,4 +3307,4 @@ theorem wall_descent_and_uniform_decrease
 
 end MotionAndLimit
 
-end Uniform.Frontier.Cardozo
+end Uniform.Cardozo

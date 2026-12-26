@@ -4,10 +4,10 @@
 #   1. sorry|sorryAx|admit|native_decide|ofReduceBool appear in Uniform/Examples/ or UniformTest/
 #   2. Root library (Uniform.lean), lakefile.toml, Uniform/Examples/, or UniformTest/
 #      import or reference Uniform.Frontier
-#   3. Any file under Uniform/Frontier/ other than CardozoAbsorbing2026.lean uses sorry,
-#      or CardozoAbsorbing2026.lean omits its explicit UNPROVED marker
-#   4. UniformTest/ExamplesAudit.lean fails to compile, misses any public theorem from
-#      Uniform/Examples/, or reports any axiom outside {propext, Classical.choice, Quot.sound}
+#   3. Any file under Uniform/Frontier/ other than CardozoQuittingSPE2026.lean uses sorry,
+#      or CardozoQuittingSPE2026.lean omits its explicit UNPROVED marker
+#   4. UniformTest/ExamplesAudit.lean fails to compile, misses a Cardozo result or a public
+#      example theorem, or reports any axiom outside {propext, Classical.choice, Quot.sound}
 set -Eeuo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -53,7 +53,7 @@ fi
 echo "PASS: Uniform/Frontier/ is unimported by root library and default build target"
 
 echo "=== Gate 3: Frontier stub marker & single-file sorry allowance ==="
-CARD_STUB="$LEAN_DIR/Uniform/Frontier/CardozoAbsorbing2026.lean"
+CARD_STUB="$LEAN_DIR/Uniform/Frontier/CardozoQuittingSPE2026.lean"
 if [[ ! -f "$CARD_STUB" ]]; then
   echo "FAIL: missing frontier stub $CARD_STUB" >&2
   exit 1
@@ -65,12 +65,12 @@ fi
 while IFS= read -r -d '' f; do
   if [[ "$f" != "$CARD_STUB" ]]; then
     if grep -nE "$FORBIDDEN_REGEX" "$f"; then
-      echo "FAIL: sorry/escape only allowed in CardozoAbsorbing2026.lean, found in $f" >&2
+      echo "FAIL: sorry/escape only allowed in CardozoQuittingSPE2026.lean, found in $f" >&2
       exit 1
     fi
   fi
 done < <(find "$LEAN_DIR/Uniform/Frontier" -type f -name '*.lean' -print0)
-echo "PASS: sorry stub confined strictly to UNPROVED CardozoAbsorbing2026.lean"
+echo "PASS: sorry stub confined strictly to UNPROVED CardozoQuittingSPE2026.lean"
 
 echo "=== Gate 4: Compile UniformTest/ExamplesAudit.lean and audit #print axioms ==="
 if ! command -v lake >/dev/null 2>&1; then
@@ -136,8 +136,17 @@ if [[ "$AXIOM_FAIL" -ne 0 ]]; then
   exit 1
 fi
 
-# Verify every public `theorem` declared in lean/Uniform/Examples/*.lean was printed
+# Check both promoted results even if their audit lines are accidentally removed.
 MISSING_THMS=0
+for game in absorbing quitting; do
+  fq="Uniform.CardozoAbsorbing2026.exists_uniform_equilibrium_${game}_finite"
+  if ! grep -qF "'${fq}'" <<< "$AXIOM_LINES"; then
+    echo "FAIL: missing #print axioms entry for $fq" >&2
+    MISSING_THMS=1
+  fi
+done
+
+# Verify every public `theorem` declared in lean/Uniform/Examples/*.lean was printed
 for f in "$LEAN_DIR"/Uniform/Examples/*.lean; do
   ns="$(grep -E '^namespace[[:space:]]+' "$f" | head -n 1 | awk '{print $2}')"
   while IFS= read -r thm; do

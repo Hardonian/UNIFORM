@@ -5,7 +5,7 @@ Authors: UNIFORM Contributors
 -/
 module
 
-public import Uniform.Frontier.Cardozo.GeneralNPlayer
+public import Uniform.Cardozo.GeneralNPlayer
 public import Uniform.MathEconLib991PeriodTwo
 public import Uniform.MathEconLib991SolanVieille
 public import Uniform.MathEconLib991UG2Bridge
@@ -43,9 +43,9 @@ checks in UNIFORM's `Game.IsUniformEquilibriumPayoff` / `Game.Delivers` semantic
 
 @[expose] public noncomputable section
 
-open Finset Uniform.MathEconLib991 Uniform.Frontier.CardozoAbsorbing2026
+open Finset Uniform.MathEconLib991 Uniform.CardozoAbsorbing2026
 
-namespace Uniform.Frontier.Cardozo
+namespace Uniform.Cardozo
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedFintypeInType false
@@ -1851,4 +1851,4 @@ theorem solanVieille2002_delivers_discounted_of_gt_regret
 
 end SolanVieilleSanity
 
-end Uniform.Frontier.Cardozo
+end Uniform.Cardozo

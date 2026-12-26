@@ -34,7 +34,7 @@ to the equilibrium correspondence remain to be constructed.
 
 open Finset Matrix Polynomial
 
-namespace Uniform.Frontier.Cardozo
+namespace Uniform.Cardozo
 
 /-! ## 1. Algebraic Perturbation & Generic Position -/
 
@@ -2962,4 +2962,4 @@ theorem cellDeg_refine_plInterp {d N k : ℕ} (hN : 1 ≤ N) (hk : 1 ≤ k)
 
 end SubdivisionInvariance
 
-end Uniform.Frontier.Cardozo
+end Uniform.Cardozo

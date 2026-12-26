@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 
-public import Uniform.Frontier.Cardozo.BrouwerDegree
+public import Uniform.Cardozo.BrouwerDegree
 public import Mathlib.Topology.MetricSpace.Pseudo.Pi
 public import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
 public import Mathlib.Topology.Order.Compact
@@ -19,7 +19,7 @@ boundary has strict outward signs. Use the same cube at every mesh resolution.
 
 @[expose] public noncomputable section
 open Finset Matrix
-namespace Uniform.Frontier.Cardozo
+namespace Uniform.Cardozo
 
 variable {d N : ℕ}
 
@@ -244,4 +244,4 @@ theorem finite_fixedPoint {J : Type} [Finite J] (f : (J → ℝ) → J → ℝ) 
   funext j
   simpa [F] using congrFun hx (e j)
 
-end Uniform.Frontier.Cardozo
+end Uniform.Cardozo

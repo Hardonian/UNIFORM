@@ -4,8 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 
-public import Uniform.Frontier.Cardozo.CubeDegree
-public import Uniform.Frontier.Cardozo.TreePrice
+public import Uniform.Cardozo.CubeDegree
+public import Uniform.Cardozo.TreePrice
 
 /-!
 # Auxiliary equilibria and protected products
@@ -18,7 +18,7 @@ minimum and handles the degenerate game with no exits.
 @[expose] public noncomputable section
 
 open Finset Uniform.MathEconLib991
-namespace Uniform.Frontier.Cardozo
+namespace Uniform.Cardozo
 
 section Simplex
 
@@ -428,4 +428,4 @@ theorem exists_line_target {x : MixedRow A s₀} (hx : IsSafeProduct G s₀ x)
   · exact ⟨x i, by rw [Function.update_eq_self]; exact hx,
       by rw [Function.update_eq_self]; exact fun h => (hrec h).elim⟩
 
-end Uniform.Frontier.Cardozo
+end Uniform.Cardozo

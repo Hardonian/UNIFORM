@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 
-public import Uniform.Frontier.Cardozo.GeneralNPlayer
+public import Uniform.Cardozo.GeneralNPlayer
 
 /-!
 # Finite-tree prices and one-stage descent (Cardozo, Section 2)
@@ -16,7 +16,7 @@ without having to attach a prefix to a limit tree. Payoffs need not be normalize
 @[expose] public noncomputable section
 
 open Finset Uniform.MathEconLib991
-namespace Uniform.Frontier.Cardozo
+namespace Uniform.Cardozo
 
 variable {I S : Type} [Fintype I] [DecidableEq I] [Fintype S] [DecidableEq S]
 variable {A : S → I → Type} [∀ s i, Fintype (A s i)] [∀ s i, Nonempty (A s i)]
@@ -406,4 +406,4 @@ theorem vanishingTreeError_of_positive_aux (hl : HasLimitingMinmax G s₀ ℓ)
   obtain ⟨y, hy, hq⟩ := hn t ht (lt_of_lt_of_le hlt (min_le_right _ _)) _ hm.mem
   exact hq.ne' (hm.safe y hy).1
 
-end Uniform.Frontier.Cardozo
+end Uniform.Cardozo

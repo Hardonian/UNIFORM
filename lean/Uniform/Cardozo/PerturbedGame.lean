@@ -5,8 +5,8 @@ Authors: UNIFORM Contributors
 -/
 module
 
-public import Uniform.Frontier.Cardozo.LimitingGraph
-public import Uniform.Frontier.Cardozo.LabelTransport
+public import Uniform.Cardozo.LimitingGraph
+public import Uniform.Cardozo.LabelTransport
 
 /-!
 # Safe Limit Identification & Local Degree One (Cardozo, §§7.2–7.3)
@@ -27,7 +27,7 @@ Formalizes Sections 7.2 and 7.3 (Proposition 2 `count`) of Marcos Cardozo
 
 open Finset Filter Topology Uniform.MathEconLib991
 
-namespace Uniform.Frontier.Cardozo
+namespace Uniform.Cardozo
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedFintypeInType false
@@ -2113,4 +2113,4 @@ theorem strictLabel_isolator_degree_one
 
 end LocalDegreeOne
 
-end Uniform.Frontier.Cardozo
+end Uniform.Cardozo

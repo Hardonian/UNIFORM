@@ -5,7 +5,7 @@ Authors: UNIFORM Contributors
 -/
 module
 
-public import Uniform.Frontier.Cardozo.AbsorbingModel
+public import Uniform.Cardozo.AbsorbingModel
 public import Uniform.MathEconLib991BellmanBridge
 
 /-!
@@ -38,9 +38,9 @@ for arbitrary history-dependent unilateral deviations.
 
 @[expose] public noncomputable section
 
-open Finset Uniform.MathEconLib991 Uniform.Frontier.CardozoAbsorbing2026
+open Finset Uniform.MathEconLib991 Uniform.CardozoAbsorbing2026
 
-namespace Uniform.Frontier.Cardozo
+namespace Uniform.Cardozo
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedFintypeInType false
@@ -811,4 +811,4 @@ theorem stage_update_shiftProfile_eq (G : Game A) (π : Profile A) (i : I)
 
 end Decomposition
 
-end Uniform.Frontier.Cardozo
+end Uniform.Cardozo

@@ -5,8 +5,8 @@ Authors: UNIFORM Contributors
 -/
 module
 
-public import Uniform.Frontier.Cardozo.MultiController
-public import Uniform.Frontier.Cardozo.OpenSetDegree
+public import Uniform.Cardozo.MultiController
+public import Uniform.Cardozo.OpenSetDegree
 
 /-!
 # Perturbed One-Stage Score Field & Euclidean Simplex Projection (Cardozo, Section 6)
@@ -25,7 +25,7 @@ Formalizes Section 6 of Marcos Cardozo (Dec 2026, `arXiv:2612.27766v1`):
 
 open Finset Filter Uniform.MathEconLib991
 
-namespace Uniform.Frontier.Cardozo
+namespace Uniform.Cardozo
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedFintypeInType false
@@ -1281,4 +1281,4 @@ end Continuity
 
 end PerturbedScoreField
 
-end Uniform.Frontier.Cardozo
+end Uniform.Cardozo

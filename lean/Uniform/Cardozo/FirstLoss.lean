@@ -5,7 +5,7 @@ Authors: UNIFORM Contributors
 -/
 module
 
-public import Uniform.Frontier.Cardozo.PerturbedGame
+public import Uniform.Cardozo.PerturbedGame
 
 /-!
 # Target-Group Degree Excision & First-Loss Comparison (Cardozo, §8)
@@ -23,7 +23,7 @@ Formalizes Section 8 of Marcos Cardozo (Dec 2026, `arXiv:2612.27766v1`):
 
 open Finset Filter Topology Uniform.MathEconLib991
 
-namespace Uniform.Frontier.Cardozo
+namespace Uniform.Cardozo
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedFintypeInType false
@@ -2250,4 +2250,4 @@ theorem cardozo_local_label_degree_comparison
 
 end FirstLossSection
 
-end Uniform.Frontier.Cardozo
+end Uniform.Cardozo

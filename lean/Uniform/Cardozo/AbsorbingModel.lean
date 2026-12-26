@@ -20,7 +20,7 @@ UNIFORM's `Uniform.MathEconLib991` UG1--UG4 interface (`Game`, `FinDist`, `Joint
 ## Main Definitions & Results
 
 * `IsAbsorbingState`, `IsAbsorbingGame`, `quittingGame_isAbsorbingGame`: canonical absorbing-game
-  predicates shared with `Uniform.Frontier.CardozoAbsorbing2026`.
+  predicates shared with `Uniform.CardozoAbsorbing2026`.
 * `absorbingPayoff`: action-independent terminal payoff at every absorbing state `s ≠ s₀`, with
   `stage`, `stream`, `average`, and `discounted` invariance and automatic `Delivers` at `s ≠ s₀`.
 * `stayProb`, `exitProb`, `exitReward`: one-step survival probability, absorption hazard `p(a)`,
@@ -37,7 +37,7 @@ UNIFORM's `Uniform.MathEconLib991` UG1--UG4 interface (`Game`, `FinDist`, `Joint
 
 open Finset Uniform.MathEconLib991
 
-namespace Uniform.Frontier.CardozoAbsorbing2026
+namespace Uniform.CardozoAbsorbing2026
 
 /-- A state `s` of a stochastic game is absorbing if every joint action loops deterministically
 back to `s` with probability `1`. -/
@@ -75,11 +75,11 @@ theorem quittingGame_isAbsorbingGame {I : Type} [Fintype I] [DecidableEq I]
     | none => exact absurd rfl hs
     | some _ => rfl
 
-end Uniform.Frontier.CardozoAbsorbing2026
+end Uniform.CardozoAbsorbing2026
 
-namespace Uniform.Frontier.Cardozo
+namespace Uniform.Cardozo
 
-open Uniform.Frontier.CardozoAbsorbing2026
+open Uniform.CardozoAbsorbing2026
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedFintypeInType false
@@ -587,4 +587,4 @@ theorem eq_absorbingPayoff_of_isUniformEquilibriumPayoff [∀ s i, Nonempty (A s
 
 end Model
 
-end Uniform.Frontier.Cardozo
+end Uniform.Cardozo
