@@ -955,7 +955,8 @@ theorem exists_two_guarantees_of_hasLowerMinmax
         intro b
         unfold FinDist.productD soloRow
         dsimp only
-        rw [← Finset.mul_prod_erase Finset.univ (fun j => (Function.update x i (FinDist.pure a) j).pmf (b j))
+        rw [← Finset.mul_prod_erase Finset.univ
+          (fun j => (Function.update x i (FinDist.pure a) j).pmf (b j))
           (Finset.mem_univ i)]
         congr 1
         · simp only [Function.update_self, FinDist.pure]
@@ -1093,7 +1094,7 @@ theorem exists_two_guarantees_of_hasLowerMinmax
               rw [Finset.sum_comm]
               refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun b _ => by ring
             rw [hswap]
-            -- Simplify each `j ≠ i`: the `-Wj j * (x j).pmf (b j)` part gives `-Wj j * soloScore = 0`!
+            -- Simplify each `j ≠ i`: the `-Wj j * (x j).pmf (b j)` part gives `0`.
             have hj_eq : ∀ j ∈ Finset.univ.erase i,
                 (∑ b : JointAction A s₀,
                   (if b i = a then (1 : ℝ) else 0) *
@@ -1130,7 +1131,8 @@ theorem exists_two_guarantees_of_hasLowerMinmax
                   refine Finset.sum_congr rfl fun b _ => ?_
                   have hpmf : (FinDist.productD (soloRow x i a)).pmf b =
                       (if b i = a then (1 : ℝ) else 0) *
-                        ((x j).pmf (b j) * ∏ k ∈ (Finset.univ.erase i).erase j, (x k).pmf (b k)) := by
+                        ((x j).pmf (b j) *
+                          ∏ k ∈ (Finset.univ.erase i).erase j, (x k).pmf (b k)) := by
                     rw [← hprod0 b]
                     congr 1
                     rw [← Finset.mul_prod_erase (Finset.univ.erase i)
@@ -1145,7 +1147,7 @@ theorem exists_two_guarantees_of_hasLowerMinmax
                 refine Finset.sum_congr rfl fun b _ => by ring
               rw [hsplit_j, show soloScore G s₀ x i a z = 0 by linarith [hsc0, hsc0_zero],
                 mul_zero, sub_zero]
-              -- Express the first sum as `∑ c, wOpp j hji c * E_{soloRow (soloRow x i a) j c}[...]`.
+              -- Express first sum as `∑ c, wOpp j hji c * E_{soloRow (soloRow x i a) j c}[...]`.
               unfold FinDist.expect
               simp_rw [Finset.mul_sum]
               rw [Finset.sum_comm]
@@ -1162,7 +1164,8 @@ theorem exists_two_guarantees_of_hasLowerMinmax
                     ← Finset.mul_prod_erase (Finset.univ.erase i) _ hj]
                 have hfac_i : (Function.update (Function.update x i (FinDist.pure a)) j
                     (FinDist.pure c) i).pmf (b i) = if b i = a then 1 else 0 := by
-                  simp only [Function.update_of_ne (Ne.symm hji), Function.update_self, FinDist.pure]
+                  simp only [Function.update_of_ne (Ne.symm hji), Function.update_self,
+                    FinDist.pure]
                   by_cases hba : b i = a
                   · simp [hba]
                   · simp [hba, Ne.symm hba]
@@ -1201,7 +1204,8 @@ theorem exists_two_guarantees_of_hasLowerMinmax
           rw [Fintype.sum_option, add_comm]
         -- Since `scoreCurve a 0 = 0` and derivative at `0` is `≤ u / 2 < 0`, `scoreCurve a γ < 0`
         -- for all small `γ > 0`.
-        have hd_neg : ∑ k : Idx, w k * φ z a k < 0 := lt_of_le_of_lt (hsafe_z a hasafe) (by linarith)
+        have hd_neg : ∑ k : Idx, w k * φ z a k < 0 :=
+          lt_of_le_of_lt (hsafe_z a hasafe) (by linarith)
         have hslope := hasDerivAt_iff_tendsto_slope.mp hderiv_sc
         have hslope_pos : Filter.Tendsto (slope (scoreCurve a) 0)
             (nhdsWithin 0 (Set.Ioi 0)) (nhds (∑ k : Idx, w k * φ z a k)) :=
@@ -1221,7 +1225,7 @@ theorem exists_two_guarantees_of_hasLowerMinmax
         have hcont : Continuous (scoreCurve a) := by
           have hcont_pmf : ∀ j c, Continuous (fun γ => pmfCurve γ j c) := by
             intro j c; dsimp only [pmfCurve]; split_ifs <;> fun_prop
-          have hcont_sum : ∀ {ι : Type*} (s : Finset ι) (F : ι → ℝ → ℝ),
+          have hcont_sum : ∀ {ι : Type} (s : Finset ι) (F : ι → ℝ → ℝ),
               (∀ k ∈ s, Continuous (F k)) → Continuous (fun γ => ∑ k ∈ s, F k γ) := by
             intro ι s F hF
             induction s using Finset.induction_on with
@@ -1230,7 +1234,7 @@ theorem exists_two_guarantees_of_hasLowerMinmax
               simp_rw [Finset.sum_insert hk]
               exact (hF k (Finset.mem_insert_self k s)).add
                 (ih fun m hm => hF m (Finset.mem_insert_of_mem hm))
-          have hcont_prod : ∀ {ι : Type*} (s : Finset ι) (F : ι → ℝ → ℝ),
+          have hcont_prod : ∀ {ι : Type} (s : Finset ι) (F : ι → ℝ → ℝ),
               (∀ k ∈ s, Continuous (F k)) → Continuous (fun γ => ∏ k ∈ s, F k γ) := by
             intro ι s F hF
             induction s using Finset.induction_on with
@@ -1239,9 +1243,17 @@ theorem exists_two_guarantees_of_hasLowerMinmax
               simp_rw [Finset.prod_insert hk]
               exact (hF k (Finset.mem_insert_self k s)).mul
                 (ih fun m hm => hF m (Finset.mem_insert_of_mem hm))
+          have hterm_cont : ∀ b : JointAction A s₀, Continuous (fun γ =>
+              ((if b i = a then (1 : ℝ) else 0) * ∏ j ∈ Finset.univ.erase i, pmfCurve γ j (b j)) *
+                ((exitReward G s₀ i b - exitProb G s₀ b * z) +
+                  (γ * wLive) * ((G.stageGame s₀).payoff i b - z))) := by
+            intro b
+            have hp : Continuous (fun γ => ∏ j ∈ Finset.univ.erase i, pmfCurve γ j (b j)) :=
+              hcont_prod (Finset.univ.erase i) (fun j γ => pmfCurve γ j (b j))
+                fun j _ => hcont_pmf j (b j)
+            exact (continuous_const.mul hp).mul (by fun_prop)
           dsimp only [scoreCurve]
-          exact hcont_sum Finset.univ _ fun b _ =>
-            (continuous_const.mul (hcont_prod _ _ fun j _ => hcont_pmf j (b j))).mul (by fun_prop)
+          exact hcont_sum Finset.univ _ fun b _ => hterm_cont b
         exact (hcont.continuousAt.tendsto.mono_left nhdsWithin_le_nhds).eventually
           (gt_mem_nhds hneg0)
     -- Intersect finitely many neighborhoods of `0⁺` plus feasibility bounds on `γ`.
@@ -1932,11 +1944,9 @@ lemma abs_cumStage_mon_sub_supp_le
                 ∑ m ∈ Finset.Icc (max N (h.length + 2)) (h.length + 1 + k),
                   iidExp (x j₀) (Y j₀) (fun s => if α * (m : ℝ) < s then 1 else 0)
                     (m - (h.length + 1)) (monDriftSum G s₀ x j₀ (⟨s₀, c⟩ :: h)) := by
-              have hcond : N ≤ h.length + 1 ∧ α * ((h.length + 1 : ℕ) : ℝ) <
-                  monDriftSum G s₀ x j₀ (⟨s₀, c⟩ :: h) := by
-                simpa only [List.length_cons] using hdrift
-              simp only [hcond, ↓reduceIte]
-              linarith [htail_nn j₀]
+              split_ifs with hif
+              · linarith [htail_nn j₀]
+              · exact absurd (by simpa only [List.length_cons] using hdrift) hif
             refine le_trans hterm_ge (Finset.single_le_sum
               (f := fun j =>
                 (if N ≤ h.length + 1 ∧ α * ((h.length + 1 : ℕ) : ℝ) <
@@ -1961,7 +1971,7 @@ lemma abs_cumStage_mon_sub_supp_le
       · -- No opponent `j ≠ i` triggered at `⟨s₀, c⟩ :: h`.
         push Not at hopp
         by_cases hi_trig : stepTriggersAlarm G s₀ x α N i (⟨s₀, c⟩ :: h)
-        · -- Only player `i` triggered: both `σAll` and `σOne` switch to `shiftProfile (h.length+1) (pun i)`!
+        · -- Only player `i` triggered: both `σAll` and `σOne` switch to `pun i`.
           have hflAll : (Finset.univ.filter fun j => True ∧
               stepTriggersAlarm G s₀ x α N j (⟨s₀, c⟩ :: h)) = {i} := by
             ext j
@@ -2085,8 +2095,10 @@ lemma abs_cumStage_mon_sub_supp_le
       rw [hdis]
       refine FinDist.expect_congr _ fun aj => ?_
       have hconst : ∀ c : JointAction A s₀,
-          (FinDist.productD (Function.update (soloRow x i a) j (FinDist.pure aj))).pmf c * g (c j) =
-          (FinDist.productD (Function.update (soloRow x i a) j (FinDist.pure aj))).pmf c * g aj := by
+          (FinDist.productD (Function.update (soloRow x i a) j (FinDist.pure aj))).pmf c *
+            g (c j) =
+          (FinDist.productD (Function.update (soloRow x i a) j (FinDist.pure aj))).pmf c *
+            g aj := by
         intro c
         by_cases hcj : c j = aj
         · rw [hcj]
@@ -2305,11 +2317,9 @@ lemma abs_cumStage_mon_sub_stat_le
                 ∑ m ∈ Finset.Icc (max N (h.length + 2)) (h.length + 1 + k),
                   iidExp (x j₀) (Y j₀) (fun s => if α * (m : ℝ) < s then 1 else 0)
                     (m - (h.length + 1)) (monDriftSum G s₀ x j₀ (⟨s₀, c⟩ :: h)) := by
-              have hcond : N ≤ h.length + 1 ∧ α * ((h.length + 1 : ℕ) : ℝ) <
-                  monDriftSum G s₀ x j₀ (⟨s₀, c⟩ :: h) := by
-                simpa only [List.length_cons] using hdrift
-              simp only [hcond, ↓reduceIte]
-              linarith [htail_nn j₀]
+              split_ifs with hif
+              · linarith [htail_nn j₀]
+              · exact absurd (by simpa only [List.length_cons] using hdrift) hif
             refine le_trans hterm_ge (Finset.single_le_sum
               (f := fun j =>
                 (if N ≤ h.length + 1 ∧ α * ((h.length + 1 : ℕ) : ℝ) <
@@ -2381,7 +2391,8 @@ lemma abs_cumStage_mon_sub_stat_le
         ∑ c : JointAction A s₀,
           (FinDist.productD x).pmf c *
             |stayProb G s₀ c *
-              (cumStage G σAll i k (⟨s₀, c⟩ :: h) s₀ - cumStage G σStat i k (⟨s₀, c⟩ :: h) s₀)| := by
+              (cumStage G σAll i k (⟨s₀, c⟩ :: h) s₀ -
+               cumStage G σStat i k (⟨s₀, c⟩ :: h) s₀)| := by
       unfold FinDist.expect
       calc |∑ c, (FinDist.productD x).pmf c * _|
           ≤ ∑ c, |(FinDist.productD x).pmf c * _| := Finset.abs_sum_le_sum_abs _ _
@@ -2539,10 +2550,10 @@ lemma cumStage_supp_update_le
     rw [cumStage_succ_live hAbs, Game.jointLaw_update_expect_eq_cond]
     refine (τ h s₀).expect_le_const fun a => ?_
     rw [condJointLaw_update_monitoringProfile_none G s₀ x α N _ pun i τ hnone a]
-    -- Determine whether `a` triggers player `i`'s alarm at step `h.length + 1` (depends only on `a`!).
+    -- Determine whether `a` triggers player `i`'s alarm at step `h.length + 1`.
     let newDrift : ℝ := (soloLiveMean G s₀ x i a - gBar) + monDriftSum G s₀ x i h
     by_cases htrig : (x i).pmf a = 0 ∨ (N ≤ h.length + 1 ∧ α * ((h.length + 1 : ℕ) : ℝ) < newDrift)
-    · -- Case A: `a` triggers player `i`'s alarm at `⟨s₀, c⟩ :: h` for every `c` in the support of `soloRow x i a`.
+    · -- Case A: `a` triggers player `i`'s alarm for every `c` in `supp(soloRow x i a)`.
       have hsub_each : ∀ c : JointAction A s₀,
           (FinDist.productD (soloRow x i a)).pmf c *
             ((G.stageGame s₀).payoff i c + (k : ℝ) * exitReward G s₀ i c +
@@ -2617,8 +2628,9 @@ lemma cumStage_supp_update_le
             (FinDist.productD (soloRow x i a)).pmf c -
               (FinDist.productD (soloRow x i a)).pmf c * exitProb G s₀ c := by
           intro c
-          have h1 := stayProb_add_exitProb G s₀ c
-          nlinarith
+          have h1 : stayProb G s₀ c = 1 - exitProb G s₀ c := by
+            linarith [stayProb_add_exitProb G s₀ c]
+          rw [h1]; ring
         simp_rw [hst, Finset.sum_sub_distrib, (FinDist.productD (soloRow x i a)).sum_one]
       rw [hexp_rhs] at htot
       have hrew_le : soloExitReward G s₀ x i a ≤ soloHazard G s₀ x i a * ℓi := by
@@ -2646,7 +2658,29 @@ lemma cumStage_supp_update_le
           (2 * G.payoffBound * (N : ℝ) + α * (h.length : ℝ) - monDriftSum G s₀ x i h) +
           2 * G.payoffBound + C
       dsimp only [σOne] at htot
-      nlinarith [htot, hrew_le, hlive_le, hMean, hhaz0, hhaz1, hk_nn, hη, hα, hC, hD]
+      have hMean' : ℓi ≤ gBar := hMean
+      have hrew_k : (k : ℝ) * soloExitReward G s₀ x i a ≤
+          (k : ℝ) * (soloHazard G s₀ x i a * ℓi) :=
+        mul_le_mul_of_nonneg_left hrew_le hk_nn
+      have hC_q : (1 - soloHazard G s₀ x i a) * C ≤ C := by nlinarith
+      have htail_k :
+          (k : ℝ) * (soloHazard G s₀ x i a * ℓi) +
+            (1 - soloHazard G s₀ x i a) * ((k : ℝ) * (ℓi + η)) ≤
+          (k : ℝ) * (gBar + η + α) := by
+        have h1 : (k : ℝ) * (soloHazard G s₀ x i a * ℓi) +
+            (1 - soloHazard G s₀ x i a) * ((k : ℝ) * (ℓi + η)) =
+            (k : ℝ) * ℓi + (1 - soloHazard G s₀ x i a) * ((k : ℝ) * η) := by ring
+        rw [h1]
+        have h2 : (1 - soloHazard G s₀ x i a) * ((k : ℝ) * η) ≤ (k : ℝ) * η := by
+          nlinarith [mul_nonneg hk_nn (le_of_lt hη)]
+        have h3 : (k : ℝ) * ℓi ≤ (k : ℝ) * gBar := mul_le_mul_of_nonneg_left hMean' hk_nn
+        have h4 : 0 ≤ (k : ℝ) * α := mul_nonneg hk_nn (le_of_lt hα)
+        linarith
+      have hexp_split :
+          (1 - soloHazard G s₀ x i a) * ((k : ℝ) * (ℓi + η) + C) =
+            (1 - soloHazard G s₀ x i a) * ((k : ℝ) * (ℓi + η)) +
+              (1 - soloHazard G s₀ x i a) * C := by ring
+      linarith [htot, hexp_split, hrew_k, hC_q, htail_k, hlive_le, hη, hα, hD]
     · -- Case B: `a` does NOT trigger player `i`'s alarm. Then `a ∈ supp(x i)` so `soloHazard = 0`!
       push Not at htrig
       have ha_pos : 0 < (x i).pmf a := lt_of_le_of_ne ((x i).nonneg a) (Ne.symm htrig.1)
@@ -2695,7 +2729,7 @@ lemma cumStage_supp_update_le
           intro j hji
           subst hji
           rintro ⟨_, h0 | ⟨hNle, hgt⟩⟩
-          · simp [hci] at h0; exact htrig.1 h0
+          · simp only [hci] at h0; exact htrig.1 h0
           · simp only [List.length_cons, hdrift_c] at hNle hgt
             linarith [htrig.2 hNle]
         have hD_next : monDriftSum G s₀ x i (⟨s₀, c⟩ :: h) ≤
@@ -2923,5 +2957,1724 @@ theorem isUniformEquilibrium_of_safe_play
     linarith
 
 end Lemma4SafePlay
+
+/-! ## 4. Compactness Limit from Safe Product Proposition (Cardozo Section 3.2) -/
+
+section SafeProductCompactness
+
+variable {I S : Type} [Fintype I] [DecidableEq I] [Fintype S] [DecidableEq S]
+variable {A : S → I → Type} [∀ s i, Fintype (A s i)] [∀ s i, Nonempty (A s i)]
+
+/-- **Cardozo Proposition `(S)` (Safe Product Proposition, Section 3.2):**
+There exists `h₀ > 0` such that for every `h ∈ (0, h₀)`, there is a mixed row `x` that is
+protected safe at `fun i => ℓ i - h / 4` and satisfies `bestSoloReceiptLt G s₀ x i (ℓ i - h / 2)`
+for every player `i`. -/
+def SafeProductProposition (G : Game A) (s₀ : S) (ℓ : I → ℝ) : Prop :=
+  ∃ h₀ : ℝ, 0 < h₀ ∧ ∀ h : ℝ, 0 < h → h < h₀ →
+    ∃ x : MixedRow A s₀,
+      IsProtectedSafe G s₀ x (fun i => ℓ i - h / 4) ∧
+      ∀ i : I, bestSoloReceiptLt G s₀ x i (ℓ i - h / 2)
+
+/-- Continuous product-weight linear functional on the simplex-product ambient space
+`(i : I) → A s₀ i → ℝ`. -/
+private lemma continuous_prodWeight_sum (s₀ : S) (f : JointAction A s₀ → ℝ) :
+    Continuous fun y : (i : I) → A s₀ i → ℝ =>
+      ∑ b : JointAction A s₀, (∏ j : I, y j (b j)) * f b := by
+  classical
+  have hsum : ∀ {ι : Type} [DecidableEq ι] (s : Finset ι)
+      (F : ι → ((i : I) → A s₀ i → ℝ) → ℝ),
+      (∀ k ∈ s, Continuous (F k)) → Continuous fun y => ∑ k ∈ s, F k y := by
+    intro ι _ s F hF
+    induction s using Finset.induction_on with
+    | empty => simpa using continuous_const
+    | insert k s hk ih =>
+      simp_rw [Finset.sum_insert hk]
+      exact (hF k (Finset.mem_insert_self k s)).add
+        (ih fun m hm => hF m (Finset.mem_insert_of_mem hm))
+  have hprod : ∀ {ι : Type} [DecidableEq ι] (s : Finset ι)
+      (F : ι → ((i : I) → A s₀ i → ℝ) → ℝ),
+      (∀ k ∈ s, Continuous (F k)) → Continuous fun y => ∏ k ∈ s, F k y := by
+    intro ι _ s F hF
+    induction s using Finset.induction_on with
+    | empty => simpa using continuous_const
+    | insert k s hk ih =>
+      simp_rw [Finset.prod_insert hk]
+      exact (hF k (Finset.mem_insert_self k s)).mul
+        (ih fun m hm => hF m (Finset.mem_insert_of_mem hm))
+  refine hsum Finset.univ _ fun b _ => ?_
+  refine (hprod Finset.univ (fun j y => y j (b j)) fun j _ => ?_).mul continuous_const
+  exact (continuous_apply (b j)).comp (continuous_apply j)
+
+/-- Continuous solo-product linear functional on `(i : I) → A s₀ i → ℝ` with player `j` fixed to
+pure action `c`. -/
+private lemma continuous_soloProdWeight_sum (s₀ : S) (j : I) [DecidableEq (A s₀ j)] (c : A s₀ j)
+    (f : JointAction A s₀ → ℝ) :
+    Continuous fun y : (i : I) → A s₀ i → ℝ =>
+      ∑ b : JointAction A s₀,
+        ((if b j = c then (1 : ℝ) else 0) * ∏ k ∈ Finset.univ.erase j, y k (b k)) * f b := by
+  classical
+  have hsum : ∀ {ι : Type} [DecidableEq ι] (s : Finset ι)
+      (F : ι → ((i : I) → A s₀ i → ℝ) → ℝ),
+      (∀ k ∈ s, Continuous (F k)) → Continuous fun y => ∑ k ∈ s, F k y := by
+    intro ι _ s F hF
+    induction s using Finset.induction_on with
+    | empty => simpa using continuous_const
+    | insert k s hk ih =>
+      simp_rw [Finset.sum_insert hk]
+      exact (hF k (Finset.mem_insert_self k s)).add
+        (ih fun m hm => hF m (Finset.mem_insert_of_mem hm))
+  have hprod : ∀ {ι : Type} [DecidableEq ι] (s : Finset ι)
+      (F : ι → ((i : I) → A s₀ i → ℝ) → ℝ),
+      (∀ k ∈ s, Continuous (F k)) → Continuous fun y => ∏ k ∈ s, F k y := by
+    intro ι _ s F hF
+    induction s using Finset.induction_on with
+    | empty => simpa using continuous_const
+    | insert k s hk ih =>
+      simp_rw [Finset.prod_insert hk]
+      exact (hF k (Finset.mem_insert_self k s)).mul
+        (ih fun m hm => hF m (Finset.mem_insert_of_mem hm))
+  refine hsum Finset.univ _ fun b _ => ?_
+  refine (continuous_const.mul (hprod (Finset.univ.erase j) (fun k y => y k (b k))
+    fun k _ => (continuous_apply (b k)).comp (continuous_apply k))).mul continuous_const
+
+private lemma productD_soloRow_pmf_eq (s₀ : S) (x : MixedRow A s₀) (j : I)
+    [DecidableEq (A s₀ j)] (c : A s₀ j) (b : JointAction A s₀) :
+    (FinDist.productD (soloRow x j c)).pmf b =
+      (if b j = c then (1 : ℝ) else 0) * ∏ k ∈ Finset.univ.erase j, (x k).pmf (b k) := by
+  unfold FinDist.productD soloRow
+  dsimp only
+  rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ j)]
+  congr 1
+  · simp only [Function.update_self, FinDist.pure]
+    by_cases hbc : b j = c
+    · simp [hbc]
+    · simp [hbc, Ne.symm hbc]
+  · refine Finset.prod_congr rfl fun k hk => ?_
+    simp [Function.update_of_ne (Finset.ne_of_mem_erase hk)]
+
+/-- **Cardozo Section 3.2 Compactness Limit:**
+From `SafeProductProposition G s₀ ℓ`, passing to a convergent subsequence as `h → 0⁺` inside the
+compact product of finite action simplices yields a single safe product `x` satisfying
+`IsSafeProduct G s₀ x`, `∀ i, ProtectsPlayer G s₀ x ℓ i`, and
+`∀ i, bestSoloReceiptLe G s₀ x i (ℓ i)`. -/
+theorem exists_safe_play_of_safeProductProposition
+    {G : Game A} {s₀ : S} {ℓ : I → ℝ}
+    (hS : SafeProductProposition G s₀ ℓ) :
+    ∃ x : MixedRow A s₀,
+      IsSafeProduct G s₀ x ∧
+      (∀ i : I, ProtectsPlayer G s₀ x ℓ i) ∧
+      ∀ i : I, bestSoloReceiptLe G s₀ x i (ℓ i) := by
+  classical
+  obtain ⟨h₀, hh₀, hProp⟩ := hS
+  let hSeq : ℕ → ℝ := fun k => (h₀ / 2) / ((k : ℝ) + 1)
+  have hhSeq_pos : ∀ k, 0 < hSeq k := fun k => div_pos (half_pos hh₀) (by positivity)
+  have hhSeq_lt : ∀ k, hSeq k < h₀ := fun k => by
+    dsimp only [hSeq]
+    rw [div_lt_iff₀ (by positivity : (0 : ℝ) < (k : ℝ) + 1)]
+    have hk1 : (1 : ℝ) ≤ (k : ℝ) + 1 := by linarith [Nat.cast_nonneg (α := ℝ) k]
+    nlinarith
+  have hhSeq_tendsto : Filter.Tendsto hSeq Filter.atTop (nhds 0) := by
+    have hinv : Filter.Tendsto (fun k : ℕ => ((k : ℝ) + 1)⁻¹) Filter.atTop (nhds 0) := by
+      have h1 := tendsto_inv_atTop_zero.comp
+        (Filter.tendsto_atTop_add_const_right Filter.atTop (1 : ℝ) tendsto_natCast_atTop_atTop)
+      simpa [Function.comp_def] using h1
+    have hmul := hinv.const_mul (h₀ / 2)
+    simpa [hSeq, div_eq_mul_inv] using hmul
+  choose xSeq hxProt hxRec using fun k => hProp (hSeq k) (hhSeq_pos k) (hhSeq_lt k)
+  -- At every `k`, `bestSoloReceiptLt` at `ℓ i - h/2` implies `ProtectsPlayer` at `ℓ i - h/4`.
+  have hxProtAll : ∀ k (i : I),
+      ProtectsPlayer G s₀ (xSeq k) (fun j => ℓ j - hSeq k / 4) i := by
+    intro k i
+    refine (hxProt k).2 i fun a ha => ?_
+    have hlt := hxRec k i a ha
+    have hmono := soloScore_anti_z G s₀ (xSeq k) i a
+      (show ℓ i - hSeq k / 2 ≤ ℓ i - hSeq k / 4 by linarith [hhSeq_pos k])
+    linarith
+  let SimplexProd : Set ((i : I) → A s₀ i → ℝ) :=
+    {y | (∀ i a, 0 ≤ y i a) ∧ (∀ i, ∑ a : A s₀ i, y i a = 1)}
+  have hSimplex_comp : IsCompact SimplexProd := by
+    let Box : Set ((i : I) → A s₀ i → ℝ) :=
+      Set.univ.pi fun _ => Set.univ.pi fun _ => Set.Icc (0 : ℝ) 1
+    have hBox_comp : IsCompact Box :=
+      isCompact_univ_pi fun _ => isCompact_univ_pi fun _ => isCompact_Icc
+    have hSub : SimplexProd ⊆ Box := by
+      intro y hy i _ a _
+      refine ⟨hy.1 i a, ?_⟩
+      have hle := Finset.single_le_sum (fun b _ => hy.1 i b) (Finset.mem_univ a)
+      linarith [hy.2 i]
+    have hClosed : IsClosed SimplexProd := by
+      have h1 : IsClosed {y : (i : I) → A s₀ i → ℝ | ∀ i a, 0 ≤ y i a} := by
+        have heq : {y : (i : I) → A s₀ i → ℝ | ∀ i a, 0 ≤ y i a} =
+            ⋂ i : I, ⋂ a : A s₀ i, {y | 0 ≤ y i a} := by ext y; simp
+        rw [heq]
+        exact isClosed_iInter fun i => isClosed_iInter fun a =>
+          isClosed_le continuous_const ((continuous_apply a).comp (continuous_apply i))
+      have h2 : IsClosed {y : (i : I) → A s₀ i → ℝ | ∀ i, ∑ a : A s₀ i, y i a = 1} := by
+        have heq : {y : (i : I) → A s₀ i → ℝ | ∀ i, ∑ a : A s₀ i, y i a = 1} =
+            ⋂ i : I, {y | ∑ a : A s₀ i, y i a = 1} := by ext y; simp
+        rw [heq]
+        refine isClosed_iInter fun i => isClosed_eq ?_ continuous_const
+        have hsum_cont : ∀ (s : Finset (A s₀ i)),
+            Continuous fun y : (j : I) → A s₀ j → ℝ => ∑ a ∈ s, y i a := by
+          intro s
+          induction s using Finset.induction_on with
+          | empty => simpa using continuous_const
+          | insert a s ha ih =>
+            simp_rw [Finset.sum_insert ha]
+            have h1 : Continuous fun y : (j : I) → A s₀ j → ℝ => y i a :=
+              (continuous_apply a).comp (continuous_apply i)
+            exact h1.add ih
+        exact hsum_cont Finset.univ
+      exact h1.inter h2
+    exact hBox_comp.of_isClosed_subset hClosed hSub
+  let ySeq : ℕ → (i : I) → A s₀ i → ℝ := fun k i => (xSeq k i).pmf
+  have hyMem : ∀ k, ySeq k ∈ SimplexProd := fun k =>
+    ⟨fun i a => (xSeq k i).nonneg a, fun i => (xSeq k i).sum_one⟩
+  obtain ⟨yLim, hyLim_mem, φ, hφ_mono, hφ_tendsto⟩ :=
+    hSimplex_comp.tendsto_subseq hyMem
+  let xLim : MixedRow A s₀ := fun i => ⟨yLim i, hyLim_mem.1 i, hyLim_mem.2 i⟩
+  have hhSub_tendsto : Filter.Tendsto (hSeq ∘ φ) Filter.atTop (nhds 0) :=
+    hhSeq_tendsto.comp hφ_mono.tendsto_atTop
+  have htend_prod : ∀ f : JointAction A s₀ → ℝ,
+      Filter.Tendsto (fun k => (FinDist.productD (xSeq (φ k))).expect f)
+        Filter.atTop (nhds ((FinDist.productD xLim).expect f)) := by
+    intro f
+    exact (continuous_prodWeight_sum s₀ f).continuousAt.tendsto.comp hφ_tendsto
+  have hsolo_eq : ∀ (x : MixedRow A s₀) (j : I) (c : A s₀ j) (f : JointAction A s₀ → ℝ),
+      (FinDist.productD (soloRow x j c)).expect f =
+        ∑ b : JointAction A s₀,
+          ((if b j = c then (1 : ℝ) else 0) * ∏ k ∈ Finset.univ.erase j, (x k).pmf (b k)) *
+            f b := by
+    intro x j c f
+    unfold FinDist.expect
+    refine Finset.sum_congr rfl fun b _ => ?_
+    rw [productD_soloRow_pmf_eq]
+  have htend_solo : ∀ (j : I) (c : A s₀ j) (f : JointAction A s₀ → ℝ),
+      Filter.Tendsto (fun k => (FinDist.productD (soloRow (xSeq (φ k)) j c)).expect f)
+        Filter.atTop (nhds ((FinDist.productD (soloRow xLim j c)).expect f)) := by
+    intro j c f
+    simp_rw [hsolo_eq]
+    exact (continuous_soloProdWeight_sum s₀ j c f).continuousAt.tendsto.comp hφ_tendsto
+  refine ⟨xLim, ?_, ?_, ?_⟩
+  · -- 1. `IsSafeProduct G s₀ xLim` (`hazard G s₀ xLim = 0`).
+    have htend : Filter.Tendsto (fun k => hazard G s₀ (xSeq (φ k)))
+        Filter.atTop (nhds (hazard G s₀ xLim)) := htend_prod (exitProb G s₀)
+    have hzero : (fun k => hazard G s₀ (xSeq (φ k))) = fun _ => (0 : ℝ) :=
+      funext fun k => (hxProt (φ k)).1
+    rw [hzero] at htend
+    exact tendsto_nhds_unique htend tendsto_const_nhds
+  · -- 2. `∀ i, ProtectsPlayer G s₀ xLim ℓ i`.
+    intro i
+    constructor
+    · have htendR : Filter.Tendsto (fun k => liveMean G s₀ (xSeq (φ k)) i)
+          Filter.atTop (nhds (liveMean G s₀ xLim i)) :=
+        htend_prod (fun b => (G.stageGame s₀).payoff i b)
+      have htendL : Filter.Tendsto (fun k => ℓ i - hSeq (φ k) / 4)
+          Filter.atTop (nhds (ℓ i)) := by
+        have hdiv : Filter.Tendsto (fun k => hSeq (φ k) / 4) Filter.atTop (nhds (0 / 4)) :=
+          hhSub_tendsto.div_const 4
+        simpa using (tendsto_const_nhds (x := ℓ i)).sub hdiv
+      exact le_of_tendsto_of_tendsto htendL htendR
+        (Filter.Eventually.of_forall fun k => (hxProtAll (φ k) i).1)
+    · intro j hji c
+      have htendE := htend_solo j c (exitReward G s₀ i)
+      have htendH := htend_solo j c (exitProb G s₀)
+      have htendR : Filter.Tendsto (fun k => ℓ i - hSeq (φ k) / 4)
+          Filter.atTop (nhds (ℓ i)) := by
+        simpa using (tendsto_const_nhds (x := ℓ i)).sub (hhSub_tendsto.div_const 4)
+      have htendTot : Filter.Tendsto
+          (fun k => (FinDist.productD (soloRow (xSeq (φ k)) j c)).expect
+            (fun b => exitReward G s₀ i b - exitProb G s₀ b * (ℓ i - hSeq (φ k) / 4)))
+          Filter.atTop
+          (nhds ((FinDist.productD (soloRow xLim j c)).expect
+            (fun b => exitReward G s₀ i b - exitProb G s₀ b * ℓ i))) := by
+        have hrew : ∀ (x : MixedRow A s₀) (z : ℝ),
+            (FinDist.productD (soloRow x j c)).expect
+              (fun b => exitReward G s₀ i b - exitProb G s₀ b * z) =
+            (FinDist.productD (soloRow x j c)).expect (exitReward G s₀ i) -
+              (FinDist.productD (soloRow x j c)).expect (exitProb G s₀) * z := by
+          intro x z
+          unfold FinDist.expect
+          rw [Finset.sum_mul, ← Finset.sum_sub_distrib]
+          refine Finset.sum_congr rfl fun b _ => by ring
+        simp_rw [hrew]
+        exact htendE.sub (htendH.mul htendR)
+      exact ge_of_tendsto htendTot
+        (Filter.Eventually.of_forall fun k => (hxProtAll (φ k) i).2 j hji c)
+  · -- 3. `∀ i, bestSoloReceiptLe G s₀ xLim i (ℓ i)`.
+    intro i a hhaz_pos
+    have htendH : Filter.Tendsto (fun k => soloHazard G s₀ (xSeq (φ k)) i a)
+        Filter.atTop (nhds (soloHazard G s₀ xLim i a)) := htend_solo i a (exitProb G s₀)
+    have htendS : Filter.Tendsto (fun k => soloScore G s₀ (xSeq (φ k)) i a (ℓ i))
+        Filter.atTop (nhds (soloScore G s₀ xLim i a (ℓ i))) :=
+      htend_solo i a (fun b => exitReward G s₀ i b - exitProb G s₀ b * ℓ i)
+    have hev_pos : ∀ᶠ k in Filter.atTop, 0 < soloHazard G s₀ (xSeq (φ k)) i a :=
+      htendH.eventually (lt_mem_nhds hhaz_pos)
+    have hev_le : ∀ᶠ k in Filter.atTop, soloScore G s₀ (xSeq (φ k)) i a (ℓ i) ≤ 0 := by
+      filter_upwards [hev_pos] with k hk_pos
+      have hlt := hxRec (φ k) i a hk_pos
+      have hmono := soloScore_anti_z G s₀ (xSeq (φ k)) i a
+        (show ℓ i - hSeq (φ k) / 2 ≤ ℓ i by linarith [hhSeq_pos (φ k)])
+      linarith
+    exact le_of_tendsto htendS hev_le
+
+/-- **Cardozo Theorem `(S) ⇒ Uniform Equilibrium`:**
+Combining `exists_safe_play_of_safeProductProposition`, `hasPunishment_of_hasUpperMinmax`, and
+`isUniformEquilibrium_of_safe_play`, any limiting minmax vector `ℓ` satisfying
+`SafeProductProposition G s₀ ℓ` yields a uniform equilibrium payoff of `(G, s₀)`. -/
+theorem exists_uniform_equilibrium_of_safeProductProposition
+    {G : Game A} {s₀ : S} (hAbs : IsAbsorbingGame G s₀)
+    {ℓ : I → ℝ}
+    (hLim : HasLimitingMinmax G s₀ ℓ)
+    (hS : SafeProductProposition G s₀ ℓ) :
+    ∃ v : S → I → ℝ, G.IsUniformEquilibriumPayoff v := by
+  obtain ⟨x, hxSafe, hxProt, hxRec⟩ := exists_safe_play_of_safeProductProposition hS
+  refine ⟨extendPayoff G s₀ (liveMean G s₀ x), ?_⟩
+  exact isUniformEquilibrium_of_safe_play hAbs x hxSafe ℓ hxRec (fun i => (hxProt i).1)
+    (fun i => hasPunishment_of_hasUpperMinmax hAbs (hLim i).1 (hLim i).2.1)
+
+end SafeProductCompactness
+
+/-! ## 5. Finite Public Trees, Deviator Identification, and the `μ = 0` Branch -/
+
+section MuZeroBranch
+
+variable {I S : Type} [Fintype I] [DecidableEq I] [Fintype S] [DecidableEq S]
+variable {A : S → I → Type} [∀ s i, Fintype (A s i)] [∀ s i, Nonempty (A s i)]
+
+/-- Probability of remaining in the non-absorbing state `s₀` after `k` stages of following
+history-dependent mixed rows `row` starting from live history `h`. -/
+def treeStayProb (G : Game A) (s₀ : S) (row : History A → MixedRow A s₀) :
+    ℕ → History A → ℝ
+  | 0, _ => 1
+  | k + 1, h =>
+    (FinDist.productD (row h)).expect fun a =>
+      stayProb G s₀ a * treeStayProb G s₀ row k (⟨s₀, a⟩ :: h)
+
+/-- Expected terminal absorbing payoff accumulated during the first `k` stages of following `row`
+from live history `h` (contributing `0` on paths that do not absorb within `k` stages). -/
+def treeAbsPayoff (G : Game A) (s₀ : S) (row : History A → MixedRow A s₀) (i : I) :
+    ℕ → History A → ℝ
+  | 0, _ => 0
+  | k + 1, h =>
+    (FinDist.productD (row h)).expect fun a =>
+      exitReward G s₀ i a + stayProb G s₀ a * treeAbsPayoff G s₀ row i k (⟨s₀, a⟩ :: h)
+
+/-- Cardozo's finite-tree value `V^i(T)`: expected payoff of a depth-`k` public tree `row` when
+non-absorbing leaves at depth `k` receive terminal payoff `ℓ i`. -/
+def treePayoff (G : Game A) (s₀ : S) (row : History A → MixedRow A s₀) (ℓ : I → ℝ) (i : I)
+    (k : ℕ) (h : History A) : ℝ :=
+  treeAbsPayoff G s₀ row i k h + treeStayProb G s₀ row k h * ℓ i
+
+/-- Dynamic-programming unilateral best response value `sup_{τ_i} V^i(τ_i, T_{-i})` against a
+depth-`k` public tree `row` with terminal leaf payoff `ℓ i`. -/
+def treeBestResp (G : Game A) (s₀ : S) (row : History A → MixedRow A s₀) (ℓ : I → ℝ) (i : I) :
+    ℕ → History A → ℝ
+  | 0, _ => ℓ i
+  | k + 1, h =>
+    Finset.univ.sup' Finset.univ_nonempty fun a : A s₀ i =>
+      (FinDist.productD (soloRow (row h) i a)).expect fun b =>
+        exitReward G s₀ i b + stayProb G s₀ b * treeBestResp G s₀ row ℓ i k (⟨s₀, b⟩ :: h)
+
+/-- Cardozo Section 2 vanishing-tree-error condition `μ = 0`: for every `ε > 0`, there is a
+depth-`d` finite public strategy tree `row` with non-absorption probability `≤ ε` and every
+player's unilateral best-response gain `≤ ε`. -/
+def HasVanishingTreeError (G : Game A) (s₀ : S) (ℓ : I → ℝ) : Prop :=
+  ∀ ε : ℝ, 0 < ε →
+    ∃ (d : ℕ) (row : History A → MixedRow A s₀),
+      treeStayProb G s₀ row d [] ≤ ε ∧
+      ∀ i : I, treeBestResp G s₀ row ℓ i d [] - treePayoff G s₀ row ℓ i d [] ≤ ε
+
+lemma treeStayProb_nonneg (G : Game A) (s₀ : S) (row : History A → MixedRow A s₀) :
+    ∀ (k : ℕ) (h : History A), 0 ≤ treeStayProb G s₀ row k h
+  | 0, _ => zero_le_one
+  | k + 1, h => by
+    unfold treeStayProb
+    refine Finset.sum_nonneg fun a _ =>
+      mul_nonneg ((FinDist.productD (row h)).nonneg a)
+        (mul_nonneg (stayProb_nonneg G s₀ a) (treeStayProb_nonneg G s₀ row k _))
+
+lemma treeStayProb_le_one (G : Game A) (s₀ : S) (row : History A → MixedRow A s₀) :
+    ∀ (k : ℕ) (h : History A), treeStayProb G s₀ row k h ≤ 1
+  | 0, _ => le_rfl
+  | k + 1, h => by
+    unfold treeStayProb
+    refine (FinDist.productD (row h)).expect_le_const fun a => ?_
+    calc stayProb G s₀ a * treeStayProb G s₀ row k (⟨s₀, a⟩ :: h)
+        ≤ 1 * 1 := mul_le_mul (stayProb_le_one G s₀ a) (treeStayProb_le_one G s₀ row k _)
+            (treeStayProb_nonneg G s₀ row k _) zero_le_one
+      _ = 1 := one_mul 1
+
+lemma treePayoff_succ (G : Game A) (s₀ : S) (row : History A → MixedRow A s₀) (ℓ : I → ℝ)
+    (i : I) (k : ℕ) (h : History A) :
+    treePayoff G s₀ row ℓ i (k + 1) h =
+      (FinDist.productD (row h)).expect fun a =>
+        exitReward G s₀ i a + stayProb G s₀ a * treePayoff G s₀ row ℓ i k (⟨s₀, a⟩ :: h) := by
+  dsimp only [treePayoff, treeAbsPayoff, treeStayProb, FinDist.expect]
+  rw [Finset.sum_mul, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun a _ => by ring
+
+lemma abs_treePayoff_le (G : Game A) (s₀ : S) (row : History A → MixedRow A s₀)
+    {ℓ : I → ℝ} {i : I} (hℓ : |ℓ i| ≤ G.payoffBound) :
+    ∀ (k : ℕ) (h : History A), |treePayoff G s₀ row ℓ i k h| ≤ G.payoffBound
+  | 0, h => by simpa [treePayoff, treeAbsPayoff, treeStayProb] using hℓ
+  | k + 1, h => by
+    rw [treePayoff_succ]
+    refine (FinDist.productD (row h)).abs_expect_le fun a => ?_
+    calc |exitReward G s₀ i a + stayProb G s₀ a * treePayoff G s₀ row ℓ i k (⟨s₀, a⟩ :: h)|
+        ≤ |exitReward G s₀ i a| + |stayProb G s₀ a * treePayoff G s₀ row ℓ i k (⟨s₀, a⟩ :: h)| :=
+          abs_add_le _ _
+      _ = |exitReward G s₀ i a| +
+            stayProb G s₀ a * |treePayoff G s₀ row ℓ i k (⟨s₀, a⟩ :: h)| := by
+          rw [abs_mul, abs_of_nonneg (stayProb_nonneg G s₀ a)]
+      _ ≤ exitProb G s₀ a * G.payoffBound + stayProb G s₀ a * G.payoffBound :=
+          add_le_add (abs_exitReward_le_exitProb_mul_payoffBound G s₀ i a)
+            (mul_le_mul_of_nonneg_left (abs_treePayoff_le G s₀ row hℓ k _)
+              (stayProb_nonneg G s₀ a))
+      _ = (stayProb G s₀ a + exitProb G s₀ a) * G.payoffBound := by ring
+      _ = G.payoffBound := by rw [stayProb_add_exitProb, one_mul]
+
+/-- **Cardozo Section 2 Deviator Identification Lemma (Abstract Finite-Leaf Version):**
+Given finite leaves `L`, compliance leaf mass `ν : L → ℝ` with `∑ ν = b`, finite pure plan sets
+`P i`, and single-deviator leaf masses `νDev i p s` satisfying the product identity
+`νDev i p s * νDev j q s = ν s * νPair s` (for `i ≠ j`, with `∑ νPair ≤ 1`), there exists a
+deterministic blame assignment `blame : L → I` whose misidentified mass under every player `i`
+and every pure plan `p : P i` is at most `2 * Real.sqrt b`. -/
+theorem deviator_identification_bound
+    [Nonempty I]
+    {L : Type} [Fintype L] [DecidableEq L]
+    (ν : L → ℝ) (hν_nn : ∀ s, 0 ≤ ν s)
+    (P : I → Type) [∀ i, Fintype (P i)]
+    (νDev : (i : I) → P i → L → ℝ) (hDev_nn : ∀ i p s, 0 ≤ νDev i p s)
+    (hPair : ∀ (i j : I), i ≠ j → ∀ (p : P i) (q : P j),
+      ∃ νPair : L → ℝ, (∀ s, 0 ≤ νPair s) ∧ (∑ s : L, νPair s ≤ 1) ∧
+        ∀ s : L, νDev i p s * νDev j q s = ν s * νPair s) :
+    ∃ blame : L → I, ∀ (i : I) (p : P i),
+      ∑ s : L, (if blame s ≠ i then νDev i p s else 0) ≤
+        2 * Real.sqrt (∑ s : L, ν s) := by
+  classical
+  let b : ℝ := ∑ s : L, ν s
+  have hb_nn : 0 ≤ b := Finset.sum_nonneg fun s _ => hν_nn s
+  let PairIdx := Σ i : I, P i
+  -- Step 1: Existence of a randomized blame `δ : L → I → ℝ` with error `≤ √b` via Hahn--Banach.
+  let RandBlame : Set (L → I → ℝ) :=
+    {δ | (∀ s i, 0 ≤ δ s i) ∧ (∀ s, ∑ i : I, δ s i = 1)}
+  let errMap : (L → I → ℝ) → PairIdx → ℝ := fun δ k =>
+    ∑ s : L, (1 - δ s k.1) * νDev k.1 k.2 s
+  have hRand_comp : IsCompact RandBlame := by
+    let Box : Set (L → I → ℝ) := Set.univ.pi fun _ => Set.univ.pi fun _ => Set.Icc (0 : ℝ) 1
+    have hBox : IsCompact Box :=
+      isCompact_univ_pi fun _ => isCompact_univ_pi fun _ => isCompact_Icc
+    have hSub : RandBlame ⊆ Box := fun δ hδ s _ i _ =>
+      ⟨hδ.1 s i, by
+        have hle := Finset.single_le_sum (fun j _ => hδ.1 s j) (Finset.mem_univ i)
+        linarith [hδ.2 s]⟩
+    have hClosed : IsClosed RandBlame := by
+      have h1 : IsClosed {δ : L → I → ℝ | ∀ s i, 0 ≤ δ s i} := by
+        have heq : {δ : L → I → ℝ | ∀ s i, 0 ≤ δ s i} =
+            ⋂ s : L, ⋂ i : I, {δ | 0 ≤ δ s i} := by ext δ; simp
+        rw [heq]
+        exact isClosed_iInter fun s => isClosed_iInter fun i =>
+          isClosed_le continuous_const ((continuous_apply i).comp (continuous_apply s))
+      have h2 : IsClosed {δ : L → I → ℝ | ∀ s, ∑ i : I, δ s i = 1} := by
+        have heq : {δ : L → I → ℝ | ∀ s, ∑ i : I, δ s i = 1} =
+            ⋂ s : L, {δ | ∑ i : I, δ s i = 1} := by ext δ; simp
+        rw [heq]
+        refine isClosed_iInter fun s => isClosed_eq ?_ continuous_const
+        have hsc : ∀ (u : Finset I), Continuous fun δ : L → I → ℝ => ∑ i ∈ u, δ s i := by
+          intro u
+          induction u using Finset.induction_on with
+          | empty => simpa using continuous_const
+          | insert i u hi ih =>
+            simp_rw [Finset.sum_insert hi]
+            have h1 : Continuous fun δ : L → I → ℝ => δ s i :=
+              (continuous_apply i).comp (continuous_apply s)
+            exact h1.add ih
+        exact hsc Finset.univ
+      exact h1.inter h2
+    exact hBox.of_isClosed_subset hClosed hSub
+  have hRand_conv : Convex ℝ RandBlame := by
+    intro δ₁ h₁ δ₂ h₂ a b' ha hb' hab
+    refine ⟨fun s i => add_nonneg (mul_nonneg ha (h₁.1 s i)) (mul_nonneg hb' (h₂.1 s i)),
+      fun s => ?_⟩
+    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+    rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum, h₁.2 s, h₂.2 s]
+    linarith
+  have herr_cont : Continuous errMap := by
+    refine continuous_pi fun k => ?_
+    have hsc : ∀ (u : Finset L), Continuous fun δ : L → I → ℝ =>
+        ∑ s ∈ u, (1 - δ s k.1) * νDev k.1 k.2 s := by
+      intro u
+      induction u using Finset.induction_on with
+      | empty => simpa using continuous_const
+      | insert s u hs ih =>
+        simp_rw [Finset.sum_insert hs]
+        have h0 : Continuous fun δ : L → I → ℝ => δ s k.1 :=
+          (continuous_apply k.1).comp (continuous_apply s)
+        have h1 : Continuous fun δ : L → I → ℝ => (1 - δ s k.1) * νDev k.1 k.2 s :=
+          (continuous_const.sub h0).mul continuous_const
+        exact h1.add ih
+    exact hsc Finset.univ
+  let K : Set (PairIdx → ℝ) := errMap '' RandBlame
+  let Q : Set (PairIdx → ℝ) := {v : PairIdx → ℝ | ∀ k : PairIdx, v k ≤ Real.sqrt b}
+  have hK_comp : IsCompact K := hRand_comp.image herr_cont
+  have hK_conv : Convex ℝ K := by
+    rintro _ ⟨δ₁, h₁, rfl⟩ _ ⟨δ₂, h₂, rfl⟩ a b' ha hb' hab
+    refine ⟨a • δ₁ + b' • δ₂, hRand_conv h₁ h₂ ha hb' hab, ?_⟩
+    ext k
+    dsimp only [errMap]
+    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+    rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun s _ => by
+      have h1 : 1 - (a * δ₁ s k.1 + b' * δ₂ s k.1) =
+          a * (1 - δ₁ s k.1) + b' * (1 - δ₂ s k.1) := by
+        linear_combination -hab
+      rw [h1]; ring
+  have hQ_conv : Convex ℝ Q := by
+    intro v₁ h₁ v₂ h₂ a b' ha hb' hab k
+    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+    calc a * v₁ k + b' * v₂ k
+        ≤ a * Real.sqrt b + b' * Real.sqrt b :=
+          add_le_add (mul_le_mul_of_nonneg_left (h₁ k) ha) (mul_le_mul_of_nonneg_left (h₂ k) hb')
+      _ = (a + b') * Real.sqrt b := by ring
+      _ = Real.sqrt b := by rw [hab, one_mul]
+  have hQ_closed : IsClosed Q := by
+    have heq : Q = ⋂ k : PairIdx, {v : PairIdx → ℝ | v k ≤ Real.sqrt b} := by ext v; simp [Q]
+    rw [heq]
+    exact isClosed_iInter fun k => isClosed_le (continuous_apply k) continuous_const
+  have hnot_disj : ¬ Disjoint K Q := by
+    intro hDisj
+    obtain ⟨f, u, v, hfu, huv, hfv⟩ :=
+      geometric_hahn_banach_compact_closed hK_conv hK_comp hQ_conv hQ_closed hDisj
+    let w : PairIdx → ℝ := fun k => -f (Pi.single k 1)
+    have hf_eq : ∀ y : PairIdx → ℝ, f y = -∑ k : PairIdx, w k * y k := by
+      intro y
+      have hy : y = ∑ k : PairIdx, y k • Pi.single k (1 : ℝ) := by
+        ext k'; simp [Finset.sum_apply, Pi.single_apply]
+      conv_lhs => rw [hy]
+      rw [map_sum, ← Finset.sum_neg_distrib]
+      refine Finset.sum_congr rfl fun k _ => ?_
+      rw [map_smul, smul_eq_mul]
+      dsimp only [w]
+      ring
+    have hw_nn : ∀ k : PairIdx, 0 ≤ w k := by
+      intro k
+      by_contra hneg
+      have hlt : w k < 0 := not_le.mp hneg
+      let base : PairIdx → ℝ := fun _ => Real.sqrt b
+      let r : ℝ := (f base - v + 1) / (-w k)
+      have hbaseQ : base ∈ Q := fun _ => le_rfl
+      have hfv_base : v < f base := hfv base hbaseQ
+      have hr_pos : 0 < r := div_pos (by linarith) (by linarith)
+      let y : PairIdx → ℝ := base - r • Pi.single k 1
+      have hyQ : y ∈ Q := by
+        intro k'
+        dsimp only [y, base]
+        simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Pi.single_apply]
+        split_ifs
+        · linarith
+        · linarith
+      have hfv_y := hfv y hyQ
+      have hfy : f y = f base + r * w k := by
+        dsimp only [y]
+        rw [map_sub, map_smul, smul_eq_mul]
+        dsimp only [w]
+        ring
+      have hcalc : r * w k = -(f base - v + 1) := by
+        dsimp only [r]
+        have hne : -w k ≠ 0 := by linarith
+        have := div_mul_cancel₀ (f base - v + 1) hne
+        linarith
+      linarith
+    -- For every `δ ∈ RandBlame`, `∑ k, w k * errMap δ k > W * √b`.
+    let W : ℝ := ∑ k : PairIdx, w k
+    have hW_nn : 0 ≤ W := Finset.sum_nonneg fun k _ => hw_nn k
+    have hstrict : ∀ δ ∈ RandBlame, W * Real.sqrt b < ∑ k : PairIdx, w k * errMap δ k := by
+      intro δ hδ
+      have h1 := hfu (errMap δ) ⟨δ, hδ, rfl⟩
+      have h2 := hfv (fun _ => Real.sqrt b) (fun _ => le_rfl)
+      rw [hf_eq] at h1 h2
+      have hsum_base : ∑ k : PairIdx, w k * Real.sqrt b = W * Real.sqrt b := by
+        rw [← Finset.sum_mul]
+      rw [hsum_base] at h2
+      linarith
+    -- Choose optimal deterministic blame `iStar s` maximizing `m s i = ∑ p, w ⟨i, p⟩ * νDev i p s`.
+    let m : L → I → ℝ := fun s i => ∑ p : P i, w ⟨i, p⟩ * νDev i p s
+    have hm_nn : ∀ s i, 0 ≤ m s i := fun s i =>
+      Finset.sum_nonneg fun p _ => mul_nonneg (hw_nn ⟨i, p⟩) (hDev_nn i p s)
+    let iStar : L → I := fun s =>
+      (Finset.exists_max_image Finset.univ (m s) Finset.univ_nonempty).choose
+    have hiStar_max : ∀ s i, m s i ≤ m s (iStar s) := fun s i =>
+      (Finset.exists_max_image Finset.univ (m s) Finset.univ_nonempty).choose_spec.2
+        i (Finset.mem_univ i)
+    let δStar : L → I → ℝ := fun s i => if i = iStar s then 1 else 0
+    have hδStar_mem : δStar ∈ RandBlame := by
+      refine ⟨fun s i => by dsimp only [δStar]; split_ifs <;> norm_num, fun s => ?_⟩
+      dsimp only [δStar]
+      rw [Finset.sum_eq_single (iStar s)]
+      · simp
+      · intro i _ hi; simp [hi]
+      · intro hnot; exact absurd (Finset.mem_univ _) hnot
+    let S : L → ℝ := fun s => ∑ i ∈ Finset.univ.erase (iStar s), m s i
+    have hS_nn : ∀ s, 0 ≤ S s := fun s => Finset.sum_nonneg fun i _ => hm_nn s i
+    have hobj_eq : ∑ k : PairIdx, w k * errMap δStar k = ∑ s : L, S s := by
+      dsimp only [errMap]
+      simp_rw [Finset.mul_sum]
+      rw [Finset.sum_comm]
+      refine Finset.sum_congr rfl fun s _ => ?_
+      rw [Fintype.sum_sigma]
+      have hterm : ∀ i : I,
+          (∑ p : P i, w ⟨i, p⟩ * ((1 - δStar s i) * νDev i p s)) =
+            if i = iStar s then 0 else m s i := by
+        intro i
+        dsimp only [δStar, m]
+        split_ifs
+        · simp
+        · simp only [sub_zero, one_mul]
+      rw [Finset.sum_congr rfl fun i _ => hterm i]
+      rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ (iStar s))]
+      simp only [↓reduceIte, zero_add]
+      refine Finset.sum_congr rfl fun i hi => by simp [Finset.ne_of_mem_erase hi]
+    -- Key leaf-wise inequality: `(S s)^2 ≤ ∑ i, ∑ j ∈ univ.erase i, m s i * m s j`.
+    have hS_sq_le : ∀ s : L, (S s) ^ 2 ≤
+        ∑ i : I, ∑ j ∈ Finset.univ.erase i, m s i * m s j := by
+      intro s
+      let E : Finset I := Finset.univ.erase (iStar s)
+      have hSq : (S s) ^ 2 = ∑ i ∈ E, m s i * m s i +
+          ∑ i ∈ E, ∑ j ∈ E.erase i, m s i * m s j := by
+        dsimp only [S, E]
+        rw [sq, Finset.sum_mul]
+        have hsplit : ∀ i ∈ E, m s i * ∑ j ∈ E, m s j =
+            m s i * m s i + ∑ j ∈ E.erase i, m s i * m s j := by
+          intro i hi
+          rw [Finset.mul_sum, ← Finset.add_sum_erase E _ hi]
+        rw [Finset.sum_congr rfl hsplit, Finset.sum_add_distrib]
+      have hdiag : ∑ i ∈ E, m s i * m s i ≤ ∑ i ∈ E, m s (iStar s) * m s i :=
+        Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_right (hiStar_max s i) (hm_nn s i)
+      have hrhs_decomp :
+          ∑ i : I, ∑ j ∈ Finset.univ.erase i, m s i * m s j =
+            (∑ j ∈ E, m s (iStar s) * m s j) +
+            ∑ i ∈ E, (m s i * m s (iStar s) + ∑ j ∈ E.erase i, m s i * m s j) := by
+        rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ (iStar s))]
+        congr 1
+        refine Finset.sum_congr rfl fun i hi => ?_
+        have hne : iStar s ≠ i := Ne.symm (Finset.ne_of_mem_erase hi)
+        have hmem : iStar s ∈ Finset.univ.erase i := Finset.mem_erase.mpr ⟨hne, Finset.mem_univ _⟩
+        rw [← Finset.add_sum_erase (Finset.univ.erase i) _ hmem]
+        congr 1
+        refine Finset.sum_congr ?_ fun _ _ => rfl
+        ext j
+        simp only [E, Finset.mem_erase, Finset.mem_univ, and_true]
+        tauto
+      have hextra_nn : 0 ≤ ∑ i ∈ E, m s i * m s (iStar s) :=
+        Finset.sum_nonneg fun i _ => mul_nonneg (hm_nn s i) (hm_nn s (iStar s))
+      rw [hSq, hrhs_decomp, Finset.sum_add_distrib]
+      linarith
+    -- Substitute the product identity `νDev i p s * νDev j q s = ν s * νPair s`.
+    choose νPair hPair_nn hPair_sum hPair_eq using hPair
+    let V' : L → ℝ := fun s =>
+      ∑ i : I, ∑ j : I,
+        if hij : i ≠ j then
+          ∑ p : P i, ∑ q : P j, w ⟨i, p⟩ * w ⟨j, q⟩ * νPair i j hij p q s
+        else 0
+    have hV'_nn : ∀ s, 0 ≤ V' s := fun s =>
+      Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun j _ => by
+        split_ifs with hij
+        · exact Finset.sum_nonneg fun p _ => Finset.sum_nonneg fun q _ =>
+            mul_nonneg (mul_nonneg (hw_nn _) (hw_nn _)) (hPair_nn i j hij p q s)
+        · exact le_rfl
+    have hS_sq_le_νV : ∀ s : L, (S s) ^ 2 ≤ ν s * V' s := by
+      intro s
+      refine le_trans (hS_sq_le s) (le_of_eq ?_)
+      dsimp only [V']
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      rw [Finset.mul_sum, ← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ i)]
+      simp only [ne_eq, not_true_eq_false, ↓reduceDIte, mul_zero, zero_add]
+      refine Finset.sum_congr rfl fun j hj => ?_
+      have hij : i ≠ j := Ne.symm (Finset.ne_of_mem_erase hj)
+      simp only [hij, not_false_eq_true, ↓reduceDIte]
+      dsimp only [m]
+      rw [Finset.sum_mul, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun p _ => ?_
+      rw [Finset.mul_sum, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun q _ => ?_
+      have heq := hPair_eq i j hij p q s
+      linear_combination (w ⟨i, p⟩ * w ⟨j, q⟩) * heq
+    have hsum_V'_le : ∑ s : L, V' s ≤ W ^ 2 := by
+      dsimp only [V']
+      rw [Finset.sum_comm]
+      calc ∑ i : I, ∑ s : L, ∑ j : I,
+              (if hij : i ≠ j then
+                ∑ p : P i, ∑ q : P j, w ⟨i, p⟩ * w ⟨j, q⟩ * νPair i j hij p q s
+              else 0)
+          = ∑ i : I, ∑ j : I,
+              (if hij : i ≠ j then
+                ∑ p : P i, ∑ q : P j, w ⟨i, p⟩ * w ⟨j, q⟩ * ∑ s : L, νPair i j hij p q s
+              else 0) := by
+            refine Finset.sum_congr rfl fun i _ => ?_
+            rw [Finset.sum_comm]
+            refine Finset.sum_congr rfl fun j _ => ?_
+            split_ifs with hij
+            · rw [Finset.sum_comm]
+              refine Finset.sum_congr rfl fun p _ => ?_
+              rw [Finset.sum_comm]
+              refine Finset.sum_congr rfl fun q _ => ?_
+              rw [← Finset.mul_sum]
+            · simp
+        _ ≤ ∑ i : I, ∑ j : I, (∑ p : P i, w ⟨i, p⟩) * (∑ q : P j, w ⟨j, q⟩) := by
+            refine Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => ?_
+            split_ifs with hij
+            · rw [Finset.sum_mul]
+              refine Finset.sum_le_sum fun p _ => ?_
+              rw [Finset.mul_sum]
+              refine Finset.sum_le_sum fun q _ => ?_
+              have hnn := mul_nonneg (hw_nn ⟨i, p⟩) (hw_nn ⟨j, q⟩)
+              nlinarith [hPair_sum i j hij p q]
+            · exact mul_nonneg (Finset.sum_nonneg fun p _ => hw_nn _)
+                (Finset.sum_nonneg fun q _ => hw_nn _)
+        _ = W ^ 2 := by
+            dsimp only [W]
+            rw [Fintype.sum_sigma, sq, Finset.sum_mul]
+            refine Finset.sum_congr rfl fun i _ => by rw [Finset.mul_sum]
+    -- Apply Cauchy--Schwarz across leaves `s : L`.
+    have hCS : (∑ s : L, S s) ^ 2 ≤ b * W ^ 2 := by
+      have hS_le_sqrt : ∀ s : L, S s ≤ Real.sqrt (ν s) * Real.sqrt (V' s) := by
+        intro s
+        rw [← Real.sqrt_mul (hν_nn s)]
+        exact Real.le_sqrt_of_sq_le (hS_sq_le_νV s)
+      have hsum_le : ∑ s : L, S s ≤ ∑ s : L, Real.sqrt (ν s) * Real.sqrt (V' s) :=
+        Finset.sum_le_sum fun s _ => hS_le_sqrt s
+      have hsum_nn : 0 ≤ ∑ s : L, S s := Finset.sum_nonneg fun s _ => hS_nn s
+      calc (∑ s : L, S s) ^ 2
+          ≤ (∑ s : L, Real.sqrt (ν s) * Real.sqrt (V' s)) ^ 2 :=
+            pow_le_pow_left₀ hsum_nn hsum_le 2
+        _ ≤ (∑ s : L, (Real.sqrt (ν s)) ^ 2) * (∑ s : L, (Real.sqrt (V' s)) ^ 2) :=
+            Finset.sum_mul_sq_le_sq_mul_sq Finset.univ _ _
+        _ = b * ∑ s : L, V' s := by
+            congr 1
+            · exact Finset.sum_congr rfl fun s _ => Real.sq_sqrt (hν_nn s)
+            · exact Finset.sum_congr rfl fun s _ => Real.sq_sqrt (hV'_nn s)
+        _ ≤ b * W ^ 2 := mul_le_mul_of_nonneg_left hsum_V'_le hb_nn
+    have hsum_le_W : ∑ s : L, S s ≤ W * Real.sqrt b := by
+      have h1 : (∑ s : L, S s) ^ 2 ≤ (W * Real.sqrt b) ^ 2 := by
+        rw [mul_pow, Real.sq_sqrt hb_nn]
+        linarith
+      have h2 := Real.le_sqrt_of_sq_le h1
+      rwa [Real.sqrt_sq (mul_nonneg hW_nn (Real.sqrt_nonneg b))] at h2
+    have hgt := hstrict δStar hδStar_mem
+    rw [hobj_eq] at hgt
+    linarith
+  -- Step 2: Extract randomized `δ ∈ RandBlame` with `errMap δ k ≤ √b`, then round.
+  rw [Set.not_disjoint_iff] at hnot_disj
+  obtain ⟨_, ⟨δ, hδ_mem, rfl⟩, hδ_le⟩ := hnot_disj
+  let blame : L → I := fun s =>
+    (Finset.exists_max_image Finset.univ (δ s) Finset.univ_nonempty).choose
+  have hblame_max : ∀ s i, δ s i ≤ δ s (blame s) := fun s i =>
+    (Finset.exists_max_image Finset.univ (δ s) Finset.univ_nonempty).choose_spec.2
+      i (Finset.mem_univ i)
+  refine ⟨blame, fun i p => ?_⟩
+  have hround : ∀ s : L,
+      (if blame s ≠ i then νDev i p s else 0) ≤ 2 * ((1 - δ s i) * νDev i p s) := by
+    intro s
+    split_ifs with hne
+    · have hpair_le : δ s i + δ s (blame s) ≤ 1 := by
+        have hsub : ({i, blame s} : Finset I) ⊆ Finset.univ := Finset.subset_univ _
+        have hsum := Finset.sum_le_sum_of_subset_of_nonneg hsub fun j _ _ => hδ_mem.1 s j
+        rw [Finset.sum_pair (Ne.symm hne), hδ_mem.2 s] at hsum
+        exact hsum
+      have hhalf : δ s i ≤ 1 / 2 := by linarith [hblame_max s i]
+      nlinarith [hDev_nn i p s]
+    · have hle1 : δ s i ≤ 1 := by
+        have := Finset.single_le_sum (fun j _ => hδ_mem.1 s j) (Finset.mem_univ i)
+        linarith [hδ_mem.2 s]
+      nlinarith [hDev_nn i p s]
+  calc ∑ s : L, (if blame s ≠ i then νDev i p s else 0)
+      ≤ ∑ s : L, 2 * ((1 - δ s i) * νDev i p s) := Finset.sum_le_sum fun s _ => hround s
+    _ = 2 * errMap δ ⟨i, p⟩ := by rw [← Finset.mul_sum]
+    _ ≤ 2 * Real.sqrt b := mul_le_mul_of_nonneg_left (hδ_le ⟨i, p⟩) (by norm_num)
+
+/-- Forward live history obtained by appending `k` live joint actions `s 0, ..., s (k-1)` to `h`. -/
+def leafHistFrom (s₀ : S) : History A → (k : ℕ) → (Fin k → JointAction A s₀) → History A
+  | h, 0, _ => h
+  | h, k + 1, s => leafHistFrom s₀ (⟨s₀, s 0⟩ :: h) k (Fin.tail s)
+
+lemma leafHistFrom_length (s₀ : S) :
+    ∀ (k : ℕ) (h : History A) (s : Fin k → JointAction A s₀),
+      (leafHistFrom s₀ h k s).length = h.length + k
+  | 0, h, _ => by simp [leafHistFrom]
+  | k + 1, h, s => by
+    simp only [leafHistFrom, leafHistFrom_length s₀ k, List.length_cons]
+    omega
+
+lemma leafHistFrom_inj (s₀ : S) :
+    ∀ (k : ℕ) (h₁ h₂ : History A) (s₁ s₂ : Fin k → JointAction A s₀),
+      leafHistFrom s₀ h₁ k s₁ = leafHistFrom s₀ h₂ k s₂ → h₁ = h₂ ∧ s₁ = s₂
+  | 0, h₁, h₂, s₁, s₂, heq => ⟨heq, funext fun x => Fin.elim0 x⟩
+  | k + 1, h₁, h₂, s₁, s₂, heq => by
+    have ih := leafHistFrom_inj s₀ k (⟨s₀, s₁ 0⟩ :: h₁) (⟨s₀, s₂ 0⟩ :: h₂)
+      (Fin.tail s₁) (Fin.tail s₂) heq
+    have hcons := List.cons.inj ih.1
+    have h0 : s₁ 0 = s₂ 0 := eq_of_heq (Sigma.mk.inj hcons.1).2
+    refine ⟨hcons.2, funext fun j => ?_⟩
+    refine Fin.cases h0 (fun j' => ?_) j
+    exact congrFun ih.2 j'
+
+/-- Finite type of pure contingent depth-`k` plans for player `i` on live histories. -/
+def PurePlan (A : S → I → Type) (s₀ : S) (i : I) : ℕ → Type
+  | 0 => PUnit
+  | k + 1 => A s₀ i × (JointAction A s₀ → PurePlan A s₀ i k)
+
+noncomputable instance instFintypePurePlan (s₀ : S) (i : I) :
+    ∀ k : ℕ, Fintype (PurePlan A s₀ i k)
+  | 0 => inferInstanceAs (Fintype PUnit)
+  | k + 1 => by
+    classical
+    letI : Fintype (PurePlan A s₀ i k) := instFintypePurePlan s₀ i k
+    exact inferInstanceAs (Fintype (A s₀ i × (JointAction A s₀ → PurePlan A s₀ i k)))
+
+/-- Compliance probability of reaching live leaf `s : Fin k → JointAction A s₀` from `h`. -/
+def leafMass (G : Game A) (s₀ : S) (row : History A → MixedRow A s₀) :
+    (k : ℕ) → History A → (Fin k → JointAction A s₀) → ℝ
+  | 0, _, _ => 1
+  | k + 1, h, s =>
+    (FinDist.productD (row h)).pmf (s 0) * stayProb G s₀ (s 0) *
+      leafMass G s₀ row k (⟨s₀, s 0⟩ :: h) (Fin.tail s)
+
+/-- Single-player pure-plan deviation reach probability of live leaf `s`. -/
+def leafMassDev (G : Game A) (s₀ : S) (row : History A → MixedRow A s₀) (i : I) :
+    (k : ℕ) → PurePlan A s₀ i k → History A → (Fin k → JointAction A s₀) → ℝ
+  | 0, _, _, _ => 1
+  | k + 1, (a, next), h, s =>
+    (FinDist.productD (soloRow (row h) i a)).pmf (s 0) * stayProb G s₀ (s 0) *
+      leafMassDev G s₀ row i k (next (s 0)) (⟨s₀, s 0⟩ :: h) (Fin.tail s)
+
+/-- Two-player pure-plan deviation reach probability of live leaf `s` (`i ≠ j`). -/
+def leafMassPair (G : Game A) (s₀ : S) (row : History A → MixedRow A s₀) (i j : I) :
+    (k : ℕ) → PurePlan A s₀ i k → PurePlan A s₀ j k →
+      History A → (Fin k → JointAction A s₀) → ℝ
+  | 0, _, _, _, _ => 1
+  | k + 1, (ai, ni), (aj, nj), h, s =>
+    (FinDist.productD (soloRow (soloRow (row h) i ai) j aj)).pmf (s 0) * stayProb G s₀ (s 0) *
+      leafMassPair G s₀ row i j k (ni (s 0)) (nj (s 0)) (⟨s₀, s 0⟩ :: h) (Fin.tail s)
+
+lemma leafMass_nonneg (G : Game A) (s₀ : S) (row : History A → MixedRow A s₀) :
+    ∀ (k : ℕ) (h : History A) (s : Fin k → JointAction A s₀), 0 ≤ leafMass G s₀ row k h s
+  | 0, _, _ => zero_le_one
+  | k + 1, h, _ =>
+    mul_nonneg (mul_nonneg ((FinDist.productD (row h)).nonneg _) (stayProb_nonneg G s₀ _))
+      (leafMass_nonneg G s₀ row k _ _)
+
+lemma leafMassDev_nonneg (G : Game A) (s₀ : S) (row : History A → MixedRow A s₀) (i : I) :
+    ∀ (k : ℕ) (p : PurePlan A s₀ i k) (h : History A) (s : Fin k → JointAction A s₀),
+      0 ≤ leafMassDev G s₀ row i k p h s
+  | 0, _, _, _ => zero_le_one
+  | k + 1, (a, _), h, _ =>
+    mul_nonneg
+      (mul_nonneg ((FinDist.productD (soloRow (row h) i a)).nonneg _) (stayProb_nonneg G s₀ _))
+      (leafMassDev_nonneg G s₀ row i k _ _ _)
+
+lemma leafMassPair_nonneg (G : Game A) (s₀ : S) (row : History A → MixedRow A s₀) (i j : I) :
+    ∀ (k : ℕ) (p : PurePlan A s₀ i k) (q : PurePlan A s₀ j k) (h : History A)
+      (s : Fin k → JointAction A s₀), 0 ≤ leafMassPair G s₀ row i j k p q h s
+  | 0, _, _, _, _ => zero_le_one
+  | k + 1, (ai, _), (aj, _), h, _ =>
+    mul_nonneg
+      (mul_nonneg ((FinDist.productD (soloRow (soloRow (row h) i ai) j aj)).nonneg _)
+        (stayProb_nonneg G s₀ _))
+      (leafMassPair_nonneg G s₀ row i j k _ _ _ _)
+
+/-- Helper splitting a sum over `Fin (k + 1) → α` into `α × (Fin k → α)`. -/
+private lemma sum_fin_succ_fun {α : Type} [Fintype α] (k : ℕ)
+    (F : (Fin (k + 1) → α) → ℝ) :
+    (∑ s : Fin (k + 1) → α, F s) =
+      ∑ a : α, ∑ s' : Fin k → α, F (Fin.cons a s') := by
+  let e : (α × (Fin k → α)) ≃ (Fin (k + 1) → α) :=
+    { toFun := fun p => Fin.cons p.1 p.2
+      invFun := fun s => (s 0, Fin.tail s)
+      left_inv := fun ⟨a, s'⟩ => by ext <;> simp [Fin.tail]
+      right_inv := fun s => by
+        funext j
+        refine Fin.cases ?_ ?_ j <;> simp [Fin.tail] }
+  rw [← Equiv.sum_comp e, Fintype.sum_prod_type]
+  rfl
+
+lemma sum_leafMass_eq_treeStayProb (G : Game A) (s₀ : S) (row : History A → MixedRow A s₀) :
+    ∀ (k : ℕ) (h : History A),
+      (∑ s : Fin k → JointAction A s₀, leafMass G s₀ row k h s) = treeStayProb G s₀ row k h
+  | 0, h => by simp [leafMass, treeStayProb]
+  | k + 1, h => by
+    rw [sum_fin_succ_fun]
+    unfold treeStayProb FinDist.expect
+    refine Finset.sum_congr rfl fun a _ => ?_
+    simp only [leafMass, Fin.cons_zero, Fin.tail_cons]
+    rw [← Finset.mul_sum, sum_leafMass_eq_treeStayProb G s₀ row k (⟨s₀, a⟩ :: h)]
+    ring
+
+lemma sum_leafMassPair_le_one (G : Game A) (s₀ : S) (row : History A → MixedRow A s₀) (i j : I) :
+    ∀ (k : ℕ) (p : PurePlan A s₀ i k) (q : PurePlan A s₀ j k) (h : History A),
+      (∑ s : Fin k → JointAction A s₀, leafMassPair G s₀ row i j k p q h s) ≤ 1
+  | 0, _, _, _ => by simp [leafMassPair]
+  | k + 1, (ai, ni), (aj, nj), h => by
+    rw [sum_fin_succ_fun]
+    let d := FinDist.productD (soloRow (soloRow (row h) i ai) j aj)
+    calc ∑ a : JointAction A s₀, ∑ s' : Fin k → JointAction A s₀,
+            leafMassPair G s₀ row i j (k + 1) (ai, ni) (aj, nj) h (Fin.cons a s')
+        = ∑ a : JointAction A s₀, d.pmf a * (stayProb G s₀ a *
+            ∑ s' : Fin k → JointAction A s₀,
+              leafMassPair G s₀ row i j k (ni a) (nj a) (⟨s₀, a⟩ :: h) s') := by
+          refine Finset.sum_congr rfl fun a _ => ?_
+          simp only [leafMassPair, Fin.cons_zero, Fin.tail_cons]
+          rw [← Finset.mul_sum]
+          ring
+      _ ≤ ∑ a : JointAction A s₀, d.pmf a * 1 := by
+          refine Finset.sum_le_sum fun a _ => mul_le_mul_of_nonneg_left ?_ (d.nonneg a)
+          have h1 := stayProb_le_one G s₀ a
+          have h2 := sum_leafMassPair_le_one G s₀ row i j k (ni a) (nj a) (⟨s₀, a⟩ :: h)
+          have hnn : 0 ≤ ∑ s', leafMassPair G s₀ row i j k (ni a) (nj a) (⟨s₀, a⟩ :: h) s' :=
+            Finset.sum_nonneg fun s' _ => leafMassPair_nonneg G s₀ row i j k _ _ _ _
+          nlinarith [stayProb_nonneg G s₀ a]
+      _ = 1 := by simp only [mul_one, d.sum_one]
+
+/-- One-step algebraic product identity `ν_i(b) ν_j(b) = ν(b) ν_{ij}(b)` for `i ≠ j`. -/
+lemma productD_solo_mul_solo (s₀ : S) (x : MixedRow A s₀) {i j : I} (hij : i ≠ j)
+    (ai : A s₀ i) (aj : A s₀ j) (b : JointAction A s₀) :
+    (FinDist.productD (soloRow x i ai)).pmf b * (FinDist.productD (soloRow x j aj)).pmf b =
+      (FinDist.productD x).pmf b *
+        (FinDist.productD (soloRow (soloRow x i ai) j aj)).pmf b := by
+  unfold FinDist.productD soloRow
+  dsimp only
+  rw [← Finset.prod_mul_distrib, ← Finset.prod_mul_distrib]
+  refine Finset.prod_congr rfl fun k _ => ?_
+  by_cases hki : k = i
+  · subst hki
+    simp [Function.update_self, Function.update_of_ne hij, mul_comm]
+  · by_cases hkj : k = j
+    · subst hkj
+      simp [Function.update_self, Function.update_of_ne (Ne.symm hij)]
+    · simp [Function.update_of_ne hki, Function.update_of_ne hkj]
+
+/-- Multi-step algebraic product identity along depth-`k` live leaves:
+`leafMassDev i p s * leafMassDev j q s = leafMass s * leafMassPair i j p q s`. -/
+lemma leafMassDev_mul_leafMassDev (G : Game A) (s₀ : S) (row : History A → MixedRow A s₀)
+    {i j : I} (hij : i ≠ j) :
+    ∀ (k : ℕ) (p : PurePlan A s₀ i k) (q : PurePlan A s₀ j k) (h : History A)
+      (s : Fin k → JointAction A s₀),
+      leafMassDev G s₀ row i k p h s * leafMassDev G s₀ row j k q h s =
+        leafMass G s₀ row k h s * leafMassPair G s₀ row i j k p q h s
+  | 0, _, _, _, _ => by simp [leafMassDev, leafMass, leafMassPair]
+  | k + 1, (ai, ni), (aj, nj), h, s => by
+    simp only [leafMassDev, leafMass, leafMassPair]
+    have hstep := productD_solo_mul_solo s₀ (row h) hij ai aj (s 0)
+    have hih := leafMassDev_mul_leafMassDev G s₀ row hij k (ni (s 0)) (nj (s 0))
+      (⟨s₀, s 0⟩ :: h) (Fin.tail s)
+    calc (FinDist.productD (soloRow (row h) i ai)).pmf (s 0) * stayProb G s₀ (s 0) *
+            leafMassDev G s₀ row i k (ni (s 0)) (⟨s₀, s 0⟩ :: h) (Fin.tail s) *
+          ((FinDist.productD (soloRow (row h) j aj)).pmf (s 0) * stayProb G s₀ (s 0) *
+            leafMassDev G s₀ row j k (nj (s 0)) (⟨s₀, s 0⟩ :: h) (Fin.tail s))
+        = ((FinDist.productD (soloRow (row h) i ai)).pmf (s 0) *
+            (FinDist.productD (soloRow (row h) j aj)).pmf (s 0)) *
+          (stayProb G s₀ (s 0) * stayProb G s₀ (s 0)) *
+          (leafMassDev G s₀ row i k (ni (s 0)) (⟨s₀, s 0⟩ :: h) (Fin.tail s) *
+            leafMassDev G s₀ row j k (nj (s 0)) (⟨s₀, s 0⟩ :: h) (Fin.tail s)) := by ring
+      _ = ((FinDist.productD (row h)).pmf (s 0) *
+            (FinDist.productD (soloRow (soloRow (row h) i ai) j aj)).pmf (s 0)) *
+          (stayProb G s₀ (s 0) * stayProb G s₀ (s 0)) *
+          (leafMass G s₀ row k (⟨s₀, s 0⟩ :: h) (Fin.tail s) *
+            leafMassPair G s₀ row i j k (ni (s 0)) (nj (s 0)) (⟨s₀, s 0⟩ :: h) (Fin.tail s)) := by
+          rw [hstep, hih]
+      _ = _ := by ring
+
+/-- Behavioral expectation of a leaf function `w` under a behavioral deviation `τ : Strategy A i`
+against public tree `row` over `k` live stages. -/
+def behLeafExpect (G : Game A) (s₀ : S) (row : History A → MixedRow A s₀) (i : I)
+    (τ : Strategy A i) :
+    (k : ℕ) → History A → ((Fin k → JointAction A s₀) → ℝ) → ℝ
+  | 0, _, w => w Fin.elim0
+  | k + 1, h, w =>
+    (τ h s₀).expect fun a =>
+      (FinDist.productD (soloRow (row h) i a)).expect fun b =>
+        stayProb G s₀ b * behLeafExpect G s₀ row i τ k (⟨s₀, b⟩ :: h) (fun s' => w (Fin.cons b s'))
+
+lemma behLeafExpect_le_const (G : Game A) (s₀ : S) (row : History A → MixedRow A s₀) (i : I)
+    (τ : Strategy A i) :
+    ∀ (k : ℕ) (h : History A) (w : (Fin k → JointAction A s₀) → ℝ) (c : ℝ),
+      0 ≤ c → (∀ s, w s ≤ c) → behLeafExpect G s₀ row i τ k h w ≤ c
+  | 0, _, w, c, _, hw => hw Fin.elim0
+  | k + 1, h, w, c, hc, hw => by
+    unfold behLeafExpect
+    refine (τ h s₀).expect_le_const fun a => (FinDist.productD _).expect_le_const fun b => ?_
+    have hih := behLeafExpect_le_const G s₀ row i τ k (⟨s₀, b⟩ :: h)
+      (fun s' => w (Fin.cons b s')) c hc fun s' => hw (Fin.cons b s')
+    calc stayProb G s₀ b * behLeafExpect G s₀ row i τ k (⟨s₀, b⟩ :: h) _
+        ≤ stayProb G s₀ b * c := mul_le_mul_of_nonneg_left hih (stayProb_nonneg G s₀ b)
+      _ ≤ 1 * c := mul_le_mul_of_nonneg_right (stayProb_le_one G s₀ b) hc
+      _ = c := one_mul c
+
+lemma behLeafExpect_add (G : Game A) (s₀ : S) (row : History A → MixedRow A s₀) (i : I)
+    (τ : Strategy A i) :
+    ∀ (k : ℕ) (h : History A) (w₁ w₂ : (Fin k → JointAction A s₀) → ℝ),
+      behLeafExpect G s₀ row i τ k h (fun s => w₁ s + w₂ s) =
+        behLeafExpect G s₀ row i τ k h w₁ + behLeafExpect G s₀ row i τ k h w₂
+  | 0, _, _, _ => rfl
+  | k + 1, h, w₁, w₂ => by
+    unfold behLeafExpect
+    have hstep : ∀ a : A s₀ i,
+        (FinDist.productD (soloRow (row h) i a)).expect (fun b =>
+          stayProb G s₀ b * behLeafExpect G s₀ row i τ k (⟨s₀, b⟩ :: h)
+            (fun s' => w₁ (Fin.cons b s') + w₂ (Fin.cons b s'))) =
+        (FinDist.productD (soloRow (row h) i a)).expect (fun b =>
+          stayProb G s₀ b * behLeafExpect G s₀ row i τ k (⟨s₀, b⟩ :: h)
+            (fun s' => w₁ (Fin.cons b s'))) +
+        (FinDist.productD (soloRow (row h) i a)).expect (fun b =>
+          stayProb G s₀ b * behLeafExpect G s₀ row i τ k (⟨s₀, b⟩ :: h)
+            (fun s' => w₂ (Fin.cons b s'))) := by
+      intro a
+      rw [← FinDist.expect_add]
+      refine FinDist.expect_congr _ fun b => ?_
+      rw [behLeafExpect_add G s₀ row i τ k, mul_add]
+    rw [FinDist.expect_congr _ hstep, FinDist.expect_add]
+
+lemma behLeafExpect_mul_const (G : Game A) (s₀ : S) (row : History A → MixedRow A s₀) (i : I)
+    (τ : Strategy A i) (c : ℝ) :
+    ∀ (k : ℕ) (h : History A) (w : (Fin k → JointAction A s₀) → ℝ),
+      behLeafExpect G s₀ row i τ k h (fun s => c * w s) =
+        c * behLeafExpect G s₀ row i τ k h w
+  | 0, _, _ => rfl
+  | k + 1, h, w => by
+    unfold behLeafExpect
+    have hstep : ∀ a : A s₀ i,
+        (FinDist.productD (soloRow (row h) i a)).expect (fun b =>
+          stayProb G s₀ b * behLeafExpect G s₀ row i τ k (⟨s₀, b⟩ :: h)
+            (fun s' => c * w (Fin.cons b s'))) =
+        c * (FinDist.productD (soloRow (row h) i a)).expect (fun b =>
+          stayProb G s₀ b * behLeafExpect G s₀ row i τ k (⟨s₀, b⟩ :: h)
+            (fun s' => w (Fin.cons b s'))) := by
+      intro a
+      rw [← FinDist.expect_mul_const]
+      refine FinDist.expect_congr _ fun b => ?_
+      rw [behLeafExpect_mul_const G s₀ row i τ c k]; ring
+    rw [FinDist.expect_congr _ hstep, FinDist.expect_mul_const]
+
+lemma behLeafExpect_mono (G : Game A) (s₀ : S) (row : History A → MixedRow A s₀) (i : I)
+    (τ : Strategy A i) :
+    ∀ (k : ℕ) (h : History A) {w₁ w₂ : (Fin k → JointAction A s₀) → ℝ},
+      (∀ s, w₁ s ≤ w₂ s) →
+      behLeafExpect G s₀ row i τ k h w₁ ≤ behLeafExpect G s₀ row i τ k h w₂
+  | 0, _, _, _, hw => hw Fin.elim0
+  | k + 1, h, w₁, w₂, hw => by
+    unfold behLeafExpect
+    refine FinDist.expect_mono _ fun a => FinDist.expect_mono _ fun b =>
+      mul_le_mul_of_nonneg_left
+        (behLeafExpect_mono G s₀ row i τ k (⟨s₀, b⟩ :: h) fun s' => hw (Fin.cons b s'))
+        (stayProb_nonneg G s₀ b)
+
+/-- Every behavioral strategy `τ`'s expected leaf score `behLeafExpect` is dominated by some
+deterministic contingent plan `p : PurePlan A s₀ i k`. -/
+lemma exists_purePlan_ge_behLeafExpect (G : Game A) (s₀ : S) (row : History A → MixedRow A s₀)
+    (i : I) (τ : Strategy A i) :
+    ∀ (k : ℕ) (h : History A) (w : (Fin k → JointAction A s₀) → ℝ),
+      ∃ p : PurePlan A s₀ i k,
+        behLeafExpect G s₀ row i τ k h w ≤
+          ∑ s : Fin k → JointAction A s₀, leafMassDev G s₀ row i k p h s * w s
+  | 0, h, w => by
+    refine ⟨PUnit.unit, ?_⟩
+    have hfin : (Finset.univ : Finset (Fin 0 → JointAction A s₀)) = {Fin.elim0} := by
+      ext s
+      simp only [Finset.mem_univ, Finset.mem_singleton, true_iff]
+      funext x
+      exact Fin.elim0 x
+    simp only [behLeafExpect, leafMassDev, one_mul, hfin, Finset.sum_singleton]
+    exact le_rfl
+  | k + 1, h, w => by
+    choose next hnext using fun b : JointAction A s₀ =>
+      exists_purePlan_ge_behLeafExpect G s₀ row i τ k (⟨s₀, b⟩ :: h) (fun s' => w (Fin.cons b s'))
+    let score : A s₀ i → ℝ := fun a =>
+      (FinDist.productD (soloRow (row h) i a)).expect fun b =>
+        stayProb G s₀ b *
+          ∑ s' : Fin k → JointAction A s₀,
+            leafMassDev G s₀ row i k (next b) (⟨s₀, b⟩ :: h) s' * w (Fin.cons b s')
+    obtain ⟨aStar, _, haMax⟩ := Finset.exists_max_image Finset.univ score Finset.univ_nonempty
+    refine ⟨(aStar, next), ?_⟩
+    have h1 : behLeafExpect G s₀ row i τ (k + 1) h w ≤ score aStar := by
+      unfold behLeafExpect
+      refine (τ h s₀).expect_le_const fun a => le_trans ?_ (haMax a (Finset.mem_univ a))
+      refine FinDist.expect_mono _ fun b =>
+        mul_le_mul_of_nonneg_left (hnext b) (stayProb_nonneg G s₀ b)
+    refine le_trans h1 (le_of_eq ?_)
+    rw [sum_fin_succ_fun]
+    dsimp only [score]
+    unfold FinDist.expect
+    refine Finset.sum_congr rfl fun b _ => ?_
+    simp only [leafMassDev, Fin.cons_zero, Fin.tail_cons]
+    rw [Finset.mul_sum, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun s' _ => by ring
+
+/-- Behavioral profile executing public tree `row` for `h.length < d`, then identifying the
+depth-`d` live leaf via `blame` and switching to `shiftProfile d (pun (blame s))`. -/
+def treePunProfile [Nonempty I] (s₀ : S) (d : ℕ) (row : History A → MixedRow A s₀)
+    (blame : (Fin d → JointAction A s₀) → I) (pun : I → Profile A) : Profile A :=
+  fun i h s =>
+    if h.length < d then
+      if hs : s = s₀ then hs ▸ row h i
+      else by classical exact FinDist.pure (Classical.arbitrary (A s i))
+    else by
+      classical
+      let h₀ : History A := h.drop (h.length - d)
+      exact if hex : ∃ lf : Fin d → JointAction A s₀, leafHistFrom s₀ [] d lf = h₀ then
+        shiftProfile d (pun (blame hex.choose)) i h s
+      else FinDist.pure (Classical.arbitrary (A s i))
+
+/-- Once play reaches a live leaf `h₀ = leafHistFrom s₀ [] d lf` at depth `d`, `treePunProfile`
+agrees with `shiftProfile d (pun (blame lf))` at every continuation `h' ++ h₀`. -/
+lemma stage_update_treePunProfile_of_leaf [Nonempty I]
+    (G : Game A) (s₀ : S) (d : ℕ) (row : History A → MixedRow A s₀)
+    (blame : (Fin d → JointAction A s₀) → I) (pun : I → Profile A)
+    (i : I) (τ : Strategy A i) (lf : Fin d → JointAction A s₀) :
+    ∀ (t : ℕ) (h' : History A) (s : S),
+      G.stage (Function.update (treePunProfile s₀ d row blame pun) i τ) i t
+          (h' ++ leafHistFrom s₀ [] d lf) s =
+        G.stage (Function.update (shiftProfile d (pun (blame lf))) i τ) i t
+          (h' ++ leafHistFrom s₀ [] d lf) s := by
+  have hlaw_eq : ∀ (h' : History A) (s : S),
+      jointLaw (Function.update (treePunProfile s₀ d row blame pun) i τ)
+          (h' ++ leafHistFrom s₀ [] d lf) s =
+      jointLaw (Function.update (shiftProfile d (pun (blame lf))) i τ)
+          (h' ++ leafHistFrom s₀ [] d lf) s := by
+    intro h' s
+    refine jointLaw_congr fun j => ?_
+    by_cases hj : j = i
+    · subst hj; simp
+    · simp only [Function.update_of_ne hj, treePunProfile]
+      have hlen : (h' ++ leafHistFrom s₀ [] d lf).length = h'.length + d := by
+        rw [List.length_append, leafHistFrom_length, List.length_nil, zero_add]
+      have hnotlt : ¬ (h' ++ leafHistFrom s₀ [] d lf).length < d := by omega
+      have hdrop : (h' ++ leafHistFrom s₀ [] d lf).drop
+          ((h' ++ leafHistFrom s₀ [] d lf).length - d) = leafHistFrom s₀ [] d lf := by
+        have hsub : (h' ++ leafHistFrom s₀ [] d lf).length - d = h'.length := by omega
+        rw [hsub, List.drop_left]
+      have hex : ∃ lf' : Fin d → JointAction A s₀,
+          leafHistFrom s₀ [] d lf' =
+            (h' ++ leafHistFrom s₀ [] d lf).drop ((h' ++ leafHistFrom s₀ [] d lf).length - d) :=
+        ⟨lf, hdrop.symm⟩
+      simp only [hnotlt, ↓reduceIte, hex, ↓reduceDIte]
+      have hchoose : hex.choose = lf := by
+        have hspec : leafHistFrom s₀ [] d hex.choose = leafHistFrom s₀ [] d lf :=
+          hex.choose_spec.trans hdrop
+        exact (leafHistFrom_inj s₀ d [] [] hex.choose lf hspec).2
+      rw [hchoose]
+  intro t
+  induction t with
+  | zero =>
+    intro h' s
+    unfold Game.stage
+    rw [hlaw_eq h' s]
+  | succ k ih =>
+    intro h' s
+    rw [Game.stage_succ, Game.stage_succ, hlaw_eq h' s]
+    refine FinDist.expect_congr _ fun a => FinDist.expect_congr _ fun s' => ?_
+    exact ih (⟨s, a⟩ :: h') s'
+
+/-- Compliance approximation along the first `k` live stages of a depth-`d` tree profile. -/
+lemma abs_cumStage_tree_sub_treePayoff_le
+    {G : Game A} {s₀ : S} (hAbs : IsAbsorbingGame G s₀)
+    (d : ℕ) (row : History A → MixedRow A s₀) (σ : Profile A)
+    (hRow : ∀ h : History A, h.length < d → jointLaw σ h s₀ = FinDist.productD (row h))
+    {ℓ : I → ℝ} {i : I} (hℓ : |ℓ i| ≤ G.payoffBound) (m : ℕ) :
+    ∀ (k : ℕ) (h : History A), h.length + k ≤ d →
+      |cumStage G σ i (k + m) h s₀ - (m : ℝ) * treePayoff G s₀ row ℓ i k h| ≤
+        (k : ℝ) * G.payoffBound +
+          (m : ℝ) * (2 * G.payoffBound) * treeStayProb G s₀ row k h
+  | 0, h, _ => by
+    simp only [Nat.cast_zero, zero_mul, zero_add,
+      treePayoff, treeAbsPayoff, treeStayProb, one_mul]
+    have hm_abs : |(m : ℝ) * ℓ i| = (m : ℝ) * |ℓ i| := by
+      rw [abs_mul, abs_of_nonneg (Nat.cast_nonneg m)]
+    calc |cumStage G σ i m h s₀ - (m : ℝ) * ℓ i|
+        ≤ |cumStage G σ i m h s₀| + |(m : ℝ) * ℓ i| := abs_sub _ _
+      _ = |cumStage G σ i m h s₀| + (m : ℝ) * |ℓ i| := by rw [hm_abs]
+      _ ≤ (m : ℝ) * G.payoffBound + (m : ℝ) * G.payoffBound :=
+          add_le_add (abs_cumStage_le G σ i m h s₀)
+            (mul_le_mul_of_nonneg_left hℓ (Nat.cast_nonneg m))
+      _ = (m : ℝ) * (2 * G.payoffBound) * 1 := by ring
+  | k + 1, h, hle => by
+    have hlt : h.length < d := by omega
+    have hidx : k + 1 + m = (k + m) + 1 := by omega
+    rw [hidx, cumStage_succ_live hAbs, hRow h hlt, treePayoff_succ]
+    have hsub_eq :
+        (FinDist.productD (row h)).expect (fun a =>
+          (G.stageGame s₀).payoff i a + ((k + m : ℕ) : ℝ) * exitReward G s₀ i a +
+            stayProb G s₀ a * cumStage G σ i (k + m) (⟨s₀, a⟩ :: h) s₀) -
+        (m : ℝ) * (FinDist.productD (row h)).expect (fun a =>
+          exitReward G s₀ i a +
+            stayProb G s₀ a * treePayoff G s₀ row ℓ i k (⟨s₀, a⟩ :: h)) =
+        (FinDist.productD (row h)).expect fun a =>
+          (G.stageGame s₀).payoff i a + (k : ℝ) * exitReward G s₀ i a +
+            stayProb G s₀ a *
+              (cumStage G σ i (k + m) (⟨s₀, a⟩ :: h) s₀ -
+                (m : ℝ) * treePayoff G s₀ row ℓ i k (⟨s₀, a⟩ :: h)) := by
+      unfold FinDist.expect
+      rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
+      refine Finset.sum_congr rfl fun a _ => by push_cast; ring
+    rw [hsub_eq]
+    have htri : |(FinDist.productD (row h)).expect fun a =>
+          (G.stageGame s₀).payoff i a + (k : ℝ) * exitReward G s₀ i a +
+            stayProb G s₀ a *
+              (cumStage G σ i (k + m) (⟨s₀, a⟩ :: h) s₀ -
+                (m : ℝ) * treePayoff G s₀ row ℓ i k (⟨s₀, a⟩ :: h))| ≤
+        (FinDist.productD (row h)).expect fun a =>
+          ((k + 1 : ℕ) : ℝ) * G.payoffBound +
+            (m : ℝ) * (2 * G.payoffBound) *
+              (stayProb G s₀ a * treeStayProb G s₀ row k (⟨s₀, a⟩ :: h)) := by
+      unfold FinDist.expect
+      calc |∑ a, (FinDist.productD (row h)).pmf a * _|
+          ≤ ∑ a, |(FinDist.productD (row h)).pmf a * _| := Finset.abs_sum_le_sum_abs _ _
+        _ ≤ _ := Finset.sum_le_sum fun a _ => by
+            rw [abs_mul, abs_of_nonneg ((FinDist.productD (row h)).nonneg a)]
+            refine mul_le_mul_of_nonneg_left ?_ ((FinDist.productD (row h)).nonneg a)
+            have hih := abs_cumStage_tree_sub_treePayoff_le hAbs d row σ hRow hℓ m k
+              (⟨s₀, a⟩ :: h) (by simp; omega)
+            have h1 := G.abs_payoff_le_payoffBound i s₀ a
+            have h2 := abs_exitReward_le_exitProb_mul_payoffBound G s₀ i a
+            have hst := stayProb_nonneg G s₀ a
+            have hsum1 := stayProb_add_exitProb G s₀ a
+            have htri1 : |(G.stageGame s₀).payoff i a + (k : ℝ) * exitReward G s₀ i a +
+                stayProb G s₀ a * (cumStage G σ i (k + m) (⟨s₀, a⟩ :: h) s₀ -
+                  (m : ℝ) * treePayoff G s₀ row ℓ i k (⟨s₀, a⟩ :: h))| ≤
+                |(G.stageGame s₀).payoff i a| + (k : ℝ) * |exitReward G s₀ i a| +
+                stayProb G s₀ a * |cumStage G σ i (k + m) (⟨s₀, a⟩ :: h) s₀ -
+                  (m : ℝ) * treePayoff G s₀ row ℓ i k (⟨s₀, a⟩ :: h)| := by
+              calc _ ≤ |(G.stageGame s₀).payoff i a + (k : ℝ) * exitReward G s₀ i a| +
+                      |stayProb G s₀ a * _| := abs_add_le _ _
+                _ ≤ |(G.stageGame s₀).payoff i a| + |(k : ℝ) * exitReward G s₀ i a| +
+                      |stayProb G s₀ a * _| := by
+                    have htri0 := abs_add_le
+                      ((G.stageGame s₀).payoff i a) ((k : ℝ) * exitReward G s₀ i a)
+                    linarith
+                _ = _ := by
+                    have hk_abs : |(k : ℝ) * exitReward G s₀ i a| =
+                        (k : ℝ) * |exitReward G s₀ i a| := by
+                      rw [abs_mul, abs_of_nonneg (Nat.cast_nonneg k)]
+                    have hst_abs : |stayProb G s₀ a *
+                        (cumStage G σ i (k + m) (⟨s₀, a⟩ :: h) s₀ -
+                          (m : ℝ) * treePayoff G s₀ row ℓ i k (⟨s₀, a⟩ :: h))| =
+                        stayProb G s₀ a * |cumStage G σ i (k + m) (⟨s₀, a⟩ :: h) s₀ -
+                          (m : ℝ) * treePayoff G s₀ row ℓ i k (⟨s₀, a⟩ :: h)| := by
+                      rw [abs_mul, abs_of_nonneg hst]
+                    rw [hk_abs, hst_abs]
+            have hkmul := mul_le_mul_of_nonneg_left h2 (Nat.cast_nonneg k)
+            have hstmul := mul_le_mul_of_nonneg_left hih hst
+            have hst_k : stayProb G s₀ a * ((k : ℝ) * G.payoffBound) +
+                (k : ℝ) * (exitProb G s₀ a * G.payoffBound) = (k : ℝ) * G.payoffBound := by
+              linear_combination ((k : ℝ) * G.payoffBound) * hsum1
+            push_cast
+            linarith
+    refine le_trans htri (le_of_eq ?_)
+    rw [FinDist.expect_add, FinDist.expect_const, FinDist.expect_mul_const]
+    rfl
+
+/-- Unilateral behavioral deviation decomposition along the first `k` live stages of a depth-`d`
+tree profile: separates the `k`-step startup cost, the dynamic-programming `treeBestResp`, and
+the residual behavioral leaf expectation `behLeafExpect`. -/
+lemma cumStage_update_tree_le
+    {G : Game A} {s₀ : S} (hAbs : IsAbsorbingGame G s₀)
+    (d : ℕ) (row : History A → MixedRow A s₀) (σ : Profile A) (i : I) (τ : Strategy A i)
+    (hCond : ∀ (h : History A) (a : A s₀ i), h.length < d →
+      Game.condJointLaw (Function.update σ i τ) i h s₀ a = FinDist.productD (soloRow (row h) i a))
+    (ℓ : I → ℝ) (m : ℕ) :
+    ∀ (k : ℕ) (h : History A), h.length + k ≤ d →
+      cumStage G (Function.update σ i τ) i (k + m) h s₀ ≤
+        (k : ℝ) * G.payoffBound + (m : ℝ) * treeBestResp G s₀ row ℓ i k h +
+          behLeafExpect G s₀ row i τ k h (fun s =>
+            cumStage G (Function.update σ i τ) i m (leafHistFrom s₀ h k s) s₀ - (m : ℝ) * ℓ i)
+  | 0, h, _ => by
+    simp only [Nat.cast_zero, zero_mul, zero_add, treeBestResp,
+      behLeafExpect, leafHistFrom]
+    linarith
+  | k + 1, h, hle => by
+    have hlt : h.length < d := by omega
+    have hidx : k + 1 + m = (k + m) + 1 := by omega
+    rw [hidx, cumStage_succ_live hAbs, Game.jointLaw_update_expect_eq_cond]
+    unfold behLeafExpect
+    have hstep : ∀ a : A s₀ i,
+        (Game.condJointLaw (Function.update σ i τ) i h s₀ a).expect (fun b =>
+          (G.stageGame s₀).payoff i b + ((k + m : ℕ) : ℝ) * exitReward G s₀ i b +
+            stayProb G s₀ b * cumStage G (Function.update σ i τ) i (k + m) (⟨s₀, b⟩ :: h) s₀) ≤
+        ((k + 1 : ℕ) : ℝ) * G.payoffBound + (m : ℝ) * treeBestResp G s₀ row ℓ i (k + 1) h +
+          (FinDist.productD (soloRow (row h) i a)).expect fun b =>
+            stayProb G s₀ b * behLeafExpect G s₀ row i τ k (⟨s₀, b⟩ :: h) (fun s' =>
+              cumStage G (Function.update σ i τ) i m
+                (leafHistFrom s₀ (⟨s₀, b⟩ :: h) k s') s₀ - (m : ℝ) * ℓ i) := by
+      intro a
+      rw [hCond h a hlt]
+      have hpt : ∀ b : JointAction A s₀,
+          (G.stageGame s₀).payoff i b + ((k + m : ℕ) : ℝ) * exitReward G s₀ i b +
+            stayProb G s₀ b * cumStage G (Function.update σ i τ) i (k + m) (⟨s₀, b⟩ :: h) s₀ ≤
+          ((k + 1 : ℕ) : ℝ) * G.payoffBound +
+            (m : ℝ) * (exitReward G s₀ i b +
+              stayProb G s₀ b * treeBestResp G s₀ row ℓ i k (⟨s₀, b⟩ :: h)) +
+            stayProb G s₀ b * behLeafExpect G s₀ row i τ k (⟨s₀, b⟩ :: h) (fun s' =>
+              cumStage G (Function.update σ i τ) i m
+                (leafHistFrom s₀ (⟨s₀, b⟩ :: h) k s') s₀ - (m : ℝ) * ℓ i) := by
+        intro b
+        have hih := cumStage_update_tree_le hAbs d row σ i τ hCond ℓ m k (⟨s₀, b⟩ :: h)
+          (by simp; omega)
+        have h1 : (G.stageGame s₀).payoff i b ≤ G.payoffBound :=
+          (abs_le.mp (G.abs_payoff_le_payoffBound i s₀ b)).2
+        have h2 : exitReward G s₀ i b ≤ exitProb G s₀ b * G.payoffBound :=
+          (abs_le.mp (abs_exitReward_le_exitProb_mul_payoffBound G s₀ i b)).2
+        have hst := stayProb_nonneg G s₀ b
+        have hsum1 := stayProb_add_exitProb G s₀ b
+        have hkmul := mul_le_mul_of_nonneg_left h2 (Nat.cast_nonneg k)
+        have hstmul := mul_le_mul_of_nonneg_left hih hst
+        have hst_k : stayProb G s₀ b * ((k : ℝ) * G.payoffBound) +
+            (k : ℝ) * (exitProb G s₀ b * G.payoffBound) = (k : ℝ) * G.payoffBound := by
+          linear_combination ((k : ℝ) * G.payoffBound) * hsum1
+        push_cast
+        linarith
+      have hbr : (FinDist.productD (soloRow (row h) i a)).expect (fun b =>
+            exitReward G s₀ i b +
+              stayProb G s₀ b * treeBestResp G s₀ row ℓ i k (⟨s₀, b⟩ :: h)) ≤
+          treeBestResp G s₀ row ℓ i (k + 1) h :=
+        Finset.le_sup' (f := fun a' : A s₀ i =>
+          (FinDist.productD (soloRow (row h) i a')).expect fun b =>
+            exitReward G s₀ i b +
+              stayProb G s₀ b * treeBestResp G s₀ row ℓ i k (⟨s₀, b⟩ :: h))
+          (Finset.mem_univ a)
+      calc (FinDist.productD (soloRow (row h) i a)).expect _
+          ≤ (FinDist.productD (soloRow (row h) i a)).expect fun b =>
+              ((k + 1 : ℕ) : ℝ) * G.payoffBound +
+                (m : ℝ) * (exitReward G s₀ i b +
+                  stayProb G s₀ b * treeBestResp G s₀ row ℓ i k (⟨s₀, b⟩ :: h)) +
+                stayProb G s₀ b * behLeafExpect G s₀ row i τ k (⟨s₀, b⟩ :: h) (fun s' =>
+                  cumStage G (Function.update σ i τ) i m
+                    (leafHistFrom s₀ (⟨s₀, b⟩ :: h) k s') s₀ - (m : ℝ) * ℓ i) :=
+            FinDist.expect_mono _ hpt
+        _ = ((k + 1 : ℕ) : ℝ) * G.payoffBound +
+              (m : ℝ) * (FinDist.productD (soloRow (row h) i a)).expect (fun b =>
+                exitReward G s₀ i b +
+                  stayProb G s₀ b * treeBestResp G s₀ row ℓ i k (⟨s₀, b⟩ :: h)) +
+              (FinDist.productD (soloRow (row h) i a)).expect (fun b =>
+                stayProb G s₀ b * behLeafExpect G s₀ row i τ k (⟨s₀, b⟩ :: h) (fun s' =>
+                  cumStage G (Function.update σ i τ) i m
+                    (leafHistFrom s₀ (⟨s₀, b⟩ :: h) k s') s₀ - (m : ℝ) * ℓ i)) := by
+            rw [FinDist.expect_add, FinDist.expect_add, FinDist.expect_const,
+              FinDist.expect_mul_const]
+        _ ≤ _ := by
+            have hmul := mul_le_mul_of_nonneg_left hbr (Nat.cast_nonneg m)
+            linarith
+    calc (τ h s₀).expect _
+        ≤ (τ h s₀).expect fun a =>
+            (((k + 1 : ℕ) : ℝ) * G.payoffBound + (m : ℝ) * treeBestResp G s₀ row ℓ i (k + 1) h) +
+              (FinDist.productD (soloRow (row h) i a)).expect fun b =>
+                stayProb G s₀ b * behLeafExpect G s₀ row i τ k (⟨s₀, b⟩ :: h) (fun s' =>
+                  cumStage G (Function.update σ i τ) i m
+                    (leafHistFrom s₀ (⟨s₀, b⟩ :: h) k s') s₀ - (m : ℝ) * ℓ i) :=
+          FinDist.expect_mono _ hstep
+      _ = (((k + 1 : ℕ) : ℝ) * G.payoffBound + (m : ℝ) * treeBestResp G s₀ row ℓ i (k + 1) h) +
+            (τ h s₀).expect fun a =>
+              (FinDist.productD (soloRow (row h) i a)).expect fun b =>
+                stayProb G s₀ b * behLeafExpect G s₀ row i τ k (⟨s₀, b⟩ :: h) (fun s' =>
+                  cumStage G (Function.update σ i τ) i m
+                    (leafHistFrom s₀ (⟨s₀, b⟩ :: h) k s') s₀ - (m : ℝ) * ℓ i) := by
+          rw [FinDist.expect_add, FinDist.expect_const]
+
+/-- **Cardozo Section 2 Theorem (`μ = 0 ⇒ Uniform Equilibrium`):**
+If `ℓ` satisfies `HasLimitingMinmax G s₀ ℓ` and `HasVanishingTreeError G s₀ ℓ`, then
+`(G, s₀)` admits a uniform equilibrium payoff. -/
+theorem exists_uniform_equilibrium_of_mu_zero
+    {G : Game A} {s₀ : S} (hAbs : IsAbsorbingGame G s₀)
+    {ℓ : I → ℝ}
+    (hLim : HasLimitingMinmax G s₀ ℓ)
+    (hMu : HasVanishingTreeError G s₀ ℓ) :
+    ∃ v : S → I → ℝ, G.IsUniformEquilibriumPayoff v := by
+  classical
+  by_cases hI : Nonempty I
+  · have : Nonempty I := hI
+    let B : ℝ := G.payoffBound
+    have hB_nn : 0 ≤ B := G.payoffBound_nonneg
+    -- For every tolerance `ε > 0`, construct a payoff vector `v_ε ∈ [-B, B]^I`, a profile `σ_ε`,
+    -- and a horizon `T_ε ≥ 1` achieving `ε`-equilibrium around `v_ε`.
+    have hex_approx : ∀ ε : ℝ, 0 < ε →
+        ∃ (w : I → ℝ) (σ : Profile A) (T : ℕ), 1 ≤ T ∧
+          (∀ i, |w i| ≤ B) ∧
+          ∀ n, T ≤ n → ∀ i : I,
+            |average (G.stream s₀ σ i) n - w i| ≤ ε ∧
+            ∀ τ : Strategy A i,
+              average (G.stream s₀ (Function.update σ i τ) i) n ≤
+                average (G.stream s₀ σ i) n + ε := by
+      intro ε hε
+      let η : ℝ := ε / 8
+      have hη : 0 < η := by dsimp [η]; linarith
+      choose pun Cpun hCpun_nn hCpun_bound using fun i =>
+        hasPunishment_of_hasUpperMinmax hAbs (hLim i).1 (hLim i).2.1 η hη
+      let Cmax : ℝ := ∑ i : I, Cpun i
+      have hCmax_nn : 0 ≤ Cmax := Finset.sum_nonneg fun i _ => hCpun_nn i
+      let δ₁ : ℝ := ε / 8
+      let δ₂ : ℝ := (ε / (32 * (B + 1))) ^ 2
+      let δ : ℝ := min δ₁ (min δ₂ 1)
+      have hδ_pos : 0 < δ := lt_min (by dsimp [δ₁]; linarith)
+        (lt_min (by dsimp [δ₂]; positivity) zero_lt_one)
+      have hδ_le1 : δ ≤ 1 := le_trans (min_le_right _ _) (min_le_right _ _)
+      have hδ_le_δ₁ : δ ≤ δ₁ := min_le_left _ _
+      have hδ_le_δ₂ : δ ≤ δ₂ := le_trans (min_le_right _ _) (min_le_left _ _)
+      obtain ⟨d, row, hstay_le, hbr_le⟩ := hMu δ hδ_pos
+      let b : ℝ := treeStayProb G s₀ row d []
+      have hb_nn : 0 ≤ b := treeStayProb_nonneg G s₀ row d []
+      have hb_le : b ≤ δ := hstay_le
+      have hsqrt_le : Real.sqrt b ≤ ε / (32 * (B + 1)) := by
+        calc Real.sqrt b ≤ Real.sqrt δ₂ := Real.sqrt_le_sqrt (le_trans hb_le hδ_le_δ₂)
+          _ = ε / (32 * (B + 1)) := Real.sqrt_sq (by positivity)
+      have h6Bsqrt : 6 * B * Real.sqrt b ≤ 3 * ε / 16 := by
+        have hB_lt : B ≤ B + 1 := by linarith
+        calc 6 * B * Real.sqrt b ≤ 6 * (B + 1) * (ε / (32 * (B + 1))) :=
+              mul_le_mul (by linarith) hsqrt_le (Real.sqrt_nonneg b) (by positivity)
+          _ = 3 * ε / 16 := by
+              have hne : B + 1 ≠ 0 := by linarith
+              field_simp [hne]; ring
+      have h2Bb : 2 * B * b ≤ ε / 16 := by
+        have hb_le_sqrt : b ≤ Real.sqrt b := by
+          have hb1 : b ≤ 1 := le_trans hb_le hδ_le1
+          exact Real.le_sqrt_of_sq_le (by nlinarith)
+        calc 2 * B * b ≤ 2 * (B + 1) * (ε / (32 * (B + 1))) :=
+              mul_le_mul (by linarith) (le_trans hb_le_sqrt hsqrt_le) hb_nn (by positivity)
+          _ = ε / 16 := by
+              have hne : B + 1 ≠ 0 := by linarith
+              field_simp [hne]; ring
+      -- Apply `deviator_identification_bound` to the depth-`d` leaves of `row`.
+      have hsum_leaf : ∑ s : Fin d → JointAction A s₀, leafMass G s₀ row d [] s = b :=
+        sum_leafMass_eq_treeStayProb G s₀ row d []
+      obtain ⟨blame, hblame⟩ := deviator_identification_bound
+        (L := Fin d → JointAction A s₀)
+        (ν := leafMass G s₀ row d [])
+        (hν_nn := fun s => leafMass_nonneg G s₀ row d [] s)
+        (P := fun i => PurePlan A s₀ i d)
+        (νDev := fun i p s => leafMassDev G s₀ row i d p [] s)
+        (hDev_nn := fun i p s => leafMassDev_nonneg G s₀ row i d p [] s)
+        (hPair := fun i j hij p q =>
+          ⟨leafMassPair G s₀ row i j d p q [],
+           fun s => leafMassPair_nonneg G s₀ row i j d p q [] s,
+           sum_leafMassPair_le_one G s₀ row i j d p q [],
+           fun s => leafMassDev_mul_leafMassDev G s₀ row hij d p q [] s⟩)
+      rw [hsum_leaf] at hblame
+      let σ : Profile A := treePunProfile s₀ d row blame pun
+      let w : I → ℝ := fun i => treePayoff G s₀ row ℓ i d []
+      -- Choose horizon threshold `T ≥ max 1 (d + 1)` making startup error `≤ ε / 8`.
+      let Cstart : ℝ := 2 * (d : ℝ) * B + Cmax
+      obtain ⟨T₀, _, hT₀⟩ := exists_nat_threshold_of_const_div Cstart (show 0 < ε / 8 by linarith)
+      let T : ℕ := max (d + 1) T₀
+      have hT1 : 1 ≤ T := le_trans (by omega) (le_max_left _ _)
+      have hRow_σ : ∀ h : History A, h.length < d →
+          jointLaw σ h s₀ = FinDist.productD (row h) := by
+        intro h hlt
+        unfold jointLaw
+        refine congrArg FinDist.productD ?_
+        funext j; simp [σ, treePunProfile, hlt]
+      have hCond_σ : ∀ (i : I) (τ : Strategy A i) (h : History A) (a : A s₀ i), h.length < d →
+          Game.condJointLaw (Function.update σ i τ) i h s₀ a =
+            FinDist.productD (soloRow (row h) i a) := by
+        intro i τ h a hlt
+        unfold Game.condJointLaw
+        refine congrArg FinDist.productD ?_
+        funext j
+        by_cases hj : j = i
+        · subst hj
+          ext c
+          simp [soloRow, Function.update_self]
+        · simp [soloRow, Function.update_of_ne hj, σ, treePunProfile, hlt]
+      refine ⟨w, σ, T, hT1, fun i => abs_treePayoff_le G s₀ row (hLim i).1 d [], fun n hn i => ?_⟩
+      have hd_le_n : d ≤ n := by omega
+      let m : ℕ := n - d
+      have hdm : d + m = n := by omega
+      have hnpos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast (by omega : 0 < n)
+      have hm_le_n : (m : ℝ) ≤ (n : ℝ) := by exact_mod_cast (by omega : m ≤ n)
+      have hT_err : Cstart / (n : ℝ) ≤ ε / 8 := hT₀ n (le_trans (le_max_right _ _) hn)
+      have hT_mul : Cstart ≤ (ε / 8) * (n : ℝ) := (div_le_iff₀ hnpos).mp hT_err
+      have hw_abs : |w i| ≤ B := abs_treePayoff_le G s₀ row (hLim i).1 d []
+      -- Compliance error bound `|average (G.stream s₀ σ i) n - w i| ≤ ε / 4`.
+      have hcomp_err' : |average (G.stream s₀ σ i) n - w i| ≤ ε / 4 := by
+        rw [average_stream_eq_cumStage_div]
+        have hsub : cumStage G σ i n [] s₀ / (n : ℝ) - w i =
+            (cumStage G σ i (d + m) [] s₀ - (m : ℝ) * w i - (d : ℝ) * w i) / (n : ℝ) := by
+          rw [hdm]
+          have hcast : (n : ℝ) = (d : ℝ) + (m : ℝ) := by exact_mod_cast hdm.symm
+          field_simp [ne_of_gt hnpos]
+          rw [hcast]; ring
+        rw [hsub, abs_div, abs_of_pos hnpos, div_le_iff₀ hnpos]
+        have hc := abs_cumStage_tree_sub_treePayoff_le hAbs d row σ hRow_σ (hLim i).1 m d []
+          (by rw [List.length_nil, zero_add])
+        have hdw : |(d : ℝ) * w i| ≤ (d : ℝ) * B := by
+          rw [abs_mul, abs_of_nonneg (Nat.cast_nonneg d)]
+          exact mul_le_mul_of_nonneg_left hw_abs (Nat.cast_nonneg d)
+        have h1 : |cumStage G σ i (d + m) [] s₀ - (m : ℝ) * w i - (d : ℝ) * w i| ≤
+            (d : ℝ) * B + (m : ℝ) * (2 * B) * b + (d : ℝ) * B := by
+          calc _ ≤ |cumStage G σ i (d + m) [] s₀ - (m : ℝ) * w i| + |(d : ℝ) * w i| := abs_sub _ _
+            _ ≤ _ := add_le_add hc hdw
+        have hm_b : (m : ℝ) * (2 * B) * b ≤ (n : ℝ) * (ε / 16) := by
+          calc (m : ℝ) * (2 * B) * b = (m : ℝ) * (2 * B * b) := by ring
+            _ ≤ (n : ℝ) * (ε / 16) := mul_le_mul hm_le_n h2Bb
+                (mul_nonneg (by linarith) hb_nn) (le_of_lt hnpos)
+        have hne_pos : 0 ≤ (n : ℝ) * ε := mul_nonneg (le_of_lt hnpos) (le_of_lt hε)
+        have hT_mul' : 2 * (d : ℝ) * B + Cmax ≤ (n : ℝ) * (ε / 8) := by
+          dsimp only [Cstart] at hT_mul
+          linarith [show (ε / 8) * (n : ℝ) = (n : ℝ) * (ε / 8) by ring]
+        dsimp only [B, b] at *
+        have hsum_eps : (n : ℝ) * (ε / 8) + (n : ℝ) * (ε / 16) ≤ (n : ℝ) * (ε / 4) := by
+          have : (n : ℝ) * (ε / 4) - ((n : ℝ) * (ε / 8) + (n : ℝ) * (ε / 16)) =
+              (n : ℝ) * ε / 16 := by ring
+          linarith
+        linarith
+      constructor
+      · linarith
+      · intro τ
+        -- Unilateral deviation bound via `cumStage_update_tree_le` and pure-plan dominance.
+        rw [average_stream_eq_cumStage_div]
+        have hdev_num : cumStage G (Function.update σ i τ) i n [] s₀ ≤
+            (n : ℝ) * (w i + 3 * ε / 4) := by
+          conv_lhs => rw [← hdm]
+          have hdec := cumStage_update_tree_le hAbs d row σ i τ (hCond_σ i τ) ℓ m d []
+            (by rw [List.length_nil, zero_add])
+          have hleaf_bound : ∀ s : Fin d → JointAction A s₀,
+              cumStage G (Function.update σ i τ) i m (leafHistFrom s₀ [] d s) s₀ -
+                  (m : ℝ) * ℓ i ≤
+                ((m : ℝ) * η + Cpun i) +
+                  ((m : ℝ) * (2 * B)) * (if blame s ≠ i then (1 : ℝ) else 0) := by
+            intro s
+            by_cases hbi : blame s = i
+            · simp only [hbi, ne_eq, not_true_eq_false, ↓reduceIte, mul_zero, add_zero]
+              have hshift_eq :
+                  cumStage G (Function.update σ i τ) i m (leafHistFrom s₀ [] d s) s₀ =
+                  cumStage G (Function.update (pun i) i
+                    (fun h'' s' => τ (h'' ++ leafHistFrom s₀ [] d s) s')) i m [] s₀ := by
+                unfold cumStage
+                refine Finset.sum_congr rfl fun t _ => ?_
+                have h1 := stage_update_treePunProfile_of_leaf G s₀ d row blame pun i τ s t [] s₀
+                have h2 := stage_update_shiftProfile_eq G (pun i) i τ
+                  (m := d) (h₀ := leafHistFrom s₀ [] d s)
+                  (by rw [leafHistFrom_length, List.length_nil, zero_add]) t [] s₀
+                rw [hbi] at h1
+                simpa [σ] using h1.trans h2
+              rw [hshift_eq]
+              have hp := hCpun_bound i (fun h'' s' => τ (h'' ++ leafHistFrom s₀ [] d s) s') m
+              unfold centeredCum at hp
+              linarith
+            · simp only [hbi, ne_eq, not_false_eq_true, ↓reduceIte, mul_one]
+              have h1 := (abs_le.mp (abs_cumStage_le G (Function.update σ i τ) i m
+                (leafHistFrom s₀ [] d s) s₀)).2
+              have h2 := (abs_le.mp (hLim i).1).1
+              have hmnn : (0 : ℝ) ≤ (m : ℝ) := Nat.cast_nonneg m
+              have hCnn := hCpun_nn i
+              nlinarith
+          have hbeh1 := behLeafExpect_mono G s₀ row i τ d [] hleaf_bound
+          rw [behLeafExpect_add, behLeafExpect_mul_const] at hbeh1
+          have hbeh_const : behLeafExpect G s₀ row i τ d [] (fun _ => (m : ℝ) * η + Cpun i) ≤
+              (m : ℝ) * η + Cpun i :=
+            behLeafExpect_le_const G s₀ row i τ d [] _ _
+              (add_nonneg (mul_nonneg (Nat.cast_nonneg m) (le_of_lt hη)) (hCpun_nn i))
+              (fun _ => le_rfl)
+          obtain ⟨p, hp⟩ := exists_purePlan_ge_behLeafExpect G s₀ row i τ d []
+            (fun s => if blame s ≠ i then (1 : ℝ) else 0)
+          have hbeh_id : behLeafExpect G s₀ row i τ d []
+              (fun s => if blame s ≠ i then (1 : ℝ) else 0) ≤ 2 * Real.sqrt b := by
+            refine le_trans hp ?_
+            have heq : (∑ s : Fin d → JointAction A s₀,
+                leafMassDev G s₀ row i d p [] s * (if blame s ≠ i then (1 : ℝ) else 0)) =
+                ∑ s : Fin d → JointAction A s₀,
+                  if blame s ≠ i then leafMassDev G s₀ row i d p [] s else 0 :=
+              Finset.sum_congr rfl fun s _ => by split_ifs <;> ring
+            rw [heq]
+            exact hblame i p
+          have hbr_i : treeBestResp G s₀ row ℓ i d [] ≤ w i + δ := by
+            have := hbr_le i; dsimp only [w]; linarith
+          have hCi_le : Cpun i ≤ Cmax :=
+            Finset.single_le_sum (fun j _ => hCpun_nn j) (Finset.mem_univ i)
+          have hcast_n : (n : ℝ) = (d : ℝ) + (m : ℝ) := by exact_mod_cast hdm.symm
+          have hdw_low : -(d : ℝ) * B ≤ (d : ℝ) * w i := by
+            have := (abs_le.mp hw_abs).1
+            nlinarith [Nat.cast_nonneg (α := ℝ) d]
+          have h4Bsqrt : (m : ℝ) * (2 * B) * (2 * Real.sqrt b) ≤ (n : ℝ) * (3 * ε / 16) := by
+            have h4le6 : 4 * B * Real.sqrt b ≤ 6 * B * Real.sqrt b := by
+              nlinarith [hB_nn, Real.sqrt_nonneg b]
+            calc (m : ℝ) * (2 * B) * (2 * Real.sqrt b) = (m : ℝ) * (4 * B * Real.sqrt b) := by ring
+              _ ≤ (n : ℝ) * (3 * ε / 16) := mul_le_mul hm_le_n (le_trans h4le6 h6Bsqrt)
+                  (by positivity) (le_of_lt hnpos)
+          have hbeh_mul := mul_le_mul_of_nonneg_left hbeh_id
+            (mul_nonneg (Nat.cast_nonneg m) (by linarith : (0 : ℝ) ≤ 2 * B))
+          have hm_br : (m : ℝ) * treeBestResp G s₀ row ℓ i d [] ≤
+              (m : ℝ) * w i + (m : ℝ) * δ := by
+            have h1 := mul_le_mul_of_nonneg_left hbr_i (Nat.cast_nonneg m)
+            linarith [show (m : ℝ) * (w i + δ) = (m : ℝ) * w i + (m : ℝ) * δ by ring]
+          have hm_δ : (m : ℝ) * δ ≤ (n : ℝ) * (ε / 8) :=
+            mul_le_mul hm_le_n hδ_le_δ₁ (le_of_lt hδ_pos) (le_of_lt hnpos)
+          have hm_η : (m : ℝ) * η ≤ (n : ℝ) * (ε / 8) :=
+            mul_le_mul hm_le_n le_rfl (le_of_lt hη) (le_of_lt hnpos)
+          have hmw : (m : ℝ) * w i ≤ (n : ℝ) * w i + (d : ℝ) * B := by
+            rw [hcast_n]; linarith
+          have hne_pos : 0 ≤ (n : ℝ) * ε := mul_nonneg (le_of_lt hnpos) (le_of_lt hε)
+          have hT_mul' : 2 * (d : ℝ) * B + Cmax ≤ (n : ℝ) * (ε / 8) := by
+            dsimp only [Cstart] at hT_mul
+            linarith [show (ε / 8) * (n : ℝ) = (n : ℝ) * (ε / 8) by ring]
+          have htot_eps : (n : ℝ) * (ε / 8) + (n : ℝ) * (ε / 8) + (n : ℝ) * (ε / 8) +
+              (n : ℝ) * (3 * ε / 16) ≤ (n : ℝ) * (3 * ε / 4) := by
+            have : (n : ℝ) * (3 * ε / 4) - ((n : ℝ) * (ε / 8) + (n : ℝ) * (ε / 8) +
+                (n : ℝ) * (ε / 8) + (n : ℝ) * (3 * ε / 16)) = 3 * ((n : ℝ) * ε) / 16 := by ring
+            linarith
+          have hrhs_eq : (n : ℝ) * (w i + 3 * ε / 4) =
+              (n : ℝ) * w i + (n : ℝ) * (3 * ε / 4) := by ring
+          dsimp only [B, η] at *
+          linarith
+        have hdiv : cumStage G (Function.update σ i τ) i n [] s₀ / (n : ℝ) ≤
+            w i + 3 * ε / 4 := by
+          rw [div_le_iff₀ hnpos]
+          linarith
+        have hlow : w i - ε / 4 ≤ average (G.stream s₀ σ i) n := by
+          linarith [(abs_le.mp hcomp_err').1]
+        linarith
+    -- Extract a limit payoff `wLim ∈ [-B, B]^I` from the sequence of `(1 / (k + 1))`-equilibria.
+    let εSeq : ℕ → ℝ := fun k => 1 / ((k : ℝ) + 1)
+    have hεSeq_pos : ∀ k, 0 < εSeq k := fun k => div_pos one_pos (by positivity)
+    choose wSeq σSeq TSeq hTSeq_pos hwSeq_abs hSeq_eq using
+      fun k => hex_approx (εSeq k) (hεSeq_pos k)
+    let BoxI : Set (I → ℝ) := Set.univ.pi fun _ => Set.Icc (-B) B
+    have hBoxI_comp : IsCompact BoxI := isCompact_univ_pi fun _ => isCompact_Icc
+    have hwMem : ∀ k, wSeq k ∈ BoxI := fun k i _ => abs_le.mp (hwSeq_abs k i)
+    obtain ⟨wLim, _, φ, hφ_mono, hφ_tendsto⟩ := hBoxI_comp.tendsto_subseq hwMem
+    refine ⟨extendPayoff G s₀ wLim, ?_⟩
+    rw [isUniformEquilibriumPayoff_extend_iff hAbs]
+    intro ε hε
+    have hεSub : Filter.Tendsto (εSeq ∘ φ) Filter.atTop (nhds 0) := by
+      have h1 : Filter.Tendsto εSeq Filter.atTop (nhds 0) := by
+        have hinv := tendsto_inv_atTop_zero.comp
+          (Filter.tendsto_atTop_add_const_right Filter.atTop (1 : ℝ) tendsto_natCast_atTop_atTop)
+        simpa [εSeq, Function.comp_def, one_div] using hinv
+      exact h1.comp hφ_mono.tendsto_atTop
+    have hev_ε : ∀ᶠ k in Filter.atTop, εSeq (φ k) < ε / 2 :=
+      hεSub.eventually (gt_mem_nhds (half_pos hε))
+    have hev_w : ∀ᶠ k in Filter.atTop, ∀ i : I, |wSeq (φ k) i - wLim i| < ε / 2 := by
+      refine Filter.eventually_all.mpr fun i => ?_
+      have hci : Filter.Tendsto (fun k => wSeq (φ k) i) Filter.atTop (nhds (wLim i)) :=
+        (continuous_apply i).continuousAt.tendsto.comp hφ_tendsto
+      have hsub : Filter.Tendsto (fun k => |wSeq (φ k) i - wLim i|) Filter.atTop (nhds 0) := by
+        simpa only [sub_self, abs_zero] using (hci.sub (tendsto_const_nhds (x := wLim i))).abs
+      exact hsub.eventually (gt_mem_nhds (half_pos hε))
+    obtain ⟨k, hk_ε, hk_w⟩ := (hev_ε.and hev_w).exists
+    refine ⟨σSeq (φ k), TSeq (φ k), hTSeq_pos (φ k), fun n hn i => ?_⟩
+    have hspec := hSeq_eq (φ k) n hn i
+    constructor
+    · calc |average (G.stream s₀ (σSeq (φ k)) i) n - wLim i|
+          ≤ |average (G.stream s₀ (σSeq (φ k)) i) n - wSeq (φ k) i| +
+              |wSeq (φ k) i - wLim i| := abs_sub_le _ _ _
+        _ ≤ εSeq (φ k) + ε / 2 := by linarith [hspec.1, hk_w i]
+        _ ≤ ε := by linarith
+    · intro τ
+      linarith [hspec.2 τ]
+  · -- Empty player set `I`: vacuously uniform equilibrium.
+    have hEmpty : IsEmpty I := not_nonempty_iff.mp hI
+    refine ⟨extendPayoff G s₀ (fun i => hEmpty.elim i), ?_⟩
+    rw [isUniformEquilibriumPayoff_extend_iff hAbs]
+    intro ε _
+    exact ⟨fun i => hEmpty.elim i, 1, zero_lt_one, fun _ _ i => hEmpty.elim i⟩
+
+end MuZeroBranch
+
+/-! ## 6. Auxiliary One-Step Operator & Cardozo Dichotomy Assembly -/
+
+section CardozoDichotomy
+
+variable {I S : Type} [Fintype I] [DecidableEq I] [Fintype S] [DecidableEq S]
+variable {A : S → I → Type} [∀ s i, Fintype (A s i)] [∀ s i, Nonempty (A s i)]
+
+/-- Cardozo's auxiliary one-step best-response operator
+`Φ_i(x, s) = max_{a ∈ A_i} (soloExitReward_i(a, x_{-i}) + (1 - soloHazard_i(a, x_{-i})) * s)`
+written equivalently as `sup_a (s + soloScore G s₀ x i a s)`. -/
+def oneStepResp (G : Game A) (s₀ : S) (x : MixedRow A s₀) (i : I) (s : ℝ) : ℝ :=
+  Finset.univ.sup' Finset.univ_nonempty fun a : A s₀ i => s + soloScore G s₀ x i a s
+
+lemma oneStepResp_eq_sup'_linear (G : Game A) (s₀ : S) (x : MixedRow A s₀) (i : I) (s : ℝ) :
+    oneStepResp G s₀ x i s =
+      Finset.univ.sup' Finset.univ_nonempty fun a : A s₀ i =>
+        soloExitReward G s₀ x i a + (1 - soloHazard G s₀ x i a) * s := by
+  unfold oneStepResp
+  refine Finset.sup'_congr Finset.univ_nonempty rfl fun a _ => ?_
+  rw [soloScore_eq_sub]; ring
+
+/-- Monotonicity of `oneStepResp` in `s`. -/
+theorem oneStepResp_mono (G : Game A) (s₀ : S) (x : MixedRow A s₀) (i : I)
+    {s₁ s₂ : ℝ} (hs : s₁ ≤ s₂) :
+    oneStepResp G s₀ x i s₁ ≤ oneStepResp G s₀ x i s₂ := by
+  rw [oneStepResp_eq_sup'_linear, oneStepResp_eq_sup'_linear]
+  refine Finset.sup'_le _ _ fun a _ => ?_
+  refine le_trans ?_ (Finset.le_sup'
+    (f := fun a' : A s₀ i => soloExitReward G s₀ x i a' + (1 - soloHazard G s₀ x i a') * s₂)
+    (Finset.mem_univ a))
+  have h1 : 0 ≤ 1 - soloHazard G s₀ x i a := by linarith [soloHazard_le_one G s₀ x i a]
+  nlinarith
+
+/-- Nonexpansiveness (1-Lipschitz continuity) of `oneStepResp` in `s`. -/
+theorem abs_oneStepResp_sub_le (G : Game A) (s₀ : S) (x : MixedRow A s₀) (i : I) (s₁ s₂ : ℝ) :
+    |oneStepResp G s₀ x i s₁ - oneStepResp G s₀ x i s₂| ≤ |s₁ - s₂| := by
+  have hbound : ∀ u v : ℝ,
+      oneStepResp G s₀ x i u - oneStepResp G s₀ x i v ≤ |u - v| := by
+    intro u v
+    rw [oneStepResp_eq_sup'_linear, oneStepResp_eq_sup'_linear]
+    have hsup : Finset.univ.sup' Finset.univ_nonempty
+        (fun a : A s₀ i => soloExitReward G s₀ x i a + (1 - soloHazard G s₀ x i a) * u) ≤
+        Finset.univ.sup' Finset.univ_nonempty
+          (fun a : A s₀ i => soloExitReward G s₀ x i a + (1 - soloHazard G s₀ x i a) * v) +
+          |u - v| := by
+      refine Finset.sup'_le _ _ fun a _ => ?_
+      have hle := Finset.le_sup'
+        (f := fun a' : A s₀ i => soloExitReward G s₀ x i a' + (1 - soloHazard G s₀ x i a') * v)
+        (Finset.mem_univ a)
+      have h0 : 0 ≤ 1 - soloHazard G s₀ x i a := by linarith [soloHazard_le_one G s₀ x i a]
+      have h1 : 1 - soloHazard G s₀ x i a ≤ 1 := by linarith [soloHazard_nonneg G s₀ x i a]
+      have habs : u - v ≤ |u - v| := le_abs_self (u - v)
+      nlinarith [abs_nonneg (u - v)]
+    linarith
+  rw [abs_le]
+  constructor
+  · have := hbound s₂ s₁
+    rw [abs_sub_comm] at this
+    linarith
+  · exact hbound s₁ s₂
+
+/-- Under `HasLowerMinmax G s₀ i ℓi`, every mixed row `x` satisfies
+`ℓi ≤ oneStepResp G s₀ x i ℓi`. -/
+theorem le_oneStepResp_of_hasLowerMinmax
+    {G : Game A} {s₀ : S} {i : I} {ℓi : ℝ}
+    (hLow : HasLowerMinmax G s₀ i ℓi) (x : MixedRow A s₀) :
+    ℓi ≤ oneStepResp G s₀ x i ℓi := by
+  by_contra hlt
+  have hgap : 0 < ℓi - oneStepResp G s₀ x i ℓi := by linarith
+  let z : ℝ := ℓi - (ℓi - oneStepResp G s₀ x i ℓi) / 2
+  have hz_lt : z < ℓi := by dsimp [z]; linarith
+  obtain ⟨u₀, hu₀, hMin⟩ := hLow z hz_lt
+  obtain ⟨a, ha⟩ := hMin 0 le_rfl (le_of_lt hu₀) x
+  rw [zero_mul, add_zero] at ha
+  have hstep : z ≤ oneStepResp G s₀ x i z := by
+    have hle := Finset.le_sup' (f := fun a' : A s₀ i => z + soloScore G s₀ x i a' z)
+      (Finset.mem_univ a)
+    change _ ≤ oneStepResp G s₀ x i z at hle
+    linarith
+  have hmono : oneStepResp G s₀ x i z ≤ oneStepResp G s₀ x i ℓi :=
+    oneStepResp_mono G s₀ x i (le_of_lt hz_lt)
+  dsimp only [z] at hstep
+  linarith
+
+/-- **Top-Level Cardozo Dichotomy Assembly:**
+Given a limiting minmax vector `ℓ` satisfying `HasLimitingMinmax` and the `μ > 0` implication
+`¬ HasVanishingTreeError G s₀ ℓ → SafeProductProposition G s₀ ℓ`, the finite `n`-player absorbing
+game `(G, s₀)` admits a uniform equilibrium payoff. -/
+theorem exists_uniform_equilibrium_absorbing_of_cardozo_dichotomy
+    {G : Game A} {s₀ : S} (hAbs : IsAbsorbingGame G s₀)
+    (ℓ : I → ℝ)
+    (hLim : HasLimitingMinmax G s₀ ℓ)
+    (hDichotomy : ¬ HasVanishingTreeError G s₀ ℓ → SafeProductProposition G s₀ ℓ) :
+    ∃ v : S → I → ℝ, G.IsUniformEquilibriumPayoff v := by
+  by_cases hMu : HasVanishingTreeError G s₀ ℓ
+  · exact exists_uniform_equilibrium_of_mu_zero hAbs hLim hMu
+  · exact exists_uniform_equilibrium_of_safeProductProposition hAbs hLim (hDichotomy hMu)
+
+end CardozoDichotomy
 
 end Uniform.Frontier.Cardozo
