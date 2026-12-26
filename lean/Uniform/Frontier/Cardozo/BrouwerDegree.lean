@@ -19,26 +19,15 @@ public import Mathlib.Topology.MetricSpace.Basic
 public import Mathlib.Topology.Order.IntermediateValue
 
 /-!
-# Self-Contained Simplicial Brouwer Degree on `ℝ^d`
+# Finite simplicial degree on Kuhn meshes
 
-Constructs the integer-valued Brouwer topological degree `brouwerDeg f Ω : ℤ` for bounded open
-sets `Ω ⊆ (Fin d → ℝ)` and continuous maps `f : (Fin d → ℝ) → (Fin d → ℝ)` nonvanishing on
-`frontier Ω`, using the Freudenthal--Kuhn simplicial triangulation and exact algebraic perturbation
-`p(ε) = (ε, ε^2, ..., ε^d)`.
+This file constructs the signed count `cellDeg` on finite sets of lattice cells.
+The perturbation vector is `(ε, ε^2, ..., ε^d)`. Face cancellation gives
+`cellDeg_homotopy_eq` when lateral faces contribute zero, and
+`cellDeg_refine_plInterp` proves subdivision invariance for the interpolant.
 
-No measure theory, Sard's theorem, or singular homology is required: every step reduces to
-finite linear algebra (`Matrix.det`, Cramer's rule) and exact face-pairing cancellation on the
-`(d + 1)`-dimensional Kuhn prism.
-
-## Main Theorems
-
-* `brouwerDeg_empty` : `brouwerDeg f ∅ = 0`.
-* `brouwerDeg_sub_const` : `x* ∈ Ω → brouwerDeg (fun u => u - x*) Ω = 1`.
-* `exists_zero_of_brouwerDeg_ne_zero` : `brouwerDeg f Ω ≠ 0 → ∃ x ∈ Ω, f x = 0`.
-* `brouwerDeg_homotopy_invariant` : invariance under continuous boundary-nonvanishing homotopies
-  on `[0, 1] × closure Ω`.
-* `brouwerDeg_add_excision` : finite additivity and excision across disjoint open subsets
-  `Ω₁, Ω₂ ⊆ Ω` containing all zeros of `f` in `closure Ω`.
+A degree on bounded open sets, its normalization and excision, and its application
+to the equilibrium correspondence remain to be constructed.
 -/
 
 @[expose] public noncomputable section
@@ -1569,11 +1558,9 @@ lemma sum_kuhnBary_gt {d : ℕ} (N : ℕ) (σ : KuhnSimplex d) (u : Fin d → �
   have hrne : r.1 + 1 ≠ 0 := Nat.succ_ne_zero r.1
   have hrlt : r.1 + 1 - 1 < d := by omega
   have hd0 : kuhnTail N σ u (d + 1) = 0 := by simp [kuhnTail]
-  rw [if_pos hrle, hd0, sub_zero]
+  rw [ite_eq_left hrle, hd0, sub_zero]
   simp only [kuhnTail, hrne, hrlt, ↓reduceIte, ↓reduceDIte]
   congr 2
-
-
 
 /-- Exact matrix-vector identity: `homMat (kuhnPt N σ) *ᵥ kuhnBary N σ u = homVec u`. -/
 lemma homMat_kuhnPt_mulVec_kuhnBary {d : ℕ} {N : ℕ} (hN : 1 ≤ N)
@@ -1589,7 +1576,7 @@ lemma homMat_kuhnPt_mulVec_kuhnBary {d : ℕ} {N : ℕ} (hN : 1 ≤ N)
     rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun j _ => ?_
     simp only [kuhnPt, kuhnVertex, Int.cast_add]
-    split_ifs <;> simp <;> ring
+    split_ifs <;> simp; ring
   rw [hstep, sum_kuhnBary, mul_one, sum_kuhnBary_gt, Equiv.apply_symm_apply, kuhnFrac]
   field_simp [hNne]
   ring
@@ -1820,7 +1807,7 @@ lemma norm_plInterp_sub_le {d : ℕ} {N : ℕ} (hN : 1 ≤ N)
 /-- **Exact Affine Agreement of Choquet PL Interpolation:**
 For ANY Kuhn simplex `σ` at mesh `N ≥ 1` and ANY point `u` in the closed simplex `σ`
 (`∀ k, 0 ≤ kuhnBary N σ u k`), `plInterp N f u` equals the affine interpolation of `f` on `σ`! -/
-lemma plInterp_eq_simplex_affine {d : ℕ} {N : ℕ} (hN : 1 ≤ N)
+lemma plInterp_eq_simplex_affine {d : ℕ} {N : ℕ} (_hN : 1 ≤ N)
     (f : (Fin d → ℝ) → (Fin d → ℝ)) (σ : KuhnSimplex d) (u : Fin d → ℝ)
     (hmem : ∀ k : Fin (d + 1), 0 ≤ kuhnBary N σ u k) :
     plInterp N f u = ∑ k : Fin (d + 1), kuhnBary N σ u k • f (kuhnPt N σ k) := by
@@ -2777,7 +2764,7 @@ theorem cellDeg_refine_plInterp {d N k : ℕ} (hN : 1 ≤ N) (hk : 1 ≤ k)
           linarith
     -- Now split on whether `uOf ε ∈ int(σ)`!
     by_cases hC : ∀ m : Fin (d + 1), 0 < kuhnBary N σ (uOf ε) m
-    · simp only [hC, ↓reduceIte]
+    · simp only [hC]
       -- Construct the UNIQUE `p* = (q*, τ*) ∈ bucket π` containing `uOf ε`!
       obtain ⟨hbndC, hordC⟩ := (hbary_pos_iff N σ (uOf ε)).mp hC
       have hfl_in : ∀ i : Fin d, 0 ≤ ⌊(k : ℝ) * kuhnFrac N z (uOf ε) i⌋ ∧

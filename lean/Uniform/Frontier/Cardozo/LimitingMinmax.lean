@@ -1287,7 +1287,7 @@ lemma signTable_eq_of_lower_closure {n : ℕ} (D : ℕ)
     (hFdeg : ∀ P ∈ F, P.natDegree ≤ D + 1)
     (hG₂deg : ∀ H ∈ G₂, H.natDegree ≤ D)
     (hG₂sub : G₂ ⊆ G₃)
-    (hF_lo : ∀ P ∈ F, P.natDegree ≤ D → P ∈ G₂)
+    (_hF_lo : ∀ P ∈ F, P.natDegree ≤ D → P ∈ G₂)
     (hF_trunc : ∀ P ∈ F, polyTrunc P (D + 1) ∈ G₂)
     (hF_deriv : ∀ P ∈ F, Polynomial.derivative P ∈ G₂)
     (hF_spoly : ∀ P ∈ F, ∀ Q ∈ F,

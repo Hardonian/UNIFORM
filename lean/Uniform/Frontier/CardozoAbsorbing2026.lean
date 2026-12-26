@@ -5,141 +5,107 @@ Authors: UNIFORM Contributors
 -/
 module
 
-public import Uniform.MathEconLib991
-public import Uniform.MathEconLib991PeriodTwo
-public import Uniform.Frontier.Cardozo.AbsorbingModel
-public import Uniform.Frontier.Cardozo.ExitDecomposition
 public import Uniform.Frontier.Cardozo.TwoAndThreePlayer
-public import Uniform.Frontier.Cardozo.GeneralNPlayer
+public import Uniform.Frontier.Cardozo.LimitingMinmax
+public import Uniform.Frontier.Cardozo.TreePrice
 
 /-!
-# UNPROVED FRONTIER MODULE: Finite n-Player Absorbing Uniform Equilibrium (arXiv:2612.27766v1)
+# UNPROVED — uniform equilibrium in finite absorbing games
 
-**STATUS: UNPROVED (PARTIALLY FORMALIZED FRONTIER ATTACK — 2 MINIMAL OPEN LEMMAS).**
+The limiting minmax vector is constructed in `LimitingMinmax`. The finite-tree
+test, monitoring and punishment arguments live in `GeneralNPlayer`. `TreePrice`
+gives the price descent estimate and a safe-equilibrium restriction at a minimum.
+The supporting simplicial identities in `BrouwerDegree` are independent of this
+reduction. They do not yet give the component count in Cardozo (2612.27766v1).
 
-This module wires the Cardozo (Dec 16, 2026, `arXiv:2612.27766v1`) direct proof of existence of a
-uniform equilibrium payoff in every finite `n`-player absorbing stochastic game, phrased directly
-in UNIFORM's `Uniform.MathEconLib991.Game` interface.
-
-## Modular Proof Architecture (`Uniform/Frontier/Cardozo/`)
-
-All four supporting modules compile with **ZERO `sorry`** and standard axioms only
-(`{propext, Classical.choice, Quot.sound}`):
-
-1. `Uniform.Frontier.Cardozo.AbsorbingModel` — Exact alignment of `IsAbsorbingState`,
-   `IsAbsorbingGame`, `quittingGame_isAbsorbingGame`, live/absorbing payoff & hazard calculus,
-   solo-deviation scores, and `IsProtectedSafe` / `ProtectsPlayer`.
-2. `Uniform.Frontier.Cardozo.ExitDecomposition` — Stage/discounted/average payoff decompositions
-   into non-absorbing continuation vs absorbing terminal rewards, Abel/Cesàro transfer bounds, and
-   `isUniformEquilibriumPayoff_extend_iff`.
-3. `Uniform.Frontier.Cardozo.TwoAndThreePlayer` — Unconditional 0-`sorry` proofs for subsingleton,
-   1-player absorbing games, 2-player quitting games, and 3-player matching-quitting benchmarks
-   cross-checked against UNIFORM's Solan--Vieille (2002/2003) witnesses.
-4. `Uniform.Frontier.Cardozo.GeneralNPlayer` — Complete 0-`sorry` formalization of Cardozo's
-   game-theoretic engine:
-   * Lemma 1 punishment construction (`hasPunishment_of_hasUpperMinmax`);
-   * Lemma 2 two-guarantee / mixed-profile bound (`exists_two_guarantees_of_hasLowerMinmax`);
-   * Lemma 4 safe-play monitoring equilibrium (`isUniformEquilibrium_of_safe_play`);
-   * Section 3.2 compactness limit (`exists_safe_play_of_safeProductProposition`,
-     `exists_uniform_equilibrium_of_safeProductProposition`);
-   * Section 2 Hahn--Banach + Cauchy--Schwarz deviator identification
-     (`deviator_identification_bound`) and vanishing-tree-error (`μ = 0`) equilibrium
-     (`exists_uniform_equilibrium_of_mu_zero`);
-   * Section 6 auxiliary one-step operator (`oneStepResp_mono`, `abs_oneStepResp_sub_le`,
-     `le_oneStepResp_of_hasLowerMinmax`) and top-level dichotomy assembly
-     (`exists_uniform_equilibrium_absorbing_of_cardozo_dichotomy`).
-
-## Minimal Remaining Open Blockers (Confined Strictly to This File)
-
-Only two analytic/topological lemmas remain open (`sorry`) here:
-
-1. `exists_limiting_minmax` — Cardozo Lemma 1 (first paragraph): existence of the limiting
-   discounted minmax vector `ℓ` satisfying `HasLimitingMinmax G s₀ ℓ`. Blocked by missing
-   real semialgebraic quantifier elimination (Tarski--Seidenberg) and o-minimal 1-variable
-   monotonicity in Mathlib v4.36.0.
-2. `exists_safeProductProposition_of_not_vanishingTreeError` — Cardozo Sections 3--7 (`μ > 0`
-   branch): from `¬ HasVanishingTreeError G s₀ ℓ`, construct a family of protected safe products
-   witnessing `SafeProductProposition G s₀ ℓ`. Blocked by missing Brouwer topological degree on
-   `ℝ^d`, homotopy invariance, and degree-transport machinery in Mathlib v4.36.0.
-
-## Hard Isolation Gate
-
-* This file is **NOT imported** by `Uniform.lean` or the default `lake build` target (`Uniform`).
-* Explicit `sorry` placeholders are permitted **ONLY** in this frontier module and are strictly
-  gated by `scripts/check_examples_gates.sh`.
-* Nothing in `Uniform/`, `Uniform/Examples/`, or `UniformTest/` may depend on this module.
+The one open statement below is confined to the positive-error branch.
+The default library does not import this file.
 -/
 
 @[expose] public noncomputable section
 
-open Uniform.MathEconLib991
-open Uniform.Frontier.Cardozo
+open Uniform.MathEconLib991 Uniform.Frontier.Cardozo
 
 namespace Uniform.Frontier.CardozoAbsorbing2026
 
-/-- **UNPROVED OPEN BLOCKER 1 (Cardozo Dec 2026, Lemma 1 — Semialgebraic Minmax Limit):**
-Every finite `n`-player absorbing game `(G, s₀)` admits a limiting minmax vector `ℓ : I → ℝ`
-bounded by `G.payoffBound` and satisfying both the upper and lower discounted minmax asymptotics
-(`HasLimitingMinmax G s₀ ℓ`).
-
-**Exact Blocker (Mathlib v4.36.0):** Proving the existence of `lim_{λ → 0⁺} v_i(λ)` and the
-uniform asymptotic bounds `HasUpperMinmax` / `HasLowerMinmax` requires Tarski--Seidenberg real
-semialgebraic quantifier elimination (showing the discounted minmax curve `λ ↦ v_i(λ)` is
-semialgebraic on `(0, 1]`) together with 1-variable o-minimal monotonicity / Puiseux asymptotics,
-neither of which is currently in Mathlib v4.36.0. -/
+/-- Preserve the original interface using the semialgebraic projection proof. -/
 theorem exists_limiting_minmax
     {I S : Type} [Fintype I] [DecidableEq I] [Fintype S] [DecidableEq S]
     {A : S → I → Type} [∀ s i, Fintype (A s i)] [∀ s i, Nonempty (A s i)]
-    (G : Game A) (s₀ : S) (_hAbs : IsAbsorbingGame G s₀) :
-    ∃ ℓ : I → ℝ, HasLimitingMinmax G s₀ ℓ := by
-  sorry
+    (G : Game A) (s₀ : S) (hAbs : IsAbsorbingGame G s₀) :
+    ∃ ℓ : I → ℝ, HasLimitingMinmax G s₀ ℓ :=
+  Uniform.Frontier.Cardozo.exists_limiting_minmax G s₀ hAbs
 
-/-- **UNPROVED OPEN BLOCKER 2 (Cardozo Dec 2026, Sections 3--7 — Brouwer Degree `μ > 0` Branch):**
-Given a limiting minmax vector `ℓ` (`HasLimitingMinmax G s₀ ℓ`), if the infimum public-tree
-non-absorption/incentive error is strictly positive (`¬ HasVanishingTreeError G s₀ ℓ`), then the
-Safe Product Proposition (`SafeProductProposition G s₀ ℓ`) holds: for all sufficiently small
-`h > 0`, there exists a mixed row `x` that is protected safe at `ℓ - h / 4` and satisfies
-`bestSoloReceiptLt G s₀ x i (ℓ i - h / 2)` for every player `i`.
-
-**Exact Blocker (Mathlib v4.36.0):** Cardozo's proof constructs regularized Nash/best-response
-maps on the product of action simplices and tracks fixed-point indices via Brouwer topological
-degree on `ℝ^d` (homotopy invariance, boundary nonvanishing, mountain-pass / label-count parity,
-and degree transport along smooth perturbation curves). Mathlib v4.36.0 currently lacks Brouwer
-topological degree on Euclidean spaces / compact manifolds with boundary. -/
-theorem exists_safeProductProposition_of_not_vanishingTreeError
+/-- UNPROVED. At a fixed small scale, find a protected safe row strict at the
+lower corner. Even knowing every auxiliary equilibrium at D is safe with receipts
+bounded by D, one must move the bounds down to ℓ − h/2 while preserving protection.
+Cardozo Sections 3–8 require short-block and coordinate-slice price comparisons,
+the exclusion of multiple controllers at nonregular points, and a signed count
+of perturbed equilibria transported across price components. The first-floor
+implication alone does not give those comparisons. With no possible exit, a
+live-game mixed Nash existence argument also suffices. -/
+theorem exists_strict_floor_of_priceMinimum
     {I S : Type} [Fintype I] [DecidableEq I] [Fintype S] [DecidableEq S]
     {A : S → I → Type} [∀ s i, Fintype (A s i)] [∀ s i, Nonempty (A s i)]
     (G : Game A) (s₀ : S) (_hAbs : IsAbsorbingGame G s₀)
-    (ℓ : I → ℝ) (_hLim : HasLimitingMinmax G s₀ ℓ)
-    (_hPos : ¬ HasVanishingTreeError G s₀ ℓ) :
-    SafeProductProposition G s₀ ℓ := by
+    (ℓ : I → ℝ) (_hl : HasLimitingMinmax G s₀ ℓ)
+    (h W : ℝ) (D : I → ℝ) (_hh : 0 < h) (_hsmall : h < 1 / 8)
+    (_gap : TreeGap G s₀ ℓ (2 * h)) (_hm : PriceMinimum G s₀ ℓ h W D)
+    (_hf : FirstFloor G s₀ ℓ h) :
+    ∃ x : MixedRow A s₀, IsProtectedSafe G s₀ x (fun i => ℓ i - h / 4) ∧
+      ∀ i, bestSoloReceiptLt G s₀ x i (ℓ i - h / 2) := by
   sorry
 
-/-- **UNPROVED FRONTIER THEOREM (arXiv:2612.27766v1):**
-Every finite `n`-player absorbing stochastic game (with finite players, finite states, finite
-nonempty action sets, and unique non-absorbing state `s₀`) admits a uniform equilibrium payoff
-vector `v : S → I → ℝ` in UNIFORM's UG1--UG4 sense (`Game.IsUniformEquilibriumPayoff`).
+/-- The fixed-scale selection statement suffices for the entire family in (S).
+Use the gap at twice the requested scale to leave slack in the error bound. -/
+theorem safeProductProposition_of_floor_selection
+    {I S : Type} [Fintype I] [DecidableEq I] [Fintype S] [DecidableEq S]
+    {A : S → I → Type} [∀ s i, Fintype (A s i)] [∀ s i, Nonempty (A s i)]
+    {G : Game A} {s₀ : S} {ℓ : I → ℝ} (hl : HasLimitingMinmax G s₀ ℓ)
+    (hp : ¬ HasVanishingTreeError G s₀ ℓ)
+    (select : ∀ (h W : ℝ) (D : I → ℝ), 0 < h → h < 1 / 8 →
+      TreeGap G s₀ ℓ (2 * h) → PriceMinimum G s₀ ℓ h W D → FirstFloor G s₀ ℓ h →
+      ∃ x : MixedRow A s₀, IsProtectedSafe G s₀ x (fun i => ℓ i - h / 4) ∧
+        ∀ i, bestSoloReceiptLt G s₀ x i (ℓ i - h / 2)) :
+    SafeProductProposition G s₀ ℓ := by
+  obtain ⟨δ, hd, hmin⟩ := priceMinimum_of_not_vanishing hl hp
+  refine ⟨min (δ / 2) (1 / 8), by positivity, fun h hh hlt => ?_⟩
+  obtain ⟨hδ, hsmall⟩ := lt_min_iff.mp hlt
+  obtain ⟨_, W, D, hm⟩ := hmin h hh (by linarith)
+  exact select h W D hh hsmall (hmin (2 * h) (by positivity) (by linarith)).1 hm
+    (firstFloor_of_minmax hl hh)
 
-**STATUS: UNPROVED.** Reduced completely (0 extra `sorry`) via
-`Uniform.Frontier.Cardozo.exists_uniform_equilibrium_absorbing_of_cardozo_dichotomy` to the two
-minimal open blockers `exists_limiting_minmax` and
-`exists_safeProductProposition_of_not_vanishingTreeError`. NOT imported by `Uniform.lean`. -/
+/-- UNPROVED. This implication uses the open fixed-scale selection statement. -/
+theorem exists_safeProductProposition_of_not_vanishingTreeError
+    {I S : Type} [Fintype I] [DecidableEq I] [Fintype S] [DecidableEq S]
+    {A : S → I → Type} [∀ s i, Fintype (A s i)] [∀ s i, Nonempty (A s i)]
+    (G : Game A) (s₀ : S) (hAbs : IsAbsorbingGame G s₀)
+    (ℓ : I → ℝ) (hl : HasLimitingMinmax G s₀ ℓ)
+    (hp : ¬ HasVanishingTreeError G s₀ ℓ) :
+    SafeProductProposition G s₀ ℓ :=
+  safeProductProposition_of_floor_selection hl hp
+    (exists_strict_floor_of_priceMinimum G s₀ hAbs ℓ hl)
+
+/-- UNPROVED for general finite absorbing games. The subsingleton case is independent
+of the open selection step. -/
 theorem exists_uniform_equilibrium_absorbing_finite
     {I S : Type} [Fintype I] [DecidableEq I] [Fintype S] [DecidableEq S]
     {A : S → I → Type} [∀ s i, Fintype (A s i)] [∀ s i, Nonempty (A s i)]
     (G : Game A) (s₀ : S) (hAbs : IsAbsorbingGame G s₀) :
     ∃ v : S → I → ℝ, G.IsUniformEquilibriumPayoff v := by
-  obtain ⟨ℓ, hLim⟩ := exists_limiting_minmax G s₀ hAbs
-  exact exists_uniform_equilibrium_absorbing_of_cardozo_dichotomy
-    hAbs ℓ hLim (exists_safeProductProposition_of_not_vanishingTreeError G s₀ hAbs ℓ hLim)
+  by_cases hc : Fintype.card I ≤ 1
+  · exact exists_uniform_equilibrium_absorbing_card_le_one G s₀ hAbs hc
+  obtain ⟨ℓ, hl⟩ := exists_limiting_minmax G s₀ hAbs
+  exact exists_uniform_equilibrium_absorbing_of_cardozo_dichotomy hAbs ℓ hl
+    (exists_safeProductProposition_of_not_vanishingTreeError G s₀ hAbs ℓ hl)
 
-/-- **UNPROVED FRONTIER COROLLARY (depends on `exists_uniform_equilibrium_absorbing_finite`):**
-Specialization of the arXiv:2612.27766v1 absorbing uniform-equilibrium theorem to finite `n`-player
-quitting games (`QuittingGame.toStochasticGame`). -/
+/-- UNPROVED for general quitting games. The at-most-two-player case is unconditional. -/
 theorem exists_uniform_equilibrium_quitting_finite
     {I : Type} [Fintype I] [DecidableEq I] (Q : QuittingGame I) :
-    ∃ v : QuittingState I → I → ℝ, Q.toStochasticGame.IsUniformEquilibriumPayoff v :=
-  exists_uniform_equilibrium_absorbing_finite Q.toStochasticGame none
+    ∃ v : QuittingState I → I → ℝ, Q.toStochasticGame.IsUniformEquilibriumPayoff v := by
+  by_cases hc : Fintype.card I ≤ 2
+  · exact exists_uniform_equilibrium_quitting_card_le_two Q hc
+  exact exists_uniform_equilibrium_absorbing_finite Q.toStochasticGame none
     (quittingGame_isAbsorbingGame Q)
 
 end Uniform.Frontier.CardozoAbsorbing2026
