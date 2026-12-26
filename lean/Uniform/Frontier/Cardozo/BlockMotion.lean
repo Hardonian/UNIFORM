@@ -69,6 +69,12 @@ lemma finDist_expect_sum {α ι : Type*} [Fintype α] (d : FinDist α) (s : Fins
   simp_rw [Finset.mul_sum]
   exact Finset.sum_comm
 
+lemma finDist_expect_sub {α : Type*} [Fintype α] (d : FinDist α) (f g : α → ℝ) :
+    d.expect (fun a => f a - g a) = d.expect f - d.expect g := by
+  unfold FinDist.expect
+  simp_rw [mul_sub]
+  exact Finset.sum_sub_distrib _ _
+
 lemma listExceedProb_nonneg (γ : ℝ) :
     ∀ (L : List (FinDist B × (B → ℝ))) (c : ℝ), 0 ≤ listExceedProb γ L c
   | [], _ => le_rfl
@@ -157,6 +163,7 @@ lemma expect_productD_coord {s₀ : S} (z : MixedRow A s₀) (i : I) (g : A s₀
       (FinDist.productD (Function.update z i (FinDist.pure a))).expect (fun _ => g a) := by
     unfold FinDist.expect
     refine Finset.sum_congr rfl fun b _ => ?_
+    dsimp only
     by_cases hba : b i = a
     · rw [hba]
     · have h0 : (FinDist.productD (Function.update z i (FinDist.pure a))).pmf b = 0 := by
@@ -848,7 +855,7 @@ def schedTree (G : Game A) (s₀ : S) (x : MixedRow A s₀) (B_end : I → ℝ) 
       else
         schedTree G s₀ x B_end γ r_suf rest (fun i => c i + inc i (b i))
 
-/-- Centered increment list for player `i` along `sched` (replacing `owner = some i` dates by `0`). -/
+/-- Centered increment list for `i` along `sched` (replacing `owner = some i` dates by `0`). -/
 def schedIncList (G : Game A) (s₀ : S) (B_end : I → ℝ) (i : I) :
     List (MixedRow A s₀ × Option I) → List (FinDist (A s₀ i) × (A s₀ i → ℝ))
   | [] => []
@@ -928,7 +935,8 @@ theorem schedTree_bestResp_bound (G : Game A) (s₀ : S) (ℓ : I → ℝ)
               soloScore G s₀ y' j a (treeBestResp G s₀ (safeLeaf x) ℓ j (rest'.length + d) []) ≤
             schedBench G s₀ B_end ((y', owner') :: rest') j :=
       fun pre' rest' y' owner' heq => hcond ((y, owner) :: pre') rest' y' owner' (by simp [heq])
-    have hlen : ((y, owner) :: rest).length + d = (rest.length + d) + 1 := by simp; omega
+    have hlen : ((y, owner) :: rest).length + d = (rest.length + d) + 1 := by
+      simp only [List.length_cons]; omega
     rw [hlen]
     dsimp only [schedTree]
     rw [(branchRow_values G s₀ ℓ y _ (rest.length + d)).2.2 i]
@@ -1053,7 +1061,8 @@ theorem schedTree_compliance_diff_le {G : Game A} {s₀ : S} {x : MixedRow A s�
         ∀ a : A s₀ i, 0 < (y' i).pmf a →
           soloScore G s₀ y' i a (schedBench G s₀ B_end rest' i) ≤ 0 :=
       fun pre' rest' y' i heq => hown_le ((y, owner) :: pre') rest' y' i (by simp [heq])
-    have hlen : ((y, owner) :: rest).length + d = (rest.length + d) + 1 := by simp; omega
+    have hlen : ((y, owner) :: rest).length + d = (rest.length + d) + 1 := by
+      simp only [List.length_cons]; omega
     let B_plus := schedBench G s₀ B_end rest
     let B_minus := schedBench G s₀ B_end ((y, owner) :: rest)
     let inc : ∀ i, A s₀ i → ℝ := fun i a =>
@@ -1102,14 +1111,20 @@ theorem schedTree_compliance_diff_le {G : Game A} {s₀ : S} {x : MixedRow A s�
           | nil => rfl
           | cons hd tl ih =>
             rw [List.cons_append,
-              postHistory_cons_of_le _ (by simp only [List.length_append, List.length_singleton]; omega),
+              postHistory_cons_of_le _ (by
+                simp only [List.length_append, List.length_singleton]; omega),
               ih]
         rw [hpost h']
         cases st with | mk s a₀ => split_ifs <;> rfl
     rw [hlen]
     dsimp only [schedTree, unflaggedTree]
     rw [hunf_eq, hsum_exceed]
-    have hbr_s := branchRow_values G s₀ ℓ y _ (rest.length + d)
+    let nextFn : JointAction A s₀ → History A → MixedRow A s₀ := fun b =>
+      if (∃ i : I, (y i).pmf (b i) = 0) ∨ (∃ i : I, γ < c i + inc i (b i)) then
+        safeLeaf x
+      else
+        schedTree G s₀ x B_end γ r_suf rest (fun i => c i + inc i (b i))
+    have hbr_s := branchRow_values G s₀ ℓ y nextFn (rest.length + d)
     have hbr_u := branchRow_values G s₀ ℓ y (fun _ => unflaggedTree r_suf rest) (rest.length + d)
     let rhsFn : JointAction A s₀ → ℝ := fun b =>
       ∑ i : I, if γ < c0 i + inc0 i (b i) then 1
@@ -1121,7 +1136,7 @@ theorem schedTree_compliance_diff_le {G : Game A} {s₀ : S} {x : MixedRow A s�
       dsimp only
       exact Finset.prod_eq_zero (Finset.mem_univ i) hi0
     constructor
-    · rw [hbr_s.1, hbr_u.1, ← FinDist.expect_sub]
+    · rw [hbr_s.1, hbr_u.1, ← finDist_expect_sub]
       unfold FinDist.expect
       refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun b _ => ?_)
       by_cases hex0 : ∃ i, (y i).pmf (b i) = 0
@@ -1131,28 +1146,27 @@ theorem schedTree_compliance_diff_le {G : Game A} {s₀ : S} {x : MixedRow A s�
           exact lt_of_le_of_ne ((y i).nonneg (b i)) (Ne.symm (hex0 i))
         rw [abs_mul, abs_of_nonneg ((FinDist.productD y).nonneg b)]
         refine mul_le_mul_of_nonneg_left ?_ ((FinDist.productD y).nonneg b)
+        dsimp only
         rw [← mul_sub, abs_mul, abs_of_nonneg (stayProb_nonneg G s₀ b)]
         by_cases hcross0 : ∃ i, γ < c0 i + inc0 i (b i)
         · obtain ⟨i₀, hi₀⟩ := hcross0
           have h1 : 1 ≤ rhsFn b := by
+            dsimp only [rhsFn]
             have hterm : (1 : ℝ) ≤ if γ < c0 i₀ + inc0 i₀ (b i₀) then 1
                 else listExceedProb γ (schedIncList G s₀ B_end i₀ rest) (c0 i₀ + inc0 i₀ (b i₀)) :=
               by simp [hi₀]
-            refine hterm.trans (Finset.single_le_sum (fun j _ => ?_) (Finset.mem_univ i₀))
+            refine hterm.trans (Finset.single_le_sum
+              (f := fun i => if γ < c0 i + inc0 i (b i) then 1
+                else listExceedProb γ (schedIncList G s₀ B_end i rest) (c0 i + inc0 i (b i)))
+              (fun j _ => ?_) (Finset.mem_univ i₀))
             split_ifs
             · exact zero_le_one
             · exact listExceedProb_nonneg _ _ _
-          have hs_le : |treeStayProb G s₀ _ (rest.length + d) [] -
+          have hs_le : |treeStayProb G s₀ (nextFn b) (rest.length + d) [] -
               treeStayProb G s₀ (unflaggedTree r_suf rest) (rest.length + d) []| ≤ 1 := by
             rw [abs_le]
-            have a1 := treeStayProb_nonneg G s₀ (if (∃ i, (y i).pmf (b i) = 0) ∨
-              (∃ i, γ < c i + inc i (b i)) then safeLeaf x else
-              schedTree G s₀ x B_end γ r_suf rest (fun i => c i + inc i (b i)))
-              (rest.length + d) []
-            have a2 := treeStayProb_le_one G s₀ (if (∃ i, (y i).pmf (b i) = 0) ∨
-              (∃ i, γ < c i + inc i (b i)) then safeLeaf x else
-              schedTree G s₀ x B_end γ r_suf rest (fun i => c i + inc i (b i)))
-              (rest.length + d) []
+            have a1 := treeStayProb_nonneg G s₀ (nextFn b) (rest.length + d) []
+            have a2 := treeStayProb_le_one G s₀ (nextFn b) (rest.length + d) []
             have b1 := treeStayProb_nonneg G s₀ (unflaggedTree r_suf rest) (rest.length + d) []
             have b2 := treeStayProb_le_one G s₀ (unflaggedTree r_suf rest) (rest.length + d) []
             exact ⟨by linarith, by linarith⟩
@@ -1164,6 +1178,7 @@ theorem schedTree_compliance_diff_le {G : Game A} {s₀ : S} {x : MixedRow A s�
           have hncross : ¬ ∃ i, γ < c i + inc i (b i) := by
             rintro ⟨i, hi⟩
             linarith [hinc_le b hsupp i, hcross0 i]
+          dsimp only [nextFn]
           simp only [hex0, hncross, or_self, ↓reduceIte]
           have hih := (schedTree_compliance_diff_le _hx hl B_end γ d r_suf rest hrest_own
             (fun i => c i + inc i (b i)) (fun i => c0 i + inc0 i (b i)) (hinc_le b hsupp)).1
@@ -1173,12 +1188,13 @@ theorem schedTree_compliance_diff_le {G : Game A} {s₀ : S} {x : MixedRow A s�
             refine Finset.sum_congr rfl fun i _ => ?_
             have hng : ¬ γ < c0 i + inc0 i (b i) := not_lt.mpr (hcross0 i)
             simp only [hng, ↓reduceIte]
+          dsimp only [rhsFn] at hrhs_eq
           rw [hrhs_eq]
           calc stayProb G s₀ b * _ ≤ 1 * _ :=
                 mul_le_mul_of_nonneg_right (stayProb_le_one G s₀ b) (abs_nonneg _)
             _ ≤ _ := by rw [one_mul]; exact hih
     · intro l
-      rw [hbr_s.2.1 l, hbr_u.2.1 l, ← FinDist.expect_sub, ← FinDist.expect_mul_const]
+      rw [hbr_s.2.1 l, hbr_u.2.1 l, ← finDist_expect_sub, ← FinDist.expect_mul_const]
       unfold FinDist.expect
       refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun b _ => ?_)
       by_cases hex0 : ∃ i, (y i).pmf (b i) = 0
@@ -1188,27 +1204,29 @@ theorem schedTree_compliance_diff_le {G : Game A} {s₀ : S} {x : MixedRow A s�
           exact lt_of_le_of_ne ((y i).nonneg (b i)) (Ne.symm (hex0 i))
         rw [abs_mul, abs_of_nonneg ((FinDist.productD y).nonneg b)]
         refine mul_le_mul_of_nonneg_left ?_ ((FinDist.productD y).nonneg b)
+        dsimp only
         rw [add_sub_add_left_eq_sub, ← mul_sub, abs_mul, abs_of_nonneg (stayProb_nonneg G s₀ b)]
         by_cases hcross0 : ∃ i, γ < c0 i + inc0 i (b i)
         · obtain ⟨i₀, hi₀⟩ := hcross0
           have h1 : 1 ≤ rhsFn b := by
+            dsimp only [rhsFn]
             have hterm : (1 : ℝ) ≤ if γ < c0 i₀ + inc0 i₀ (b i₀) then 1
                 else listExceedProb γ (schedIncList G s₀ B_end i₀ rest) (c0 i₀ + inc0 i₀ (b i₀)) :=
               by simp [hi₀]
-            refine hterm.trans (Finset.single_le_sum (fun j _ => ?_) (Finset.mem_univ i₀))
+            refine hterm.trans (Finset.single_le_sum
+              (f := fun i => if γ < c0 i + inc0 i (b i) then 1
+                else listExceedProb γ (schedIncList G s₀ B_end i rest) (c0 i + inc0 i (b i)))
+              (fun j _ => ?_) (Finset.mem_univ i₀))
             split_ifs
             · exact zero_le_one
             · exact listExceedProb_nonneg _ _ _
-          have hp_le : |treePayoff G s₀ _ ℓ l (rest.length + d) [] -
+          have hp_le : |treePayoff G s₀ (nextFn b) ℓ l (rest.length + d) [] -
               treePayoff G s₀ (unflaggedTree r_suf rest) ℓ l (rest.length + d) []| ≤
               2 * G.payoffBound := by
-            have a1 := abs_treePayoff_le G s₀ (if (∃ i, (y i).pmf (b i) = 0) ∨
-              (∃ i, γ < c i + inc i (b i)) then safeLeaf x else
-              schedTree G s₀ x B_end γ r_suf rest (fun i => c i + inc i (b i)))
-              (hl l) (rest.length + d) []
+            have a1 := abs_treePayoff_le G s₀ (nextFn b) (hl l) (rest.length + d) []
             have b1 := abs_treePayoff_le G s₀ (unflaggedTree r_suf rest) (hl l)
               (rest.length + d) []
-            calc _ ≤ |treePayoff G s₀ _ ℓ l (rest.length + d) []| +
+            calc _ ≤ |treePayoff G s₀ (nextFn b) ℓ l (rest.length + d) []| +
                      |treePayoff G s₀ (unflaggedTree r_suf rest) ℓ l (rest.length + d) []| :=
                   abs_sub _ _
               _ ≤ G.payoffBound + G.payoffBound := add_le_add a1 b1
@@ -1222,6 +1240,7 @@ theorem schedTree_compliance_diff_le {G : Game A} {s₀ : S} {x : MixedRow A s�
           have hncross : ¬ ∃ i, γ < c i + inc i (b i) := by
             rintro ⟨i, hi⟩
             linarith [hinc_le b hsupp i, hcross0 i]
+          dsimp only [nextFn]
           simp only [hex0, hncross, or_self, ↓reduceIte]
           have hih := (schedTree_compliance_diff_le _hx hl B_end γ d r_suf rest hrest_own
             (fun i => c i + inc i (b i)) (fun i => c0 i + inc0 i (b i)) (hinc_le b hsupp)).2 l
@@ -1231,6 +1250,7 @@ theorem schedTree_compliance_diff_le {G : Game A} {s₀ : S} {x : MixedRow A s�
             refine Finset.sum_congr rfl fun i _ => ?_
             have hng : ¬ γ < c0 i + inc0 i (b i) := not_lt.mpr (hcross0 i)
             simp only [hng, ↓reduceIte]
+          dsimp only [rhsFn] at hrhs_eq
           rw [hrhs_eq]
           calc stayProb G s₀ b * _ ≤ 1 * _ :=
                 mul_le_mul_of_nonneg_right (stayProb_le_one G s₀ b) (abs_nonneg _)
@@ -1255,7 +1275,8 @@ lemma unflagged_replicate_values (G : Game A) (s₀ : S) (ℓ : I → ℝ)
     have hlen : m + 1 + d = (m + d) + 1 := by omega
     rw [List.replicate_succ, hlen]
     dsimp only [unflaggedTree]
-    have hval := prependRow_values G s₀ ℓ y (unflaggedTree r_suf (List.replicate m (y, own))) (m + d)
+    have hval :=
+      prependRow_values G s₀ ℓ y (unflaggedTree r_suf (List.replicate m (y, own))) (m + d)
     refine ⟨?_, fun i => ?_⟩
     · rw [hval.1, hq, hs, pow_succ]; ring
     · rw [hval.2.1 i, hR i, hq, hp i, pow_succ]; ring
@@ -1445,6 +1466,7 @@ def motionMap (G : Game A) (s₀ : S) (x : MixedRow A s₀) {K : ℕ}
   z i + t * ∑ k : Fin K, if J k = {i} then 0 else π k * (neighborReceipt G s₀ x (J k) (c k) i - z i)
 
 set_option maxHeartbeats 800000 in
+-- Multi-block compliance, payoff, and best-response inequalities require higher heartbeat budget.
 /-- **Cardozo Section 3.1, Lemma 2 (`motion`) — Fixed-Depth `treePrice` Descent:**
 Given a safe product `x` with `bestSoloReceiptLe G s₀ x i (E i)` and a finite mixture of minimal
 neighbors `(J_k, c_k, π_k)` where every singleton neighbor pays its owner `E i`, the price along
@@ -1464,7 +1486,7 @@ theorem lemma_motion_descent
     (htie : ∀ k i, J k = {i} → neighborReceipt G s₀ x (J k) (c k) i = E i)
     {z : I → ℝ} (hz : z ∈ priceBox G ℓ h) (hzE : ∀ i, |z i - E i| < h / 16)
     {t : ℝ} (ht0 : 0 < t) (ht_le : t ≤ motionStepScale G h)
-    (hY_box : motionMap G s₀ x J c π t z ∈ priceBox G ℓ h) :
+    (_hY_box : motionMap G s₀ x J c π t z ∈ priceBox G ℓ h) :
     treePrice G s₀ ℓ (motionMap G s₀ x J c π t z) h W ≤
       treePrice G s₀ ℓ z h W - h * t := by
   classical
@@ -1537,7 +1559,7 @@ theorem lemma_motion_descent
   have hε_pos : 0 < h * t / 2 := by positivity
   obtain ⟨c_cost, ⟨d, r_suf, rfl⟩, hcost_lt⟩ :=
     Real.lt_sInf_add_pos (treeCosts_nonempty G s₀ ℓ z h W) hε_pos
-  -- Note `treePenalty G s₀ ℓ z h d r_suf ≤ 2 * h` (otherwise `treeCost` would exceed `treePrice_leaf + h*t/2`).
+  -- Note `treePenalty G s₀ ℓ z h d r_suf ≤ 2 * h` (else `treeCost > treePrice_leaf + h*t/2`).
   have hpen_2h : treePenalty G s₀ ℓ z h d r_suf ≤ 2 * h := by
     by_contra! hgt
     have hleaf := treePrice_leaf hl hh hW hz
@@ -1613,7 +1635,7 @@ theorem lemma_motion_descent
   -- Choose `m ≥ 1` large enough that for every `k : Fin K`:
   -- (a) `q_of k m ≤ p_haz k` (so `s_k ≤ 1`),
   -- (b) `s_k ≤ δ_s` where `δ_s > 0` makes BOTH the off-support `soloScore` perturbation `≤ h / 4`
-  --     AND the variance union bound `(1 + 2 * B * |I|) * (|I| * ∑_k M_var^2 * s_k * L_log k / γ^2) ≤ h * t / 2`!
+  --     AND variance bound `(1 + 2*B*|I|) * (|I| * ∑_k M_var^2 * s_k * L_log k / γ^2) ≤ h*t/2`.
   let M_var : ℝ := 3 * G.payoffBound + 4
   let logSum : ℝ := ∑ k : Fin K, L_log k
   have hlogSum_pos : 0 < logSum :=
@@ -1701,7 +1723,7 @@ theorem lemma_motion_descent
   let tailBlocks : ℕ → List (MixedRow A s₀ × Option I) := concatTailBlocks K blockSched
   let fullSched := tailBlocks K
   let B_end : I → ℝ := fun i => z i + h
-  -- Step 6: Evaluate `unflaggedTree`, `schedBench`, and `listVarSum` along `tailBlocks r` (`r ≤ K`).
+  -- Step 6: Evaluate `unflaggedTree`, `schedBench`, and `listVarSum` on `tailBlocks r` (`r ≤ K`).
   have htail_props : ∀ (r : ℕ) (hr_le : r ≤ K),
       let n := K - r
       P_pre n * treeStayProb G s₀ (unflaggedTree r_suf (tailBlocks r))
@@ -1825,7 +1847,8 @@ theorem lemma_motion_descent
             _ ≤ 1 * |B_after i - B_end i| + u k₀ * M_B :=
                 add_le_add (mul_le_mul_of_nonneg_right (by linarith [hu_pos k₀]) (abs_nonneg _))
                   (mul_le_mul_of_nonneg_left hR_b (hu_pos k₀).le)
-            _ ≤ M_B * u k₀ + M_B * ∑ k ∈ Finset.univ.filter (fun k : Fin K => n + 1 ≤ k.1), u k := by
+            _ ≤ M_B * u k₀ +
+                M_B * ∑ k ∈ Finset.univ.filter (fun k : Fin K => n + 1 ≤ k.1), u k := by
                 linarith [ih_bench_abs i]
       · -- 4. `schedBench ≤ motionMap + h`
         change _ ≤ B_end i + t * ∑ k ∈ Finset.univ.filter (fun k : Fin K => n ≤ k.1), _
@@ -1927,13 +1950,15 @@ theorem lemma_motion_descent
       intro hr_le pre rest y owner heq
       have hlt : K - (r + 1) < K := by omega
       let k₀ : Fin K := ⟨K - (r + 1), hlt⟩
-      have htb_eq : tailBlocks (r + 1) = List.replicate m (y_blk k₀, own_blk k₀) ++ tailBlocks r := by
+      have htb_eq :
+          tailBlocks (r + 1) = List.replicate m (y_blk k₀, own_blk k₀) ++ tailBlocks r := by
         dsimp only [tailBlocks, concatTailBlocks]
         simp [hlt, k₀, blockSched]
       rw [htb_eq] at heq
       rcases List.append_eq_append_iff.mp heq with ⟨mid, _, h2⟩ | ⟨mid, h1, h2⟩
-      · exact ihr (by omega) mid rest y owner h2 |>.elim fun k ⟨r_m, r_tail, hrt, hrm, hy, ho, hr⟩ =>
-          ⟨k, r_m, r_tail, Nat.lt_succ_of_lt hrt, hrm, hy, ho, hr⟩
+      · exact ihr (by omega) mid rest y owner h2 |>.elim
+          fun k ⟨r_m, r_tail, hrt, hrm, hy, ho, hr⟩ =>
+            ⟨k, r_m, r_tail, Nat.lt_succ_of_lt hrt, hrm, hy, ho, hr⟩
       · cases mid with
         | nil =>
           simp only [List.nil_append] at h2
@@ -2030,7 +2055,7 @@ theorem lemma_motion_descent
       exact hrep_bound r_m (by omega)
     · rw [← List.cons_append, ← List.replicate_succ, schedBench_append]
       exact hrep_bound (r_m + 1) (by omega)
-  -- Step 8: Apply `schedTree_bestResp_bound` to `u_tree := schedTree G s₀ x B_end γ r_suf fullSched 0`!
+  -- Step 8: Apply `schedTree_bestResp_bound` to `u_tree := schedTree G s₀ x B_end γ r_suf ...`.
   let u_tree := schedTree G s₀ x B_end γ r_suf fullSched (fun _ => 0)
   let N_tot := fullSched.length + d
   let Δ_suf : I → ℝ := fun i => max (treeBestResp G s₀ r_suf ℓ i d [] - z i - h) 0
@@ -2039,7 +2064,9 @@ theorem lemma_motion_descent
         motionMap G s₀ x J c π t z i + h + γ + Δ_suf i := by
     have hbnd := schedTree_bestResp_bound G s₀ ℓ x B_end (γ := γ) d r_suf
       (Δ := Δ_suf) (fun _ => le_max_right _ _)
-      (fun i => by dsimp [B_end, Δ_suf]; linarith [le_max_left (treeBestResp G s₀ r_suf ℓ i d [] - z i - h) 0])
+      (fun i => by
+        dsimp [B_end, Δ_suf]
+        linarith [le_max_left (treeBestResp G s₀ r_suf ℓ i d [] - z i - h) 0])
       fullSched ?_ (fun _ => 0) (fun _ => hγ_pos.le)
     · intro i
       have h1 := hbnd i
@@ -2057,7 +2084,8 @@ theorem lemma_motion_descent
         have h2 := (abs_lt.mp (hzE i)).1
         dsimp only [B_end] at h1
         linarith
-      have hB_cons_low : E i + 13 * h / 16 ≤ schedBench G s₀ B_end ((y_blk k, owner) :: rest) i := by
+      have hB_cons_low :
+          E i + 13 * h / 16 ≤ schedBench G s₀ B_end ((y_blk k, owner) :: rest) i := by
         have h1 := (abs_le.mp hb_cons).1
         have h2 := (abs_lt.mp (hzE i)).1
         dsimp only [B_end] at h1
@@ -2185,7 +2213,8 @@ theorem lemma_motion_descent
     calc (1 + 2 * G.payoffBound * (Fintype.card I : ℝ)) * errCross
         ≤ (1 + 2 * G.payoffBound * (Fintype.card I : ℝ) + 1) *
             (((Fintype.card I : ℝ) + 1) * (M_var ^ 2 * δ_var * logSum) / γ ^ 2) := by
-          have h1 : errCross ≤ ((Fintype.card I : ℝ) + 1) * (M_var ^ 2 * δ_var * logSum) / γ ^ 2 := by
+          have h1 :
+              errCross ≤ ((Fintype.card I : ℝ) + 1) * (M_var ^ 2 * δ_var * logSum) / γ ^ 2 := by
             refine herr_le.trans (div_le_div_of_nonneg_right ?_ (sq_nonneg γ))
             have hA : (Fintype.card I : ℝ) ≤ (Fintype.card I : ℝ) + 1 := by linarith
             have hB : M_var ^ 2 * δ_s * logSum ≤ M_var ^ 2 * δ_var * logSum :=
@@ -2234,7 +2263,8 @@ theorem lemma_motion_descent
                 rw [Finset.sum_eq_single i₀]
                 · simp [hi₀]
                 · intro j _ hji
-                  have hne : J k ≠ {j} := fun h => hji (Finset.singleton_injective (h.symm.trans hi₀))
+                  have hne : J k ≠ {j} :=
+                    fun h => hji (Finset.singleton_injective (h.symm.trans hi₀))
                   simp [hne]
                 · intro h; exact absurd (Finset.mem_univ _) h
               · push Not at hex
@@ -2300,7 +2330,8 @@ theorem lemma_motion_descent
         (∑ i : I, |treePayoff G s₀ (unflaggedTree r_suf fullSched) ℓ i N_tot [] - Yz i|) +
           2 * G.payoffBound * (Fintype.card I : ℝ) * errCross := by
       have hconst : 2 * G.payoffBound * (Fintype.card I : ℝ) * errCross =
-          ∑ _i : I, 2 * G.payoffBound * errCross := by simp; ring
+          ∑ _i : I, 2 * G.payoffBound * errCross := by
+        simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]; ring
       rw [hconst, ← Finset.sum_add_distrib]
       refine Finset.sum_le_sum fun i _ => ?_
       have htri := abs_sub_le (treePayoff G s₀ u_tree ℓ i N_tot [])
@@ -2598,7 +2629,7 @@ theorem lemma_limit_regular
   let idxOf (b : JointAction A s₀) : Idx := (outSet b, canonAct (outSet b) b)
   let bucket (p : Idx) : Finset (JointAction A s₀) :=
     Finset.univ.filter fun b => idxOf b = p
-  -- Note `bucket p` only exists when `p.2 = canonAct p.1 p.2` and `∀ i ∈ p.1, (x i).pmf (p.2 i) = 0`.
+  -- Note `bucket p` exists when `p.2 = canonAct p.1 p.2` and `∀ i ∈ p.1, (x i).pmf (p.2 i) = 0`.
   -- For any `p = (T, c)` and `n`, decompose `∑_{b ∈ bucket p} (∏ i, xSeq n i (b i)) * f b`
   -- as `(∏ i ∈ T, xSeq n i (c i)) * H_n(p, f)`!
   let outProd (n : ℕ) (p : Idx) : ℝ := ∏ i ∈ p.1, (xSeq n i).pmf (p.2 i)
@@ -2696,7 +2727,7 @@ theorem lemma_limit_regular
     dsimp only [inSum]
     exact tendsto_sum_finset _ fun b _ =>
       (tendsto_prod_finset _ fun i _ => htend i (b i)).mul tendsto_const_nhds
-  -- If `hazard G s₀ (replaceSub x p.1 p.2) = 0` (or `¬ valid p`), then `inSum n p (exitProb G s₀) = 0`
+  -- If `hazard G s₀ (replaceSub x p.1 p.2) = 0` (or `¬ valid p`), `inSum n p (exitProb G s₀) = 0`
   -- for ALL `n`!
   have hinSum_zero : ∀ (p : Idx),
       (¬ valid p ∨ hazard G s₀ (replaceSub x p.1 p.2) = 0) →
@@ -2951,7 +2982,7 @@ theorem lemma_limit_regular
       change 0 < hazard G s₀ (replaceSub x (J_fn k) (c_fn k)) at this
       rwa [hJk, replaceSub_singleton] at this
     -- Since `share (φ m) p → π_lim p > 0`, eventually `share (φ m) p ≥ π_lim p / 2`!
-    -- And for `p.1 = {i}`, `outProd n p = (xSeq n i).pmf (p.2 i)`, and `inSum n p exitProb ≤ 2 * soloHazard`!
+    -- For `p.1 = {i}`, `outProd n p = (xSeq n i).pmf (p.2 i)`, `inSum n p exitProb ≤ C_in`.
     let C_in : ℝ := (Fintype.card (JointAction A s₀) : ℝ) + 1
     have hc₀_pos : 0 < (π_lim p / 2) / C_in := div_pos (half_pos hp_pos) (by positivity)
     have hfreq : ∃ᶠ n in atTop, ((π_lim p / 2) / C_in) * hazard G s₀ (xSeq n) ≤
@@ -3000,7 +3031,7 @@ theorem lemma_limit_regular
     rw [hJk, replaceSub_singleton, div_eq_iff hden]
     change soloExitReward G s₀ x i (p.2 i) = E i * soloHazard G s₀ x i (p.2 i)
     linarith
-  -- Check binding floor inequality by passing `expectedExitReward (xSeq (φ m)) i / hazard (xSeq (φ m))` to the limit!
+  -- Check binding floor inequality by passing `expectedExitReward / hazard` to the limit.
   have hfloor_fn : ∀ i, E i = ℓ i - h / 2 →
       ℓ i - h / 2 ≤ ∑ k : Fin K, π_fn k * neighborReceipt G s₀ x (J_fn k) (c_fn k) i := by
     intro i hEi
@@ -3030,7 +3061,7 @@ theorem lemma_limit_regular
         obtain ⟨hvp, hmp⟩ := hpos_is_min p hp_pos
         have hex_lim := (hinSum_lim p hvp (exitProb G s₀)).comp hφ_mono.tendsto_atTop
         have hrew_lim := (hinSum_lim p hvp (exitReward G s₀ i)).comp hφ_mono.tendsto_atTop
-        -- Note `(outProd / hazard) * inSum exitProb = share`, so `outProd / hazard → π_lim p / hazard_lim`!
+        -- Since `(outProd / hazard) * inSum exitProb = share`, `outProd / hazard → π_lim / haz`.
         have hratio : Tendsto (fun m => outProd (φ m) p / hazard G s₀ (xSeq (φ m)))
             atTop (nhds (π_lim p / hazard G s₀ (replaceSub x p.1 p.2))) := by
           have hdiv := (hφ_coord p).div hex_lim hmp.pos_hazard.ne'
@@ -3045,7 +3076,7 @@ theorem lemma_limit_regular
             π_lim p * ((FinDist.productD (replaceSub x p.1 p.2)).expect (exitReward G s₀ i) /
               hazard G s₀ (replaceSub x p.1 p.2)) := by ring
         rwa [htarget] at hmul
-      -- Second sum (`p ∉ S_pos`, so `π_lim p = 0`) tends to `0` since `|inSum exitReward| ≤ B * inSum exitProb`!
+      -- Second sum (`p ∉ S_pos`, `π_lim p = 0`) tends to `0` since `|inSum rew| ≤ B * inSum prob`.
       have ht2 : Tendsto (fun m => ∑ p ∈ Finset.univ \ S_pos,
             (outProd (φ m) p / hazard G s₀ (xSeq (φ m))) * inSum (φ m) p (exitReward G s₀ i))
           atTop (nhds 0) := by
@@ -3097,7 +3128,7 @@ theorem lemma_limit_regular
   exact lemma_motion_regular hl hh hsmall gap hW hw hE hx hv hK1 J_fn c_fn π_fn
     hmin_fn hπ_fn_pos hπ_fn_sum htie_fn hfloor_fn
 
-/-- Strict solo-receipt open region `O_x = {z ∈ priceBox G ℓ h | ∀ i, bestSoloReceiptLt G s₀ x i (z i)}`. -/
+/-- Strict solo-receipt set `O_x = {z ∈ priceBox G ℓ h | ∀ i, bestSoloReceiptLt G s₀ x i (z i)}`. -/
 def strictRegion (G : Game A) (s₀ : S) (ℓ : I → ℝ) (h : ℝ) (x : MixedRow A s₀) :
     Set (I → ℝ) :=
   {z ∈ priceBox G ℓ h | ∀ i, bestSoloReceiptLt G s₀ x i (z i)}
@@ -3106,7 +3137,7 @@ def strictRegion (G : Game A) (s₀ : S) (ℓ : I → ℝ) (h : ℝ) (x : MixedR
 At any wall point `E ∈ priceBox G ℓ h` of a protected safe product `x` (`IsProtectedSafe` at
 `fun i => ℓ i - h / 4`), where `∀ i, bestSoloReceiptLe G s₀ x i (E i)` and some player ties
 (`¬ ∀ i, bestSoloReceiptLt G s₀ x i (E i)`):
-1. `E` is regular (`PriceDescentAt`), witnessed by a continuous motion `Y` such that from `E` itself,
+1. `E` is regular (`PriceDescentAt`), witnessed by a continuous motion `Y` such that from `E`,
    `Y (E, t)` stays in `priceBox G ℓ h \ strictRegion G s₀ ℓ h x` for all `t ∈ (0, τ₀]`.
 2. Furthermore, `Y (E, t)` is feasible in `priceBox G ℓ h` all the way to `t = motionStepScale G h`,
    lowering `treePrice` by at least `wallDecrease G h = h * motionStepScale G h`! -/
@@ -3176,7 +3207,8 @@ theorem wall_descent_and_uniform_decrease
         (fun b => exitReward G s₀ i b - exitProb G s₀ b * (ℓ i - h / 4)) =
         expectedExitReward G s₀ (soloRow x j a_j) i -
           hazard G s₀ (soloRow x j a_j) * (ℓ i - h / 4) := by
-      rw [FinDist.expect_congr _ (fun b => show exitReward G s₀ i b - exitProb G s₀ b * (ℓ i - h / 4) =
+      rw [FinDist.expect_congr _ (fun b =>
+          show exitReward G s₀ i b - exitProb G s₀ b * (ℓ i - h / 4) =
           exitReward G s₀ i b + (-(ℓ i - h / 4)) * exitProb G s₀ b by ring),
         FinDist.expect_add, FinDist.expect_mul_const]
       unfold expectedExitReward hazard
@@ -3216,7 +3248,8 @@ theorem wall_descent_and_uniform_decrease
   have hYp_box : ∀ t ∈ Set.Icc (0 : ℝ) (motionStepScale G h),
       Y_path t ∈ priceBox G ℓ h := by
     rintro t ⟨ht0, ht_ms⟩
-    have ht1 : t ≤ 1 := (ht_ms.trans_lt (motionStepScale_lt_half G hh hsmall)).le.trans (by norm_num)
+    have ht1 : t ≤ 1 :=
+      (ht_ms.trans_lt (motionStepScale_lt_half G hh hsmall)).le.trans (by norm_num)
     constructor
     · intro i
       by_cases hij : i = j
@@ -3266,7 +3299,8 @@ theorem wall_descent_and_uniform_decrease
     intro t ⟨ht0, ht_ms⟩
     exact lemma_motion_descent hl hh hsmall gap hW hw hE hx hv le_rfl
       J_fn c_fn π_fn hmin_fn (fun _ => zero_lt_one) (by simp [π_fn]) htie_fn
-      hE (fun i => by simp; positivity) ht0 ht_ms (hYp_box t ⟨ht0.le, ht_ms⟩)
+      hE (fun i => by simp only [sub_self, abs_zero]; positivity) ht0 ht_ms
+      (hYp_box t ⟨ht0.le, ht_ms⟩)
   refine ⟨hreg, Y_path, hYp_cont, hYp_0,
     fun t ht => ⟨hYp_box t ht, hYp_not_strict t⟩, hYp_dec, ?_⟩
   exact hYp_dec (motionStepScale G h) ⟨motionStepScale_pos G hh, le_rfl⟩

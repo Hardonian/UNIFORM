@@ -264,7 +264,7 @@ lemma prism_face_time_mem_Icc {M : ℕ} (hM : 1 ≤ M)
 
 /-- **Mesh Stabilization Theorem:**
 If `Ω ⊆ (Fin d → ℝ)` is bounded and open, `f` is continuous, and `f` has no zeros on `frontier Ω`,
-then there exists `N₀ ≥ 1` such that `cellDeg N (openCells Ω hbdd N) f` is independent of `N ≥ N₀`. -/
+then there exists `N₀ ≥ 1` such that `cellDeg N (openCells Ω hbdd N) f` stabilizes for `N ≥ N₀`. -/
 theorem cellDeg_openCells_stabilizes {Ω : Set (Fin d → ℝ)} (hopen : IsOpen Ω)
     (hbdd : Bornology.IsBounded Ω) {f : (Fin d → ℝ) → (Fin d → ℝ)} (hf : Continuous f)
     (hfr : ∀ x ∈ frontier Ω, f x ≠ 0) :
@@ -336,7 +336,7 @@ theorem cellDeg_openCells_stabilizes {Ω : Set (Fin d → ℝ)} (hopen : IsOpen 
       have h1 : (N : ℝ) ≤ ((k * N : ℕ) : ℝ) := by exact_mod_cast Nat.le_mul_of_pos_left N (by omega)
       have hNpos : (0 : ℝ) < (N : ℝ) := by exact_mod_cast (show 0 < N by omega)
       exact one_div_le_one_div_of_le hNpos h1
-    -- Any point in `closure Ω` belonging to a coarse cube `z` with `¬ cubeSet N z ⊆ Ω` lies in `F_away`.
+    -- Any point in `closure Ω` in a coarse cube `z` with `¬ cubeSet N z ⊆ Ω` lies in `F_away`.
     have haway : ∀ (z : Fin d → ℤ) {u : Fin d → ℝ},
         u ∈ closure Ω → u ∈ cubeSet N z → ¬ (cubeSet N z ⊆ Ω) → u ∈ F_away := by
       intro z u hucl hucube hnsub
@@ -868,7 +868,8 @@ lemma simplexValDeg_zero_of_pos_lower (w : Fin (d + 1) → Fin d → ℝ) (i : F
     obtain ⟨hsum, hv⟩ := (homMat_mulVec_eq_iff _ _ _).mp hl
     have ht : c ≤ perturbVec d ε i := by
       calc c = (∑ k, lam k) * c := by rw [hsum, one_mul]
-        _ = ∑ k, c * lam k := by rw [Finset.sum_mul]; refine Finset.sum_congr rfl fun k _ => mul_comm _ _
+        _ = ∑ k, c * lam k := by
+            rw [Finset.sum_mul]; refine Finset.sum_congr rfl fun k _ => mul_comm _ _
         _ ≤ ∑ k, w k i * lam k := Finset.sum_le_sum fun k _ =>
             mul_le_mul_of_nonneg_right (hlow k) (hp k).le
         _ = perturbVec d ε i := hv i
