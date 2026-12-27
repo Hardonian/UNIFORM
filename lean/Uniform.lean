@@ -2,6 +2,7 @@ module  -- shake: keep-all --deprecated_module: ignore
 
 public import Uniform.AdversarialCandidate46876
 public import Uniform.CardozoAbsorbing2026
+public import Uniform.CardozoQuittingSPE2026
 public import Uniform.Certificate
 public import Uniform.Examples.AllianceDeterrence
 public import Uniform.Examples.Blotto3Front

@@ -6,6 +6,7 @@ Authors: UNIFORM Contributors
 module
 
 public import Uniform.CardozoAbsorbing2026
+public import Uniform.CardozoQuittingSPE2026
 public import Uniform.Examples.AllianceDeterrence
 public import Uniform.Examples.Blotto3Front
 public import Uniform.Examples.BlottoAsymmetric
@@ -37,7 +38,8 @@ This test module (NOT imported by `Uniform.lean`) audits all seven worked exampl
    * 1-player `UG2Pins.machine` (`mixed_row_timing_pin`),
    * 2-player `SchellingEscalation` (`schelling_mixed_row_timing_pin`), and
    * 3-player `AllianceDeterrence` (`alliance_mixed_row_timing_pin`).
-3. **`#print axioms` checks** for the Cardozo results and every public theorem in `Uniform/Examples/`,
+3. **`#print axioms` checks** for the Cardozo results, including the subgame-perfect
+   quitting-game proofs, and every public theorem in `Uniform/Examples/`,
    parsed and enforced by `scripts/check_examples_gates.sh` to stay strictly within
    `{propext, Classical.choice, Quot.sound}`.
 -/
@@ -408,6 +410,28 @@ end SignaturePins
 
 end UniformTest.ExamplesAudit
 
+/-! ## Subgame-perfect quitting-game signatures -/
+
+section
+
+open Uniform.CardozoQuittingSPE2026
+
+example (I : Type) [Fintype I] [DecidableEq I] : CardozoQuittingSPESoloQuitPreferenceStmt I :=
+  solo_preference
+
+example (I : Type) [Fintype I] [DecidableEq I] : CardozoQuittingSPEAtMostFourStmt I :=
+  at_most_four
+
+example : ¬ CardozoQuittingSPEFivePlayerCounterexampleStmt := not_five_player_stationary
+
+example : ¬ ∃ σ,
+    IsUndiscountedSubgamePerfectEpsEq fiveGame.toStochasticGame (1 / (6 * 10 ^ 30)) σ :=
+  five_behavioral
+
+example : ContingentFiveStmt := contingent_five
+
+end
+
 /-! ## 3. `#print axioms` audit for the Cardozo results, worked examples and timing pins -/
 
 #print axioms Uniform.CardozoAbsorbing2026.exists_uniform_equilibrium_absorbing_finite
@@ -515,3 +539,513 @@ end UniformTest.ExamplesAudit
 #print axioms UniformTest.ExamplesAudit.schelling_mixed_row_timing_pin
 #print axioms UniformTest.ExamplesAudit.alliance_mixed_row_timing_pin
 #print axioms UniformTest.ExamplesAudit.alliance_mixed_row_timing_pin_one_third
+
+-- Subgame-perfect equilibria in finite quitting games (Cardozo, arXiv:2612.27767v1)
+
+-- Accounts
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.unit
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.joint
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.survive
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.paid
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.before
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.waited
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.wait_floor
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.bound_zero
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.covers_of_gap
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.tiny
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.low_degree
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.opponents_wait
+
+-- Balance
+#print axioms Uniform.CardozoQuittingSPE2026.Signs.balance
+#print axioms Uniform.CardozoQuittingSPE2026.bary_bound
+#print axioms Uniform.CardozoQuittingSPE2026.prepend_bound
+#print axioms Uniform.CardozoQuittingSPE2026.prepend_gain
+#print axioms Uniform.CardozoQuittingSPE2026.bary_gain
+
+-- Barrier
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.reserve_step
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.reserve_bound
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.union_bound
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.payout
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.high_good
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.high_back
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.high_all
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.no_high
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.low_cut
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.zero_rate
+
+-- Blocks
+#print axioms Uniform.CardozoQuittingSPE2026.Block.append
+#print axioms Uniform.CardozoQuittingSPE2026.Block.repeat_spe
+#print axioms Uniform.CardozoQuittingSPE2026.small_block
+#print axioms Uniform.CardozoQuittingSPE2026.prepend_twice
+#print axioms Uniform.CardozoQuittingSPE2026.admissible_half
+#print axioms Uniform.CardozoQuittingSPE2026.solo_block
+#print axioms Uniform.CardozoQuittingSPE2026.Triple.periodic
+
+-- Charge
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.fee_cap
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.fee_nn
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.bank_bounds
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.bill_sum
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.bill_base
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.bill_nn
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.bill_cap
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.bill_le
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.rate_cost
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.toll
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.beta
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.upper_two
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.ceiling_two
+
+-- Circuit
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.periodic_lower
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.lower
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.atCut
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.stop
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.wait
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.budget
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.premium
+
+-- Collision
+#print axioms Uniform.CardozoQuittingSPE2026.hazard_wait_mass
+#print axioms Uniform.CardozoQuittingSPE2026.hazard_forced
+#print axioms Uniform.CardozoQuittingSPE2026.hazard_split
+#print axioms Uniform.CardozoQuittingSPE2026.rival_le_hazard
+#print axioms Uniform.CardozoQuittingSPE2026.mass_solo
+#print axioms Uniform.CardozoQuittingSPE2026.expect_gap
+#print axioms Uniform.CardozoQuittingSPE2026.solo_bound
+#print axioms Uniform.CardozoQuittingSPE2026.forced_gap
+#print axioms Uniform.CardozoQuittingSPE2026.waiting_gap
+#print axioms Uniform.CardozoQuittingSPE2026.prescribed_gap
+
+-- Columns
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.pure_columns
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.cast_columns
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.affine_wait
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.affine_mass
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.affine_coord
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.combine_columns
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.all_columns
+
+-- Combine
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.marked_potential
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.first_quiet
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.compare_two
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.compare_three
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.compare_four
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.combine
+
+-- Control
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.mass_nonneg
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.mass_floor
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.rival_zero
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.rival_bound
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.prob_wait
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.nonneg_delta
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.quit_wait
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.wait_error
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.predecessor
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.zero_lower
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.ordinary_lower
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.two_lower
+
+-- Corner
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.to_start
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.wrap
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.corner
+
+-- Cycle
+#print axioms Uniform.CardozoQuittingSPE2026.cycle_live
+#print axioms Uniform.CardozoQuittingSPE2026.Cycle.averages
+#print axioms Uniform.CardozoQuittingSPE2026.Cycle.spe
+
+-- Delivery
+#print axioms Uniform.CardozoQuittingSPE2026.spe_of_averages
+#print axioms Uniform.CardozoQuittingSPE2026.periodic_budget
+#print axioms Uniform.CardozoQuittingSPE2026.update_comparison
+#print axioms Uniform.CardozoQuittingSPE2026.cumulative_bounds
+
+-- Descent
+#print axioms Uniform.CardozoQuittingSPE2026.Descent.region_sub
+#print axioms Uniform.CardozoQuittingSPE2026.Descent.component_data
+#print axioms Uniform.CardozoQuittingSPE2026.Descent.on_boundary
+#print axioms Uniform.CardozoQuittingSPE2026.Descent.root_inside
+#print axioms Uniform.CardozoQuittingSPE2026.Descent.component_deg
+#print axioms Uniform.CardozoQuittingSPE2026.Descent.edge
+#print axioms Uniform.CardozoQuittingSPE2026.Descent.min_idle
+#print axioms Uniform.CardozoQuittingSPE2026.Descent.change_region
+#print axioms Uniform.CardozoQuittingSPE2026.Descent.lower
+#print axioms Uniform.CardozoQuittingSPE2026.Descent.impossible
+
+-- Equations
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.survival
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.affine
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.evaluate
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.evaluate_wait
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.evaluate_quit
+
+-- Exclusion
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.track_wrap
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.initial_bound
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.below
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.inf_step
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.participation
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.impossible
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.no_period
+#print axioms Uniform.CardozoQuittingSPE2026.five_finite
+#print axioms Uniform.CardozoQuittingSPE2026.five_behavioral
+#print axioms Uniform.CardozoQuittingSPE2026.contingent_five
+
+-- Expansion
+#print axioms Uniform.CardozoQuittingSPE2026.gain_self
+#print axioms Uniform.CardozoQuittingSPE2026.zero_hazard
+#print axioms Uniform.CardozoQuittingSPE2026.excess_step
+#print axioms Uniform.CardozoQuittingSPE2026.expansion_on
+#print axioms Uniform.CardozoQuittingSPE2026.expansion
+
+-- Field
+#print axioms Uniform.CardozoQuittingSPE2026.clip_mem
+#print axioms Uniform.CardozoQuittingSPE2026.row_rate
+#print axioms Uniform.CardozoQuittingSPE2026.row_continuous
+#print axioms Uniform.CardozoQuittingSPE2026.project_mem
+#print axioms Uniform.CardozoQuittingSPE2026.project_eq
+#print axioms Uniform.CardozoQuittingSPE2026.mass_cont
+#print axioms Uniform.CardozoQuittingSPE2026.next_cont
+#print axioms Uniform.CardozoQuittingSPE2026.response_cont
+#print axioms Uniform.CardozoQuittingSPE2026.field_cont
+#print axioms Uniform.CardozoQuittingSPE2026.field_degree
+#print axioms Uniform.CardozoQuittingSPE2026.field_root
+#print axioms Uniform.CardozoQuittingSPE2026.mass_zero
+#print axioms Uniform.CardozoQuittingSPE2026.advance_gap
+#print axioms Uniform.CardozoQuittingSPE2026.score_gap
+
+-- Five
+#print axioms Uniform.CardozoQuittingSPE2026.five_initial_dominance
+#print axioms Uniform.CardozoQuittingSPE2026.five_pure_initial
+#print axioms Uniform.CardozoQuittingSPE2026.five_threat_gain
+#print axioms Uniform.CardozoQuittingSPE2026.contingent_five_of_exclusion
+
+-- FivePath
+#print axioms Uniform.CardozoQuittingSPE2026.terminal_exit
+#print axioms Uniform.CardozoQuittingSPE2026.terminal_wait
+#print axioms Uniform.CardozoQuittingSPE2026.DateEq.pure_switch
+#print axioms Uniform.CardozoQuittingSPE2026.five_row_switch
+#print axioms Uniform.CardozoQuittingSPE2026.five_mixes_on_every_tail
+
+-- Floors
+#print axioms Uniform.CardozoQuittingSPE2026.rate_le_hazard
+#print axioms Uniform.CardozoQuittingSPE2026.rate_le_rival
+#print axioms Uniform.CardozoQuittingSPE2026.rival_pos
+#print axioms Uniform.CardozoQuittingSPE2026.floor_fixed_point
+#print axioms Uniform.CardozoQuittingSPE2026.receipt_identity
+#print axioms Uniform.CardozoQuittingSPE2026.FloorPoint.regret
+#print axioms Uniform.CardozoQuittingSPE2026.stationary_of_receipts
+#print axioms Uniform.CardozoQuittingSPE2026.stationary_or_bounded
+#print axioms Uniform.CardozoQuittingSPE2026.BoundedFloors.sequence
+
+-- Forecast
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.table_rat
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.table_real
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.change_rate
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.interpolate
+
+-- Group
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.start_group
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.pre_mark
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.group_step
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.track_step
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.track_cap
+
+-- Index
+#print axioms Uniform.CardozoQuittingSPE2026.degree_tube
+#print axioms Uniform.CardozoQuittingSPE2026.index_constant
+#print axioms Uniform.CardozoQuittingSPE2026.index_idle
+
+-- Ledger
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.expense_bounds
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.ledger_start
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.ledger_zone
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.expense_next
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.room_next
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.ledger_first
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.ledger_third
+
+-- Limit
+#print axioms Uniform.CardozoQuittingSPE2026.stationary_or_weights
+
+-- Link
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.m_le
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.m_nn
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.q_ge
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.joint_m
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.paid_two
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.paid_four
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.zero_step
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.premium_cap
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.link
+
+-- Live
+#print axioms Uniform.CardozoQuittingSPE2026.cum_live
+#print axioms Uniform.CardozoQuittingSPE2026.rate_pair
+#print axioms Uniform.CardozoQuittingSPE2026.rate_mem
+#print axioms Uniform.CardozoQuittingSPE2026.split_row
+#print axioms Uniform.CardozoQuittingSPE2026.split_advance
+#print axioms Uniform.CardozoQuittingSPE2026.liveRow_update
+
+-- Lone
+#print axioms Uniform.CardozoQuittingSPE2026.Alone.rows
+#print axioms Uniform.CardozoQuittingSPE2026.alone_advance
+#print axioms Uniform.CardozoQuittingSPE2026.alone_join
+#print axioms Uniform.CardozoQuittingSPE2026.alone_constant
+#print axioms Uniform.CardozoQuittingSPE2026.lone_zero
+#print axioms Uniform.CardozoQuittingSPE2026.no_single_controller
+
+-- Long
+#print axioms Uniform.CardozoQuittingSPE2026.descent_drop
+#print axioms Uniform.CardozoQuittingSPE2026.no_price
+#print axioms Uniform.CardozoQuittingSPE2026.long_lists
+#print axioms Uniform.CardozoQuittingSPE2026.harmful_lists
+#print axioms Uniform.CardozoQuittingSPE2026.solo_residual
+#print axioms Uniform.CardozoQuittingSPE2026.solo_preference
+
+-- Loss
+#print axioms Uniform.CardozoQuittingSPE2026.terminal_congr
+#print axioms Uniform.CardozoQuittingSPE2026.DateEq.action
+#print axioms Uniform.CardozoQuittingSPE2026.waitLoss_nonneg
+#print axioms Uniform.CardozoQuittingSPE2026.deviation_for_loss
+#print axioms Uniform.CardozoQuittingSPE2026.DateEq.loss
+
+-- Margin
+#print axioms Uniform.CardozoQuittingSPE2026.margin_cont
+#print axioms Uniform.CardozoQuittingSPE2026.margin_le
+#print axioms Uniform.CardozoQuittingSPE2026.margin_attain
+#print axioms Uniform.CardozoQuittingSPE2026.field_idle
+#print axioms Uniform.CardozoQuittingSPE2026.field_strict
+#print axioms Uniform.CardozoQuittingSPE2026.root_rate
+#print axioms Uniform.CardozoQuittingSPE2026.root_positive
+#print axioms Uniform.CardozoQuittingSPE2026.root_lower
+
+-- Marks
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.first_upper
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.support
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.marked
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.wait_four_charge
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.marked_rate
+
+-- Mixed
+#print axioms Uniform.CardozoQuittingSPE2026.bary_returns
+#print axioms Uniform.CardozoQuittingSPE2026.Signs.triple
+#print axioms Uniform.CardozoQuittingSPE2026.mixed_residual
+#print axioms Uniform.CardozoQuittingSPE2026.at_most_four
+
+-- Mixer
+#print axioms Uniform.CardozoQuittingSPE2026.periodic_of_exit_cap
+#print axioms Uniform.CardozoQuittingSPE2026.exit_wait
+#print axioms Uniform.CardozoQuittingSPE2026.exit_quit
+#print axioms Uniform.CardozoQuittingSPE2026.small_collision
+#print axioms Uniform.CardozoQuittingSPE2026.periodic_of_harmless
+
+-- Model
+#print axioms Uniform.CardozoQuittingSPE2026.subgameDelivers_iff_update
+
+-- Motion
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.product_bounds
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.lower_move
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.lower_move'
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.upper_move
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.loss_four
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.rise_one
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.change_three
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.change_two
+
+-- Obstruction
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.two_bound
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.cover_three
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.wait_zero
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.participation_impossible
+
+-- Offset
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.offset_upper
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.collision_charge
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.debit_floor
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.debit_bill
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.debit_nn
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.unmarked
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.adjusted_step
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.four_step
+
+-- Peak
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.stop_close
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.high_forces_three
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.high_collision
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.high_four
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.high_one
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.high_pressure
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.high_two
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.high_fraction
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.high_input
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.high_third_bound
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.high_fourth_input
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.peak_bound
+
+-- Period
+#print axioms Uniform.CardozoQuittingSPE2026.PeriodTest.cycle
+#print axioms Uniform.CardozoQuittingSPE2026.return_charge
+#print axioms Uniform.CardozoQuittingSPE2026.period_of_uniform_tail
+#print axioms Uniform.CardozoQuittingSPE2026.five_exclusion_iff
+
+-- Premiums
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.cover_two
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.four_bound
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.cover_four
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.one_bound
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.cover_one
+
+-- Price
+#print axioms Uniform.CardozoQuittingSPE2026.box_iff
+#print axioms Uniform.CardozoQuittingSPE2026.output_mem
+#print axioms Uniform.CardozoQuittingSPE2026.advance_lip
+#print axioms Uniform.CardozoQuittingSPE2026.output_lip
+#print axioms Uniform.CardozoQuittingSPE2026.Passes.nearby
+#print axioms Uniform.CardozoQuittingSPE2026.totals_zero
+#print axioms Uniform.CardozoQuittingSPE2026.totals_extend
+#print axioms Uniform.CardozoQuittingSPE2026.price_of_bound
+
+-- Propagation
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.ledger_extra
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.ledger_total
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.ledger_step
+
+-- Pure
+#print axioms Uniform.CardozoQuittingSPE2026.stage_receipt
+#print axioms Uniform.CardozoQuittingSPE2026.exit_receipt
+#print axioms Uniform.CardozoQuittingSPE2026.pure_stream
+#print axioms Uniform.CardozoQuittingSPE2026.periodic_of_pure_row
+#print axioms Uniform.CardozoQuittingSPE2026.update_wait
+#print axioms Uniform.CardozoQuittingSPE2026.solo_receipt
+#print axioms Uniform.CardozoQuittingSPE2026.periodic_of_wait
+#print axioms Uniform.CardozoQuittingSPE2026.periodic_of_solo
+#print axioms Uniform.CardozoQuittingSPE2026.periodic_of_card_le_one
+
+-- Rates
+#print axioms Uniform.CardozoQuittingSPE2026.waiting_rate
+#print axioms Uniform.CardozoQuittingSPE2026.stop_gap
+#print axioms Uniform.CardozoQuittingSPE2026.received_identity
+#print axioms Uniform.CardozoQuittingSPE2026.pass_small
+#print axioms Uniform.CardozoQuittingSPE2026.received_gap
+#print axioms Uniform.CardozoQuittingSPE2026.lone_hazard
+#print axioms Uniform.CardozoQuittingSPE2026.two_rates_row
+#print axioms Uniform.CardozoQuittingSPE2026.periodic_two_rates
+
+-- Reductions
+#print axioms Uniform.CardozoQuittingSPE2026.periodic_or_residual
+#print axioms Uniform.CardozoQuittingSPE2026.solo_iff_residual
+#print axioms Uniform.CardozoQuittingSPE2026.four_iff_residual
+#print axioms Uniform.CardozoQuittingSPE2026.atMostFour_of_card_le_two
+
+-- Repetition
+#print axioms Uniform.CardozoQuittingSPE2026.returning_cuts
+#print axioms Uniform.CardozoQuittingSPE2026.advance_bound
+#print axioms Uniform.CardozoQuittingSPE2026.cyclic_values
+#print axioms Uniform.CardozoQuittingSPE2026.return_error
+#print axioms Uniform.CardozoQuittingSPE2026.advance_difference
+#print axioms Uniform.CardozoQuittingSPE2026.comparisons_of_lists
+#print axioms Uniform.CardozoQuittingSPE2026.periodic_of_harmful_lists
+#print axioms Uniform.CardozoQuittingSPE2026.solo_of_harmful_lists
+
+-- Returns
+#print axioms Uniform.CardozoQuittingSPE2026.available_self
+#print axioms Uniform.CardozoQuittingSPE2026.available_bdd
+#print axioms Uniform.CardozoQuittingSPE2026.best_bounds
+#print axioms Uniform.CardozoQuittingSPE2026.best_step
+#print axioms Uniform.CardozoQuittingSPE2026.simultaneous_return
+
+-- Rival
+#print axioms Uniform.CardozoQuittingSPE2026.Comparison.gains
+#print axioms Uniform.CardozoQuittingSPE2026.Comparison.drift
+#print axioms Uniform.CardozoQuittingSPE2026.Comparison.rival_exit
+#print axioms Uniform.CardozoQuittingSPE2026.Comparison.cycle
+#print axioms Uniform.CardozoQuittingSPE2026.periodic_of_comparisons
+
+-- Scaled
+#print axioms Uniform.CardozoQuittingSPE2026.payment_error
+#print axioms Uniform.CardozoQuittingSPE2026.Sample.error
+#print axioms Uniform.CardozoQuittingSPE2026.Sample.rest_eq
+#print axioms Uniform.CardozoQuittingSPE2026.Sample.small_regret
+#print axioms Uniform.CardozoQuittingSPE2026.samples
+
+-- Segment
+#print axioms Uniform.CardozoQuittingSPE2026.segment_row
+#print axioms Uniform.CardozoQuittingSPE2026.segment_price
+#print axioms Uniform.CardozoQuittingSPE2026.solo_segment
+
+-- Signs
+#print axioms Uniform.CardozoQuittingSPE2026.harmless_iff
+#print axioms Uniform.CardozoQuittingSPE2026.harms
+#print axioms Uniform.CardozoQuittingSPE2026.Weights.compensates
+#print axioms Uniform.CardozoQuittingSPE2026.three_signs
+#print axioms Uniform.CardozoQuittingSPE2026.Signs.sum
+
+-- Stationary
+#print axioms Uniform.CardozoQuittingSPE2026.subgameDelivers_of_period_one
+#print axioms Uniform.CardozoQuittingSPE2026.periodic_of_pure_initial
+#print axioms Uniform.CardozoQuittingSPE2026.not_five_player_stationary
+#print axioms Uniform.CardozoQuittingSPE2026.periodic_of_live_average
+
+-- Surplus
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.small_of_gap
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.small_rate
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.wait_actual
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.small_two
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.common_wait
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.good_wait
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.good_small
+
+-- Tails
+#print axioms Uniform.CardozoQuittingSPE2026.uniformTail_of_spe
+#print axioms Uniform.CardozoQuittingSPE2026.UniformTail.date
+#print axioms Uniform.CardozoQuittingSPE2026.tailAverage_shift
+#print axioms Uniform.CardozoQuittingSPE2026.UniformTail.shift
+#print axioms Uniform.CardozoQuittingSPE2026.RowsConverge.avg
+#print axioms Uniform.CardozoQuittingSPE2026.RowsConverge.closed
+#print axioms Uniform.CardozoQuittingSPE2026.shifted_limit
+#print axioms Uniform.CardozoQuittingSPE2026.recurrent_rivals
+
+-- Terminal
+#print axioms Uniform.CardozoQuittingSPE2026.live_mean_eq
+#print axioms Uniform.CardozoQuittingSPE2026.continuation_bound
+#print axioms Uniform.CardozoQuittingSPE2026.truncated_variation
+#print axioms Uniform.CardozoQuittingSPE2026.truncated_tendsto
+#print axioms Uniform.CardozoQuittingSPE2026.terminal_step
+#print axioms Uniform.CardozoQuittingSPE2026.stage_truncated
+#print axioms Uniform.CardozoQuittingSPE2026.path_average_tendsto
+#print axioms Uniform.CardozoQuittingSPE2026.waitPath_length
+#print axioms Uniform.CardozoQuittingSPE2026.dateEq_of_spe
+#print axioms Uniform.CardozoQuittingSPE2026.terminal_bound
+
+-- Threat
+#print axioms Uniform.CardozoQuittingSPE2026.scheduled_cond
+#print axioms Uniform.CardozoQuittingSPE2026.scheduled_exit
+#print axioms Uniform.CardozoQuittingSPE2026.scheduled_deviation_le
+#print axioms Uniform.CardozoQuittingSPE2026.dominance_of_threat
+#print axioms Uniform.CardozoQuittingSPE2026.initial_regret_le
+#print axioms Uniform.CardozoQuittingSPE2026.pure_initial_of_tail
+
+-- Two
+#print axioms Uniform.CardozoQuittingSPE2026.periodic_of_backed_solo
+#print axioms Uniform.CardozoQuittingSPE2026.periodic_of_card_le_two
+
+-- Zone
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.zone_rates
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.zone_four
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.zone_zero
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.zone_low
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.zone_one
+#print axioms Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.zone_two
+
+-- CardozoQuittingSPE2026
+#print axioms Uniform.CardozoQuittingSPE2026.open_harmful_solo
+#print axioms Uniform.CardozoQuittingSPE2026.open_mixed_three_four
+#print axioms Uniform.CardozoQuittingSPE2026.open_five_exclusion

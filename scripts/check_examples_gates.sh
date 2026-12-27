@@ -4,8 +4,8 @@
 #   1. sorry|sorryAx|admit|native_decide|ofReduceBool appear in Uniform/Examples/ or UniformTest/
 #   2. Root library (Uniform.lean), lakefile.toml, Uniform/Examples/, or UniformTest/
 #      import or reference Uniform.Frontier
-#   3. Any file under Uniform/Frontier/ other than CardozoQuittingSPE2026.lean uses sorry,
-#      or CardozoQuittingSPE2026.lean omits its explicit UNPROVED marker
+#   3. Frontier or the promoted quitting-game proofs contain proof escapes,
+#      or the promoted root import is absent
 #   4. UniformTest/ExamplesAudit.lean fails to compile, misses a Cardozo result or a public
 #      example theorem, or reports any axiom outside {propext, Classical.choice, Quot.sound}
 set -Eeuo pipefail
@@ -52,25 +52,21 @@ if [[ "$FRONTIER_IMPORT_FAIL" -ne 0 ]]; then
 fi
 echo "PASS: Uniform/Frontier/ is unimported by root library and default build target"
 
-echo "=== Gate 3: Frontier stub marker & single-file sorry allowance ==="
-CARD_STUB="$LEAN_DIR/Uniform/Frontier/CardozoQuittingSPE2026.lean"
-if [[ ! -f "$CARD_STUB" ]]; then
-  echo "FAIL: missing frontier stub $CARD_STUB" >&2
-  exit 1
-fi
-if ! grep -q "UNPROVED" "$CARD_STUB"; then
-  echo "FAIL: $CARD_STUB must be clearly marked UNPROVED" >&2
+echo "=== Gate 3: Closed Frontier and promoted quitting-game proofs ==="
+SPE="$LEAN_DIR/Uniform/CardozoQuittingSPE2026.lean"
+if [[ ! -f "$SPE" || ! -d "$LEAN_DIR/Uniform/CardozoSPE" ]] ||
+   ! grep -qxF "public import Uniform.CardozoQuittingSPE2026" "$LEAN_DIR/Uniform.lean"; then
+  echo "FAIL: missing promoted quitting-game library or root import" >&2
   exit 1
 fi
 while IFS= read -r -d '' f; do
-  if [[ "$f" != "$CARD_STUB" ]]; then
-    if grep -nE "$FORBIDDEN_REGEX" "$f"; then
-      echo "FAIL: sorry/escape only allowed in CardozoQuittingSPE2026.lean, found in $f" >&2
-      exit 1
-    fi
+  if grep -nE "$FORBIDDEN_REGEX|\bunsafe\b" "$f"; then
+    echo "FAIL: forbidden token in $f" >&2
+    exit 1
   fi
-done < <(find "$LEAN_DIR/Uniform/Frontier" -type f -name '*.lean' -print0)
-echo "PASS: sorry stub confined strictly to UNPROVED CardozoQuittingSPE2026.lean"
+done < <(find "$LEAN_DIR/Uniform/Frontier" "$LEAN_DIR/Uniform/CardozoSPE" "$SPE" \
+  -type f -name '*.lean' -print0)
+echo "PASS: no proof escapes in Frontier or the promoted quitting-game proofs"
 
 echo "=== Gate 4: Compile UniformTest/ExamplesAudit.lean and audit #print axioms ==="
 if ! command -v lake >/dev/null 2>&1; then
@@ -88,53 +84,65 @@ if [[ "$AUDIT_RC" -ne 0 ]]; then
   exit "$AUDIT_RC"
 fi
 
-if printf '%s\n' "$AUDIT_OUT" | grep -qE '\b(sorryAx|ofReduceBool|native_decide|admit)\b'; then
+if grep -qE '\b(sorryAx|ofReduceBool|native_decide|admit)\b' <<< "$AUDIT_OUT"; then
   echo "FAIL: forbidden axiom or token in ExamplesAudit output" >&2
   exit 1
 fi
 
-# Collapse multiline Lean pretty-printed `#print axioms` entries onto one line each.
+# Join wrapped Lean output. An apostrophe can also be part of the declaration name.
 AXIOM_LINES="$(printf '%s\n' "$AUDIT_OUT" | awk '
-  /^'\''[^'\'']+'\'' does not depend on any axioms$/ { print; next }
-  /^'\''[^'\'']+'\'' depends on axioms: \[/ {
+  /^\047.*\047 does not depend on any axioms$/ { print; next }
+  /^\047.*\047 depends on axioms: \[/ {
     buf = $0
     while (buf !~ /\]$/) {
-      if ((getline nxt) <= 0) break
+      if ((getline nxt) <= 0) exit 1
       gsub(/^[[:space:]]+/, " ", nxt)
       buf = buf nxt
     }
     print buf
   }
 ')"
-if [[ -z "$AXIOM_LINES" ]]; then
-  echo "FAIL: no #print axioms output captured from UniformTest/ExamplesAudit.lean" >&2
-  exit 1
-fi
 
-AXIOM_FAIL=0
-COUNT=0
-while IFS= read -r line; do
-  COUNT=$((COUNT + 1))
-  if printf '%s\n' "$line" | grep -q "does not depend on any axioms"; then
-    continue
-  fi
-  inner="$(printf '%s\n' "$line" | sed -E 's/.*\[(.*)\].*/\1/')"
-  IFS=',' read -ra axioms <<< "$inner"
-  for raw_ax in "${axioms[@]}"; do
-    ax="$(printf '%s' "$raw_ax" | tr -d '[:space:]')"
-    case "$ax" in
-      ""|"propext"|"Classical.choice"|"Quot.sound") ;;
-      *)
-        echo "FAIL: disallowed axiom '$ax' in: $line" >&2
-        AXIOM_FAIL=1
-        ;;
-    esac
-  done
-done <<< "$AXIOM_LINES"
-
-if [[ "$AXIOM_FAIL" -ne 0 ]]; then
-  exit 1
-fi
+# Validate the entire allowlist in one pass. Derive expected SPE names directly
+# from namespace blocks, including lemmas declared in nested namespaces.
+COUNT="$(awk '
+  FILENAME == "-" {
+    name = $0
+    sub(/^\047/, "", name)
+    sub(/\047 (does not depend on any axioms|depends on axioms: .*)$/, "", name)
+    audited[name] = 1
+    count++
+    if ($0 ~ / does not depend on any axioms$/) next
+    sub(/^.* depends on axioms: \[/, "")
+    sub(/\]$/, "")
+    n = split($0, items, ",")
+    for (i = 1; i <= n; i++) {
+      gsub(/[[:space:]]/, "", items[i])
+      if (items[i] !~ /^(propext|Classical\.choice|Quot\.sound)$/) {
+        print "FAIL: disallowed axiom " items[i] " in " name > "/dev/stderr"
+        failed = 1
+      }
+    }
+    next
+  }
+  FNR == 1 { depth = 0 }
+  /^namespace[[:space:]]+/ { ns[++depth] = $2 }
+  /^end[[:space:]]+/ && depth > 0 { depth-- }
+  /^(theorem|lemma)[[:space:]]+/ {
+    name = ""
+    for (i = 1; i <= depth; i++) name = name ns[i] "."
+    name = name $2
+    if (!(name in audited)) {
+      print "FAIL: missing #print axioms entry for " name > "/dev/stderr"
+      failed = 1
+    }
+  }
+  END {
+    if (!count) print "FAIL: no axiom output captured" > "/dev/stderr"
+    if (!count || failed) exit 1
+    print count
+  }
+' - "$SPE" "$LEAN_DIR"/Uniform/CardozoSPE/*.lean <<< "$AXIOM_LINES")"
 
 # Check both promoted results even if their audit lines are accidentally removed.
 MISSING_THMS=0
@@ -151,7 +159,7 @@ for f in "$LEAN_DIR"/Uniform/Examples/*.lean; do
   ns="$(grep -E '^namespace[[:space:]]+' "$f" | head -n 1 | awk '{print $2}')"
   while IFS= read -r thm; do
     fq="${ns}.${thm}"
-    if ! printf '%s\n' "$AXIOM_LINES" | grep -qF "'${fq}'"; then
+    if ! grep -qF "'${fq}'" <<< "$AXIOM_LINES"; then
       echo "FAIL: missing #print axioms entry for public theorem $fq" >&2
       MISSING_THMS=1
     fi
