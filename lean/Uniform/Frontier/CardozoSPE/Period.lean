@@ -118,7 +118,8 @@ theorem period_of_uniform_tail {x : ℕ → QuitRow (Fin 5)} {ε : ℝ} {N : ℕ
     refine return_error (fun t => |v t i - terminal fiveGame x i (a + t)|) q
       (fun _ => abs_nonneg _) (fun t => by
         rw [hq]
-        exact le_add_of_nonneg_right (hazard_nonneg ..)) ?_ (by simpa [q] using (hlast i).trans (hle p)) ?_
+        exact le_add_of_nonneg_right (hazard_nonneg ..)) ?_
+        (by simpa [q] using (hlast i).trans (hle p)) ?_
     · intro t ht
       rw [hs _ ht, terminal_step, advance_difference, ← Nat.add_assoc, hq, add_sub_cancel_left]
     · rw [hclose, hab', Nat.add_zero]
@@ -191,4 +192,3 @@ theorem five_exclusion_iff :
     exact ⟨hl, hu.trans (add_le_add le_rfl (by linarith [show ε ≤ δ / 6 from min_le_right ..]))⟩
 
 end Uniform.Frontier.CardozoQuittingSPE2026
-
