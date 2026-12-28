@@ -690,9 +690,11 @@ theorem prior [DecidableEq I] (f : J → S) {w : J → ℝ} (hw : ∀ j, 0 ≤ w
     rw [Finset.sum_comm]
     refine Finset.sum_le_sum fun k _ => ?_
     by_cases hne : D.name (f j) ≠ D.name (f k)
-    · simp only [hne, ↓reduceIte, ← Finset.mul_sum]
+    · rw [ite_eq_left hne]
+      refine le_trans (Finset.sum_le_sum fun l _ => le_of_eq (ite_eq_left hne)) ?_
+      rw [← Finset.mul_sum]
       exact mul_le_of_le_one_right (mul_nonneg (hw j) (hw k)) (D.total _ _)
-    · simp only [hne, ↓reduceIte, Finset.sum_const_zero, le_rfl]
+    · rw [ite_eq_right hne, Finset.sum_eq_zero fun l _ => ite_eq_right hne]
   have hco_id : ∀ l : L, cross (D.name ∘ f) (wt l) = D.base l * co l := by
     intro l
     dsimp only [cross, co, wt, Function.comp_apply]
@@ -1096,9 +1098,9 @@ lemma leafLoss_nonneg (G : Game A) (s₀ : S) (T : Tree A s₀) (b : T.Ends → 
     · exact le_rfl
 
 lemma sum_ends_leaf {s₀ : S} (g : (Tree.leaf : Tree A s₀).Ends → ℝ) :
-    (∑ l, g l) = g () := by
-  dsimp only [Ends]
-  exact Fintype.sum_unique g
+    (∑ l, g l) = g () :=
+  Finset.sum_eq_single () (fun u _ hu => by cases u; exact (hu rfl).elim)
+    (fun h => (h (Finset.mem_univ ())).elim)
 
 lemma sum_ends_node {s₀ : S} (x : MixedRow A s₀) (f : JointAction A s₀ → Tree A s₀)
     (g : (Tree.node x f).Ends → ℝ) :
