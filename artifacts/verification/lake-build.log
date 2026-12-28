@@ -1,0 +1,879 @@
+=== lake build (rc=0) ===
+Build completed successfully (5410 jobs).
+
+=== lake build Uniform UniformTest (rc=0) ===
+ℹ [5413/5415] Built UniformTest.ExamplesAudit (47s)
+info: UniformTest/ExamplesAudit.lean:437:0: 'Uniform.CardozoAbsorbing2026.exists_uniform_equilibrium_absorbing_finite' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:438:0: 'Uniform.CardozoAbsorbing2026.exists_uniform_equilibrium_quitting_finite' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:441:0: 'Uniform.Examples.FearonPreventiveWar.isSPE_iff_update' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:442:0: 'Uniform.Examples.FearonPreventiveWar.peacefulProfile_phase_invariant' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:443:0: 'Uniform.Examples.FearonPreventiveWar.stage_war0' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:444:0: 'Uniform.Examples.FearonPreventiveWar.stage_war1' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:445:0: 'Uniform.Examples.FearonPreventiveWar.subgamePayoff_sum_le_one' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:446:0: 'Uniform.Examples.FearonPreventiveWar.subgamePayoff_eq_one_step' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:447:0: 'Uniform.Examples.FearonPreventiveWar.subgamePayoff_attackDecliner_peace0' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:448:0: 'Uniform.Examples.FearonPreventiveWar.subgamePayoff_attackRiser_peace1' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:449:0: 'Uniform.Examples.FearonPreventiveWar.decliner_peace1_ceiling_of_SPE' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:450:0: 'Uniform.Examples.FearonPreventiveWar.no_peaceful_SPE' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:451:0: 'Uniform.Examples.FearonPreventiveWar.witness_warPayoff_exact' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:452:0: 'Uniform.Examples.FearonPreventiveWar.witness_peace_pareto_dominates_war' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:453:0: 'Uniform.Examples.FearonPreventiveWar.witness_threshold_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:454:0: 'Uniform.Examples.FearonPreventiveWar.witness_no_peaceful_SPE_of_lt_four_sevenths' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:455:0: 'Uniform.Examples.FearonPreventiveWar.witness_fearon_paradox' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:458:0: 'Uniform.Examples.SchellingEscalation.isDiscountedNash_iff_update' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:459:0: 'Uniform.Examples.SchellingEscalation.periodTwoTest_phase_invariant' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:460:0: 'Uniform.Examples.SchellingEscalation.escalationProfile_stream_crisis' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:461:0: 'Uniform.Examples.SchellingEscalation.escalationProfile_discounted_crisis' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:462:0: 'Uniform.Examples.SchellingEscalation.bellmanTable_defender_superharmonic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:463:0: 'Uniform.Examples.SchellingEscalation.bellmanTable_challenger_superharmonic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:464:0: 'Uniform.Examples.SchellingEscalation.testProfile_stream_crisis' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:465:0: 'Uniform.Examples.SchellingEscalation.testProfile_discounted_crisis' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:466:0: 'Uniform.Examples.SchellingEscalation.escalation_equilibrium_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:467:0: 'Uniform.Examples.SchellingEscalation.witness_deterrence_threshold_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:468:0: 'Uniform.Examples.SchellingEscalation.witness_defender_credible_against_test_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:469:0: 'Uniform.Examples.SchellingEscalation.witness_schelling_credibility_window' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:472:0: 'Uniform.Examples.Blotto3Front.blottoPayoff_antisymm' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:473:0: 'Uniform.Examples.Blotto3Front.majorityPayoff_antisymm' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:474:0: 'Uniform.Examples.Blotto3Front.counterAlloc_beats' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:475:0: 'Uniform.Examples.Blotto3Front.no_pure_nash_equilibrium' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:476:0: 'Uniform.Examples.Blotto3Front.expect_blottoEqDist' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:477:0: 'Uniform.Examples.Blotto3Front.blottoPayoff_against_eq_le_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:478:0: 'Uniform.Examples.Blotto3Front.majorityPayoff_against_eq_le_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:479:0: 'Uniform.Examples.Blotto3Front.support_payoff_against_eq_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:480:0: 'Uniform.Examples.Blotto3Front.blottoMixedGame_eq_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:481:0: 'Uniform.Examples.Blotto3Front.blottoMixedGame_update_le_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:482:0: 'Uniform.Examples.Blotto3Front.blottoMixedGame_isNash' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:483:0: 'Uniform.Examples.Blotto3Front.blottoRepeatedProfile_phase_invariant' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:484:0: 'Uniform.Examples.Blotto3Front.blottoRepeatedGame_delivers_average' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:485:0: 'Uniform.Examples.Blotto3Front.blottoRepeatedGame_isUniformEquilibriumPayoff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:488:0: 'Uniform.Examples.RubinsteinSanctions.isDiscountedNash_iff_update' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:489:0: 'Uniform.Examples.RubinsteinSanctions.rubinstein_unique_spe_split' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:490:0: 'Uniform.Examples.RubinsteinSanctions.outside_option_binds_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:491:0: 'Uniform.Examples.RubinsteinSanctions.witness_binding_threshold_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:492:0: 'Uniform.Examples.RubinsteinSanctions.stationaryBargainProfile_phase_invariant' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:493:0: 'Uniform.Examples.RubinsteinSanctions.nonBinding_bellman_superharmonic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:494:0: 'Uniform.Examples.RubinsteinSanctions.binding_bellman_superharmonic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:495:0: 'Uniform.Examples.RubinsteinSanctions.witness_nonBinding_isNash' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:496:0: 'Uniform.Examples.RubinsteinSanctions.witness_binding_isNash' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:497:0: 'Uniform.Examples.RubinsteinSanctions.witness_rubinstein_sanctions' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:500:0: 'Uniform.Examples.AllianceDeterrence.isSPE_iff_update' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:501:0: 'Uniform.Examples.AllianceDeterrence.stationaryAllianceProfile_phase_invariant' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:502:0: 'Uniform.Examples.AllianceDeterrence.natoProfile_subgamePayoff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:503:0: 'Uniform.Examples.AllianceDeterrence.ally_abandon_subgamePayoff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:504:0: 'Uniform.Examples.AllianceDeterrence.natoValue_bellman_superharmonic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:505:0: 'Uniform.Examples.AllianceDeterrence.nato_credible_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:506:0: 'Uniform.Examples.AllianceDeterrence.collapseProfile_subgamePayoff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:507:0: 'Uniform.Examples.AllianceDeterrence.collapseValue_bellman_superharmonic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:508:0: 'Uniform.Examples.AllianceDeterrence.cheapTalkCollapseProfile_isSPE' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:509:0: 'Uniform.Examples.AllianceDeterrence.witness_nato_threshold_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:510:0: 'Uniform.Examples.AllianceDeterrence.witness_alliance_deterrence' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:513:0: 'Uniform.Examples.TariffWarMonitoring.isDiscountedNash_iff_update' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:514:0: 'Uniform.Examples.TariffWarMonitoring.grimTriggerProfile_phase_invariant' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:515:0: 'Uniform.Examples.TariffWarMonitoring.grimTrigger_discounted_coop' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:516:0: 'Uniform.Examples.TariffWarMonitoring.oneShotDefect_discounted_coop' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:517:0: 'Uniform.Examples.TariffWarMonitoring.coopBellmanTable_superharmonic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:518:0: 'Uniform.Examples.TariffWarMonitoring.grimTrigger_equilibrium_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:519:0: 'Uniform.Examples.TariffWarMonitoring.witness_patience_threshold_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:520:0: 'Uniform.Examples.TariffWarMonitoring.witness_beta_threshold_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:521:0: 'Uniform.Examples.TariffWarMonitoring.witness_tariff_monitoring' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:524:0: 'Uniform.Examples.BlottoAsymmetric.expect_strongEqDist' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:525:0: 'Uniform.Examples.BlottoAsymmetric.expect_weakEqDist' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:526:0: 'Uniform.Examples.BlottoAsymmetric.weak_cap_le_seven_sixths' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:527:0: 'Uniform.Examples.BlottoAsymmetric.strong_guarantee_ge_seven_sixths' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:528:0: 'Uniform.Examples.BlottoAsymmetric.blottoAsymMixedGame_update_le_value' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:529:0: 'Uniform.Examples.BlottoAsymmetric.blottoAsymMixedGame_eq_value' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:530:0: 'Uniform.Examples.BlottoAsymmetric.blottoAsymMixedGame_isNash' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:531:0: 'Uniform.Examples.BlottoAsymmetric.no_pure_nash_equilibrium' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:532:0: 'Uniform.Examples.BlottoAsymmetric.blottoAsymRepeatedProfile_phase_invariant' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:533:0: 'Uniform.Examples.BlottoAsymmetric.blottoAsymRepeatedGame_delivers_average' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:534:0: 'Uniform.Examples.BlottoAsymmetric.blottoAsymRepeatedGame_isUniformEquilibriumPayoff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:537:0: 'UniformTest.ExamplesAudit.mixed_row_timing_pin' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:538:0: 'UniformTest.ExamplesAudit.mixed_row_timing_pin_one_third' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:539:0: 'UniformTest.ExamplesAudit.schelling_mixed_row_timing_pin' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:540:0: 'UniformTest.ExamplesAudit.alliance_mixed_row_timing_pin' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:541:0: 'UniformTest.ExamplesAudit.alliance_mixed_row_timing_pin_one_third' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:546:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:547:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:548:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.survive' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:549:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.paid' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:550:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.before' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:551:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.waited' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:552:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.wait_floor' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:553:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.bound_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:554:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.covers_of_gap' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:555:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.tiny' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:556:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.low_degree' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:557:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.opponents_wait' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:560:0: 'Uniform.CardozoQuittingSPE2026.Signs.balance' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:561:0: 'Uniform.CardozoQuittingSPE2026.bary_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:562:0: 'Uniform.CardozoQuittingSPE2026.prepend_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:563:0: 'Uniform.CardozoQuittingSPE2026.prepend_gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:564:0: 'Uniform.CardozoQuittingSPE2026.bary_gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:567:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.reserve_step' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:568:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.reserve_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:569:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.union_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:570:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.payout' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:571:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.high_good' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:572:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.high_back' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:573:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.high_all' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:574:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.no_high' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:575:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.low_cut' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:576:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.zero_rate' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:579:0: 'Uniform.CardozoQuittingSPE2026.Block.append' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:580:0: 'Uniform.CardozoQuittingSPE2026.Block.repeat_spe' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:581:0: 'Uniform.CardozoQuittingSPE2026.small_block' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:582:0: 'Uniform.CardozoQuittingSPE2026.prepend_twice' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:583:0: 'Uniform.CardozoQuittingSPE2026.admissible_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:584:0: 'Uniform.CardozoQuittingSPE2026.solo_block' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:585:0: 'Uniform.CardozoQuittingSPE2026.Triple.periodic' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:588:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.fee_cap' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:589:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.fee_nn' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:590:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.bank_bounds' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:591:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.bill_sum' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:592:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.bill_base' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:593:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.bill_nn' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:594:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.bill_cap' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:595:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.bill_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:596:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.rate_cost' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:597:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.toll' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:598:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.beta' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:599:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.upper_two' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:600:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.ceiling_two' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:603:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.periodic_lower' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:604:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:605:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.atCut' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:606:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.stop' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:607:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.wait' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:608:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.budget' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:609:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.premium' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:612:0: 'Uniform.CardozoQuittingSPE2026.hazard_wait_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:613:0: 'Uniform.CardozoQuittingSPE2026.hazard_forced' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:614:0: 'Uniform.CardozoQuittingSPE2026.hazard_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:615:0: 'Uniform.CardozoQuittingSPE2026.rival_le_hazard' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:616:0: 'Uniform.CardozoQuittingSPE2026.mass_solo' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:617:0: 'Uniform.CardozoQuittingSPE2026.expect_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:618:0: 'Uniform.CardozoQuittingSPE2026.solo_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:619:0: 'Uniform.CardozoQuittingSPE2026.forced_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:620:0: 'Uniform.CardozoQuittingSPE2026.waiting_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:621:0: 'Uniform.CardozoQuittingSPE2026.prescribed_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:624:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.pure_columns' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:625:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.cast_columns' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:626:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.affine_wait' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:627:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.affine_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:628:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.affine_coord' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:629:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.combine_columns' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:630:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.all_columns' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:633:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.marked_potential' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:634:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.first_quiet' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:635:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.compare_two' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:636:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.compare_three' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:637:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.compare_four' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:638:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.combine' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:641:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.mass_nonneg' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:642:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.mass_floor' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:643:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.rival_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:644:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.rival_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:645:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.prob_wait' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:646:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.nonneg_delta' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:647:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.quit_wait' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:648:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.wait_error' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:649:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.predecessor' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:650:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.zero_lower' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:651:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.ordinary_lower' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:652:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.two_lower' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:655:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.to_start' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:656:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.wrap' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:657:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.corner' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:660:0: 'Uniform.CardozoQuittingSPE2026.cycle_live' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:661:0: 'Uniform.CardozoQuittingSPE2026.Cycle.averages' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:662:0: 'Uniform.CardozoQuittingSPE2026.Cycle.spe' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:665:0: 'Uniform.CardozoQuittingSPE2026.spe_of_averages' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:666:0: 'Uniform.CardozoQuittingSPE2026.periodic_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:667:0: 'Uniform.CardozoQuittingSPE2026.update_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:668:0: 'Uniform.CardozoQuittingSPE2026.cumulative_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:671:0: 'Uniform.CardozoQuittingSPE2026.Descent.region_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:672:0: 'Uniform.CardozoQuittingSPE2026.Descent.component_data' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:673:0: 'Uniform.CardozoQuittingSPE2026.Descent.on_boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:674:0: 'Uniform.CardozoQuittingSPE2026.Descent.root_inside' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:675:0: 'Uniform.CardozoQuittingSPE2026.Descent.component_deg' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:676:0: 'Uniform.CardozoQuittingSPE2026.Descent.edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:677:0: 'Uniform.CardozoQuittingSPE2026.Descent.min_idle' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:678:0: 'Uniform.CardozoQuittingSPE2026.Descent.change_region' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:679:0: 'Uniform.CardozoQuittingSPE2026.Descent.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:680:0: 'Uniform.CardozoQuittingSPE2026.Descent.impossible' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:683:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.survival' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:684:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.affine' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:685:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.evaluate' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:686:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.evaluate_wait' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:687:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.evaluate_quit' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:690:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.track_wrap' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:691:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.initial_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:692:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.below' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:693:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.inf_step' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:694:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.participation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:695:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.impossible' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:696:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.no_period' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:697:0: 'Uniform.CardozoQuittingSPE2026.five_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:698:0: 'Uniform.CardozoQuittingSPE2026.five_behavioral' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:699:0: 'Uniform.CardozoQuittingSPE2026.contingent_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:702:0: 'Uniform.CardozoQuittingSPE2026.gain_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:703:0: 'Uniform.CardozoQuittingSPE2026.zero_hazard' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:704:0: 'Uniform.CardozoQuittingSPE2026.excess_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:705:0: 'Uniform.CardozoQuittingSPE2026.expansion_on' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:706:0: 'Uniform.CardozoQuittingSPE2026.expansion' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:709:0: 'Uniform.CardozoQuittingSPE2026.clip_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:710:0: 'Uniform.CardozoQuittingSPE2026.row_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:711:0: 'Uniform.CardozoQuittingSPE2026.row_continuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:712:0: 'Uniform.CardozoQuittingSPE2026.project_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:713:0: 'Uniform.CardozoQuittingSPE2026.project_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:714:0: 'Uniform.CardozoQuittingSPE2026.mass_cont' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:715:0: 'Uniform.CardozoQuittingSPE2026.next_cont' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:716:0: 'Uniform.CardozoQuittingSPE2026.response_cont' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:717:0: 'Uniform.CardozoQuittingSPE2026.field_cont' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:718:0: 'Uniform.CardozoQuittingSPE2026.field_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:719:0: 'Uniform.CardozoQuittingSPE2026.field_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:720:0: 'Uniform.CardozoQuittingSPE2026.mass_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:721:0: 'Uniform.CardozoQuittingSPE2026.advance_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:722:0: 'Uniform.CardozoQuittingSPE2026.score_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:725:0: 'Uniform.CardozoQuittingSPE2026.five_initial_dominance' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:726:0: 'Uniform.CardozoQuittingSPE2026.five_pure_initial' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:727:0: 'Uniform.CardozoQuittingSPE2026.five_threat_gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:728:0: 'Uniform.CardozoQuittingSPE2026.contingent_five_of_exclusion' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:731:0: 'Uniform.CardozoQuittingSPE2026.terminal_exit' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:732:0: 'Uniform.CardozoQuittingSPE2026.terminal_wait' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:733:0: 'Uniform.CardozoQuittingSPE2026.DateEq.pure_switch' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:734:0: 'Uniform.CardozoQuittingSPE2026.five_row_switch' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:735:0: 'Uniform.CardozoQuittingSPE2026.five_mixes_on_every_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:738:0: 'Uniform.CardozoQuittingSPE2026.rate_le_hazard' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:739:0: 'Uniform.CardozoQuittingSPE2026.rate_le_rival' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:740:0: 'Uniform.CardozoQuittingSPE2026.rival_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:741:0: 'Uniform.CardozoQuittingSPE2026.floor_fixed_point' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:742:0: 'Uniform.CardozoQuittingSPE2026.receipt_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:743:0: 'Uniform.CardozoQuittingSPE2026.FloorPoint.regret' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:744:0: 'Uniform.CardozoQuittingSPE2026.stationary_of_receipts' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:745:0: 'Uniform.CardozoQuittingSPE2026.stationary_or_bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:746:0: 'Uniform.CardozoQuittingSPE2026.BoundedFloors.sequence' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:749:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.table_rat' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:750:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.table_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:751:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.change_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:752:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.interpolate' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:755:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.start_group' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:756:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.pre_mark' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:757:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.group_step' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:758:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.track_step' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:759:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.track_cap' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:762:0: 'Uniform.CardozoQuittingSPE2026.degree_tube' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:763:0: 'Uniform.CardozoQuittingSPE2026.index_constant' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:764:0: 'Uniform.CardozoQuittingSPE2026.index_idle' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:767:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.expense_bounds' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:768:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.ledger_start' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:769:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.ledger_zone' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:770:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.expense_next' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:771:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.room_next' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:772:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.ledger_first' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:773:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.ledger_third' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:776:0: 'Uniform.CardozoQuittingSPE2026.stationary_or_weights' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:779:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.m_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:780:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.m_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:781:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.q_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:782:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.joint_m' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:783:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.paid_two' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:784:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.paid_four' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:785:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.zero_step' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:786:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.premium_cap' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:787:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.link' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:790:0: 'Uniform.CardozoQuittingSPE2026.cum_live' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:791:0: 'Uniform.CardozoQuittingSPE2026.rate_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:792:0: 'Uniform.CardozoQuittingSPE2026.rate_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:793:0: 'Uniform.CardozoQuittingSPE2026.split_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:794:0: 'Uniform.CardozoQuittingSPE2026.split_advance' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:795:0: 'Uniform.CardozoQuittingSPE2026.liveRow_update' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:798:0: 'Uniform.CardozoQuittingSPE2026.Alone.rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:799:0: 'Uniform.CardozoQuittingSPE2026.alone_advance' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:800:0: 'Uniform.CardozoQuittingSPE2026.alone_join' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:801:0: 'Uniform.CardozoQuittingSPE2026.alone_constant' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:802:0: 'Uniform.CardozoQuittingSPE2026.lone_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:803:0: 'Uniform.CardozoQuittingSPE2026.no_single_controller' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:806:0: 'Uniform.CardozoQuittingSPE2026.descent_drop' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:807:0: 'Uniform.CardozoQuittingSPE2026.no_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:808:0: 'Uniform.CardozoQuittingSPE2026.long_lists' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:809:0: 'Uniform.CardozoQuittingSPE2026.harmful_lists' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:810:0: 'Uniform.CardozoQuittingSPE2026.solo_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:811:0: 'Uniform.CardozoQuittingSPE2026.solo_preference' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:814:0: 'Uniform.CardozoQuittingSPE2026.terminal_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:815:0: 'Uniform.CardozoQuittingSPE2026.DateEq.action' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:816:0: 'Uniform.CardozoQuittingSPE2026.waitLoss_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:817:0: 'Uniform.CardozoQuittingSPE2026.deviation_for_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:818:0: 'Uniform.CardozoQuittingSPE2026.DateEq.loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:821:0: 'Uniform.CardozoQuittingSPE2026.margin_cont' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:822:0: 'Uniform.CardozoQuittingSPE2026.margin_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:823:0: 'Uniform.CardozoQuittingSPE2026.margin_attain' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:824:0: 'Uniform.CardozoQuittingSPE2026.field_idle' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:825:0: 'Uniform.CardozoQuittingSPE2026.field_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:826:0: 'Uniform.CardozoQuittingSPE2026.root_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:827:0: 'Uniform.CardozoQuittingSPE2026.root_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:828:0: 'Uniform.CardozoQuittingSPE2026.root_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:831:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.first_upper' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:832:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.support' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:833:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.marked' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:834:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.wait_four_charge' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:835:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.marked_rate' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:838:0: 'Uniform.CardozoQuittingSPE2026.bary_returns' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:839:0: 'Uniform.CardozoQuittingSPE2026.Signs.triple' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:840:0: 'Uniform.CardozoQuittingSPE2026.mixed_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:841:0: 'Uniform.CardozoQuittingSPE2026.at_most_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:844:0: 'Uniform.CardozoQuittingSPE2026.periodic_of_exit_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:845:0: 'Uniform.CardozoQuittingSPE2026.exit_wait' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:846:0: 'Uniform.CardozoQuittingSPE2026.exit_quit' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:847:0: 'Uniform.CardozoQuittingSPE2026.small_collision' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:848:0: 'Uniform.CardozoQuittingSPE2026.periodic_of_harmless' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:851:0: 'Uniform.CardozoQuittingSPE2026.subgameDelivers_iff_update' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:854:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.product_bounds' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:855:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.lower_move' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:856:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.lower_move'' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:857:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.upper_move' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:858:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.loss_four' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:859:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.rise_one' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:860:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.change_three' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:861:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.change_two' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:864:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.two_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:865:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.cover_three' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:866:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.wait_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:867:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.participation_impossible' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:870:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.offset_upper' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:871:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.collision_charge' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:872:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.debit_floor' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:873:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.debit_bill' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:874:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.debit_nn' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:875:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.unmarked' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:876:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.adjusted_step' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:877:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.four_step' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:880:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.stop_close' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:881:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.high_forces_three' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:882:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.high_collision' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:883:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.high_four' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:884:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.high_one' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:885:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.high_pressure' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:886:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.high_two' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:887:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.high_fraction' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:888:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.high_input' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:889:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.high_third_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:890:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.high_fourth_input' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:891:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.peak_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:894:0: 'Uniform.CardozoQuittingSPE2026.PeriodTest.cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:895:0: 'Uniform.CardozoQuittingSPE2026.return_charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:896:0: 'Uniform.CardozoQuittingSPE2026.period_of_uniform_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:897:0: 'Uniform.CardozoQuittingSPE2026.five_exclusion_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:900:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.cover_two' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:901:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.four_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:902:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.cover_four' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:903:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.one_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:904:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.cover_one' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:907:0: 'Uniform.CardozoQuittingSPE2026.box_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:908:0: 'Uniform.CardozoQuittingSPE2026.output_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:909:0: 'Uniform.CardozoQuittingSPE2026.advance_lip' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:910:0: 'Uniform.CardozoQuittingSPE2026.output_lip' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:911:0: 'Uniform.CardozoQuittingSPE2026.Passes.nearby' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:912:0: 'Uniform.CardozoQuittingSPE2026.totals_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:913:0: 'Uniform.CardozoQuittingSPE2026.totals_extend' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:914:0: 'Uniform.CardozoQuittingSPE2026.price_of_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:917:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.ledger_extra' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:918:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.ledger_total' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:919:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.ledger_step' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:922:0: 'Uniform.CardozoQuittingSPE2026.stage_receipt' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:923:0: 'Uniform.CardozoQuittingSPE2026.exit_receipt' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:924:0: 'Uniform.CardozoQuittingSPE2026.pure_stream' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:925:0: 'Uniform.CardozoQuittingSPE2026.periodic_of_pure_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:926:0: 'Uniform.CardozoQuittingSPE2026.update_wait' depends on axioms: [propext, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:927:0: 'Uniform.CardozoQuittingSPE2026.solo_receipt' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:928:0: 'Uniform.CardozoQuittingSPE2026.periodic_of_wait' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:929:0: 'Uniform.CardozoQuittingSPE2026.periodic_of_solo' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:930:0: 'Uniform.CardozoQuittingSPE2026.periodic_of_card_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:933:0: 'Uniform.CardozoQuittingSPE2026.waiting_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:934:0: 'Uniform.CardozoQuittingSPE2026.stop_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:935:0: 'Uniform.CardozoQuittingSPE2026.received_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:936:0: 'Uniform.CardozoQuittingSPE2026.pass_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:937:0: 'Uniform.CardozoQuittingSPE2026.received_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:938:0: 'Uniform.CardozoQuittingSPE2026.lone_hazard' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:939:0: 'Uniform.CardozoQuittingSPE2026.two_rates_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:940:0: 'Uniform.CardozoQuittingSPE2026.periodic_two_rates' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:943:0: 'Uniform.CardozoQuittingSPE2026.periodic_or_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:944:0: 'Uniform.CardozoQuittingSPE2026.solo_iff_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:945:0: 'Uniform.CardozoQuittingSPE2026.four_iff_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:946:0: 'Uniform.CardozoQuittingSPE2026.atMostFour_of_card_le_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:949:0: 'Uniform.CardozoQuittingSPE2026.returning_cuts' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:950:0: 'Uniform.CardozoQuittingSPE2026.advance_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:951:0: 'Uniform.CardozoQuittingSPE2026.cyclic_values' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:952:0: 'Uniform.CardozoQuittingSPE2026.return_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:953:0: 'Uniform.CardozoQuittingSPE2026.advance_difference' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:954:0: 'Uniform.CardozoQuittingSPE2026.comparisons_of_lists' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:955:0: 'Uniform.CardozoQuittingSPE2026.periodic_of_harmful_lists' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:956:0: 'Uniform.CardozoQuittingSPE2026.solo_of_harmful_lists' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:959:0: 'Uniform.CardozoQuittingSPE2026.available_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:960:0: 'Uniform.CardozoQuittingSPE2026.available_bdd' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:961:0: 'Uniform.CardozoQuittingSPE2026.best_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:962:0: 'Uniform.CardozoQuittingSPE2026.best_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:963:0: 'Uniform.CardozoQuittingSPE2026.simultaneous_return' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:966:0: 'Uniform.CardozoQuittingSPE2026.Comparison.gains' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:967:0: 'Uniform.CardozoQuittingSPE2026.Comparison.drift' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:968:0: 'Uniform.CardozoQuittingSPE2026.Comparison.rival_exit' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:969:0: 'Uniform.CardozoQuittingSPE2026.Comparison.cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:970:0: 'Uniform.CardozoQuittingSPE2026.periodic_of_comparisons' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:973:0: 'Uniform.CardozoQuittingSPE2026.payment_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:974:0: 'Uniform.CardozoQuittingSPE2026.Sample.error' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:975:0: 'Uniform.CardozoQuittingSPE2026.Sample.rest_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:976:0: 'Uniform.CardozoQuittingSPE2026.Sample.small_regret' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:977:0: 'Uniform.CardozoQuittingSPE2026.samples' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:980:0: 'Uniform.CardozoQuittingSPE2026.segment_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:981:0: 'Uniform.CardozoQuittingSPE2026.segment_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:982:0: 'Uniform.CardozoQuittingSPE2026.solo_segment' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:985:0: 'Uniform.CardozoQuittingSPE2026.harmless_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:986:0: 'Uniform.CardozoQuittingSPE2026.harms' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:987:0: 'Uniform.CardozoQuittingSPE2026.Weights.compensates' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:988:0: 'Uniform.CardozoQuittingSPE2026.three_signs' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:989:0: 'Uniform.CardozoQuittingSPE2026.Signs.sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:992:0: 'Uniform.CardozoQuittingSPE2026.subgameDelivers_of_period_one' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:993:0: 'Uniform.CardozoQuittingSPE2026.periodic_of_pure_initial' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:994:0: 'Uniform.CardozoQuittingSPE2026.not_five_player_stationary' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:995:0: 'Uniform.CardozoQuittingSPE2026.periodic_of_live_average' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:998:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.small_of_gap' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:999:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.small_rate' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:1000:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.wait_actual' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:1001:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.small_two' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:1002:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.common_wait' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:1003:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.good_wait' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:1004:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.good_small' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:1007:0: 'Uniform.CardozoQuittingSPE2026.uniformTail_of_spe' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:1008:0: 'Uniform.CardozoQuittingSPE2026.UniformTail.date' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:1009:0: 'Uniform.CardozoQuittingSPE2026.tailAverage_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:1010:0: 'Uniform.CardozoQuittingSPE2026.UniformTail.shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:1011:0: 'Uniform.CardozoQuittingSPE2026.RowsConverge.avg' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:1012:0: 'Uniform.CardozoQuittingSPE2026.RowsConverge.closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:1013:0: 'Uniform.CardozoQuittingSPE2026.shifted_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:1014:0: 'Uniform.CardozoQuittingSPE2026.recurrent_rivals' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:1017:0: 'Uniform.CardozoQuittingSPE2026.live_mean_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:1018:0: 'Uniform.CardozoQuittingSPE2026.continuation_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:1019:0: 'Uniform.CardozoQuittingSPE2026.truncated_variation' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:1020:0: 'Uniform.CardozoQuittingSPE2026.truncated_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:1021:0: 'Uniform.CardozoQuittingSPE2026.terminal_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:1022:0: 'Uniform.CardozoQuittingSPE2026.stage_truncated' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:1023:0: 'Uniform.CardozoQuittingSPE2026.path_average_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:1024:0: 'Uniform.CardozoQuittingSPE2026.waitPath_length' depends on axioms: [propext]
+info: UniformTest/ExamplesAudit.lean:1025:0: 'Uniform.CardozoQuittingSPE2026.dateEq_of_spe' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:1026:0: 'Uniform.CardozoQuittingSPE2026.terminal_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:1029:0: 'Uniform.CardozoQuittingSPE2026.scheduled_cond' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:1030:0: 'Uniform.CardozoQuittingSPE2026.scheduled_exit' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:1031:0: 'Uniform.CardozoQuittingSPE2026.scheduled_deviation_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:1032:0: 'Uniform.CardozoQuittingSPE2026.dominance_of_threat' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:1033:0: 'Uniform.CardozoQuittingSPE2026.initial_regret_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:1034:0: 'Uniform.CardozoQuittingSPE2026.pure_initial_of_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:1037:0: 'Uniform.CardozoQuittingSPE2026.periodic_of_backed_solo' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:1038:0: 'Uniform.CardozoQuittingSPE2026.periodic_of_card_le_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:1041:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.zone_rates' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:1042:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.zone_four' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:1043:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.zone_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:1044:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.zone_low' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:1045:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.zone_one' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:1046:0: 'Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.zone_two' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: UniformTest/ExamplesAudit.lean:1049:0: 'Uniform.CardozoQuittingSPE2026.open_harmful_solo' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:1050:0: 'Uniform.CardozoQuittingSPE2026.open_mixed_three_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: UniformTest/ExamplesAudit.lean:1051:0: 'Uniform.CardozoQuittingSPE2026.open_five_exclusion' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (5415 jobs).

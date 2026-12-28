@@ -1,0 +1,33 @@
+{
+  "allowed_axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "axiom_usage_counts": {
+    "Classical.choice": 2819,
+    "Quot.sound": 3521,
+    "propext": 3984
+  },
+  "custom_axioms": [],
+  "definition_count": 1665,
+  "disallowed_axioms": {},
+  "expected_modules": 109,
+  "files_scanned": 109,
+  "forbidden_output": [],
+  "imports": [
+    "Uniform",
+    "UniformTest.AntiVacuity",
+    "UniformTest.ExamplesAudit"
+  ],
+  "modules_audited": 109,
+  "ok": true,
+  "private_theorem_count": 1659,
+  "private_user_theorem_count": 684,
+  "public_theorem_count": 2682,
+  "returncode": 0,
+  "source_declaration_count": 1495,
+  "source_findings": [],
+  "theorem_count": 4341,
+  "unbuilt_test_modules": []
+}

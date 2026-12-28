@@ -1,0 +1,198 @@
+% UNIFORM Formalization Blueprint — Dependency DAG
+% Links Cardozo (2026) and Solan-Vieille (2002/2003) directly to Lean 4.36.0 declarations.
+
+\chapter{Stochastic, Absorbing, and Quitting Game Foundations}
+
+\begin{definition}[Finite Stochastic Game and Uniform Equilibrium]
+\label{def:stochastic-game}
+\lean{Uniform.MathEconLib991.Game, Uniform.MathEconLib991.Game.Delivers, Uniform.MathEconLib991.Game.IsUniformEquilibriumPayoff}
+\leanok
+A finite stochastic game $G$ on finite player set $I$, finite state space $S$, and finite
+state-dependent action sets $A(s,i)$ specifies transition laws
+$q(\cdot \mid s, a) \in \Delta(S)$ and stage payoff maps $r_i(s, a) \in \R$.
+A payoff vector $v : S \to I \to \R$ is a \emph{uniform equilibrium payoff} if for every
+$\varepsilon > 0$ there exist a behavioral profile $\sigma$, horizon $N > 0$, and discount
+weight $l_0 \in (0, 1)$ such that $\sigma$ delivers $v$ within $\varepsilon$ with
+unilateral deviation regret $\le \varepsilon$ across all Ces\`aro averages of length
+$n \ge N$ and all normalized discounted evaluations with first-stage weight $l \in (0, l_0]$.
+\end{definition}
+
+\begin{definition}[Absorbing and Quitting Games]
+\label{def:absorbing-quitting}
+\uses{def:stochastic-game}
+\lean{Uniform.CardozoAbsorbing2026.IsAbsorbingGame, Uniform.MathEconLib991.QuittingGame, Uniform.MathEconLib991.QuittingGame.toStochasticGame}
+\leanok
+A stochastic game $(G, s_0)$ is \emph{absorbing} if every state $s \neq s_0$ is a deterministic
+self-loop with action-independent stage payoff. A finite \emph{quitting game} $Q$ over $I$
+assigns exact rational continuation payoffs $c \in \Q^I$ and absorbing exit payoffs
+$r : (I \to \mathrm{Bool}) \to I \to \Q$, embedding canonically into a stochastic game
+on state space $\mathrm{Option}(I \to \mathrm{Bool})$ with unique live state $\mathrm{none}$.
+\end{definition}
+
+\begin{lemma}[Quitting Games are Absorbing]
+\label{lem:quitting-is-absorbing}
+\uses{def:absorbing-quitting}
+\lean{Uniform.CardozoAbsorbing2026.quittingGame_isAbsorbingGame}
+\leanok
+For every finite quitting game $Q$, its stochastic-game embedding $Q.\mathrm{toStochasticGame}$
+is an absorbing game with unique live state $\mathrm{none}$.
+\end{lemma}
+
+\chapter{Solan--Vieille (2002/2003) Four-Player Witness and Rational Certificates}
+
+\begin{definition}[Solan--Vieille Four-Player Quitting Game and $(1/4, 1/4)$ Profile]
+\label{def:sv02-game}
+\uses{def:absorbing-quitting}
+\lean{Uniform.MathEconLib991.SolanVieille2002.solanVieilleQuittingGame, Uniform.MathEconLib991.SolanVieille2002.solanVieille2002, Uniform.MathEconLib991.SolanVieille2002.phase0, Uniform.MathEconLib991.SolanVieille2002.phase1, Uniform.MathEconLib991.SolanVieille2002.periodTwoProfile}
+\leanok
+The four-player quitting game of Solan and Vieille (IJGT 31, 2003, Fig.~2, p.~370) has raw
+payoffs in $\{-1, 0, 1, 4\}$ and $1/4$-rescaled payoffs in $[-1, 1]$. The rational period-2
+profile witness alternates phase $0$ quitting probabilities $(1/4, 0, 1/4, 0)$ with phase $1$
+quitting probabilities $(0, 1/4, 0, 1/4)$.
+\end{definition}
+
+\begin{theorem}[Exact Period-2 Regret Bounds for Solan--Vieille $(1/4, 1/4)$]
+\label{thm:sv02-regret}
+\uses{def:sv02-game}
+\lean{Uniform.MathEconLib991.SolanVieille2002.solanVieille2002RegretMax, Uniform.MathEconLib991.SolanVieille2002.solanVieille2002RegretMaxRescaled, Uniform.MathEconLib991.SolanVieille2002.solanVieille2002RescaledRegretScale}
+\leanok
+Under the period-2 witness $(x, z) = (1/4, 1/4)$, the exact maximum unilateral period-2
+deviation regret is $128/6475$ for the raw game and $32/6475 = (1/4) \cdot (128/6475)$
+for the $1/4$-rescaled game.
+\end{theorem}
+
+\begin{theorem}[Solan--Vieille Discounted $\varepsilon$-Equilibrium Delivery]
+\label{thm:sv02-delivers}
+\uses{lem:quitting-is-absorbing, thm:sv02-regret}
+\lean{Uniform.Cardozo.solanVieille2002_isAbsorbingGame, Uniform.Cardozo.solanVieille2002_delivers_discounted_of_gt_regret, Uniform.MathEconLib991.SolanVieille2002.onePlayerMDP_two_step_survival_product}
+\leanok
+For every real $\varepsilon > 128/6475$, there exists $l_0 \in (0, 1)$ such that for all
+$l \in (0, l_0]$ the period-2 profile $(1/4, 1/4)$ delivers discounted $\varepsilon$-equilibrium
+across all $17$ states and against all arbitrary history-dependent behavioral deviations,
+with one-player MDP two-step survival contraction modulus $27/64$.
+\end{theorem}
+
+\begin{theorem}[Proof-Carrying Rational Equilibrium Certificate Checker]
+\label{thm:rational-cert}
+\uses{thm:sv02-regret, thm:sv02-delivers}
+\lean{Uniform.Audit.RationalCertificate.verifyPeriodTwoCert, Uniform.Audit.RationalCertificate.emitPeriodTwoReceipt, Uniform.Audit.RationalCertificate.svRawReceipt, Uniform.Audit.RationalCertificate.svRescaledReceipt, Uniform.Audit.RationalCertificate.svRawReceipt_delivers_discounted, Uniform.Audit.RationalCertificate.emitStationaryAbsorbingReceipt}
+\leanok
+A computable, kernel-decidable rational certificate checker verifies probability validity,
+strict absorption per cycle, and unilateral regret bounds for finite period-2 quitting games
+and stationary absorbing games. Instantiated on Solan--Vieille $(1/4, 1/4)$, it emits
+kernel-checked receipts confirming exact bounds $128/6475$ (raw) and $32/6475$ (rescaled)
+and bridges directly to full statewise discounted $\varepsilon$-equilibrium delivery.
+\end{theorem}
+
+\chapter{Uniform Equilibrium in Finite Absorbing Games (Cardozo 2026, arXiv:2612.27766v1)}
+
+\begin{theorem}[Small-Player Stepping Stones ($|I| \le 1$ Absorbing, $|I| \le 2$ Quitting)]
+\label{thm:small-players}
+\uses{def:absorbing-quitting, lem:quitting-is-absorbing}
+\lean{Uniform.Cardozo.exists_uniform_equilibrium_absorbing_card_le_one, Uniform.Cardozo.exists_uniform_equilibrium_quitting_card_le_two}
+\leanok
+Every finite absorbing game with at most one player and every finite quitting game with at most
+two players admits a uniform equilibrium payoff.
+\end{theorem}
+
+\begin{theorem}[Existence of Limiting Discounted Minmax (Cardozo 2026, Lemma 1)]
+\label{thm:limiting-minmax}
+\uses{def:absorbing-quitting}
+\lean{Uniform.CardozoAbsorbing2026.exists_limiting_minmax, Uniform.Cardozo.exists_limiting_minmax}
+\leanok
+Via real semialgebraic quantifier elimination (Cohen--H\"ormander projection), every finite
+$n$-player absorbing game $(G, s_0)$ possesses a limiting discounted minmax vector
+$\ell \in \R^I$ satisfying both upper and lower limiting minmax conditions.
+\end{theorem}
+
+\begin{theorem}[Local Label Degree Comparison and First-Loss Persistence (Cardozo 2026, \S5--\S8)]
+\label{thm:local-degree}
+\uses{thm:limiting-minmax}
+\lean{Uniform.CardozoAbsorbing2026.local_label_degree_comparison, Uniform.CardozoAbsorbing2026.exists_strict_floor_of_priceMinimum}
+\leanok
+Under the fixed Section 5 list of safe representatives, Brouwer/open-set degree $+1$ on the
+perturbed score field forces at least one strict safe label at a global tree-price minimum
+and establishes the excised residual-degree first-loss comparison across sublevel components.
+Combining the no-exit, multi-controller, and single-controller cases produces a protected safe
+product strictly below the floor at every sufficiently small scale $h \in (0, 1/8)$.
+\end{theorem}
+
+\begin{theorem}[Cardozo Dichotomy and Safe Product Proposition $(S)$]
+\label{thm:safe-product}
+\uses{thm:local-degree}
+\lean{Uniform.CardozoAbsorbing2026.safeProductProposition_of_floor_selection, Uniform.CardozoAbsorbing2026.exists_safeProductProposition_of_not_vanishingTreeError}
+\leanok
+If the finite-tree error does not vanish as depth grows, fixed-scale floor selection yields
+Cardozo's Safe Product Proposition $(S)$ across all sufficiently small scales $h > 0$.
+\end{theorem}
+
+\begin{theorem}[Uniform Equilibrium in Finite Absorbing Games (Cardozo 2026, Theorem 1)]
+\label{thm:cardozo-absorbing}
+\uses{thm:small-players, thm:limiting-minmax, thm:safe-product}
+\lean{Uniform.CardozoAbsorbing2026.exists_uniform_equilibrium_absorbing_finite, Uniform.Audit.Interface.absorbing_uniform_equilibrium}
+\leanok
+Every finite $n$-player absorbing stochastic game $(G, s_0)$ possesses a uniform equilibrium
+payoff $v : S \to I \to \R$.
+\end{theorem}
+
+\begin{corollary}[Uniform Equilibrium in Finite Quitting Games (Cardozo 2026, Corollary 1)]
+\label{cor:cardozo-quitting}
+\uses{lem:quitting-is-absorbing, thm:small-players, thm:cardozo-absorbing}
+\lean{Uniform.CardozoAbsorbing2026.exists_uniform_equilibrium_quitting_finite, Uniform.Audit.Interface.quitting_uniform_equilibrium}
+\leanok
+Every finite $n$-player quitting game $Q$ possesses a uniform equilibrium payoff.
+\end{corollary}
+
+\chapter{Subgame-Perfect Equilibria in Finite Quitting Games (Cardozo 2026, arXiv:2612.27767v1)}
+
+\begin{definition}[Periodic Undiscounted Subgame-Perfect $\varepsilon$-Equilibrium]
+\label{def:quitting-spe}
+\uses{def:absorbing-quitting}
+\lean{Uniform.CardozoQuittingSPE2026.IsPeriodicProfile, Uniform.CardozoQuittingSPE2026.SubgameDelivers, Uniform.CardozoQuittingSPE2026.IsUndiscountedSubgamePerfectEpsEq}
+\leanok
+A behavioral strategy profile $\sigma$ is a \emph{periodic undiscounted subgame-perfect
+$\varepsilon$-equilibrium} if $\sigma$ depends on history length modulo some period $p > 0$
+and delivers a subgame payoff function $v(h, s, i)$ within $\varepsilon$, with unilateral
+regret $\le \varepsilon$ from every public history $h$ and state $s$, uniformly for all
+horizons $n \ge N$ and discount weights $l \in (0, l_0]$.
+\end{definition}
+
+\begin{theorem}[Solo-Quitting Preference Periodic SPE (Cardozo 2026 SPE)]
+\label{thm:spe-solo}
+\uses{def:quitting-spe, cor:cardozo-quitting}
+\lean{Uniform.CardozoQuittingSPE2026.solo_residual, Uniform.CardozoQuittingSPE2026.solo_preference, Uniform.CardozoQuittingSPE2026.open_harmful_solo, Uniform.Audit.Interface.quitting_spe_solo_preference}
+\leanok
+For any finite player set $I$, if every player weakly prefers unilateral solo quitting to
+perpetual continuation, then for every $\varepsilon > 0$ the quitting game admits a periodic
+undiscounted subgame-perfect $\varepsilon$-equilibrium.
+\end{theorem}
+
+\begin{theorem}[Periodic SPE for At Most Four Players (Cardozo 2026 SPE, Main Theorem)]
+\label{thm:spe-at-most-four}
+\uses{def:quitting-spe, thm:spe-solo}
+\lean{Uniform.CardozoQuittingSPE2026.mixed_residual, Uniform.CardozoQuittingSPE2026.at_most_four, Uniform.CardozoQuittingSPE2026.open_mixed_three_four, Uniform.Audit.Interface.quitting_spe_at_most_four}
+\leanok
+Every finite quitting game with $|I| \le 4$ players and arbitrary continuation payoffs admits
+a periodic undiscounted subgame-perfect $\varepsilon$-equilibrium for every $\varepsilon > 0$.
+\end{theorem}
+
+\begin{theorem}[Refutation of Stationary Five-Player Formulation]
+\label{thm:spe-not-stationary}
+\uses{def:quitting-spe}
+\lean{Uniform.CardozoQuittingSPE2026.periodic_of_pure_initial, Uniform.CardozoQuittingSPE2026.not_five_player_stationary, Uniform.Audit.Interface.quitting_spe_not_five_stationary}
+\leanok
+Any quitting game admitting a pure stationary initial-history equilibrium already admits a
+period-1 undiscounted subgame-perfect $\varepsilon$-equilibrium for every $\varepsilon \ge 0$;
+hence the original stationary five-player counterexample statement is false.
+\end{theorem}
+
+\begin{theorem}[Five-Player Behavioral SPE Exclusion and Contingent Separation (Cardozo 2026 SPE, \S5)]
+\label{thm:spe-five-exclusion}
+\uses{def:quitting-spe, thm:spe-not-stationary}
+\lean{Uniform.CardozoQuittingSPE2026.five_pure_initial, Uniform.CardozoQuittingSPE2026.five_threat_gain, Uniform.CardozoQuittingSPE2026.five_finite, Uniform.CardozoQuittingSPE2026.five_behavioral, Uniform.CardozoQuittingSPE2026.contingent_five, Uniform.CardozoQuittingSPE2026.open_five_exclusion, Uniform.Audit.Interface.quitting_spe_five_behavioral_exclusion, Uniform.Audit.Interface.quitting_spe_contingent_five}
+\leanok
+The concrete five-player quitting game \texttt{fiveGame} possesses a time-dependent pure
+initial equilibrium schedule \texttt{fivePlan} (with non-credible threat gain $4$), yet admits
+no undiscounted subgame-perfect $\varepsilon$-equilibrium (periodic or arbitrary behavioral)
+at $\varepsilon = 1 / (6 \times 10^{30})$.
+\end{theorem}

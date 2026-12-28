@@ -1,0 +1,107 @@
+name: docs-and-blueprint
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    paths:
+      - "lean/**"
+      - "THEOREMS.md"
+      - ".github/workflows/docs-blueprint.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: docs-blueprint-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  blueprint-and-docgen:
+    name: Build leanblueprint + doc-gen4
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+
+      - uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1
+        with:
+          lake-package-directory: lean
+
+      - name: Build Lean library
+        working-directory: lean
+        run: lake build Uniform UniformTest.AntiVacuity
+
+      - name: Validate blueprint DAG and Lean declaration links
+        run: python3 scripts/check_blueprint.py --json
+
+      - name: Install Graphviz, TeX Live, and leanblueprint
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            graphviz libgraphviz-dev pkg-config \
+            texlive-latex-base texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended
+          python3 -m pip install --user leanblueprint
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Build leanblueprint HTML and PDF
+        working-directory: lean
+        run: |
+          leanblueprint web
+          leanblueprint pdf
+
+      - name: Build doc-gen4 API documentation (best-effort for pinned Lean toolchain)
+        working-directory: lean
+        continue-on-error: true
+        run: |
+          mkdir -p .lake/docgen-build
+          cat > .lake/docgen-build/lakefile.toml <<'EOF'
+          name = "uniform_docs"
+          defaultTargets = ["Uniform"]
+
+          [[require]]
+          name = "uniform"
+          path = "../.."
+
+          [[require]]
+          name = "doc-gen4"
+          git = "https://github.com/leanprover/doc-gen4"
+          rev = "main"
+          EOF
+          cp lean-toolchain .lake/docgen-build/lean-toolchain
+          (cd .lake/docgen-build && lake build Uniform:docs)
+
+      - name: Assemble GitHub Pages site bundle
+        run: |
+          mkdir -p _site/blueprint
+          cp -r lean/blueprint/web/* _site/blueprint/
+          if [ -f lean/blueprint/print/print.pdf ]; then
+            cp lean/blueprint/print/print.pdf _site/blueprint.pdf
+          fi
+          if [ -d lean/.lake/docgen-build/.lake/build/doc ]; then
+            mkdir -p _site/docs
+            cp -r lean/.lake/docgen-build/.lake/build/doc/* _site/docs/
+          fi
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy-pages:
+    name: Deploy to GitHub Pages
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: blueprint-and-docgen
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

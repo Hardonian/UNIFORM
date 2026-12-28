@@ -1,9 +1,9 @@
 cff-version: 1.2.0
-message: "If you use UNIFORM Lab in your research, please cite it using the metadata below."
+message: "If you use UNIFORM or its Lean 4.36.0 formalization in your research, please cite it using the metadata below."
 type: software
-title: "UNIFORM Lab"
-version: "1.0.0rc1"
-date-released: "2026-12-23"
+title: "UNIFORM: Machine-Checked Lean 4 Formalization of Finite Absorbing & Quitting Games"
+version: "1.0.0rc2"
+date-released: "2026-12-28"
 license: Apache-2.0
 repository-code: "https://github.com/Hardonian/UNIFORM"
 url: "https://github.com/Hardonian/UNIFORM"
@@ -12,16 +12,67 @@ authors:
     given-names: Scott
     alias: Hardonian
 abstract: >-
-  UNIFORM Lab is an exact-arithmetic research workbench for finite multiplayer
-  quitting games and small stochastic games. It combines rational and univariate
-  real-algebraic arithmetic, bounded-period regret certificates, exhaustive
-  rational grids, QF_NRA solver campaigns, exact rational polytopes, a
-  deterministic Rust scanner, and a Lean 4 verification library with explicit
-  scope and trust boundaries.
+  UNIFORM is a reference-grade Lean 4.36.0 formalization and exact-arithmetic
+  research workbench for finite multiplayer absorbing, quitting, and stochastic
+  games. It includes complete, sorry-free, kernel-verified formalizations of
+  Cardozo (2026) on uniform equilibrium in finite absorbing and quitting games
+  (arXiv:2612.27766v1) and subgame-perfect equilibria in finite quitting games
+  (arXiv:2612.27767v1), alongside exact rational equilibrium certificates and
+  anti-vacuity witnesses for the four-player Solan-Vieille (2002/2003) game.
 keywords:
   - game-theory
   - stochastic-games
+  - absorbing-games
   - quitting-games
+  - uniform-equilibrium
+  - subgame-perfect-equilibrium
   - exact-arithmetic
   - lean4
   - formal-verification
+references:
+  - type: article
+    title: "Uniform equilibrium in absorbing games with finitely many players"
+    authors:
+      - family-names: Cardozo
+        given-names: Marcos
+    year: 2026
+    identifiers:
+      - type: other
+        value: "arXiv:2612.27766v1"
+        description: "arXiv preprint identifier"
+  - type: article
+    title: "Subgame perfect equilibria in finite quitting games"
+    authors:
+      - family-names: Cardozo
+        given-names: Marcos
+    year: 2026
+    identifiers:
+      - type: other
+        value: "arXiv:2612.27767v1"
+        description: "arXiv preprint identifier"
+  - type: article
+    title: "Quitting Games -- An Example"
+    authors:
+      - family-names: Solan
+        given-names: Eilon
+      - family-names: Vieille
+        given-names: Nicolas
+    journal: "International Journal of Game Theory"
+    volume: 31
+    issue: 3
+    start: 365
+    end: 381
+    year: 2003
+  - type: article
+    title: "Correlated Equilibrium in Stochastic Games"
+    authors:
+      - family-names: Solan
+        given-names: Eilon
+      - family-names: Vieille
+        given-names: Nicolas
+    journal: "Games and Economic Behavior"
+    volume: 38
+    issue: 2
+    start: 362
+    end: 399
+    year: 2002
