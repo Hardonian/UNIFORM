@@ -1,0 +1,54 @@
+UNIFORM — Formal Verification of Uniform and Subgame-Perfect Equilibria
+Copyright (c) 2026 UNIFORM Contributors.
+Distributed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-Party Notices and Attribution
+===================================
+
+1. Marcos Cardozo — Uniform equilibrium in absorbing games with finitely many players
+   Repository: https://github.com/mhcardozo/absorbing-games-lean
+   Commit: a24927e68daff38252fcc16ad356d080651eff94 (27 December 2026)
+   Manuscript: Marcos Cardozo, "Uniform equilibrium in absorbing games with finitely
+   many players" (16 December 2026, arXiv:2612.27766v1).
+   License: Apache License, Version 2.0.
+
+   Phase 7 modules under `lean/Uniform/Phase7/` adapt and integrate constructions from
+   `mhcardozo/absorbing-games-lean` into UNIFORM's Lean 4.36.0 / Mathlib v4.36.0
+   `module` environment and `Uniform.MathEconLib991.Game` stochastic-game interface:
+   - `lean/Uniform/Phase7/TreeIdentification.lean` adapts the finite-leaf `(1 - 1/|I|)`
+     cross-product identification bound (`Direct/Identification.lean`) and inductive
+     contingent pure-plan backward induction (`Direct/Leaves.lean`, `Direct/PurePlans.lean`,
+     `Tree.Pure`, `Tree.pure_best`, `Tree.pure_identify`), alongside an arbitrary-depth
+     extension of `Uniform.MathEconLib991Detection`.
+   - `lean/Uniform/Phase7/Draws.lean`, `lean/Uniform/Phase7/PathwiseEngine.lean`, and
+     `lean/Uniform/Phase7/PlayLaw.lean` adapt the public-history play-law model and
+     Corollary 1 (`TwoForms`: `AbsorbingPlay ∨ SafePlay`) specifications (`Absorbing/Paper.lean`,
+     `Absorbing/Cylinders.lean`, `Absorbing/Record.lean`, `Absorbing/Distribution.lean`,
+     `Absorbing/Transfer.lean`, `Direct/Statement.lean`, `Direct/Public.lean`, `Direct/Quiet.lean`),
+     the joint random-table draw and Cesaro pathwise helpers (`UniformEquilibrium/Draws.lean`,
+     `UniformEquilibrium/Path.lean`), and the direct pathwise survival/alarm coupling engine
+     (`Direct/RealBound.lean`, `Direct/Survival.lean`, `Direct/ReceiptLimit.lean`,
+     `Direct/Fluctuations.lean`, `Direct/LivePayoffs.lean`, `Direct/AlarmPaths.lean`,
+     `Direct/AlarmExpectation.lean`, `Direct/Paired.lean`, `Direct/FirstSuppression.lean`,
+     `Direct/Coupling.lean`, `Direct/RowLaw.lean`, `Direct/SafePlay.lean`, `Direct/TreePlay.lean`),
+     connected to UNIFORM's Phase 5 limiting-minmax and Brouwer-degree safe-product engine
+     (`Uniform.CardozoAbsorbing2026`).
+   - `scripts/check_dep_audit.py` and `lean/UniformTest/Phase7Audit.lean` adapt the
+     `ConstantInfo.value.getUsedConstants` transitive dependency and exclusion audit pattern
+     from `Verify.lean`.
+
+   All adapted files carry prominent modification notices stating that they were modified
+   by UNIFORM Contributors for Lean 4.36.0 / Mathlib v4.36.0 and `Uniform.MathEconLib991`.
+
+2. Yannik Ole Schiffner — Lean 4 formalization for Uniform equilibrium in finite stochastic games
+   Archive: Yannik Ole Schiffner, "Lean 4 formalization for Uniform equilibrium in finite
+   stochastic games", version 1.1, 16 December 2026, https://doi.org/10.5281/zenodo.25285193.
+   License: Apache License, Version 2.0.
+
+   Portions of the independent random-table sample space (`UniformEquilibrium/Draws.lean`)
+   and pathwise Cesaro `liminf`/`limsup` lemmas (`UniformEquilibrium/Path.lean`) included in
+   `mhcardozo/absorbing-games-lean` and adapted in `lean/Uniform/Phase7/Draws.lean` build on
+   definitions from Schiffner's Apache-2.0 supplement (https://doi.org/10.5281/zenodo.25285193).
+   Schiffner's supplement README further credits the Brouwer degree construction to the
+   supplement to "Existence of ε-equilibria in quitting games with any number of players",
+   https://doi.org/10.5281/zenodo.25012846.
