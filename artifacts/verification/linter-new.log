@@ -1,0 +1,485 @@
+=== lake exe batteries/runLinter (rc=1) ===
+Running linter on specified modules: [Uniform.Audit.Interface, Uniform.Audit.RationalCertificate, UniformTest.AntiVacuity]
+-- Found 174 errors in 1936 declarations (plus 2133 automatically generated ones) in Uniform.Audit.Interface with 15 linters
+
+/- The `docBlame` linter reports:
+DEFINITIONS ARE MISSING DOCUMENTATION STRINGS:
+This linter can be disabled with `@[nolint docBlame]`. -/
+-- Uniform.Cardozo.BrouwerDegree
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\BrouwerDegree.lean:1714:1: error: @Uniform.Cardozo.threshList definition missing documentation string
+
+-- Uniform.Cardozo.LimitingMinmax
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\LimitingMinmax.lean:491:1: error: Uniform.Cardozo.samplePts definition missing documentation string
+
+-- Uniform.Cardozo.MultiController
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\MultiController.lean:499:1: error: @Uniform.Cardozo.lotProb0 definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\MultiController.lean:505:1: error: @Uniform.Cardozo.lotProb1 definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\MultiController.lean:511:1: error: @Uniform.Cardozo.lotProbInt definition missing documentation string
+
+-- Uniform.Cardozo.TreePrice
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\TreePrice.lean:118:1: error: @Uniform.Cardozo.treePenalty definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\TreePrice.lean:122:1: error: @Uniform.Cardozo.treeCost definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\TreePrice.lean:130:1: error: @Uniform.Cardozo.treePrice definition missing documentation string
+
+-- Uniform.CardozoSPE.Accounts
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Accounts.lean:70:1: error: @Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.Covers definition missing documentation string
+
+-- Uniform.CardozoSPE.Balance
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Balance.lean:23:1: error: @Uniform.CardozoQuittingSPE2026.Balance inductive missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Balance.lean:78:1: error: @Uniform.CardozoQuittingSPE2026.bary definition missing documentation string
+
+-- Uniform.CardozoSPE.Barrier
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Barrier.lean:24:1: error: @Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.others definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Barrier.lean:25:1: error: @Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.reserve definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Barrier.lean:67:1: error: @Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.High definition missing documentation string
+
+-- Uniform.CardozoSPE.Blocks
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Blocks.lean:84:1: error: @Uniform.CardozoQuittingSPE2026.Admissible definition missing documentation string
+
+-- Uniform.CardozoSPE.Charge
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Charge.lean:24:1: error: @Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.fee definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Charge.lean:26:1: error: @Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.bank definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Charge.lean:28:1: error: @Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.bill definition missing documentation string
+
+-- Uniform.CardozoSPE.Circuit
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Circuit.lean:20:1: error: Uniform.CardozoQuittingSPE2026.Counterexample.Circuit inductive missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Circuit.lean:21:3: error: @Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.n definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Circuit.lean:23:3: error: @Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.row definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Circuit.lean:24:3: error: @Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.v definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Circuit.lean:25:3: error: @Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.u definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Circuit.lean:35:1: error: @Uniform.CardozoQuittingSPE2026.Counterexample.circuitOf definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Circuit.lean:90:1: error: @Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.p definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Circuit.lean:91:1: error: @Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.q definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Circuit.lean:92:1: error: @Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.d definition missing documentation string
+
+-- Uniform.CardozoSPE.Collision
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Collision.lean:20:1: error: @Uniform.CardozoQuittingSPE2026.rivalRate definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Collision.lean:23:1: error: @Uniform.CardozoQuittingSPE2026.soloValue definition missing documentation string
+
+-- Uniform.CardozoSPE.Columns
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Columns.lean:20:1: error: @Uniform.CardozoQuittingSPE2026.Counterexample.exitMass definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Columns.lean:22:1: error: @Uniform.CardozoQuittingSPE2026.Counterexample.columns definition missing documentation string
+
+-- Uniform.CardozoSPE.Combine
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Combine.lean:24:1: error: @Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.potential definition missing documentation string
+
+-- Uniform.CardozoSPE.Cycle
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Cycle.lean:34:1: error: @Uniform.CardozoQuittingSPE2026.cycleProfile definition missing documentation string
+
+-- Uniform.CardozoSPE.Descent
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Descent.lean:25:3: error: @Uniform.CardozoQuittingSPE2026.Descent.P definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Descent.lean:28:3: error: @Uniform.CardozoQuittingSPE2026.Descent.L definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Descent.lean:31:3: error: @Uniform.CardozoQuittingSPE2026.Descent.m definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Descent.lean:33:3: error: @Uniform.CardozoQuittingSPE2026.Descent.F definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Descent.lean:38:3: error: @Uniform.CardozoQuittingSPE2026.Descent.G definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Descent.lean:41:3: error: @Uniform.CardozoQuittingSPE2026.Descent.q definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Descent.lean:45:3: error: @Uniform.CardozoQuittingSPE2026.Descent.a definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Descent.lean:46:3: error: @Uniform.CardozoQuittingSPE2026.Descent.d definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Descent.lean:63:1: error: @Uniform.CardozoQuittingSPE2026.Descent.level definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Descent.lean:65:1: error: @Uniform.CardozoQuittingSPE2026.Descent.region definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Descent.lean:71:1: error: @Uniform.CardozoQuittingSPE2026.Descent.deg definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Descent.lean:198:1: error: @Uniform.CardozoQuittingSPE2026.Descent.Good definition missing documentation string
+
+-- Uniform.CardozoSPE.Expansion
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Expansion.lean:22:1: error: @Uniform.CardozoQuittingSPE2026.gain definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Expansion.lean:26:1: error: @Uniform.CardozoQuittingSPE2026.excess definition missing documentation string
+
+-- Uniform.CardozoSPE.Field
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Field.lean:22:1: error: Uniform.CardozoQuittingSPE2026.clipRate definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Field.lean:27:1: error: @Uniform.CardozoQuittingSPE2026.rowOf definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Field.lean:43:1: error: @Uniform.CardozoQuittingSPE2026.project definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Field.lean:54:1: error: @Uniform.CardozoQuittingSPE2026.mass definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Field.lean:57:1: error: @Uniform.CardozoQuittingSPE2026.nextValue definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Field.lean:60:1: error: @Uniform.CardozoQuittingSPE2026.response definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Field.lean:63:1: error: @Uniform.CardozoQuittingSPE2026.fieldMap definition missing documentation string
+
+-- Uniform.CardozoSPE.Floors
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Floors.lean:21:1: error: @Uniform.CardozoQuittingSPE2026.stopPay definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Floors.lean:24:1: error: @Uniform.CardozoQuittingSPE2026.passPay definition missing documentation string
+
+-- Uniform.CardozoSPE.Forecast
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Forecast.lean:21:1: error: Uniform.CardozoQuittingSPE2026.Counterexample.Player definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Forecast.lean:22:1: error: Uniform.CardozoQuittingSPE2026.Counterexample.Vector definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Forecast.lean:24:1: error: @Uniform.CardozoQuittingSPE2026.Counterexample.waitAll definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Forecast.lean:27:1: error: @Uniform.CardozoQuittingSPE2026.Counterexample.waitPay definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Forecast.lean:39:1: error: @Uniform.CardozoQuittingSPE2026.Counterexample.quitPay definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Forecast.lean:47:1: error: @Uniform.CardozoQuittingSPE2026.Counterexample.forecast definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Forecast.lean:50:1: error: @Uniform.CardozoQuittingSPE2026.Counterexample.bits definition missing documentation string
+
+-- Uniform.CardozoSPE.Group
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Group.lean:40:1: error: @Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.Track definition missing documentation string
+
+-- Uniform.CardozoSPE.Index
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Index.lean:23:1: error: Uniform.CardozoQuittingSPE2026.Space definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Index.lean:25:1: error: @Uniform.CardozoQuittingSPE2026.fiber definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Index.lean:28:1: error: @Uniform.CardozoQuittingSPE2026.index definition missing documentation string
+
+-- Uniform.CardozoSPE.Ledger
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Ledger.lean:24:1: error: @Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.expense definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Ledger.lean:26:1: error: @Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.room definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Ledger.lean:29:1: error: @Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.Ledger inductive missing documentation string
+
+-- Uniform.CardozoSPE.Limit
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Limit.lean:22:1: error: @Uniform.CardozoQuittingSPE2026.Weights inductive missing documentation string
+
+-- Uniform.CardozoSPE.Link
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Link.lean:24:1: error: @Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.m definition missing documentation string
+
+-- Uniform.CardozoSPE.Live
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Live.lean:20:1: error: Uniform.CardozoQuittingSPE2026.QuitRow definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Live.lean:22:1: error: @Uniform.CardozoQuittingSPE2026.nextWait definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Live.lean:25:1: error: @Uniform.CardozoQuittingSPE2026.liveRow definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Live.lean:28:1: error: @Uniform.CardozoQuittingSPE2026.advance definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Live.lean:66:1: error: @Uniform.CardozoQuittingSPE2026.quitRate definition missing documentation string
+
+-- Uniform.CardozoSPE.Margin
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Margin.lean:24:1: error: @Uniform.CardozoQuittingSPE2026.margin definition missing documentation string
+
+-- Uniform.CardozoSPE.Marks
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Marks.lean:55:1: error: @Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.Mark definition missing documentation string
+
+-- Uniform.CardozoSPE.Offset
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Offset.lean:24:1: error: @Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.offset definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Offset.lean:27:1: error: @Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.debit definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Offset.lean:68:1: error: @Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.adjusted definition missing documentation string
+
+-- Uniform.CardozoSPE.Price
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Price.lean:22:1: error: @Uniform.CardozoQuittingSPE2026.box definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Price.lean:30:1: error: @Uniform.CardozoQuittingSPE2026.output definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Price.lean:46:1: error: @Uniform.CardozoQuittingSPE2026.score definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Price.lean:50:1: error: @Uniform.CardozoQuittingSPE2026.Passes definition missing documentation string
+
+-- Uniform.CardozoSPE.Rates
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Rates.lean:37:1: error: @Uniform.CardozoQuittingSPE2026.received definition missing documentation string
+
+-- Uniform.CardozoSPE.Repetition
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Repetition.lean:220:1: error: Uniform.CardozoQuittingSPE2026.HarmfulLists definition missing documentation string
+
+-- Uniform.CardozoSPE.Returns
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Returns.lean:22:1: error: @Uniform.CardozoQuittingSPE2026.available definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Returns.lean:25:1: error: @Uniform.CardozoQuittingSPE2026.best definition missing documentation string
+
+-- Uniform.CardozoSPE.Scaled
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Scaled.lean:22:1: error: @Uniform.CardozoQuittingSPE2026.hurt definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Scaled.lean:24:1: error: @Uniform.CardozoQuittingSPE2026.linearGain definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Scaled.lean:26:1: error: @Uniform.CardozoQuittingSPE2026.errorFactor definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Scaled.lean:74:1: error: @Uniform.CardozoQuittingSPE2026.Sample inductive missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Scaled.lean:84:1: error: @Uniform.CardozoQuittingSPE2026.scaled definition missing documentation string
+
+-- Uniform.CardozoSPE.Segment
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Segment.lean:24:1: error: @Uniform.CardozoQuittingSPE2026.segmentValue definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Segment.lean:51:1: error: @Uniform.CardozoQuittingSPE2026.Drops definition missing documentation string
+
+-- Uniform.CardozoSPE.Signs
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Signs.lean:45:1: error: @Uniform.CardozoQuittingSPE2026.Signs inductive missing documentation string
+
+-- Uniform.CardozoSPE.Surplus
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Surplus.lean:24:1: error: @Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.Good definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Surplus.lean:26:1: error: @Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.Small definition missing documentation string
+
+-- Uniform.CardozoSPE.Tails
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Tails.lean:26:1: error: @Uniform.CardozoQuittingSPE2026.tailAverage definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Tails.lean:29:1: error: @Uniform.CardozoQuittingSPE2026.UniformTail definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Tails.lean:90:1: error: @Uniform.CardozoQuittingSPE2026.RowsConverge definition missing documentation string
+
+-- Uniform.CardozoSPE.Terminal
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Terminal.lean:78:1: error: @Uniform.CardozoQuittingSPE2026.terminal definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Terminal.lean:96:1: error: Uniform.CardozoQuittingSPE2026.waitPath definition missing documentation string
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Terminal.lean:100:1: error: @Uniform.CardozoQuittingSPE2026.pathRows definition missing documentation string
+
+-- Uniform.CardozoSPE.Zone
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\CardozoSPE\Zone.lean:24:1: error: @Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.Zone definition missing documentation string
+
+/- The `unusedArguments` linter reports:
+UNUSED ARGUMENTS.
+This linter can be disabled with `@[nolint unusedArguments]`. -/
+-- Uniform.Audit.Interface
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Audit\Interface.lean:45:1: error: @Uniform.Audit.Interface.StochasticGame 3 unused arguments:
+  argument 3: [Fintype I]
+  argument 4: [DecidableEq I]
+  argument 7: [(s : S) → (i : I) → Fintype (A s i)]
+
+-- Uniform.Cardozo.AbsorbingModel
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\AbsorbingModel.lean:42:1: error: @Uniform.CardozoAbsorbing2026.IsAbsorbingState 3 unused arguments:
+  argument 3: [Fintype I]
+  argument 4: [DecidableEq I]
+  argument 8: [(s : S) → (i : I) → Fintype (A s i)]
+
+-- Uniform.Cardozo.BlockMotion
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\BlockMotion.lean:154:1: error: @Uniform.Cardozo.expect_productD_coord 3 unused arguments:
+  argument 5: [Fintype S]
+  argument 6: [DecidableEq S]
+  argument 9: [∀ (s : S) (i : I), Nonempty (A s i)]
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\BlockMotion.lean:187:1: error: @Uniform.Cardozo.branchRow_nil 3 unused arguments:
+  argument 3: [Fintype I]
+  argument 4: [DecidableEq I]
+  argument 5: [Fintype S]
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\BlockMotion.lean:192:1: error: @Uniform.Cardozo.branchRow_append_singleton 3 unused arguments:
+  argument 3: [Fintype I]
+  argument 4: [DecidableEq I]
+  argument 5: [Fintype S]
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\BlockMotion.lean:304:1: error: @Uniform.Cardozo.safeLeaf_eq_prependRow 5 unused arguments:
+  argument 3: [Fintype I]
+  argument 4: [DecidableEq I]
+  argument 5: [Fintype S]
+  argument 6: [DecidableEq S]
+  argument 9: [∀ (s : S) (i : I), Nonempty (A s i)]
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\BlockMotion.lean:413:1: error: @Uniform.Cardozo.replaceSub_empty 4 unused arguments:
+  argument 3: [Fintype I]
+  argument 5: [Fintype S]
+  argument 6: [DecidableEq S]
+  argument 9: [∀ (s : S) (i : I), Nonempty (A s i)]
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\BlockMotion.lean:418:1: error: @Uniform.Cardozo.replaceSub_singleton 4 unused arguments:
+  argument 3: [Fintype I]
+  argument 5: [Fintype S]
+  argument 6: [DecidableEq S]
+  argument 9: [∀ (s : S) (i : I), Nonempty (A s i)]
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\BlockMotion.lean:426:1: error: @Uniform.Cardozo.replaceSub_insert 4 unused arguments:
+  argument 3: [Fintype I]
+  argument 5: [Fintype S]
+  argument 6: [DecidableEq S]
+  argument 9: [∀ (s : S) (i : I), Nonempty (A s i)]
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\BlockMotion.lean:440:1: error: @Uniform.Cardozo.mixSub_insert 4 unused arguments:
+  argument 3: [Fintype I]
+  argument 5: [Fintype S]
+  argument 6: [DecidableEq S]
+  argument 9: [∀ (s : S) (i : I), Nonempty (A s i)]
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\BlockMotion.lean:451:1: error: @Uniform.Cardozo.soloRow_mixSub_of_notMem 4 unused arguments:
+  argument 3: [Fintype I]
+  argument 5: [Fintype S]
+  argument 6: [DecidableEq S]
+  argument 9: [∀ (s : S) (i : I), Nonempty (A s i)]
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\BlockMotion.lean:460:1: error: @Uniform.Cardozo.soloRow_mixSub_erase 4 unused arguments:
+  argument 3: [Fintype I]
+  argument 5: [Fintype S]
+  argument 6: [DecidableEq S]
+  argument 9: [∀ (s : S) (i : I), Nonempty (A s i)]
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\BlockMotion.lean:807:1: error: @Uniform.Cardozo.motionStepScale_pos 2 unused arguments:
+  argument 6: [DecidableEq S]
+  argument 9: [∀ (s : S) (i : I), Nonempty (A s i)]
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\BlockMotion.lean:813:1: error: @Uniform.Cardozo.motionStepScale_lt_half 2 unused arguments:
+  argument 6: [DecidableEq S]
+  argument 9: [∀ (s : S) (i : I), Nonempty (A s i)]
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\BlockMotion.lean:1284:1: error: @Uniform.Cardozo.unflaggedTree_append 5 unused arguments:
+  argument 3: [Fintype I]
+  argument 4: [DecidableEq I]
+  argument 5: [Fintype S]
+  argument 6: [DecidableEq S]
+  argument 9: [∀ (s : S) (i : I), Nonempty (A s i)]
+
+-- Uniform.Cardozo.FirstLoss
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\FirstLoss.lean:335:1: error: @Uniform.Cardozo.ambBall_subset_ambClosedBall 5 unused arguments:
+  argument 3: [Fintype I]
+  argument 4: [DecidableEq I]
+  argument 5: [Fintype S]
+  argument 6: [DecidableEq S]
+  argument 9: [∀ (s : S) (i : I), Nonempty (A s i)]
+
+-- Uniform.Cardozo.GeneralNPlayer
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\GeneralNPlayer.lean:73:1: error: @Uniform.Cardozo.jointLaw_liveRowProfile 1 unused argument:
+  argument 5: [Fintype S]
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\GeneralNPlayer.lean:81:1: error: @Uniform.Cardozo.condJointLaw_update_liveRowProfile 1 unused argument:
+  argument 5: [Fintype S]
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\GeneralNPlayer.lean:97:1: error: @Uniform.Cardozo.abs_cumStage_le 2 unused arguments:
+  argument 6: [DecidableEq S]
+  argument 9: [∀ (s : S) (i : I), Nonempty (A s i)]
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\GeneralNPlayer.lean:350:1: error: @Uniform.Cardozo.liveDriftSum_nil 4 unused arguments:
+  argument 3: [Fintype I]
+  argument 4: [DecidableEq I]
+  argument 8: [(s : S) → (i : I) → Fintype (A s i)]
+  argument 9: [∀ (s : S) (i : I), Nonempty (A s i)]
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\GeneralNPlayer.lean:354:1: error: @Uniform.Cardozo.liveDriftSum_cons_self 4 unused arguments:
+  argument 3: [Fintype I]
+  argument 4: [DecidableEq I]
+  argument 8: [(s : S) → (i : I) → Fintype (A s i)]
+  argument 9: [∀ (s : S) (i : I), Nonempty (A s i)]
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\GeneralNPlayer.lean:1653:1: error: @Uniform.Cardozo.monDriftSum_nil 1 unused argument:
+  argument 9: [∀ (s : S) (i : I), Nonempty (A s i)]
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\GeneralNPlayer.lean:1657:1: error: @Uniform.Cardozo.monDriftSum_cons_self 1 unused argument:
+  argument 9: [∀ (s : S) (i : I), Nonempty (A s i)]
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\GeneralNPlayer.lean:1695:1: error: @Uniform.Cardozo.firstAlarm_cons_of_some 1 unused argument:
+  argument 9: [∀ (s : S) (i : I), Nonempty (A s i)]
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\GeneralNPlayer.lean:1701:1: error: @Uniform.Cardozo.firstAlarm_eq_none_iff_pred 1 unused argument:
+  argument 9: [∀ (s : S) (i : I), Nonempty (A s i)]
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\GeneralNPlayer.lean:2978:1: error: @Uniform.Cardozo.continuous_prodWeight_sum✝ 3 unused arguments:
+  argument 5: [Fintype S]
+  argument 6: [DecidableEq S]
+  argument 9: [∀ (s : S) (i : I), Nonempty (A s i)]
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\GeneralNPlayer.lean:3008:1: error: @Uniform.Cardozo.continuous_soloProdWeight_sum✝ 3 unused arguments:
+  argument 5: [Fintype S]
+  argument 6: [DecidableEq S]
+  argument 9: [∀ (s : S) (i : I), Nonempty (A s i)]
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\GeneralNPlayer.lean:3040:1: error: @Uniform.Cardozo.productD_soloRow_pmf_eq✝ 3 unused arguments:
+  argument 5: [Fintype S]
+  argument 6: [DecidableEq S]
+  argument 9: [∀ (s : S) (i : I), Nonempty (A s i)]
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\GeneralNPlayer.lean:3839:1: error: @Uniform.Cardozo.productD_solo_mul_solo 3 unused arguments:
+  argument 5: [Fintype S]
+  argument 6: [DecidableEq S]
+  argument 9: [∀ (s : S) (i : I), Nonempty (A s i)]
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\GeneralNPlayer.lean:4013:1: error: @Uniform.Cardozo.treePunProfile 1 unused argument:
+  argument 9: [Nonempty I]
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\GeneralNPlayer.lean:4692:1: error: @Uniform.Cardozo.unique_safe_reply 1 unused argument:
+  argument 9: [∀ (s : S) (i : I), Nonempty (A s i)]
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\GeneralNPlayer.lean:4734:1: error: @Uniform.Cardozo.expect_rareSwitch 3 unused arguments:
+  argument 5: [Fintype S]
+  argument 6: [DecidableEq S]
+  argument 9: [∀ (s : S) (i : I), Nonempty (A s i)]
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\GeneralNPlayer.lean:4751:1: error: @Uniform.Cardozo.soloRow_rareSwitch 4 unused arguments:
+  argument 3: [Fintype I]
+  argument 5: [Fintype S]
+  argument 6: [DecidableEq S]
+  argument 9: [∀ (s : S) (i : I), Nonempty (A s i)]
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\GeneralNPlayer.lean:4774:1: error: @Uniform.Cardozo.switchPolynomial_zero 3 unused arguments:
+  argument 5: [Fintype S]
+  argument 6: [DecidableEq S]
+  argument 9: [∀ (s : S) (i : I), Nonempty (A s i)]
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\GeneralNPlayer.lean:4779:1: error: @Uniform.Cardozo.switchPolynomial_continuous 3 unused arguments:
+  argument 5: [Fintype S]
+  argument 6: [DecidableEq S]
+  argument 9: [∀ (s : S) (i : I), Nonempty (A s i)]
+
+-- Uniform.Cardozo.LimitingGraph
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\LimitingGraph.lean:195:1: error: @Uniform.Cardozo.tendsto_productD_expect_of_pmf 3 unused arguments:
+  argument 5: [Fintype S]
+  argument 6: [DecidableEq S]
+  argument 9: [∀ (s : S) (i : I), Nonempty (A s i)]
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\LimitingGraph.lean:206:1: error: @Uniform.Cardozo.tendsto_soloRow_pmf_of_pmf 4 unused arguments:
+  argument 3: [Fintype I]
+  argument 5: [Fintype S]
+  argument 6: [DecidableEq S]
+  argument 9: [∀ (s : S) (i : I), Nonempty (A s i)]
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\LimitingGraph.lean:621:1: error: @Uniform.Cardozo.expect_opponent_perturbation 3 unused arguments:
+  argument 5: [Fintype S]
+  argument 6: [DecidableEq S]
+  argument 9: [∀ (s : S) (i : I), Nonempty (A s i)]
+
+-- Uniform.Cardozo.MultiController
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\MultiController.lean:50:1: error: @Uniform.Cardozo.abs_productD_expect_sub_le 3 unused arguments:
+  argument 5: [Fintype S]
+  argument 6: [DecidableEq S]
+  argument 9: [∀ (s : S) (i : I), Nonempty (A s i)]
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\MultiController.lean:208:1: error: @Uniform.Cardozo.abs_rareSwitch_pmf_sub_le 4 unused arguments:
+  argument 3: [Fintype I]
+  argument 5: [Fintype S]
+  argument 6: [DecidableEq S]
+  argument 9: [∀ (s : S) (i : I), Nonempty (A s i)]
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\MultiController.lean:423:1: error: @Uniform.Cardozo.lotNext_zero 5 unused arguments:
+  argument 3: [Fintype I]
+  argument 4: [DecidableEq I]
+  argument 5: [Fintype S]
+  argument 6: [DecidableEq S]
+  argument 9: [∀ (s : S) (i : I), Nonempty (A s i)]
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\MultiController.lean:429:1: error: @Uniform.Cardozo.lotNext_one 5 unused arguments:
+  argument 3: [Fintype I]
+  argument 4: [DecidableEq I]
+  argument 5: [Fintype S]
+  argument 6: [DecidableEq S]
+  argument 9: [∀ (s : S) (i : I), Nonempty (A s i)]
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\MultiController.lean:435:1: error: @Uniform.Cardozo.lotNext_mem_Icc 5 unused arguments:
+  argument 3: [Fintype I]
+  argument 4: [DecidableEq I]
+  argument 5: [Fintype S]
+  argument 6: [DecidableEq S]
+  argument 9: [∀ (s : S) (i : I), Nonempty (A s i)]
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\MultiController.lean:454:1: error: @Uniform.Cardozo.lotNext_hit_of_both 5 unused arguments:
+  argument 3: [Fintype I]
+  argument 4: [DecidableEq I]
+  argument 5: [Fintype S]
+  argument 6: [DecidableEq S]
+  argument 9: [∀ (s : S) (i : I), Nonempty (A s i)]
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\MultiController.lean:1079:1: error: @Uniform.Cardozo.productD_pure_expect 3 unused arguments:
+  argument 5: [Fintype S]
+  argument 6: [DecidableEq S]
+  argument 9: [∀ (s : S) (i : I), Nonempty (A s i)]
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\MultiController.lean:2044:1: error: @Uniform.Cardozo.sublevel_ball_subset_component 1 unused argument:
+  argument 3: [DecidableEq I]
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\MultiController.lean:2545:1: error: @Uniform.Cardozo.isOpen_priceDescentAt 2 unused arguments:
+  argument 2: [Fintype I]
+  argument 3: [DecidableEq I]
+
+-- Uniform.Cardozo.OpenSetDegree
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\OpenSetDegree.lean:1219:1: error: @Uniform.Cardozo.mem_finiteBigOpenBox_of_Icc 1 unused argument:
+  argument 2: [Fintype J]
+
+-- Uniform.Cardozo.PerturbedField
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\PerturbedField.lean:44:1: error: @Uniform.Cardozo.continuous_wfSum 1 unused argument:
+  argument 3: [Nonempty B]
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\PerturbedField.lean:47:1: error: @Uniform.Cardozo.wfSum_antitone 1 unused argument:
+  argument 3: [Nonempty B]
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\PerturbedField.lean:303:1: error: @Uniform.Cardozo.rowToAmb_injective 5 unused arguments:
+  argument 3: [Fintype I]
+  argument 4: [DecidableEq I]
+  argument 5: [Fintype S]
+  argument 6: [DecidableEq S]
+  argument 9: [∀ (s : S) (i : I), Nonempty (A s i)]
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\PerturbedField.lean:309:1: error: @Uniform.Cardozo.rowProj_rowToAmb 4 unused arguments:
+  argument 3: [Fintype I]
+  argument 4: [DecidableEq I]
+  argument 5: [Fintype S]
+  argument 6: [DecidableEq S]
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\PerturbedField.lean:314:1: error: @Uniform.Cardozo.rowToAmb_mem_Icc 5 unused arguments:
+  argument 3: [Fintype I]
+  argument 4: [DecidableEq I]
+  argument 5: [Fintype S]
+  argument 6: [DecidableEq S]
+  argument 9: [∀ (s : S) (i : I), Nonempty (A s i)]
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\PerturbedField.lean:320:1: error: @Uniform.Cardozo.continuous_rowProj_pmf 4 unused arguments:
+  argument 3: [Fintype I]
+  argument 4: [DecidableEq I]
+  argument 5: [Fintype S]
+  argument 6: [DecidableEq S]
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\PerturbedField.lean:334:1: error: @Uniform.Cardozo.isScoreRoot_max_eq_expect 4 unused arguments:
+  argument 3: [Fintype I]
+  argument 4: [DecidableEq I]
+  argument 5: [Fintype S]
+  argument 6: [DecidableEq S]
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\PerturbedField.lean:441:1: error: @Uniform.Cardozo.expect_liveTestVal 2 unused arguments:
+  argument 6: [DecidableEq S]
+  argument 9: [∀ (s : S) (i : I), Nonempty (A s i)]
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\PerturbedField.lean:612:1: error: @Uniform.Cardozo.manyPenalty_nonneg 1 unused argument:
+  argument 9: [∀ (s : S) (i : I), Nonempty (A s i)]
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\PerturbedField.lean:786:1: error: @Uniform.Cardozo.menuMass_le_one 1 unused argument:
+  argument 6: [DecidableEq S]
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\PerturbedField.lean:847:1: error: @Uniform.Cardozo.menuCond_sum_one 1 unused argument:
+  argument 6: [DecidableEq S]
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\PerturbedField.lean:1160:1: error: @Uniform.Cardozo.continuous_productD_expect 3 unused arguments:
+  argument 5: [Fintype S]
+  argument 6: [DecidableEq S]
+  argument 9: [∀ (s : S) (i : I), Nonempty (A s i)]
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\PerturbedField.lean:1167:1: error: @Uniform.Cardozo.continuous_soloRow_pmf 4 unused arguments:
+  argument 3: [Fintype I]
+  argument 5: [Fintype S]
+  argument 6: [DecidableEq S]
+  argument 9: [∀ (s : S) (i : I), Nonempty (A s i)]
+
+-- Uniform.Cardozo.PerturbedGame
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\PerturbedGame.lean:1176:1: error: @Uniform.Cardozo.isOpen_ambBall 4 unused arguments:
+  argument 4: [DecidableEq I]
+  argument 5: [Fintype S]
+  argument 6: [DecidableEq S]
+  argument 9: [∀ (s : S) (i : I), Nonempty (A s i)]
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\PerturbedGame.lean:1180:1: error: @Uniform.Cardozo.isClosed_ambClosedBall 5 unused arguments:
+  argument 3: [Fintype I]
+  argument 4: [DecidableEq I]
+  argument 5: [Fintype S]
+  argument 6: [DecidableEq S]
+  argument 9: [∀ (s : S) (i : I), Nonempty (A s i)]
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\PerturbedGame.lean:1197:1: error: @Uniform.Cardozo.mem_ambBall_self 5 unused arguments:
+  argument 3: [Fintype I]
+  argument 4: [DecidableEq I]
+  argument 5: [Fintype S]
+  argument 6: [DecidableEq S]
+  argument 9: [∀ (s : S) (i : I), Nonempty (A s i)]
+
+-- Uniform.Cardozo.TwoAndThreePlayer
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\TwoAndThreePlayer.lean:72:1: error: @Uniform.Cardozo.soloRow_uniquePureRow 4 unused arguments:
+  argument 3: [Fintype I]
+  argument 5: [Fintype S]
+  argument 6: [DecidableEq S]
+  argument 9: [∀ (s : S) (i : I), Nonempty (A s i)]
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\TwoAndThreePlayer.lean:233:1: error: @Uniform.Cardozo.soloRow_pureQuittingRow 1 unused argument:
+  argument 2: [Fintype I]
+C:\Users\scott\GitHub\UNIFORM\lean\Uniform\Cardozo\TwoAndThreePlayer.lean:255:1: error: @Uniform.Cardozo.expect_quittingMixedRow_coord 2 unused arguments:
+  argument 2: [Fintype I]
+  argument 3: [DecidableEq I]

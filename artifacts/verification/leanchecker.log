@@ -1,0 +1,6 @@
+=== lake env leanchecker -v (rc=0, elapsed=221.84s) ===
+replaying UniformTest.AntiVacuity
+replaying Uniform.CardozoQuittingSPE2026
+replaying Uniform.CardozoAbsorbing2026
+replaying Uniform.Audit.RationalCertificate
+replaying Uniform.Audit.Interface
