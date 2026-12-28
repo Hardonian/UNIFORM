@@ -1,0 +1,39 @@
+{
+  "title": "UNIFORM: Machine-Checked Lean 4.36.0 Formalization of Finite Absorbing & Quitting Games",
+  "description": "Reference-grade Lean 4.36.0 formalization and exact-arithmetic workbench for finite multiplayer absorbing, quitting, and stochastic games, including Cardozo (2026, arXiv:2612.27766v1 and arXiv:2612.27767v1), Solan-Vieille (2002/2003) rational certificates, anti-vacuity witnesses, leanchecker external verification, and statement-hash locks.",
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "apache-2.0",
+  "creators": [
+    {
+      "name": "Hardie, Scott"
+    }
+  ],
+  "keywords": [
+    "Lean 4",
+    "formal verification",
+    "stochastic games",
+    "absorbing games",
+    "quitting games",
+    "uniform equilibrium",
+    "subgame-perfect equilibrium",
+    "exact arithmetic"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/Hardonian/UNIFORM",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "arXiv:2612.27766v1",
+      "relation": "isDerivedFrom",
+      "scheme": "arxiv"
+    },
+    {
+      "identifier": "arXiv:2612.27767v1",
+      "relation": "isDerivedFrom",
+      "scheme": "arxiv"
+    }
+  ]
+}

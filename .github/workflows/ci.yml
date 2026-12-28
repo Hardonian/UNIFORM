@@ -120,8 +120,9 @@ jobs:
       - run: cargo test --manifest-path rust-scanner/Cargo.toml --release
 
   lean:
+    name: Lean 4.36.0 build, axioms, lock & hygiene
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1
@@ -133,10 +134,48 @@ jobs:
           enable-cache: true
       - run: uv sync --frozen --extra dev
       - run: uv run pytest tests/test_lean_exporter.py -q
-      - name: Build Lean library
+      - name: Verify strict compiler flags (autoImplicit = false)
+        run: |
+          grep -q 'autoImplicit = false' lean/lakefile.toml
+          grep -q 'relaxedAutoImplicit = false' lean/lakefile.toml
+      - name: Build Lean library and test/anti-vacuity modules
         working-directory: lean
-        run: lake build
-      - name: Axiom gate for public Lean theorems
-        run: uv run python scripts/check_lean_axioms.py
+        run: lake build Uniform UniformTest
+      - name: Strict zero-warning compiler/linter hygiene on new & audit modules
+        working-directory: lean
+        run: |
+          lake env lean -DwarningAsError=true -DautoImplicit=false -DrelaxedAutoImplicit=false -Dlinter.style.longLine=true Uniform/Audit/Interface.lean
+          lake env lean -DwarningAsError=true -DautoImplicit=false -DrelaxedAutoImplicit=false -Dlinter.style.longLine=true Uniform/Audit/RationalCertificate.lean
+          lake env lean -DwarningAsError=true -DautoImplicit=false -DrelaxedAutoImplicit=false -Dlinter.style.longLine=true UniformTest/AntiVacuity.lean
+      - name: Expanded axiom gate (public + private across all .lean files)
+        run: uv run python scripts/check_lean_axioms.py --json
+      - name: Statement-hash lock verification
+        run: uv run python scripts/check_statement_lock.py
+      - name: Blueprint DAG and Lean declaration verification
+        run: uv run python scripts/check_blueprint.py
+      - name: Examples and Frontier isolation gate
+        run: bash scripts/check_examples_gates.sh
       - name: Compile and axiom-audit freshly exported Lean certificates
         run: uv run pytest -m lean tests/test_lean_export_compile.py -q
+
+  lean-kernel-checker:
+    name: External kernel verification (leanchecker)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1
+        with:
+          lake-package-directory: lean
+      - name: Build target modules
+        working-directory: lean
+        run: lake build Uniform UniformTest
+      - name: Replay compiled oleans through built-in leanchecker
+        working-directory: lean
+        run: >-
+          lake env leanchecker
+          Uniform.Audit.Interface
+          Uniform.Audit.RationalCertificate
+          Uniform.CardozoAbsorbing2026
+          Uniform.CardozoQuittingSPE2026
+          UniformTest.AntiVacuity

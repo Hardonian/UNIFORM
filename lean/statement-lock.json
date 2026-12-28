@@ -1,0 +1,299 @@
+{
+  "baseline_commit": "ccd3099",
+  "definition_count": 19,
+  "definitions": {
+    "Uniform.CardozoAbsorbing2026.IsAbsorbingGame": {
+      "level_params": [],
+      "type_sha256": "1d270435aae8f65c3fd3da55982dfe45570abe79b74415cede57fe438bb79b27",
+      "value_sha256": "8e850011240a1173f23e1f3410382a59e097f714d79ccbcd6197b309d7ec0aa8"
+    },
+    "Uniform.CardozoAbsorbing2026.IsAbsorbingState": {
+      "level_params": [],
+      "type_sha256": "1d270435aae8f65c3fd3da55982dfe45570abe79b74415cede57fe438bb79b27",
+      "value_sha256": "b450e386f8545613848b8da51a3f5830996d4a0911e1928a092ebf63c5fa292f"
+    },
+    "Uniform.CardozoQuittingSPE2026.CardozoQuittingSPEAtMostFourStmt": {
+      "level_params": [],
+      "type_sha256": "2ba38d5fa8c80607326f9a87e05c6a3fc5bc96bbc8aaef34df4ef4db3ee1c85d",
+      "value_sha256": "223fadfc0b1382c40b272b9100d307a181c4f715416c6ccb0b1e80189f61f6b4"
+    },
+    "Uniform.CardozoQuittingSPE2026.CardozoQuittingSPEFivePlayerCounterexampleStmt": {
+      "level_params": [],
+      "type_sha256": "69e0a21b9bacb12f78b46bf66940574240375dd10b0f857e1f11afddf8f66a28",
+      "value_sha256": "92c400681a83b60bfb58f1fd07b02e4ec026beb736ccef02e0604bf742116c7b"
+    },
+    "Uniform.CardozoQuittingSPE2026.CardozoQuittingSPESoloQuitPreferenceStmt": {
+      "level_params": [],
+      "type_sha256": "2ba38d5fa8c80607326f9a87e05c6a3fc5bc96bbc8aaef34df4ef4db3ee1c85d",
+      "value_sha256": "d1913b07cbfe6b0a5b68f6329ed974acb28080617e2846b291858a7ca5689cb3"
+    },
+    "Uniform.CardozoQuittingSPE2026.ContingentFiveStmt": {
+      "level_params": [],
+      "type_sha256": "69e0a21b9bacb12f78b46bf66940574240375dd10b0f857e1f11afddf8f66a28",
+      "value_sha256": "8fc5e46f0a0f617a0da30905c75dbbaad12d84f54885154fde1a30a084ff8b7a"
+    },
+    "Uniform.CardozoQuittingSPE2026.HasPureInitialEquilibrium": {
+      "level_params": [],
+      "type_sha256": "f2883b5458149f1058fce9ad6b38b980c1e5f748623b771fb43480584d8685bd",
+      "value_sha256": "ea6e58432c1468b92cfe45bc5584777eff641fd50a5b9e3f4e416c778c9ffc0c"
+    },
+    "Uniform.CardozoQuittingSPE2026.IsPeriodicProfile": {
+      "level_params": [],
+      "type_sha256": "d5be749db7661ba8f829caefdd80622b69d9326dbde2c4881bd838fd61af158f",
+      "value_sha256": "14ed936ecedd6bccd1dee42632989f8cdc4cc8f77229d13351929b30e1ad166a"
+    },
+    "Uniform.CardozoQuittingSPE2026.IsUndiscountedSubgamePerfectEpsEq": {
+      "level_params": [],
+      "type_sha256": "41958c3de6607966b0462ec3646537c25f250bf8ce68ebbcbcb96118a13141c2",
+      "value_sha256": "ab31341d65b87b0531baa4e586eed190484fc4b1e047b83b0edce77b98bcb129"
+    },
+    "Uniform.CardozoQuittingSPE2026.MixedResidual": {
+      "level_params": [],
+      "type_sha256": "2ba38d5fa8c80607326f9a87e05c6a3fc5bc96bbc8aaef34df4ef4db3ee1c85d",
+      "value_sha256": "b0fb84e5c565ce76ad1d19811af22baeb52ead278257c1e3fbc7e4d5ea6d04c0"
+    },
+    "Uniform.CardozoQuittingSPE2026.SoloResidual": {
+      "level_params": [],
+      "type_sha256": "2ba38d5fa8c80607326f9a87e05c6a3fc5bc96bbc8aaef34df4ef4db3ee1c85d",
+      "value_sha256": "e1c29cb2516275f1ec433b87dfd6a07cdd99286566fb813c4fc0a9d47baeec45"
+    },
+    "Uniform.CardozoQuittingSPE2026.SubgameDelivers": {
+      "level_params": [],
+      "type_sha256": "2f9db11650a75b725de3f3fc968a4834c59855a4ca0400a573cb81c281227fbc",
+      "value_sha256": "9976455da3eaa305a9e1a3cbffe3abb506bd36bbec07a19d9cf95a68697cc4e0"
+    },
+    "Uniform.CardozoQuittingSPE2026.fiveGame": {
+      "level_params": [],
+      "type_sha256": "b7fb9e97735b8a042e13bb4c9ffb69ca413281f3efc82a3aba53ead0d364e165",
+      "value_sha256": "2a399d5a136a98787b9ba281e9d504bba80386839551b860c33b1c3a994326bb"
+    },
+    "Uniform.MathEconLib991.Game.Delivers": {
+      "level_params": [
+        "u",
+        "v",
+        "w"
+      ],
+      "type_sha256": "464973647399b18a70354417fb2cce40626e5c03b1fcd6fc0f29d0c7d7872739",
+      "value_sha256": "d93f272738205e2fad7891795dacf7b003d11c49608ee878827b45e9ffb59530"
+    },
+    "Uniform.MathEconLib991.Game.IsUniformEquilibriumPayoff": {
+      "level_params": [
+        "u",
+        "v",
+        "w"
+      ],
+      "type_sha256": "00f295e63e9cfe170885d868d330511acbea36d2953b08b1c6323756735e09f8",
+      "value_sha256": "f08febea9c013f78276ea92c7f99264fb17d34dc010b730ec81ba7962adcdd3c"
+    },
+    "Uniform.MathEconLib991.SolanVieille2002.phase0": {
+      "level_params": [],
+      "type_sha256": "ff3169cf7602e5ec4402eac632dbbdc168583c61fd4d1f9ef3ba52f5ea300323",
+      "value_sha256": "7bccc52f19586c8538cb354e5def746103ec278e36e475eeb686f1d9a9ab0dcb"
+    },
+    "Uniform.MathEconLib991.SolanVieille2002.phase1": {
+      "level_params": [],
+      "type_sha256": "ff3169cf7602e5ec4402eac632dbbdc168583c61fd4d1f9ef3ba52f5ea300323",
+      "value_sha256": "300e82792c5f172c4fc9c15aae812a81e18ea23c2e927d610f27936c50484fda"
+    },
+    "Uniform.MathEconLib991.SolanVieille2002.rawPayoffNat": {
+      "level_params": [],
+      "type_sha256": "7ff98e3902452dba458851cc9baf45648982108fe6bb72b1d588ac93619000cc",
+      "value_sha256": "23bf2d9392bc67a0af86e463e88f234b5348f7998a4f96a80e33ba24915a81ac"
+    },
+    "Uniform.MathEconLib991.SolanVieille2002.solanVieilleQuittingGame": {
+      "level_params": [],
+      "type_sha256": "42576f36c8c5be253942d7fa8f19ba786cf69890463a758c135224c59f344c58",
+      "value_sha256": "b234708113aea0051b40683340082bc18f5a2936a7b0f287bcc070715cd2d27f"
+    }
+  },
+  "lean_toolchain": "leanprover/lean4:v4.36.0",
+  "schema_version": 1,
+  "theorem_count": 37,
+  "theorems": {
+    "Uniform.Cardozo.exists_uniform_equilibrium_absorbing_card_le_one": {
+      "level_params": [],
+      "readable_type": "\u2200 {I S : Type} [inst : Fintype I] [inst_1 : DecidableEq I] [inst_2 : Fintype S] [inst_3 : DecidableEq S] {A : S \u2192 I \u2192 Type} [inst_4 : (s : S) \u2192 (i : I) \u2192 Fintype (A s i)] [\u2200 (s : S) (i : I), Nonempty (A s i)] (G : Uniform.MathEconLib991.Game A) (s\u2080 : S), Uniform.CardozoAbsorbing2026.IsAbsorbingGame G s\u2080 \u2192 Fintype.card I \u2264 1 \u2192 \u2203 v, G.IsUniformEquilibriumPayoff v",
+      "type_sha256": "677353e19bcd85feb03a404c3ff3060b0177b4217bd4cdc9ec786070c6df5aac"
+    },
+    "Uniform.Cardozo.exists_uniform_equilibrium_quitting_card_le_two": {
+      "level_params": [],
+      "readable_type": "\u2200 {I : Type} [inst : Fintype I] [inst_1 : DecidableEq I] (Q : Uniform.MathEconLib991.QuittingGame I), Fintype.card I \u2264 2 \u2192 \u2203 v, Q.toStochasticGame.IsUniformEquilibriumPayoff v",
+      "type_sha256": "56499c61c42ab3da00f6943d7c5302aad7e827ff1a5a189fbae2bd43e279e35a"
+    },
+    "Uniform.Cardozo.solanVieille2002_delivers_discounted_of_gt_regret": {
+      "level_params": [],
+      "readable_type": "\u2200 {\u03b5 : \u211d}, 128 / 6475 < \u03b5 \u2192 \u2203 l\u2080, 0 < l\u2080 \u2227 l\u2080 < 1 \u2227 \u2200 (l : \u211d), 0 < l \u2192 l \u2264 l\u2080 \u2192 Uniform.MathEconLib991.SolanVieille2002.solanVieille2002.Delivers (fun x => Uniform.MathEconLib991.discounted x l) Uniform.Cardozo.svTargetPayoff \u03b5 Uniform.MathEconLib991.SolanVieille2002.periodTwoProfile",
+      "type_sha256": "bd895346339b3b09a7889539e3ff211a2fab13c76fee6f02b2ee66a7478f5f30"
+    },
+    "Uniform.Cardozo.solanVieille2002_isAbsorbingGame": {
+      "level_params": [],
+      "readable_type": "Uniform.CardozoAbsorbing2026.IsAbsorbingGame Uniform.MathEconLib991.SolanVieille2002.solanVieille2002 none",
+      "type_sha256": "c64b278679fa4631e8b51b246cbc7f9ed608c50c3b0b7d27fbfc61f2d9d8c3a8"
+    },
+    "Uniform.CardozoAbsorbing2026.exists_limiting_minmax": {
+      "level_params": [],
+      "readable_type": "\u2200 {I S : Type} [inst : Fintype I] [inst_1 : DecidableEq I] [inst_2 : Fintype S] [inst_3 : DecidableEq S] {A : S \u2192 I \u2192 Type} [inst_4 : (s : S) \u2192 (i : I) \u2192 Fintype (A s i)] [inst_5 : \u2200 (s : S) (i : I), Nonempty (A s i)] (G : Uniform.MathEconLib991.Game A) (s\u2080 : S), Uniform.CardozoAbsorbing2026.IsAbsorbingGame G s\u2080 \u2192 \u2203 \u2113, Uniform.Cardozo.HasLimitingMinmax G s\u2080 \u2113",
+      "type_sha256": "f9dc491f08287afeb14d2e603646f0fa985c112c9128c0bf4c645f3eeea70d1e"
+    },
+    "Uniform.CardozoAbsorbing2026.exists_safeProductProposition_of_not_vanishingTreeError": {
+      "level_params": [],
+      "readable_type": "\u2200 {I S : Type} [inst : Fintype I] [inst_1 : DecidableEq I] [inst_2 : Fintype S] [inst_3 : DecidableEq S] {A : S \u2192 I \u2192 Type} [inst_4 : (s : S) \u2192 (i : I) \u2192 Fintype (A s i)] [inst_5 : \u2200 (s : S) (i : I), Nonempty (A s i)] (G : Uniform.MathEconLib991.Game A) (s\u2080 : S), Uniform.CardozoAbsorbing2026.IsAbsorbingGame G s\u2080 \u2192 \u2200 (\u2113 : I \u2192 \u211d), Uniform.Cardozo.HasLimitingMinmax G s\u2080 \u2113 \u2192 \u00acUniform.Cardozo.HasVanishingTreeError G s\u2080 \u2113 \u2192 Uniform.Cardozo.SafeProductProposition G s\u2080 \u2113",
+      "type_sha256": "a1a029b4f09d108ad112106f8ab0cca63667d1358f2a0a9d5ea92766959d4e45"
+    },
+    "Uniform.CardozoAbsorbing2026.exists_strict_floor_of_priceMinimum": {
+      "level_params": [],
+      "readable_type": "\u2200 {I S : Type} [inst : Fintype I] [inst_1 : DecidableEq I] [inst_2 : Fintype S] [inst_3 : DecidableEq S] {A : S \u2192 I \u2192 Type} [inst_4 : (s : S) \u2192 (i : I) \u2192 Fintype (A s i)] [inst_5 : \u2200 (s : S) (i : I), Nonempty (A s i)] (G : Uniform.MathEconLib991.Game A) (s\u2080 : S), Uniform.CardozoAbsorbing2026.IsAbsorbingGame G s\u2080 \u2192 \u2200 (\u2113 : I \u2192 \u211d), Uniform.Cardozo.HasLimitingMinmax G s\u2080 \u2113 \u2192 \u2200 (h W : \u211d) (D : I \u2192 \u211d), 0 < h \u2192 h < 1 / 8 \u2192 Uniform.Cardozo.TreeGap G s\u2080 \u2113 (2 * h) \u2192 Uniform.Cardozo.PriceMinimum G s\u2080 \u2113 h W D \u2192 Uniform.Cardozo.FirstFloor G s\u2080 \u2113 h \u2192 \u2203 x, (Uniform.Cardozo.IsProtectedSafe G s\u2080 x fun i => \u2113 i - h / 4) \u2227 \u2200 (i : I), Uniform.Cardozo.bestSoloReceiptLt G s\u2080 x i (\u2113 i - h / 2)",
+      "type_sha256": "26ce88c2ba1d4727d5c68dee12a2f182deebd846fc64d2512c192032001d0850"
+    },
+    "Uniform.CardozoAbsorbing2026.exists_uniform_equilibrium_absorbing_finite": {
+      "level_params": [],
+      "readable_type": "\u2200 {I S : Type} [inst : Fintype I] [inst_1 : DecidableEq I] [inst_2 : Fintype S] [inst_3 : DecidableEq S] {A : S \u2192 I \u2192 Type} [inst_4 : (s : S) \u2192 (i : I) \u2192 Fintype (A s i)] [\u2200 (s : S) (i : I), Nonempty (A s i)] (G : Uniform.MathEconLib991.Game A) (s\u2080 : S), Uniform.CardozoAbsorbing2026.IsAbsorbingGame G s\u2080 \u2192 \u2203 v, G.IsUniformEquilibriumPayoff v",
+      "type_sha256": "181b0475c2d9d9808e626c31877c2a92f12610062ef067c5a7cd096055c5aab2"
+    },
+    "Uniform.CardozoAbsorbing2026.exists_uniform_equilibrium_quitting_finite": {
+      "level_params": [],
+      "readable_type": "\u2200 {I : Type} [inst : Fintype I] [inst_1 : DecidableEq I] (Q : Uniform.MathEconLib991.QuittingGame I), \u2203 v, Q.toStochasticGame.IsUniformEquilibriumPayoff v",
+      "type_sha256": "5e9e4d9d7ce50557b2798351e14c087eee1409c66dbfb103543b6e79b9fa388e"
+    },
+    "Uniform.CardozoAbsorbing2026.local_label_degree_comparison": {
+      "level_params": [],
+      "readable_type": "\u2200 {I S : Type} [inst : Fintype I] [inst_1 : DecidableEq I] [inst_2 : Fintype S] [inst_3 : DecidableEq S] {A : S \u2192 I \u2192 Type} [inst_4 : (s : S) \u2192 (i : I) \u2192 Fintype (A s i)] [inst_5 : \u2200 (s : S) (i : I), Nonempty (A s i)] (G : Uniform.MathEconLib991.Game A) (s\u2080 : S), Uniform.CardozoAbsorbing2026.IsAbsorbingGame G s\u2080 \u2192 \u2200 (\u2113 : I \u2192 \u211d), Uniform.Cardozo.HasLimitingMinmax G s\u2080 \u2113 \u2192 \u2200 (h W : \u211d) (D : I \u2192 \u211d), 0 < h \u2192 h < 1 / 8 \u2192 Uniform.Cardozo.TreeGap G s\u2080 \u2113 (2 * h) \u2192 Uniform.Cardozo.PriceMinimum G s\u2080 \u2113 h W D \u2192 Uniform.Cardozo.FirstFloor G s\u2080 \u2113 h \u2192 (\u2203 b, 0 < Uniform.Cardozo.exitProb G s\u2080 b) \u2192 (\u2203 x, Uniform.Cardozo.IsSafeProduct G s\u2080 x \u2227 \u2200 (i : I), Uniform.Cardozo.bestSoloReceiptLe G s\u2080 x i (D i)) \u2192 (\u2200 (x : Uniform.Cardozo.MixedRow A s\u2080), (Uniform.Cardozo.IsProtectedSafe G s\u2080 x fun i => \u2113 i - h / 4) \u2192 (\u2200 (i : I), Uniform.Cardozo.bestSoloReceiptLt G s\u2080 x i (\u2113 i - h / 2)) \u2192 \u2200 (i j : I), Uniform.Cardozo.IsController G s\u2080 x i \u2192 Uniform.Cardozo.IsController G s\u2080 x j \u2192 i = j) \u2192 0 < (Uniform.Cardozo.strictLabels G s\u2080 (Uniform.Cardozo.safeLabels G s\u2080 \u2113) D).card \u2227 Uniform.Cardozo.FirstLossComparison (Uniform.Cardozo.priceBox G \u2113 h) (fun E => Uniform.Cardozo.treePrice G s\u2080 \u2113 E h W) (Uniform.Cardozo.strictLabels G s\u2080 (Uniform.Cardozo.safeLabels G s\u2080 \u2113))",
+      "type_sha256": "f62da6a0fa9329f45fcacc337053b200cd6a2e53da7595b28147b31694d80af1"
+    },
+    "Uniform.CardozoAbsorbing2026.quittingGame_isAbsorbingGame": {
+      "level_params": [],
+      "readable_type": "\u2200 {I : Type} [inst : Fintype I] [inst_1 : DecidableEq I] (Q : Uniform.MathEconLib991.QuittingGame I), Uniform.CardozoAbsorbing2026.IsAbsorbingGame Q.toStochasticGame none",
+      "type_sha256": "7b57020776127fc82e8f225748ceb864238ceb53549f41ed0965e39f535f6bb9"
+    },
+    "Uniform.CardozoAbsorbing2026.safeProductProposition_of_floor_selection": {
+      "level_params": [],
+      "readable_type": "\u2200 {I S : Type} [inst : Fintype I] [inst_1 : DecidableEq I] [inst_2 : Fintype S] [inst_3 : DecidableEq S] {A : S \u2192 I \u2192 Type} [inst_4 : (s : S) \u2192 (i : I) \u2192 Fintype (A s i)] [inst_5 : \u2200 (s : S) (i : I), Nonempty (A s i)] {G : Uniform.MathEconLib991.Game A} {s\u2080 : S} {\u2113 : I \u2192 \u211d}, Uniform.Cardozo.HasLimitingMinmax G s\u2080 \u2113 \u2192 \u00acUniform.Cardozo.HasVanishingTreeError G s\u2080 \u2113 \u2192 (\u2200 (h W : \u211d) (D : I \u2192 \u211d), 0 < h \u2192 h < 1 / 8 \u2192 Uniform.Cardozo.TreeGap G s\u2080 \u2113 (2 * h) \u2192 Uniform.Cardozo.PriceMinimum G s\u2080 \u2113 h W D \u2192 Uniform.Cardozo.FirstFloor G s\u2080 \u2113 h \u2192 \u2203 x, (Uniform.Cardozo.IsProtectedSafe G s\u2080 x fun i => \u2113 i - h / 4) \u2227 \u2200 (i : I), Uniform.Cardozo.bestSoloReceiptLt G s\u2080 x i (\u2113 i - h / 2)) \u2192 Uniform.Cardozo.SafeProductProposition G s\u2080 \u2113",
+      "type_sha256": "76d685e3e6e1642279211322a52016136c782911626a5593bfbf9df9caded343"
+    },
+    "Uniform.CardozoQuittingSPE2026.at_most_four": {
+      "level_params": [],
+      "readable_type": "\u2200 {I : Type} [inst : Fintype I] [inst_1 : DecidableEq I], Uniform.CardozoQuittingSPE2026.CardozoQuittingSPEAtMostFourStmt I",
+      "type_sha256": "40e4765a06015b056a472b17c5602d32a8521b28fc14631167f0f0d1a33d9081"
+    },
+    "Uniform.CardozoQuittingSPE2026.contingent_five": {
+      "level_params": [],
+      "readable_type": "Uniform.CardozoQuittingSPE2026.ContingentFiveStmt",
+      "type_sha256": "2d5bd20ab147a8bba2212f6c6041578f49feea46526417cf7cdf35afa342cf28"
+    },
+    "Uniform.CardozoQuittingSPE2026.five_behavioral": {
+      "level_params": [],
+      "readable_type": "\u00ac\u2203 \u03c3, Uniform.CardozoQuittingSPE2026.IsUndiscountedSubgamePerfectEpsEq Uniform.CardozoQuittingSPE2026.fiveGame.toStochasticGame (1 / (6 * 10 ^ 30)) \u03c3",
+      "type_sha256": "344d0a1731336aca5d3a301f765f5302694ed95385a0d8e06db0c5f08c4fe94a"
+    },
+    "Uniform.CardozoQuittingSPE2026.five_finite": {
+      "level_params": [],
+      "readable_type": "Uniform.CardozoQuittingSPE2026.FiveFinite",
+      "type_sha256": "adc345c8807de1e19b34eba79bc8628e8c8221bc98106024d83b6be876b9c0d3"
+    },
+    "Uniform.CardozoQuittingSPE2026.five_initial_dominance": {
+      "level_params": [],
+      "readable_type": "Uniform.CardozoQuittingSPE2026.TailDominance Uniform.CardozoQuittingSPE2026.fiveGame Uniform.CardozoQuittingSPE2026.fivePlan",
+      "type_sha256": "07c6a2c069781879a4abc30cad359a5b6542b59410e861c41996f286d778d339"
+    },
+    "Uniform.CardozoQuittingSPE2026.five_pure_initial": {
+      "level_params": [],
+      "readable_type": "Uniform.CardozoQuittingSPE2026.PureInitialSchedule Uniform.CardozoQuittingSPE2026.fiveGame Uniform.CardozoQuittingSPE2026.fivePlan",
+      "type_sha256": "d1fd99f31c36abd93d7719dcfa585e53d62ac4eedd4ac2ed1843c961d13e1b48"
+    },
+    "Uniform.CardozoQuittingSPE2026.five_threat_gain": {
+      "level_params": [],
+      "readable_type": "Uniform.CardozoQuittingSPE2026.fiveGame.payoff (Function.update (Uniform.CardozoQuittingSPE2026.fivePlan 1) 4 false) 4 - Uniform.CardozoQuittingSPE2026.fiveGame.payoff (Uniform.CardozoQuittingSPE2026.fivePlan 1) 4 = 4",
+      "type_sha256": "5c655dea6485077533eebe943a87db6a7b7140678a42d97dfd933799f652eeb6"
+    },
+    "Uniform.CardozoQuittingSPE2026.mixed_residual": {
+      "level_params": [],
+      "readable_type": "\u2200 {I : Type} [inst : Fintype I] [inst_1 : DecidableEq I], Uniform.CardozoQuittingSPE2026.MixedResidual I",
+      "type_sha256": "e3d9cce9e07573702c91a276d795f7441a4c817c1d8a618fd8019ceb64fe69bd"
+    },
+    "Uniform.CardozoQuittingSPE2026.not_five_player_stationary": {
+      "level_params": [],
+      "readable_type": "\u00acUniform.CardozoQuittingSPE2026.CardozoQuittingSPEFivePlayerCounterexampleStmt",
+      "type_sha256": "60592bd5329d38c718b53446fd78b312a7468a6de335fc07215d11099bbf84a0"
+    },
+    "Uniform.CardozoQuittingSPE2026.open_five_exclusion": {
+      "level_params": [],
+      "readable_type": "\u2203 \u03b5, 0 < \u03b5 \u2227 \u00ac\u2203 \u03c3, Uniform.CardozoQuittingSPE2026.IsUndiscountedSubgamePerfectEpsEq Uniform.CardozoQuittingSPE2026.fiveGame.toStochasticGame \u03b5 \u03c3",
+      "type_sha256": "9cd0b653fcfa710fd9f009787875759eb60900e3bc6ad0d3e96bf9b03fc8be96"
+    },
+    "Uniform.CardozoQuittingSPE2026.open_harmful_solo": {
+      "level_params": [],
+      "readable_type": "\u2200 (I : Type) [inst : Fintype I] [inst_1 : DecidableEq I], Uniform.CardozoQuittingSPE2026.SoloResidual I",
+      "type_sha256": "861f2f2b9c0224759da37397bcc2305c42a3b695e09d03bfd08066d3931e8a7d"
+    },
+    "Uniform.CardozoQuittingSPE2026.open_mixed_three_four": {
+      "level_params": [],
+      "readable_type": "\u2200 (I : Type) [inst : Fintype I] [inst_1 : DecidableEq I], Uniform.CardozoQuittingSPE2026.MixedResidual I",
+      "type_sha256": "28f76dccda78d18a0ce0e4878274acdae247018895be4b2fe334a859759dbc2e"
+    },
+    "Uniform.CardozoQuittingSPE2026.periodic_of_pure_initial": {
+      "level_params": [],
+      "readable_type": "\u2200 {I : Type} [inst : Fintype I] [inst_1 : DecidableEq I] {Q : Uniform.MathEconLib991.QuittingGame I}, Uniform.CardozoQuittingSPE2026.HasPureInitialEquilibrium Q \u2192 \u2200 {\u03b5 : \u211d}, 0 \u2264 \u03b5 \u2192 \u2203 \u03c3, Uniform.CardozoQuittingSPE2026.IsPeriodicProfile 1 \u03c3 \u2227 Uniform.CardozoQuittingSPE2026.IsUndiscountedSubgamePerfectEpsEq Q.toStochasticGame \u03b5 \u03c3",
+      "type_sha256": "045531145c4da7bfafdb82fb32b9e6d6fba4a1b6548034d3aeb4e384db5245f2"
+    },
+    "Uniform.CardozoQuittingSPE2026.solo_preference": {
+      "level_params": [],
+      "readable_type": "\u2200 {I : Type} [inst : Fintype I] [inst_1 : DecidableEq I], Uniform.CardozoQuittingSPE2026.CardozoQuittingSPESoloQuitPreferenceStmt I",
+      "type_sha256": "19c5da337d59b2144bae8c0a750cab12ec5bd2b2a067e94123c853426c8f5b4d"
+    },
+    "Uniform.CardozoQuittingSPE2026.solo_residual": {
+      "level_params": [],
+      "readable_type": "\u2200 {I : Type} [inst : Fintype I] [inst_1 : DecidableEq I], Uniform.CardozoQuittingSPE2026.SoloResidual I",
+      "type_sha256": "389c9342ddfce8555e4293061dbcbd64b9696c1ecc65e54cc707c675b177f4bc"
+    },
+    "Uniform.CardozoQuittingSPE2026.subgameDelivers_iff_update": {
+      "level_params": [],
+      "readable_type": "\u2200 {I S : Type} [inst : Fintype I] [inst_1 : DecidableEq I] [inst_2 : Fintype S] {A : S \u2192 I \u2192 Type} [inst_3 : (s : S) \u2192 (i : I) \u2192 Fintype (A s i)] (G : Uniform.MathEconLib991.Game A) (E : (\u2115 \u2192 \u211d) \u2192 \u211d) (v : Uniform.MathEconLib991.History A \u2192 S \u2192 I \u2192 \u211d) (\u03b5 : \u211d) (\u03c3 : Uniform.MathEconLib991.Profile A), Uniform.CardozoQuittingSPE2026.SubgameDelivers G E v \u03b5 \u03c3 \u2194 \u2200 (h : Uniform.MathEconLib991.History A) (s : S) (i : I), |E (Uniform.CardozoQuittingSPE2026.subgameStream G h s \u03c3 i) - v h s i| \u2264 \u03b5 \u2227 \u2200 (\u03c1 : Uniform.MathEconLib991.Strategy A i), E (Uniform.CardozoQuittingSPE2026.subgameStream G h s (Function.update \u03c3 i \u03c1) i) \u2264 E (Uniform.CardozoQuittingSPE2026.subgameStream G h s \u03c3 i) + \u03b5",
+      "type_sha256": "bb78d7ea63df5ff03c7b5379b78293af587b1324a6bdae65b93a438f660812fe"
+    },
+    "Uniform.CardozoQuittingSPE2026.subgameDelivers_of_period_one": {
+      "level_params": [],
+      "readable_type": "\u2200 {I S : Type} [inst : Fintype I] [inst_1 : DecidableEq I] [inst_2 : Fintype S] {A : S \u2192 I \u2192 Type} [inst_3 : (s : S) \u2192 (i : I) \u2192 Fintype (A s i)] {G : Uniform.MathEconLib991.Game A} {\u03c3 : Uniform.MathEconLib991.Profile A}, Uniform.CardozoQuittingSPE2026.IsPeriodicProfile 1 \u03c3 \u2192 \u2200 {E : (\u2115 \u2192 \u211d) \u2192 \u211d} {v : S \u2192 I \u2192 \u211d} {\u03b5 : \u211d}, G.Delivers E v \u03b5 \u03c3 \u2192 Uniform.CardozoQuittingSPE2026.SubgameDelivers G E (fun x => v) \u03b5 \u03c3",
+      "type_sha256": "9ebd3ad0f765ca3956490c90bf7e0fdad9c41f3da091ca93bb7972f956473ff7"
+    },
+    "Uniform.MathEconLib991.SolanVieille2002.onePlayerMDP_two_step_survival_product": {
+      "level_params": [],
+      "readable_type": "\u2200 (i : Uniform.MathEconLib991.SolanVieille2002.Player), ((Uniform.MathEconLib991.SolanVieille2002.onePlayerMDP i).row (none, 0) \u27e8none, Uniform.MathEconLib991.SolanVieille2002.stayAction i\u27e9).pmf (none, 1) * ((Uniform.MathEconLib991.SolanVieille2002.onePlayerMDP i).row (none, 1) \u27e8none, Uniform.MathEconLib991.SolanVieille2002.stayAction i\u27e9).pmf (none, 0) = 27 / 64",
+      "type_sha256": "a35f94a2827ef87387fdd62131750d0f116bd2260f9fac266f8248557e865ab8"
+    },
+    "Uniform.MathEconLib991.SolanVieille2002.rawPayoff_abs_le_four": {
+      "level_params": [],
+      "readable_type": "\u2200 (m : Fin 16) (i : Uniform.MathEconLib991.SolanVieille2002.Player), |Uniform.MathEconLib991.SolanVieille2002.rawPayoff m i| \u2264 4",
+      "type_sha256": "6b1b3b8dfa4e010576e47068449a2a1d9f225a24e1a3432b2ab864e1a45bbe65"
+    },
+    "Uniform.MathEconLib991.SolanVieille2002.rawPayoff_attains_four": {
+      "level_params": [],
+      "readable_type": "\u2203 m i, |Uniform.MathEconLib991.SolanVieille2002.rawPayoff m i| = 4",
+      "type_sha256": "d10924f91b1f895363f28e311fbd9ad46845b0d205fbdbda1650379809cbb8e2"
+    },
+    "Uniform.MathEconLib991.SolanVieille2002.rescaledPayoff_abs_le_one": {
+      "level_params": [],
+      "readable_type": "\u2200 (m : Fin 16) (i : Uniform.MathEconLib991.SolanVieille2002.Player), |Uniform.MathEconLib991.SolanVieille2002.rescaledPayoff m i| \u2264 1",
+      "type_sha256": "b99f492ec0024a9f45d5db998fdee4e9929530703552d9d71f59adab2a3bb594"
+    },
+    "Uniform.MathEconLib991.SolanVieille2002.solanVieille2002RegretMax": {
+      "level_params": [],
+      "readable_type": "Uniform.MathEconLib991.SolanVieille2002.maxRegret Uniform.MathEconLib991.SolanVieille2002.rawPayoff = 128 / 6475",
+      "type_sha256": "2dbd6ec799ed908d12f0490a7e3a010b88013855ad794dcc109d57769b35145f"
+    },
+    "Uniform.MathEconLib991.SolanVieille2002.solanVieille2002RegretMaxRescaled": {
+      "level_params": [],
+      "readable_type": "Uniform.MathEconLib991.SolanVieille2002.maxRegret Uniform.MathEconLib991.SolanVieille2002.rescaledPayoff = 32 / 6475",
+      "type_sha256": "e8fed736e3a20d6235b475a15eb32dc7bf89f704d1d488bc515e592293f558c2"
+    },
+    "Uniform.MathEconLib991.SolanVieille2002.solanVieille2002RescaledRegretScale": {
+      "level_params": [],
+      "readable_type": "Uniform.MathEconLib991.SolanVieille2002.maxRegret Uniform.MathEconLib991.SolanVieille2002.rescaledPayoff = 1 / 4 * Uniform.MathEconLib991.SolanVieille2002.maxRegret Uniform.MathEconLib991.SolanVieille2002.rawPayoff",
+      "type_sha256": "da882b3fc38562ca6396b2f5403c37db2cc3f67dc05a9cce61e7f9bc87b2abc9"
+    },
+    "Uniform.MathEconLib991.SolanVieille2002.solanVieille2002Scaled_stream_scale": {
+      "level_params": [],
+      "readable_type": "\u2200 (s : Uniform.MathEconLib991.QuittingState Uniform.MathEconLib991.SolanVieille2002.Player) (\u03c3 : Uniform.MathEconLib991.Profile Uniform.MathEconLib991.quittingAction) (i : Uniform.MathEconLib991.SolanVieille2002.Player) (t : \u2115), Uniform.MathEconLib991.SolanVieille2002.solanVieille2002Scaled.stream s \u03c3 i t = 1 / 4 * Uniform.MathEconLib991.SolanVieille2002.solanVieille2002.stream s \u03c3 i t",
+      "type_sha256": "e88b7cb82cbf59e856f0b9b761fbf53a9aa44d4c728691e250c6c705406e79d2"
+    }
+  }
+}

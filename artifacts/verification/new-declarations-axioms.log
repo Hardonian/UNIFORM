@@ -1,0 +1,89 @@
+=== #print axioms (rc=0) ===
+'Uniform.Audit.Interface.absorbing_uniform_equilibrium' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Uniform.Audit.Interface.quitting_uniform_equilibrium' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Uniform.Audit.Interface.absorbing_uniform_equilibrium_card_le_one' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Uniform.Audit.Interface.quitting_uniform_equilibrium_card_le_two' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Uniform.Audit.Interface.quitting_spe_at_most_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Uniform.Audit.Interface.quitting_spe_solo_preference' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Uniform.Audit.Interface.quitting_spe_five_behavioral_exclusion' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Uniform.Audit.Interface.quitting_spe_five_exclusion_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Uniform.Audit.Interface.quitting_spe_not_five_stationary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Uniform.Audit.Interface.quitting_spe_contingent_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Uniform.Audit.Interface.solan_vieille_is_absorbing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Uniform.Audit.Interface.solan_vieille_raw_regret_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Uniform.Audit.Interface.solan_vieille_rescaled_regret_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Uniform.Audit.Interface.solan_vieille_delivers_discounted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Uniform.Audit.RationalCertificate.emitPeriodTwoReceipt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Uniform.Audit.RationalCertificate.PeriodTwoReceipt.maxRegret_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Uniform.Audit.RationalCertificate.PeriodTwoReceipt.scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Uniform.Audit.RationalCertificate.svRaw_cert_passes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Uniform.Audit.RationalCertificate.svRawReceipt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Uniform.Audit.RationalCertificate.svRescaled_cert_passes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Uniform.Audit.RationalCertificate.svRescaledReceipt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Uniform.Audit.RationalCertificate.svRaw_maxRegret_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Uniform.Audit.RationalCertificate.svRescaled_maxRegret_exact' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Uniform.Audit.RationalCertificate.svRaw_maxRegret_agrees_with_model' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Uniform.Audit.RationalCertificate.svRescaled_maxRegret_agrees_with_model' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Uniform.Audit.RationalCertificate.svRaw_cert_rejects_below_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Uniform.Audit.RationalCertificate.svRawReceipt_delivers_discounted' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Uniform.Audit.RationalCertificate.emitStationaryAbsorbingReceipt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Uniform.Audit.RationalCertificate.twoPlayerAbsorbing_cert_passes' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Uniform.Audit.RationalCertificate.twoPlayerAbsorbingReceipt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniformTest.AntiVacuity.solanVieille_nontrivial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniformTest.AntiVacuity.solanVieille_exists_limiting_minmax' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniformTest.AntiVacuity.solanVieille_exists_uniform_equilibrium_absorbing' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UniformTest.AntiVacuity.solanVieille_exists_uniform_equilibrium_quitting' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UniformTest.AntiVacuity.solanVieille_cardozo_dichotomy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniformTest.AntiVacuity.solanVieille_quitting_spe_at_most_four' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UniformTest.AntiVacuity.solanVieille_witness_delivers_and_certified' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UniformTest.AntiVacuity.twoPlayerStochasticAbsorbing_isAbsorbing' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UniformTest.AntiVacuity.twoPlayerStochasticAbsorbing_exists_uniform_equilibrium' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UniformTest.AntiVacuity.onePlayerStochasticAbsorbing_isAbsorbing' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UniformTest.AntiVacuity.onePlayerAbsorbing_exists_uniform_equilibrium' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UniformTest.AntiVacuity.twoPlayerChickenQuitting_exists_uniform_equilibrium' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'UniformTest.AntiVacuity.threePlayerSoloPref_hyp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniformTest.AntiVacuity.threePlayerSoloPref_quitting_spe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniformTest.AntiVacuity.fivePlayer_nonvacuous_separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniformTest.AntiVacuity.audit_receipts_and_separations_verified' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

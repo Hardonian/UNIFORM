@@ -1,6 +1,8 @@
 module  -- shake: keep-all --deprecated_module: ignore
 
 public import Uniform.AdversarialCandidate46876
+public import Uniform.Audit.Interface
+public import Uniform.Audit.RationalCertificate
 public import Uniform.CardozoAbsorbing2026
 public import Uniform.CardozoQuittingSPE2026
 public import Uniform.Certificate
