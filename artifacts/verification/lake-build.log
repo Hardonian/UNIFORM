@@ -1,8 +1,10 @@
 === lake build (rc=0) ===
+✔ [5406/5410] Built Uniform.Audit.Interface (7.6s)
+✔ [5408/5410] Built Uniform (7.8s)
 Build completed successfully (5410 jobs).
 
 === lake build Uniform UniformTest (rc=0) ===
-ℹ [5413/5415] Built UniformTest.ExamplesAudit (47s)
+ℹ [5411/5415] Replayed UniformTest.ExamplesAudit
 info: UniformTest/ExamplesAudit.lean:437:0: 'Uniform.CardozoAbsorbing2026.exists_uniform_equilibrium_absorbing_finite' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
@@ -876,4 +878,5 @@ info: UniformTest/ExamplesAudit.lean:1046:0: 'Uniform.CardozoQuittingSPE2026.Cou
 info: UniformTest/ExamplesAudit.lean:1049:0: 'Uniform.CardozoQuittingSPE2026.open_harmful_solo' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: UniformTest/ExamplesAudit.lean:1050:0: 'Uniform.CardozoQuittingSPE2026.open_mixed_three_four' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: UniformTest/ExamplesAudit.lean:1051:0: 'Uniform.CardozoQuittingSPE2026.open_five_exclusion' depends on axioms: [propext, Classical.choice, Quot.sound]
+✔ [5413/5415] Built UniformTest.AntiVacuity (9.7s)
 Build completed successfully (5415 jobs).

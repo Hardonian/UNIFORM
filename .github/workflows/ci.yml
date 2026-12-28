@@ -141,13 +141,12 @@ jobs:
       - name: Build Lean library and test/anti-vacuity modules
         working-directory: lean
         run: lake build Uniform UniformTest
-      - name: Linter hygiene on audit, certificate, and anti-vacuity modules
+      - name: Strict zero-warning compiler/linter hygiene on new & audit modules
         working-directory: lean
-        run: >-
-          lake exe batteries/runLinter
-          Uniform.Audit.Interface
-          Uniform.Audit.RationalCertificate
-          UniformTest.AntiVacuity
+        run: |
+          lake env lean -DwarningAsError=true -DautoImplicit=false -DrelaxedAutoImplicit=false -Dlinter.style.longLine=true Uniform/Audit/Interface.lean
+          lake env lean -DwarningAsError=true -DautoImplicit=false -DrelaxedAutoImplicit=false -Dlinter.style.longLine=true Uniform/Audit/RationalCertificate.lean
+          lake env lean -DwarningAsError=true -DautoImplicit=false -DrelaxedAutoImplicit=false -Dlinter.style.longLine=true UniformTest/AntiVacuity.lean
       - name: Expanded axiom gate (public + private across all .lean files)
         run: uv run python scripts/check_lean_axioms.py --json
       - name: Statement-hash lock verification

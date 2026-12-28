@@ -43,8 +43,7 @@ namespace Uniform.Audit.Interface
 /-! ## Core Model & Specification Re-Exports -/
 
 /-- Finite stochastic game with state-dependent action types `A`. -/
-abbrev StochasticGame {I S : Type} [Fintype I] [DecidableEq I] [Fintype S]
-    (A : S → I → Type) [∀ s i, Fintype (A s i)] := Game A
+abbrev StochasticGame {I S : Type} [Fintype S] (A : S → I → Type) := Game A
 
 /-- Finite quitting game with exact rational continuation and exit payoffs. -/
 abbrev FiniteQuittingGame (I : Type) [Fintype I] [DecidableEq I] := QuittingGame I

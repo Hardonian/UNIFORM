@@ -58,8 +58,10 @@ warnings on new/touched files:
 # 1. Clean build (root library + test/anti-vacuity modules)
 cd lean && lake build Uniform UniformTest
 
-# 2. Batteries linter hygiene on new/touched modules
-lake exe batteries/runLinter Uniform.Audit.Interface Uniform.Audit.RationalCertificate UniformTest.AntiVacuity
+# 2. Strict zero-warning compiler/linter hygiene on new/touched modules
+lake env lean -DwarningAsError=true -DautoImplicit=false -DrelaxedAutoImplicit=false -Dlinter.style.longLine=true Uniform/Audit/Interface.lean
+lake env lean -DwarningAsError=true -DautoImplicit=false -DrelaxedAutoImplicit=false -Dlinter.style.longLine=true Uniform/Audit/RationalCertificate.lean
+lake env lean -DwarningAsError=true -DautoImplicit=false -DrelaxedAutoImplicit=false -Dlinter.style.longLine=true UniformTest/AntiVacuity.lean
 
 # 3. Independent kernel replay via built-in leanchecker
 lake env leanchecker Uniform.Audit.Interface Uniform.Audit.RationalCertificate \
