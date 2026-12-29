@@ -66,7 +66,7 @@ Toolchain: `Lean (version 4.36.0, x86_64-w64-windows-gnu, commit 611c117bfaf7b7a
 | **5. Dep Audit & Multi-Kernel** | `uv run python scripts/check_dep_audit.py --check-kernels --json` | **PASS** (`"ok": true`, **12/12** transitive inclusion/exclusion targets, **3** independent kernel checkers passed: `leanchecker`, `leanchecker-paranoid`, `nanoda_bin 0.4.17` with negative control) | [`artifacts/verification/dep-audit-and-multikernel.json`](artifacts/verification/dep-audit-and-multikernel.json) |
 | **6a. Blueprint DAG Check** | `uv run python scripts/check_blueprint.py --json` | **PASS** (`"ok": true`, **23** nodes, **36** edges, **92** Lean declarations verified, **0** cycles, **0** missing) | [`artifacts/verification/blueprint-check.json`](artifacts/verification/blueprint-check.json) |
 | **6b. Examples Isolation Gate** | `bash scripts/check_examples_gates.sh` | **PASS** (`rc=0`, `475` audited theorems, `Uniform/Frontier/` isolated) | Console verified |
-| **6c. Python, Lean Export & Secrets** | `uv run ruff check .`, `uv run mypy`, `uv run pytest -q -m "not proofcheck and not lean"`, `uv run pytest -m lean tests/test_lean_export_compile.py -q`, `uv run python scripts/check_secrets.py --json` | **PASS** (Ruff clean, Mypy `34` files clean, Pytest `164 passed, 1 skipped`, Lean export compile `3 passed`, Secret scan `613` files / `0` findings) | [`artifacts/verification/secret-scan.json`](artifacts/verification/secret-scan.json) |
+| **6c. Python, Lean Export & Secrets** | `uv run ruff check .`, `uv run mypy`, `uv run pytest -q --cov=uniform_lab --cov-fail-under=80 -m "not proofcheck and not lean"`, `uv run pytest -m lean tests/test_lean_export_compile.py -q`, `uv run python scripts/check_secrets.py --json` | **PASS** (Ruff clean, Mypy `34` files clean, Pytest `165 passed, 1 skipped` [`80.30%` cov], Lean export compile `3 passed`, Secret scan `613` files / `0` findings) | [`artifacts/verification/secret-scan.json`](artifacts/verification/secret-scan.json) |
 
 ---
 
@@ -81,10 +81,11 @@ Verified [`NOTICE`](NOTICE) and top-of-file modification notices (`Apache Licens
 ## `git diff --stat` (vs. `feat/reference-grade-formalization`)
 
 ```text
- .github/workflows/ci.yml                                |   43 +-
+ .github/workflows/ci.yml                                |   45 +-
  AGENT_PROOF_CONTRACT.md                                 |   32 +-
  NOTICE                                                  |   55 +
- PR_PHASE7_SUMMARY.md                                    |  107 ++
+ PR_PHASE7_SUMMARY.md                                    |  108 ++
+ README.md                                               |    4 +-
  THEOREMS.md                                             |   26 +-
  artifacts/verification/axiom-audit.json                 |   24 +-
  artifacts/verification/blueprint-check.json             |    6 +-
@@ -102,6 +103,6 @@ Verified [`NOTICE`](NOTICE) and top-of-file modification notices (`Apache Licens
  lean/UniformTest/AntiVacuity.lean                       |   97 ++
  lean/blueprint/src/content.tex                          |   67 +
  scripts/check_dep_audit.py                              |  732 ++++++++++
- tests/test_dep_audit.py                                 |   67 +
- 22 files changed, 8795 insertions(+), 37 deletions(-)
+ tests/test_dep_audit.py                                 |   94 ++
+ 23 files changed, 8827 insertions(+), 39 deletions(-)
 ```

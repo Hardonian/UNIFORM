@@ -144,6 +144,7 @@ jobs:
       - name: Strict zero-warning compiler/linter hygiene on new & audit modules
         working-directory: lean
         run: |
+          lake env lean -DwarningAsError=true -DautoImplicit=false -DrelaxedAutoImplicit=false -Dlinter.style.longLine=true Uniform.lean
           lake env lean -DwarningAsError=true -DautoImplicit=false -DrelaxedAutoImplicit=false -Dlinter.style.longLine=true Uniform/Audit/Interface.lean
           lake env lean -DwarningAsError=true -DautoImplicit=false -DrelaxedAutoImplicit=false -Dlinter.style.longLine=true Uniform/Audit/RationalCertificate.lean
           lake env lean -DwarningAsError=true -DautoImplicit=false -DrelaxedAutoImplicit=false -Dlinter.style.longLine=true Uniform/Phase7/TreeIdentification.lean
@@ -185,7 +186,8 @@ jobs:
           lake env lean --version
           ls -la "$TC_BIN"
           "$TC_BIN/leanexport" --version
-          "$TC_BIN/nanoda_bin" -h | sed -n '1p'
+          NANODA_HELP="$("$TC_BIN/nanoda_bin" -h)"
+          printf '%s\n' "$NANODA_HELP" | sed -n '1p'
       - name: Replay compiled oleans through built-in leanchecker
         working-directory: lean
         run: >-
