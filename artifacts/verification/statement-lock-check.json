@@ -1,4 +1,8 @@
-﻿{
-  "error": "Lean statement extractor exited with 4294967295",
-  "ok": false
+{
+  "baseline_commit": "ccd3099",
+  "lean_toolchain": "leanprover/lean4:v4.36.0",
+  "locked_definitions_checked": 19,
+  "locked_theorems_checked": 37,
+  "mismatches": [],
+  "ok": true
 }

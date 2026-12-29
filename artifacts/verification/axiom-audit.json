@@ -1,8 +1,33 @@
-﻿{
-  "error": "Lean axiom audit did not emit summary payload",
+{
+  "allowed_axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "axiom_usage_counts": {
+    "Classical.choice": 3408,
+    "Quot.sound": 4123,
+    "propext": 4622
+  },
+  "custom_axioms": [],
+  "definition_count": 2177,
+  "disallowed_axioms": {},
+  "expected_modules": 114,
   "files_scanned": 114,
   "forbidden_output": [],
-  "ok": false,
-  "returncode": 4294967295,
-  "source_findings": []
+  "imports": [
+    "Uniform",
+    "UniformTest.AntiVacuity",
+    "UniformTest.ExamplesAudit"
+  ],
+  "modules_audited": 114,
+  "ok": true,
+  "private_theorem_count": 1759,
+  "private_user_theorem_count": 772,
+  "public_theorem_count": 3258,
+  "returncode": 0,
+  "source_declaration_count": 1826,
+  "source_findings": [],
+  "theorem_count": 5017,
+  "unbuilt_test_modules": []
 }
