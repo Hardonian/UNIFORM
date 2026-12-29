@@ -20,9 +20,10 @@ Third-Party Notices and Attribution
      contingent pure-plan backward induction (`Direct/Leaves.lean`, `Direct/PurePlans.lean`,
      `Tree.Pure`, `Tree.pure_best`, `Tree.pure_identify`), alongside an arbitrary-depth
      extension of `Uniform.MathEconLib991Detection`.
-   - `lean/Uniform/Phase7/Draws.lean`, `lean/Uniform/Phase7/PathwiseEngine.lean`, and
-     `lean/Uniform/Phase7/PlayLaw.lean` adapt the public-history play-law model and
-     Corollary 1 (`TwoForms`: `AbsorbingPlay ∨ SafePlay`) specifications (`Absorbing/Paper.lean`,
+   - `lean/Uniform/Phase7/Draws.lean`, `lean/Uniform/Phase7/PathwisePunishment.lean`,
+     `lean/Uniform/Phase7/PathwiseSafePlay.lean`, and `lean/Uniform/Phase7/PlayLaw.lean`
+     adapt the public-history play-law model and Corollary 1 (`TwoForms`:
+     `AbsorbingPlay ∨ SafePlay`) specifications (`Absorbing/Paper.lean`,
      `Absorbing/Cylinders.lean`, `Absorbing/Record.lean`, `Absorbing/Distribution.lean`,
      `Absorbing/Transfer.lean`, `Direct/Statement.lean`, `Direct/Public.lean`, `Direct/Quiet.lean`),
      the joint random-table draw and Cesaro pathwise helpers (`UniformEquilibrium/Draws.lean`,
@@ -33,7 +34,7 @@ Third-Party Notices and Attribution
      `Direct/Coupling.lean`, `Direct/RowLaw.lean`, `Direct/SafePlay.lean`, `Direct/TreePlay.lean`),
      connected to UNIFORM's Phase 5 limiting-minmax and Brouwer-degree safe-product engine
      (`Uniform.CardozoAbsorbing2026`).
-   - `scripts/check_dep_audit.py` and `lean/UniformTest/Phase7Audit.lean` adapt the
+   - `scripts/check_dep_audit.py` and `lean/UniformTest/AntiVacuity.lean` adapt the
      `ConstantInfo.value.getUsedConstants` transitive dependency and exclusion audit pattern
      from `Verify.lean`.
 

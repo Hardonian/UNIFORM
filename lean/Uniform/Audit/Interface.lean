@@ -11,10 +11,13 @@ public import Uniform.CardozoSPE.Model
 public import Uniform.CardozoSPE.Five
 public import Uniform.MathEconLib991SolanVieille
 public import Uniform.MathEconLib991PeriodTwo
+public import Uniform.Phase7.Draws
+public import Uniform.Phase7.TreeIdentification
 
 import Uniform.CardozoAbsorbing2026
 import Uniform.CardozoQuittingSPE2026
 import Uniform.Cardozo.TwoAndThreePlayer
+import Uniform.Phase7.PlayLaw
 
 /-!
 # Decoupled Audit & Statement Interface for UNIFORM
@@ -186,5 +189,87 @@ theorem solan_vieille_delivers_discounted {ε : ℝ} (hε : (128 / 6475 : ℝ) <
   obtain ⟨l₀, hl0, hl1, hdel⟩ :=
     Uniform.Cardozo.solanVieille2002_delivers_discounted_of_gt_regret hε
   exact ⟨Uniform.Cardozo.svTargetPayoff, l₀, hl0, hl1, hdel⟩
+
+/-! ## Phase 7: Pathwise Play-Law Equilibrium, True Corollary 1 (`TwoForms`), & `Tree.Pure` -/
+
+/-- Canonical live-state stage payoff `g(a, i)` extracted from a stochastic game at `s₀`. -/
+def absorbingLivePayoff
+    {I S : Type} [Fintype S] {A : S → I → Type} [∀ s i, Fintype (A s i)]
+    (G : Game A) (s₀ : S) (a : Uniform.Phase7.Action (A s₀)) (i : I) : ℝ :=
+  (G.stageGame s₀).payoff i a
+
+/-- Canonical live-state absorption probability `p(a)` extracted from a stochastic game at `s₀`. -/
+def absorbingExitProb
+    {I S : Type} [Fintype S] [DecidableEq S] {A : S → I → Type} [∀ s i, Fintype (A s i)]
+    (G : Game A) (s₀ : S) (a : Uniform.Phase7.Action (A s₀)) : ℝ :=
+  Uniform.Cardozo.exitProb G s₀ a
+
+/-- Canonical conditional post-absorption payoff `r(a, i)` extracted from a stochastic game. -/
+def absorbingExitPayoff
+    {I S : Type} [Fintype S] [DecidableEq S] {A : S → I → Type}
+    [∀ s i, Fintype (A s i)] [∀ s i, Nonempty (A s i)]
+    (G : Game A) (s₀ : S) (a : Uniform.Phase7.Action (A s₀)) (i : I) : ℝ :=
+  if Uniform.Cardozo.exitProb G s₀ a = 0 then 0
+  else Uniform.Cardozo.exitReward G s₀ i a / Uniform.Cardozo.exitProb G s₀ a
+
+/-- Cardozo (2026) True Paper Corollary 1 (`TwoForms`): embeds unique public path-law existence
+`∀ σ, ∃! μ, Law p σ μ` directly and fixes `(ℓ, w)` and the alternative (`AbsorbingPlay ∨ SafePlay`,
+including the safe product `x`) before `∀ ε > 0`. -/
+theorem phase7_cardozo_corollary_one : Uniform.Phase7.CorollaryOne :=
+  Uniform.Phase7.cardozo_corollary_one
+
+/-- Cardozo (2026) Pathwise Theorem 1 (`PathwiseUniform`): embeds unique public path-law existence
+`∀ σ, ∃! μ, Law p σ μ` and proves both finite-horizon expected Cesàro and expected pathwise
+`liminf` / `limsup` uniform equilibrium bounds for every finite absorbing game. -/
+theorem phase7_cardozo_theorem_one : Uniform.Phase7.TheoremOne :=
+  Uniform.Phase7.cardozo_theorem_one
+
+/-- True Paper Corollary 1 (`TwoForms`) projected onto any finite absorbing stochastic game
+`(G : Game A, s₀ : S, hAbs : IsAbsorbingGame G s₀)`. -/
+theorem phase7_absorbing_two_forms
+    {I S : Type} [Fintype I] [DecidableEq I] [Nonempty I] [Fintype S] [DecidableEq S]
+    {A : S → I → Type} [∀ s i, Fintype (A s i)] [∀ s i, Nonempty (A s i)]
+    (G : Game A) (s₀ : S) (hAbs : IsAbsorbingGame G s₀) :
+    Uniform.Phase7.TwoForms
+      (absorbingLivePayoff G s₀) (absorbingExitProb G s₀) (absorbingExitPayoff G s₀) :=
+  Uniform.Phase7.exists_twoForms_of_isAbsorbingGame G s₀ hAbs
+
+/-- Semantic bridge: any live-state payoff `w` satisfying the Phase 7 pathwise play-law `Achieves`
+criterion on `(G, s₀)` automatically satisfies UNIFORM's joint finite-horizon Cesàro and
+normalized discounted `Game.IsUniformEquilibriumPayoff` across all states `s : S`. -/
+theorem phase7_pathwise_implies_uniform_equilibrium
+    {I S : Type} [Fintype I] [DecidableEq I] [Fintype S] [DecidableEq S]
+    {A : S → I → Type} [∀ s i, Fintype (A s i)] [∀ s i, Nonempty (A s i)]
+    {G : Game A} {s₀ : S} (hAbs : IsAbsorbingGame G s₀) {w : I → ℝ}
+    (hw : ∀ ε : ℝ, 0 < ε →
+      ∃ σ : Uniform.Phase7.Plan (A s₀),
+        Uniform.Phase7.Achieves
+          (absorbingLivePayoff G s₀) (absorbingExitProb G s₀) (absorbingExitPayoff G s₀)
+          w ε σ) :
+    G.IsUniformEquilibriumPayoff (Uniform.Cardozo.extendPayoff G s₀ w) :=
+  Uniform.Phase7.isUniformEquilibriumPayoff_of_pathwiseAchieves hAbs hw
+
+/-- Full finite-tree deviator identification via `Tree.Pure` backward induction, closing the
+one-step caveat across arbitrary finite contingent public trees `T : Tree A s₀` and arbitrary
+history-dependent behavioral deviations `τ`. -/
+theorem phase7_tree_pure_identify
+    {I S : Type} [Fintype I] [DecidableEq I] [Nonempty I] [Fintype S] [DecidableEq S]
+    {A : S → I → Type} [∀ s i, Fintype (A s i)] [∀ s i, Nonempty (A s i)]
+    (G : Game A) (s₀ : S) (ℓ : I → ℝ) (T : Uniform.Phase7.Tree A s₀) (U : I → Profile A) :
+    ∃ b : T.Ends → I, ∀ (i : I) (τ : Profile A),
+      (∀ j : I, j ≠ i → τ j = (T.run s₀ U b) j) →
+      T.leafLoss G s₀ b τ i ≤
+        2 * Real.sqrt (Uniform.Phase7.Detection.rate I * (T.evaluate G s₀ ℓ).2.2) :=
+  Uniform.Phase7.Tree.pure_identify G s₀ ℓ T U
+
+/-- Arbitrary-depth Alon--Gunby--He--Shmaya--Solan weighted supermartingale detection bound
+for arbitrary finite decision trees `T : WeightedTree N A` and arbitrary history-dependent
+behavioral deviations `dev`. -/
+theorem phase7_weighted_tree_detection_bound
+    {N : ℕ} {A : Type} [Fintype A]
+    (T : Uniform.Phase7.WeightedTree N A) (hN : 0 < N) (i : Fin N)
+    (dev : Uniform.Phase7.WeightedTree.DevStrategy A) :
+    T.expectedGood hN i dev ≤ Real.sqrt (((N : ℝ) - 1) * T.baselineMarkProb) :=
+  Uniform.Phase7.WeightedTree.detection_bound T hN i dev
 
 end Uniform.Audit.Interface

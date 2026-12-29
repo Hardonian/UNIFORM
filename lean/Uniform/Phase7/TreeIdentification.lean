@@ -1,14 +1,7 @@
 /-
-Copyright (c) 2026 Marcos Cardozo and UNIFORM Contributors. All rights reserved.
+Copyright (c) 2026 Marcos Cardozo, UNIFORM Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcos Cardozo, UNIFORM Contributors
-
-Modification Notice (Apache License 2.0, Section 4(b)):
-Portions of Sections 2 and 3 of this file are adapted from
-`Direct/Identification.lean`, `Direct/Leaves.lean`, and `Direct/PurePlans.lean` in
-`mhcardozo/absorbing-games-lean` (commit a24927e68daff38252fcc16ad356d080651eff94,
-Apache-2.0), modified for Lean 4.36.0 (`module`, `autoImplicit = false`), Mathlib v4.36.0,
-and direct integration with `Uniform.MathEconLib991.Game` and `Uniform.Cardozo`. See NOTICE.
 -/
 module
 
@@ -35,6 +28,13 @@ arbitrary-depth finite-tree deviator-identification layers:
    (`Tree`) over `Uniform.MathEconLib991.Game`, finite contingent pure plans (`Tree.Pure`),
    backward-induction dominance (`Tree.pure_best`), and full behavioral-deviation
    identification (`Tree.pure_identify`).
+
+Modification Notice (Apache License 2.0, Section 4(b)):
+Portions of Sections 2 and 3 are adapted from `Direct/Identification.lean`, `Direct/Leaves.lean`,
+and `Direct/PurePlans.lean` in `mhcardozo/absorbing-games-lean` (commit
+`a24927e68daff38252fcc16ad356d080651eff94`, Apache-2.0), modified by UNIFORM Contributors for
+Lean 4.36.0 (`module`, `autoImplicit = false`), Mathlib v4.36.0, and direct integration with
+`Uniform.MathEconLib991.Game` and `Uniform.Cardozo`. See `NOTICE`.
 -/
 
 @[expose] public noncomputable section

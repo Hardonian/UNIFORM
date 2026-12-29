@@ -184,7 +184,8 @@ jobs:
           TC_BIN="$(lake env lean --print-prefix)/bin"
           lake env lean --version
           ls -la "$TC_BIN"
-          "$TC_BIN/nanoda_bin" --version || true
+          "$TC_BIN/leanexport" --version
+          "$TC_BIN/nanoda_bin" -h | sed -n '1p'
       - name: Replay compiled oleans through built-in leanchecker
         working-directory: lean
         run: >-

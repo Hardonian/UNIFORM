@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Marcos Cardozo, UNIFORM Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Marcos Cardozo, UNIFORM Contributors
+-/
 module
 
 public import Uniform.CardozoAbsorbing2026
@@ -24,8 +29,15 @@ Assembles the main results of Phase 7 (`Uniform.Phase7.PlayLaw`):
    `exists_pathwiseUniform_of_isAbsorbingGame`, and proves
    `isUniformEquilibriumPayoff_of_pathwiseAchieves` / `isUniformEquilibriumPayoff_of_twoForms`
    establishing that every pathwise uniform equilibrium payoff `w` automatically satisfies
-   UNIFORM's joint Cesàro + normalized discounted `G.IsUniformEquilibriumPayoff (extendPayoff G s₀ w)`
-   across all states `s : S`.
+   UNIFORM's joint Cesàro + normalized discounted
+   `G.IsUniformEquilibriumPayoff (extendPayoff G s₀ w)` across all states `s : S`.
+
+Modification Notice (Apache License 2.0, Section 4(b)):
+Adapted from `Absorbing/Paper.lean` and `Direct/{Statement,SafePlay,TreePlay,Public}.lean` in
+Marcos Cardozo's `mhcardozo/absorbing-games-lean` (commit
+`a24927e68daff38252fcc16ad356d080651eff94`, Apache-2.0), modified by UNIFORM Contributors for
+Lean 4.36.0 (`module`, `autoImplicit = false`), Mathlib v4.36.0, and integration with
+`Uniform.CardozoAbsorbing2026` and `Uniform.MathEconLib991.Game`. See `NOTICE`.
 -/
 
 set_option autoImplicit false
@@ -139,7 +151,8 @@ private lemma continuousOn_sup' {X α : Type} [TopologicalSpace X]
   | singleton a =>
     simpa using hF a (Finset.mem_singleton_self a)
   | cons a t hat hne ih =>
-    have hrew : (fun x => (Finset.cons a t hat).sup' (hne.cons hat) (fun b => F b x)) =
+    have hrew : (fun x => (Finset.cons a t hat).sup' ⟨a, Finset.mem_cons_self a t⟩
+          (fun b => F b x)) =
         fun x => max (F a x) (t.sup' hne (fun b => F b x)) := by
       funext x
       exact Finset.sup'_cons hne _
@@ -191,7 +204,7 @@ theorem minmaxLimit_of_hasLimitingMinmax {ℓ : I → ℝ}
       refine hc1.continuousOn.div hc2.continuousOn fun y hy => ?_
       let xY : ProductLaw A := fun j => ⟨y j, hy.1 j, hy.2 j⟩
       have hden : denP d y = G.q (soloMove xY i d) := by
-        unfold G.q productMean denP
+        unfold AbsGame.q productMean denP
         exact (soloMove_expect_eq_soloLinear xY i d G.p).symm
       have hpos : 0 < denP d y + u := by
         rw [hden]
@@ -216,7 +229,7 @@ theorem minmaxLimit_of_hasLimitingMinmax {ℓ : I → ℝ}
       rw [Real.dist_eq, sub_zero, abs_of_pos hu0] at hdist
       exact hdist
     have hv_def : v u = maxFn u (fun j => ((hmin_exists u hu0).choose j).pmf) :=
-      dif_pos hu0
+      dite_eq_left hu0
     let xStar := (hmin_exists u hu0).choose
     have hxStar_min := (hmin_exists u hu0).choose_spec
     -- Upper bound `v u ≤ ℓ i + ε / 2`.
@@ -251,7 +264,7 @@ theorem minmaxLimit_of_hasLimitingMinmax {ℓ : I → ℝ}
     rw [Real.dist_eq, abs_lt]
     constructor <;> linarith
   · have hv_def : v u = maxFn u (fun j => ((hmin_exists u hu).choose j).pmf) :=
-      dif_pos hu
+      dite_eq_left hu
     let xStar := (hmin_exists u hu).choose
     have hxStar_min := (hmin_exists u hu).choose_spec
     constructor
@@ -314,22 +327,26 @@ private lemma scale_tree_evaluate {c : ℝ} (pc : 0 < c) (ℓ : I → ℝ) :
   | .node x f => by
     simp only [Tree.evaluate]
     refine Prod.ext (funext fun i => ?_) (Prod.ext (funext fun i => ?_) ?_)
-    · rw [← FinDist.expect_mul_const]
+    · dsimp only
+      rw [← FinDist.expect_mul_const]
       refine FinDist.expect_congr _ fun a => ?_
       rw [(G.scale c).toStochasticGame_exitReward, (G.scale c).toStochasticGame_stayProb,
         G.toStochasticGame_exitReward, G.toStochasticGame_stayProb,
         scale_tree_evaluate pc ℓ (f a)]
       dsimp only [scale]
       ring
-    · have hrow_mul (d : A i) :
+    · dsimp only
+      let g : A i → ℝ := fun d' =>
+        (FinDist.productD (soloRow x i d')).expect fun a =>
+          exitReward G.toStochasticGame none i a +
+            stayProb G.toStochasticGame none a *
+              ((f a).evaluate G.toStochasticGame none ℓ).2.1 i
+      have hrow_mul (d : A i) :
           (FinDist.productD (soloRow x i d)).expect (fun a =>
             exitReward (G.scale c).toStochasticGame none i a +
               stayProb (G.scale c).toStochasticGame none a *
                 ((f a).evaluate (G.scale c).toStochasticGame none (fun j => c * ℓ j)).2.1 i) =
-          c * (FinDist.productD (soloRow x i d)).expect (fun a =>
-            exitReward G.toStochasticGame none i a +
-              stayProb G.toStochasticGame none a *
-                ((f a).evaluate G.toStochasticGame none ℓ).2.1 i) := by
+          c * g d := by
         rw [← FinDist.expect_mul_const]
         refine FinDist.expect_congr _ fun a => ?_
         rw [(G.scale c).toStochasticGame_exitReward, (G.scale c).toStochasticGame_stayProb,
@@ -338,17 +355,16 @@ private lemma scale_tree_evaluate {c : ℝ} (pc : 0 < c) (ℓ : I → ℝ) :
         dsimp only [scale]
         ring
       simp_rw [hrow_mul]
+      change Finset.univ.sup' Finset.univ_nonempty (fun d' => c * g d') =
+        c * Finset.univ.sup' Finset.univ_nonempty g
       apply le_antisymm
       · refine Finset.sup'_le Finset.univ_nonempty _ fun d hd =>
-          mul_le_mul_of_nonneg_left (Finset.le_sup' _ hd) pc.le
-      · obtain ⟨d, hd, hmax⟩ := Finset.exists_mem_eq_sup' Finset.univ_nonempty
-          (fun d' : A i => (FinDist.productD (soloRow x i d')).expect fun a =>
-            exitReward G.toStochasticGame none i a +
-              stayProb G.toStochasticGame none a *
-                ((f a).evaluate G.toStochasticGame none ℓ).2.1 i)
-        rw [← hmax]
-        exact Finset.le_sup' _ hd
-    · refine FinDist.expect_congr _ fun a => ?_
+          mul_le_mul_of_nonneg_left (Finset.le_sup' g hd) pc.le
+      · obtain ⟨d, hd, hmax⟩ := Finset.exists_mem_eq_sup' Finset.univ_nonempty g
+        rw [hmax]
+        exact Finset.le_sup' (fun d' => c * g d') hd
+    · dsimp only
+      refine FinDist.expect_congr _ fun a => ?_
       rw [(G.scale c).toStochasticGame_stayProb, G.toStochasticGame_stayProb,
         scale_tree_evaluate pc ℓ (f a)]
       rfl
@@ -360,10 +376,10 @@ theorem absorbingPlay_of_vanishingTreeError {ℓ : I → ℝ}
   let δ : ℕ → ℝ := fun m => 1 / ((m : ℝ) + 1)
   have hδ_pos : ∀ m, 0 < δ m := fun m => by unfold δ; positivity
   have hδ_tend : Tendsto δ atTop (𝓝 0) := by
-    simpa only [δ, one_div] using tendsto_one_div_add_atTop_nhds_zero_nat
+    simpa only [δ, one_div] using tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)
   choose dSeq rowSeq hstay hgap using fun m => hvan (δ m) (hδ_pos m)
   let Tseq : ℕ → Tree (StochActions A) none :=
-    fun m => Tree.ofRow none (rowSeq m) (dSeq m) []
+    fun m => Tree.ofRow (rowSeq m) (dSeq m) []
   have heval_eq : ∀ m, (Tseq m).evaluate G.toStochasticGame none ℓ =
       (fun i => treePayoff G.toStochasticGame none (rowSeq m) ℓ i (dSeq m) [],
        fun i => treeBestResp G.toStochasticGame none (rowSeq m) ℓ i (dSeq m) [],
@@ -429,16 +445,16 @@ theorem absorbingPlay_of_vanishingTreeError {ℓ : I → ℝ}
     obtain ⟨ρ, hatt, n, hn_pos, hsurv⟩ := (G.scale c).absorbs_of_tree_seq norm hmp_c Tsub
       hscale_tend (lt_min hε (mul_pos pc hε))
     have hatt_orig : G.Attains w ε ρ := by
-      have h0 := G.unscale_attains pc (min_le_right hε (c * hε)) hatt
+      have h0 := G.unscale_attains pc (min_le_right ε (c * ε)) hatt
       have hdiv : (fun i => c * w i / c) = w :=
         funext fun i => mul_div_cancel_left₀ (w i) pc.ne'
       rwa [hdiv] at h0
     refine ⟨readPlan ρ, G.transfer_attains hatt_orig, n, hn_pos, fun μ hμ => ?_⟩
     have : IsProbabilityMeasure μ := hμ.1
-    rw [hμ.unique (G.law (readPlan ρ)), probReal_compl_eq_one_sub (G.survives_measurable n)]
+    rw [hμ.unique (G.law (readPlan ρ)), probReal_compl_eq_one_sub (survives_measurable n)]
     have hsurv' : G.probPlay ρ (Survives A n) ≤ ε := by
       rw [G.survival_law ρ n, ← G.survival_scale c ρ n]
-      exact hsurv.trans (min_le_left hε (c * hε))
+      exact hsurv.trans (min_le_left ε (c * ε))
     exact sub_le_sub_left hsurv' 1
 
 theorem safePlay_of_not_vanishingTreeError {ℓ : I → ℝ}
@@ -478,18 +494,19 @@ theorem safePlay_of_not_vanishingTreeError {ℓ : I → ℝ}
     have hrow : soloRow (A := StochActions A) (s₀ := none) x j c = soloMove x j c := by
       unfold soloRow soloMove; congr 2
     rw [hrow] at hp
-    unfold score productMean
-    rw [← hp]
-    unfold FinDist.expect
+    refine hp.trans_eq ?_
+    unfold score productMean FinDist.expect FinDist.productD
     refine Finset.sum_congr rfl fun b _ => ?_
+    dsimp only
     rw [G.toStochasticGame_exitReward, G.toStochasticGame_exitProb]
     ring
   have hSafeProd : SafeProduct G.g G.p G.r ℓ (G.live x) x := by
     refine ⟨hq0, fun i => ⟨rfl, ?_⟩, fun j d => ?_⟩
     · have hm := (hxProt i).1
       rwa [G.toStochasticGame_liveMean] at hm
-    · intro hy_pos
-      let y := Function.update x j d
+    · dsimp only
+      intro hy_pos
+      let y : ProductLaw A := Function.update x j d
       change 0 < G.q y at hy_pos
       constructor
       · have hsc : G.score y j (ℓ j) ≤ 0 := by
@@ -497,6 +514,7 @@ theorem safePlay_of_not_vanishingTreeError {ℓ : I → ℝ}
           rw [productMean_update]
           exact d.expect_le_const fun a => hBelow j a
         rw [G.score_eq] at hsc
+        unfold paid at hsc
         exact (div_le_iff₀ hy_pos).mpr (by linarith)
       · intro i hij
         have hsc : 0 ≤ G.score y i (ℓ i) := by
@@ -504,6 +522,7 @@ theorem safePlay_of_not_vanishingTreeError {ℓ : I → ℝ}
           rw [productMean_update]
           exact Finset.sum_nonneg fun c _ => mul_nonneg (d.nonneg c) (hProtScore i j hij.symm c)
         rw [G.score_eq] at hsc
+        unfold paid at hsc
         exact (le_div_iff₀ hy_pos).mpr (by linarith)
   refine ⟨G.live x, x, hSafeProd, fun ε hε => ?_⟩
   obtain ⟨c, pc, norm⟩ := G.normalize
@@ -527,7 +546,7 @@ theorem safePlay_of_not_vanishingTreeError {ℓ : I → ℝ}
   obtain ⟨α, N, U, pa, pn, hatt, htiny⟩ :=
     (G.scale c).safe_play norm hmp_c hsafe_c (lt_min hε (mul_pos pc hε))
   have hatt_orig : G.Attains (G.live x) ε (((G.scale c).sentinel x α N U).use fresh) := by
-    have h0 := G.unscale_attains pc (min_le_right hε (c * hε)) hatt
+    have h0 := G.unscale_attains pc (min_le_right ε (c * ε)) hatt
     have hdiv : (fun i => (G.scale c).live x i / c) = G.live x := by
       funext i
       have hlv : (G.scale c).live x i = c * G.live x i := by
@@ -550,11 +569,13 @@ theorem safePlay_of_not_vanishingTreeError {ℓ : I → ℝ}
       exact ha.symm
     simp_rw [heq]
     exact (G.scale c).clear_forever x α N hq0 U
-      (htiny.trans (min_le_left hε (c * hε))) hμ
+      (htiny.trans (min_le_left ε (c * ε))) hμ
 
 /-- `TwoForms` holds for `G : AbsGame A`. -/
 theorem twoForms : TwoForms G.g G.p G.r := by
-  obtain ⟨ℓ, hl⟩ := exists_limiting_minmax G.toStochasticGame none G.isAbsorbingGame_toStochasticGame
+  obtain ⟨ℓ, hl⟩ :=
+    Uniform.CardozoAbsorbing2026.exists_limiting_minmax G.toStochasticGame none
+      G.isAbsorbingGame_toStochasticGame
   have hmin : MinmaxLimit G.g G.p G.r ℓ := G.minmaxLimit_of_hasLimitingMinmax hl
   by_cases hvan : HasVanishingTreeError G.toStochasticGame none ℓ
   · obtain ⟨w, habs⟩ := G.absorbingPlay_of_vanishingTreeError hl hvan
@@ -630,10 +651,12 @@ theorem exists_pathwiseUniform_of_isAbsorbingGame [Nonempty I]
     PathwiseUniform H.g H.p H.r :=
   (exists_twoForms_of_isAbsorbingGame G s₀ hAbs).pathwiseUniform
 
-private def liftLiveHist (s₀ : S) (l : List (Action (A s₀))) : History A :=
+/-- Lift a list of live-state joint actions at `s₀` into a `History A`. -/
+def liftLiveHist (s₀ : S) (l : List (Action (A s₀))) : History A :=
   l.map fun a => ⟨s₀, a⟩
 
-private def extractLiveActions (s₀ : S) : History A → List (Action (A s₀))
+/-- Extract the leading sequence of live-state actions at `s₀` from a `History A`. -/
+def extractLiveActions (s₀ : S) : History A → List (Action (A s₀))
   | [] => []
   | ⟨s, a⟩ :: rest =>
     if hs : s = s₀ then (hs ▸ a) :: extractLiveActions s₀ rest else []
@@ -642,7 +665,8 @@ private lemma extractLiveActions_liftLiveHist (s₀ : S) :
     ∀ l : List (Action (A s₀)), extractLiveActions s₀ (liftLiveHist s₀ l) = l
   | [] => rfl
   | a :: rest => by
-    simp [liftLiveHist, extractLiveActions, extractLiveActions_liftLiveHist s₀ rest]
+    simp only [liftLiveHist, List.map_cons, extractLiveActions, ↓reduceDIte]
+    exact congrArg (a :: ·) (extractLiveActions_liftLiveHist s₀ rest)
 
 /-- Embed an `AbsProfile (A s₀)` as a behavioral `Profile A` on `G : Game A`. -/
 noncomputable def absProfileToGame (s₀ : S) (ρ : AbsProfile (A s₀)) : Profile A :=
@@ -670,7 +694,8 @@ private lemma stage_eq_ofStochasticGame_stage {G : Game A} {s₀ : S}
       simpa using hinv j []
     unfold Game.stage AbsGame.stage
     rw [hlaw]
-    rfl
+    unfold FinDist.expect FinDist.productD absRow AbsGame.ofStochasticGame
+    exact Finset.sum_congr (by congr 1; exact Subsingleton.elim _ _) fun a _ => rfl
   | n + 1, σ', l, ρ, hinv => by
     have hlaw : jointLaw σ' (liftLiveHist s₀ l) s₀ = FinDist.productD (absRow ρ) := by
       unfold jointLaw absRow
@@ -679,10 +704,9 @@ private lemma stage_eq_ofStochasticGame_stage {G : Game A} {s₀ : S}
       simpa using hinv j []
     rw [Game.stage_succ, hlaw, AbsGame.stage]
     unfold FinDist.expect FinDist.productD absRow
-    dsimp only
-    refine Finset.sum_congr rfl fun a _ => ?_
+    refine Finset.sum_congr (by congr 1; exact Subsingleton.elim _ _) fun a _ => ?_
     congr 1
-    unfold FinDist.expect
+    dsimp only
     rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ s₀)]
     have hcons : (⟨s₀, a⟩ :: liftLiveHist s₀ l) = liftLiveHist s₀ (a :: l) := rfl
     have hlive : (G.transition s₀ a).pmf s₀ *
@@ -723,10 +747,9 @@ theorem isUniformEquilibriumPayoff_of_pathwiseAchieves
   rw [isUniformEquilibriumPayoff_extend_iff hAbs]
   intro ε hε
   let H := AbsGame.ofStochasticGame G s₀
-  obtain ⟨σ, T₀, hT₀, hach⟩ := hw ε hε
+  obtain ⟨σ, T₀, hT₀, hach⟩ := hw (ε / 2) (half_pos hε)
   let σ' : Profile A := absProfileToGame s₀ (internal σ)
   refine ⟨σ', T₀, hT₀, fun T hT i => ?_⟩
-  have hT_pos : 0 < T := lt_of_lt_of_le hT₀ hT
   have hstream_base : ∀ t : ℕ, G.stream s₀ σ' i t = H.stage i (internal σ) t := by
     intro t
     refine stage_eq_ofStochasticGame_stage hAbs i t σ' [] (internal σ) fun j m => ?_
@@ -735,14 +758,32 @@ theorem isUniformEquilibriumPayoff_of_pathwiseAchieves
     rw [H.finite_formula]
     unfold average
     simp_rw [hstream_base]
+  have hupd_eq : ∀ (τ : Behavior (A s₀) i),
+      (@Function.update I (Behavior (A s₀))
+        (fun a b => Classical.propDecidable (a = b)) σ i τ) =
+        Function.update σ i τ := by
+    intro τ
+    funext k
+    by_cases hk : k = i
+    · subst hk
+      simp [Function.update]
+    · simp [Function.update, hk]
+  let τId : Behavior (A s₀) i := σ i
+  have hlaw_id : Law H.p
+      (@Function.update I (Behavior (A s₀))
+        (fun a b => Classical.propDecidable (a = b)) σ i τId)
+      (H.distribution σ) := by
+    rw [hupd_eq τId, Function.update_eq_self]
+    exact H.law σ
+  have hbounds_base := hach i τId T hT (H.distribution σ) (H.distribution σ) (H.law σ) hlaw_id
+  obtain ⟨c_base, _, _⟩ := H.law_integrals (H.law σ) i T
+  have hbase_lo : w i - ε / 2 ≤ average (G.stream s₀ σ' i) T := by
+    rw [havg_base, ← c_base]; exact hbounds_base.1
+  have hbase_hi : average (G.stream s₀ σ' i) T ≤ w i + ε / 2 := by
+    rw [havg_base, ← c_base]; exact hbounds_base.2.1
   constructor
-  · let τId : Behavior (A s₀) i := σ i
-    have hupd_id : Function.update σ i τId = σ := Function.update_eq_self i σ
-    have hbounds := hach i τId T hT (H.distribution σ) (H.distribution σ)
-      (H.law σ) (by rw [hupd_id]; exact H.law σ)
-    obtain ⟨c, _, _⟩ := H.law_integrals (H.law σ) i T
-    rw [havg_base, ← c]
-    exact hbounds.1
+  · rw [abs_le]
+    constructor <;> linarith
   · intro τ'
     let τ : Behavior (A s₀) i := restrictToBehavior s₀ τ'
     have hstream_dev : ∀ t : ℕ,
@@ -754,7 +795,7 @@ theorem isUniformEquilibriumPayoff_of_pathwiseAchieves
       rw [List.append_nil]
       by_cases hj : j = i
       · subst hj
-        simp [internal_update, encode, τ, restrictToBehavior, List.reverse_reverse]
+        simp [internal_update, encode, τ, restrictToBehavior]
       · simp [Function.update_of_ne hj, internal_update, σ', absProfileToGame,
           extractLiveActions_liftLiveHist]
     have havg_dev :
@@ -763,12 +804,18 @@ theorem isUniformEquilibriumPayoff_of_pathwiseAchieves
       rw [H.finite_formula]
       unfold average
       simp_rw [hstream_dev]
+    have hlaw_dev : Law H.p
+        (@Function.update I (Behavior (A s₀))
+          (fun a b => Classical.propDecidable (a = b)) σ i τ)
+        (H.distribution (Function.update σ i τ)) := by
+      rw [hupd_eq τ]
+      exact H.law (Function.update σ i τ)
     have hbounds := hach i τ T hT (H.distribution σ)
-      (H.distribution (Function.update σ i τ)) (H.law σ)
-      (H.law (Function.update σ i τ))
-    obtain ⟨d, _, _⟩ := H.law_integrals (H.law (Function.update σ i τ)) i T
-    rw [havg_dev, ← d]
-    exact hbounds.2.1
+      (H.distribution (Function.update σ i τ)) (H.law σ) hlaw_dev
+    obtain ⟨d_dev, _, _⟩ := H.law_integrals (H.law (Function.update σ i τ)) i T
+    have hdev_hi : average (G.stream s₀ (Function.update σ' i τ') i) T ≤ w i + ε / 2 := by
+      rw [havg_dev, ← d_dev]; exact hbounds.2.1
+    linarith
 
 /-- Extracting `w` from `exists_twoForms_of_isAbsorbingGame` recovers a full statewise
 `G.IsUniformEquilibriumPayoff (extendPayoff G s₀ w)` via the semantic bridge. -/

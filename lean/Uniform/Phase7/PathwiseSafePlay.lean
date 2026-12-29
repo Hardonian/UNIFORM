@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Marcos Cardozo, UNIFORM Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Marcos Cardozo, UNIFORM Contributors
+-/
 module
 
 public import Mathlib.Probability.StrongLaw
@@ -23,9 +28,13 @@ random-table sample space `Draws.Ω A` and public play space `Play A`:
    `safe_estimates`, `safe_play`, `clear_forever`)**:
    Closes pathwise `SafePlay` and perpetual quiet-play probability `1 - ε ≤ μ.real (⋂ n, Quiet)`.
 
+Modification Notice (Apache License 2.0, Section 4(b)):
 Adapted from `Direct/{Samples,Alarm,JointRisk,SafeCore,Paired,FirstSuppression,Coupling,
-Fluctuations,LivePayoffs,RowLaw,AlarmPaths,AlarmExpectation,SafePlay,Quiet}.lean` of Marcos
-Cardozo's `mhcardozo/absorbing-games-lean` (`a24927e`, Apache-2.0; see repository `NOTICE`).
+Fluctuations,LivePayoffs,RowLaw,AlarmPaths,AlarmExpectation,SafePlay,Quiet}.lean` in Marcos
+Cardozo's `mhcardozo/absorbing-games-lean` (commit `a24927e68daff38252fcc16ad356d080651eff94`,
+Apache-2.0), modified by UNIFORM Contributors for Lean 4.36.0 (`module`, `autoImplicit = false`),
+Mathlib v4.36.0, and integration with `Uniform.MathEconLib991.Game` and `Uniform.Cardozo`.
+See `NOTICE`.
 -/
 
 set_option autoImplicit false
@@ -558,7 +567,7 @@ theorem joint_marginals (σ τ : AbsProfile A) :
   · have h := G.law (readPlan τ)
     rwa [distribution, internal_read] at h
 
-theorem Paired.rows {x : ProductLaw A} {α : ℝ} {N : ℕ} {U : I → AbsProfile A}
+theorem Paired.rows {G : AbsGame A} {x : ProductLaw A} {α : ℝ} {N : ℕ} {U : I → AbsProfile A}
     {J : Finset I} {s : Clock I} {σ τ : AbsProfile A}
     (h : G.Paired x α N U J s σ τ) :
     absRow σ = absRow τ ∧ ∀ j ∈ J, absRow σ j = x j := by
@@ -575,8 +584,8 @@ theorem Paired.rows {x : ProductLaw A} {α : ℝ} {N : ℕ} {U : I → AbsProfil
     · subst hne; unfold absRow; rw [hsame]
     · rw [hleft j hne, ← hb]; unfold absRow; rw [e j hne]
 
-theorem Paired.common_draw {x : ProductLaw A} {α : ℝ} {N : ℕ} {U : I → AbsProfile A}
-    {J : Finset I} {s : Clock I} {σ τ : AbsProfile A}
+theorem Paired.common_draw {G : AbsGame A} {x : ProductLaw A} {α : ℝ} {N : ℕ}
+    {U : I → AbsProfile A} {J : Finset I} {s : Clock I} {σ τ : AbsProfile A}
     (h : G.Paired x α N U J s σ τ) (ω : Draws.Ω A) :
     G.draw σ ω = G.draw τ ω := by
   have he : G.stepDist σ = G.stepDist τ := by
@@ -586,7 +595,7 @@ theorem Paired.common_draw {x : ProductLaw A} {α : ℝ} {N : ℕ} {U : I → Ab
     rw [h.rows.1]
   rw [draw, draw, he]
 
-theorem Paired.more {x : ProductLaw A} {α : ℝ} {N : ℕ} {U : I → AbsProfile A}
+theorem Paired.more {G : AbsGame A} {x : ProductLaw A} {α : ℝ} {N : ℕ} {U : I → AbsProfile A}
     {J : Finset I} {s : Clock I} {σ τ : AbsProfile A}
     (h : G.Paired x α N U J s σ τ) {a : Action A}
     (no : ¬ ∃ j, G.alert x α N s a j) :
@@ -601,7 +610,7 @@ theorem Paired.more {x : ProductLaw A} {α : ℝ} {N : ℕ} {U : I → AbsProfil
     unfold absAfter
     rw [hsame]
 
-theorem Paired.stop {x : ProductLaw A} {α : ℝ} {N : ℕ} {U : I → AbsProfile A}
+theorem Paired.stop {G : AbsGame A} {x : ProductLaw A} {α : ℝ} {N : ℕ} {U : I → AbsProfile A}
     {J : Finset I} {s : Clock I} {σ τ : AbsProfile A}
     (h : G.Paired x α N U J s σ τ) {a : Action A}
     (flag : ∃ j, G.alert x α N s a j) (ok : ¬ ∃ j ∈ J, G.alert x α N s a j) :
@@ -661,7 +670,6 @@ theorem split_binary (x : ProductLaw A) (α : ℝ) (N : ℕ) (J : Finset I)
   | zero => exact Or.inl rfl
   | succ n ih =>
     rw [splitBy]
-    dsimp only
     split_ifs
     · exact Or.inr rfl
     · exact Or.inl rfl
@@ -678,10 +686,11 @@ theorem split_mono (x : ProductLaw A) (α : ℝ) (N : ℕ) (J : Finset I)
   refine monotone_nat_of_le_succ fun n => ?_
   induction n generalizing s σ ω with
   | zero =>
-    rcases G.split_binary x α N J 1 s σ ω with h | h <;> rw [h, splitBy] <;> norm_num
+    rcases G.split_binary x α N J 1 s σ ω with h | h
+    · rw [h, splitBy]
+    · rw [h, splitBy]; norm_num
   | succ n ih =>
     rw [splitBy, splitBy]
-    dsimp only
     split_ifs
     · exact le_rfl
     · exact le_rfl
@@ -690,7 +699,7 @@ theorem split_mono (x : ProductLaw A) (α : ℝ) (N : ℕ) (J : Finset I)
 /-- **Public-Record Prefix Equality (`Paired.prefix`):**
 On every draw `ω` where no suppressed alarm in `J` has occurred during the first `n` steps, the
 two coupled public records agree identically at date `n` (including on any alarm date itself). -/
-theorem Paired.prefix {x : ProductLaw A} {α : ℝ} {N : ℕ} {U : I → AbsProfile A}
+theorem Paired.prefix {G : AbsGame A} {x : ProductLaw A} {α : ℝ} {N : ℕ} {U : I → AbsProfile A}
     {J : Finset I} {s : Clock I} {σ τ : AbsProfile A}
     (h : G.Paired x α N U J s σ τ) (ω : Draws.Ω A) (n : ℕ)
     (clear : G.splitBy x α N J n s σ ω = 0) :
@@ -701,7 +710,6 @@ theorem Paired.prefix {x : ProductLaw A} {α : ℝ} {N : ℕ} {U : I → AbsProf
   | succ n ih =>
     let a := (G.draw σ ω).1
     rw [splitBy] at clear
-    dsimp only at clear
     have hno : ¬ ∃ j ∈ J, G.alert x α N s a j := by
       intro ha
       rw [ite_eq_left ha] at clear
@@ -717,8 +725,8 @@ theorem Paired.prefix {x : ProductLaw A} {α : ℝ} {N : ℕ} {U : I → AbsProf
         rw [ite_eq_right hno, ite_eq_right hkeep] at clear
         exact ih (h.more hf) (Draws.shift ω) clear
 
-theorem Paired.split_cost {x : ProductLaw A} {α : ℝ} {N : ℕ} {U : I → AbsProfile A}
-    {J : Finset I} {s : Clock I} {σ τ : AbsProfile A}
+theorem Paired.split_cost {G : AbsGame A} {x : ProductLaw A} {α : ℝ} {N : ℕ}
+    {U : I → AbsProfile A} {J : Finset I} {s : Clock I} {σ τ : AbsProfile A}
     (h : G.Paired x α N U J s σ τ) (n : ℕ) :
     (∫ ω, G.splitBy x α N J n s σ ω ∂Draws.probability A) ≤ G.alarmRisk x α N J s := by
   induction n generalizing s σ τ with
@@ -762,8 +770,8 @@ noncomputable def splitEver (x : ProductLaw A) (α : ℝ) (N : ℕ) (J : Finset 
     (s : Clock I) (σ : AbsProfile A) (ω : Draws.Ω A) : ℝ :=
   if ∃ n, G.splitBy x α N J n s σ ω = 1 then 1 else 0
 
-theorem Paired.coupling {x : ProductLaw A} {α : ℝ} {N : ℕ} {U : I → AbsProfile A}
-    {J : Finset I} {s : Clock I} {σ τ : AbsProfile A}
+theorem Paired.coupling {G : AbsGame A} {x : ProductLaw A} {α : ℝ} {N : ℕ}
+    {U : I → AbsProfile A} {J : Finset I} {s : Clock I} {σ τ : AbsProfile A}
     (h : G.Paired x α N U J s σ τ) :
     let F := G.splitEver x α N J s σ
     Integrable F (Draws.probability A) ∧
@@ -796,8 +804,8 @@ theorem Paired.coupling {x : ProductLaw A} {α : ℝ} {N : ℕ} {U : I → AbsPr
     · exact Or.inr ⟨rfl, funext fun n => h.prefix ω n
         ((G.split_binary x α N J n s σ ω).resolve_right fun eq => he ⟨n, eq⟩)⟩
 
-theorem Paired.joint {x : ProductLaw A} {α : ℝ} {N : ℕ} {U : I → AbsProfile A}
-    {J : Finset I} {s : Clock I} {σ τ : AbsProfile A}
+theorem Paired.joint {G : AbsGame A} {x : ProductLaw A} {α : ℝ} {N : ℕ}
+    {U : I → AbsProfile A} {J : Finset I} {s : Clock I} {σ τ : AbsProfile A}
     (h : G.Paired x α N U J s σ τ) :
     Law G.p (readPlan σ) ((G.jointPlay σ τ).map Prod.fst) ∧
     Law G.p (readPlan τ) ((G.jointPlay σ τ).map Prod.snd) ∧
@@ -810,8 +818,8 @@ theorem Paired.joint {x : ProductLaw A} {α : ℝ} {N : ℕ} {U : I → AbsProfi
 /-- **Range-One Pathwise Coupling Transfer (`Paired.transfer`):**
 Transfers both finite-horizon expected totals (`sums`) and expected realized Cesàro `liminf` /
 `limsup` bounds (`tail`) across coupled plays `(σ, τ)`, paying `G.alarmRisk x α N J s` only once. -/
-theorem Paired.transfer {x : ProductLaw A} {α : ℝ} {N : ℕ} {U : I → AbsProfile A}
-    {J : Finset I} {s : Clock I} {σ τ : AbsProfile A}
+theorem Paired.transfer {G : AbsGame A} {x : ProductLaw A} {α : ℝ} {N : ℕ}
+    {U : I → AbsProfile A} {J : Finset I} {s : Clock I} {σ τ : AbsProfile A}
     (h : G.Paired x α N U J s σ τ) (norm : G.Normalized)
     {i : I} {z v C : ℝ} (hz : |z| = 1) (bound : G.RealBound τ i z v C) :
     G.RealBound σ i z (v - G.alarmRisk x α N J s) C := by
@@ -835,7 +843,6 @@ theorem Paired.transfer {x : ProductLaw A} {α : ℝ} {N : ℕ} {U : I → AbsPr
     refine (sub_le_sub_left hcost _).trans ?_
     rw [← integral_sub (hint τ) hF]
     refine integral_mono ((hint τ).sub hF) (hint σ) fun ω => ?_
-    simp only [Pi.sub_apply]
     rcases hpaths ω with hbad | ⟨hok, hsame⟩
     · rw [hbad]
       linarith only [(abs_le.mp (hbd τ ω)).2, (abs_le.mp (hbd σ ω)).1]
@@ -913,10 +920,9 @@ theorem fluct_abs (i : I) (own : Bool) (norm : G.Normalized)
   | zero => simp [fluctuations]
   | succ n ih =>
     rw [fluctuations, Nat.cast_succ]
-    dsimp only
     refine (ih _ _ _).trans ?_
-    exact (add_le_add_right (abs_add_le _ _) _).trans <| by
-      linarith only [G.innov_bound i own norm (absRow σ) (G.draw σ ω).1]
+    linarith only [abs_add_le c (G.innovation i own (absRow σ) (G.draw σ ω).1),
+      G.innov_bound i own norm (absRow σ) (G.draw σ ω).1]
 
 private def poly4 (n c : ℝ) : ℝ :=
   c ^ 4 + 8 * n * c ^ 2 + 8 * n ^ 2
@@ -951,8 +957,7 @@ theorem fluct_moment (i : I) (own : Bool) (norm : G.Normalized)
         rw [abs_pow]
         apply pow_le_pow_left₀ (abs_nonneg _)
         refine (G.fluct_abs i own norm _ _ _ ω).trans ?_
-        exact add_le_add_right
-          ((abs_add_le _ _).trans (add_le_add_left (G.innov_bound i own norm x a) _)) _)
+        linarith only [abs_add_le c (G.innovation i own x a), G.innov_bound i own norm x a])
     rw [Nat.cast_succ]
     refine heq.le.trans ?_
     have hupper : productMean x (fun a =>
@@ -964,8 +969,8 @@ theorem fluct_moment (i : I) (own : Bool) (norm : G.Normalized)
       have hsame : f a (some a) = f a none := rfl
       rw [hsame, show ∀ r : ℝ, (1 - G.p a) * r + G.p a * r = r by intro; ring]
       exact (ih _ _).trans (poly_step (Nat.cast_nonneg n) (G.innov_bound i own norm x a))
-    rw [productMean_add, productMean_mul_const, G.innov_zero, mul_zero, add_zero,
-      productMean_const] at hupper
+    rw [productMean_add x (fun _ => poly4 ((n : ℝ) + 1) c), productMean_mul_const,
+      G.innov_zero, mul_zero, add_zero, productMean_const] at hupper
     exact hupper
 
 theorem ae_live_error (i : I) (own : Bool) (norm : G.Normalized) (σ : AbsProfile A) :
@@ -1019,7 +1024,6 @@ theorem fluct_payoff (i : I) {n : ℕ} {σ : AbsProfile A} {ω : Draws.Ω A}
         G.payoff i (absAfter σ (G.draw σ ω).1) (Draws.shift ω) k := by
       rw [payoff, h.1]
     rw [Finset.sum_range_succ', fluctuations, condMeans]
-    dsimp only
     rw [ih _ h.2]
     simp only [heq]
     rw [payoff]
@@ -1055,12 +1059,11 @@ theorem clean_means (i : I) {x : ProductLaw A} {α : ℝ} {N : ℕ} {U : I → A
     rw [G.solo_more x α N U i s a h.2.1] at hd
     obtain ⟨hl, hm⟩ := ih (G.pass_own norm clean h.2.1) hd h.2.2
     rw [stillLive, condMeans, Nat.cast_succ]
-    dsimp only
     refine ⟨⟨h.1, hl⟩, ?_⟩
     rw [soloMove_absDeviation dev (a i), Monitor.start]
     rw [G.allowance_tick x α N s a i] at hm
     unfold excessAt at hm
-    dsimp only [a] at *
+    dsimp only [a, soloWatch] at *
     linarith only [hm]
 
 theorem ae_clear_upper (i : I) {x : ProductLaw A} {α : ℝ} {N : ℕ} {U : I → AbsProfile A}
@@ -1103,7 +1106,6 @@ theorem row_error (i : I) {n : ℕ} {τ : AbsProfile A} {ω : Draws.Ω A}
         G.payoff i (absAfter τ (G.draw τ ω).1) (Draws.shift ω) k := by
       rw [payoff, h.1]
     rw [Finset.sum_range_succ', fluctuations, rowMeans]
-    dsimp only
     rw [ih _ h.2]
     simp only [heq]
     rw [payoff]
@@ -1181,7 +1183,6 @@ theorem repeat_total (i : I) {x : ProductLaw A} (safe : G.q x = 0) (n : ℕ) :
       ring
     refine (productMean_congr_support x fun a ha => ?_).trans hstep
     have hz := finDist_zero_support (FinDist.productD x) (fun d => (G.prob d).1) safe ha
-    dsimp only
     have hnext : absAfter (repeated x) a = repeated x := rfl
     rw [hz, zero_mul, mul_zero, add_zero, sub_zero, one_mul, hnext, ih]
 
@@ -1206,7 +1207,7 @@ noncomputable def upPath (i : I) (τ : AbsProfile A) (ω : Draws.Ω A) : ℝ :=
 
 theorem up_meas (i : I) (τ : AbsProfile A) : Measurable (G.upPath i τ) :=
   Measurable.limsup fun n =>
-    (Finset.measurable_fun_sum _ fun k _ => G.payoff_measurable i τ k).div_const _
+    (Finset.measurable_fun_sum (Finset.range n) fun k _ => G.payoff_measurable i τ k).div_const _
 
 theorem up_bd (i : I) (τ : AbsProfile A) (ω : Draws.Ω A) :
     |G.upPath i τ ω| ≤ G.budget := by
@@ -1286,7 +1287,6 @@ theorem cut_bd (i : I) (x : ProductLaw A) (α : ℝ) (N : ℕ) (norm : G.Normali
   | zero => rw [cut, limitCap]; linarith
   | succ n ih =>
     rw [cut]
-    dsimp only
     split_ifs
     · exact (G.up_bd i _ _).trans (le_add_of_nonneg_right (by positivity))
     · exact ih _ _ _
@@ -1303,7 +1303,6 @@ theorem clear_cut (i : I) (x : ProductLaw A) (α : ℝ) (N : ℕ)
   | succ n ih =>
     rw [clearRun] at h
     rw [cut]
-    dsimp only
     rw [ite_eq_left h.1, ite_eq_right h.2.1]
     exact ih _ _ _ h.2.2
 
@@ -1362,7 +1361,9 @@ theorem cut_step (i : I) (x : ProductLaw A) (α : ℝ) (N : ℕ) (norm : G.Norma
   refine Finset.sum_congr rfl fun a _ => ?_
   simp only [cutStep, ↓reduceIte, reduceCtorEq, integral_const, probReal_univ, one_smul]
   rw [add_comm ((1 - G.p a) * _)]
-  by_cases h : G.alert x α N s a i <;> simp only [h, ↓reduceIte] <;> rfl
+  by_cases h : G.alert x α N s a i
+  · simp only [h, ↓reduceIte]; rfl
+  · simp only [h, ↓reduceIte]
 
 theorem upper_guarantee {i : I} {τ : AbsProfile A} {v C : ℝ}
     (gu : G.RealBound τ i (-1) v C) :
@@ -1386,7 +1387,7 @@ theorem cut_bound {i : I} {x : ProductLaw A} {α η : ℝ} {N : ℕ} {ℓ : I �
       G.solo_step s U.σ dev (G.below_mono x i (safe.2 i).1
         (show ℓ i ≤ G.live x i + η + α by linarith [(safe.2 i).2]))
     rw [G.cut_step i x α N norm]
-    refine le_trans ?_ ((neg_le_neg hstep).trans_eq (neg_neg w))
+    refine le_trans ?_ ((neg_le_neg hstep).trans_eq (neg_neg (G.live x i + η + α)))
     unfold combine
     rw [← neg_one_mul (productMean (absRow τ)
       (fun a => G.p a * (-1 * G.r a i) + (1 - G.p a) * w)), ← productMean_mul_const]
@@ -1403,7 +1404,6 @@ theorem cut_bound {i : I} {x : ProductLaw A} {α η : ℝ} {N : ℕ} {ℓ : I �
         linarith only [(safe.2 i).2, pa]
       · rw [G.solo_more x α N U.σ i s d hflag] at hd2
         simpa only [w, neg_neg] using ih _ hd2
-    dsimp only
     linarith only [mul_le_mul_of_nonneg_left hbound (sub_nonneg.mpr (G.prob d).2)]
 
 theorem expected_upper_via_alarms {i : I} {x : ProductLaw A} {α η : ℝ} {N : ℕ} {ℓ : I → ℝ}
@@ -1484,7 +1484,7 @@ theorem safe_upper {i : I} {x : ProductLaw A} {α η : ℝ} {N : ℕ} {ℓ : I �
       · rw [G.solo_more x α N U.σ i s d hflag] at hd2
         exact Or.inr ⟨_, G.pass_own norm clean hflag, hd2, rfl, rfl⟩
   constructor
-  · have ha := hctrl.sums U.nonneg (σ := τ) (v := w) (b := allowance α N i fresh)
+  · have ha := RealControls.sums G hctrl U.nonneg (σ := τ) (v := w) (b := allowance α N i fresh)
       ⟨fresh, unflagged_start α N i, dev, rfl, rfl⟩
     simpa only [allowance, fresh, Pi.zero_apply, Nat.cast_zero, mul_zero, sub_zero] using ha
   · rw [G.neg_tailExpect]
@@ -1674,7 +1674,7 @@ theorem pass_step {c : ℝ} (pc : 0 < c) (x : ProductLaw A) (α : ℝ) (N : ℕ)
   refine forall_congr' fun i => ?_
   rw [alert, G.clock_update c x s a, not_or, not_and]
   refine and_congr ?_ ?_
-  · exact ⟨fun hp => hp.ne', fun hn => lt_of_le_of_ne ((x i).nonneg (a i)) hn.symm⟩
+  · exact ⟨fun hp => hp.ne', fun hn => lt_of_le_of_ne ((x i).nonneg (a i)) (Ne.symm hn)⟩
   · refine forall_congr' fun _ => ?_
     rw [not_lt, div_mul_eq_mul_div, le_div_iff₀ pc]
     simp only [dilate, mul_comm c]

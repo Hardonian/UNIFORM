@@ -105,7 +105,7 @@ AUDIT_TARGETS: tuple[AuditTargetSpec, ...] = (
             "Uniform.Cardozo.deviator_identification_bound",
             "Uniform.Cardozo.exists_uniform_equilibrium_of_mu_zero",
             "Uniform.Cardozo.exists_uniform_equilibrium_absorbing_of_cardozo_dichotomy",
-            "Uniform.MathEconLib991.Detection.OneStepTree.detection_bound",
+            "Uniform.MathEconLib991.OneStepTree.detection_bound",
             "Uniform.Phase7.cardozo_theorem_one",
             "Uniform.Phase7.isUniformEquilibriumPayoff_of_pathwiseAchieves",
         ),
@@ -142,7 +142,7 @@ AUDIT_TARGETS: tuple[AuditTargetSpec, ...] = (
         ),
         excluded=(
             "Uniform.Cardozo.deviator_identification_bound",
-            "Uniform.MathEconLib991.Detection.OneStepTree.detection_bound",
+            "Uniform.MathEconLib991.OneStepTree.detection_bound",
             "Uniform.CardozoAbsorbing2026.exists_uniform_equilibrium_absorbing_finite",
             "Uniform.Phase7.cardozo_corollary_one",
         ),
@@ -151,10 +151,10 @@ AUDIT_TARGETS: tuple[AuditTargetSpec, ...] = (
         target="Uniform.Phase7.WeightedTree.detection_bound",
         required=(
             "Uniform.Phase7.WeightedTree.two_mul_expectedGoodAux_le_potential",
-            "Uniform.MathEconLib991.Detection.OneStepTree.prob_bound_of_quadratic",
+            "Uniform.MathEconLib991.OneStepTree.prob_bound_of_quadratic",
         ),
         excluded=(
-            "Uniform.MathEconLib991.Detection.OneStepTree.detection_bound",
+            "Uniform.MathEconLib991.OneStepTree.detection_bound",
             "Uniform.Cardozo.deviator_identification_bound",
             "Uniform.Phase7.cardozo_corollary_one",
         ),
@@ -224,7 +224,7 @@ AUDIT_TARGETS: tuple[AuditTargetSpec, ...] = (
         target="Uniform.Audit.Interface.quitting_spe_at_most_four",
         required=(
             "Uniform.CardozoQuittingSPE2026.at_most_four",
-            "Uniform.CardozoQuittingSPE2026.solo_preference",
+            "Uniform.CardozoQuittingSPE2026.solo_residual",
             "Uniform.CardozoQuittingSPE2026.mixed_residual",
         ),
         excluded=(
@@ -236,7 +236,8 @@ AUDIT_TARGETS: tuple[AuditTargetSpec, ...] = (
         target="Uniform.Audit.Interface.quitting_spe_five_behavioral_exclusion",
         required=(
             "Uniform.CardozoQuittingSPE2026.five_behavioral",
-            "Uniform.CardozoQuittingSPE2026.five_threat_gain",
+            "Uniform.CardozoQuittingSPE2026.Counterexample.no_period",
+            "Uniform.CardozoQuittingSPE2026.uniformTail_of_spe",
         ),
         excluded=(),
         excluded_prefixes=("Uniform.Phase7.",),
@@ -245,7 +246,7 @@ AUDIT_TARGETS: tuple[AuditTargetSpec, ...] = (
         target="Uniform.Audit.Interface.solan_vieille_delivers_discounted",
         required=(
             "Uniform.Cardozo.solanVieille2002_delivers_discounted_of_gt_regret",
-            "Uniform.MathEconLib991.SolanVieille2002.solanVieille2002RegretMax",
+            "Uniform.MathEconLib991.SolanVieille2002.solanVieille_any_deviation_discounted_le_value0_add_regret",
         ),
         excluded=(),
         excluded_prefixes=("Uniform.Phase7.",),
@@ -545,12 +546,16 @@ def run_multikernel_replay(
     nanoda_bin = _resolve_tool_in_dir(bin_dir, "nanoda_bin")
     if probed["leanexport"] and nanoda_bin is not None:
         ver_proc = subprocess.run(
-            [str(nanoda_bin), "--version"],
+            [str(nanoda_bin), "-h"],
             cwd=lean_dir,
             env=env,
             capture_output=True,
             text=True,
             check=False,
+        )
+        nanoda_version = next(
+            (ln.strip() for ln in ver_proc.stdout.splitlines() if ln.strip()),
+            ver_proc.stderr.strip(),
         )
         with tempfile.TemporaryDirectory(prefix="uniform_nanoda_") as tmpdir_str:
             tmpdir = Path(tmpdir_str)
@@ -585,7 +590,7 @@ def run_multikernel_replay(
                             "unpermitted_axiom_hard_error": True,
                             "nat_extension": True,
                             "string_extension": True,
-                            "num_threads": 4,
+                            "print_success_message": True,
                         }
                     ),
                     encoding="utf-8",
@@ -608,7 +613,7 @@ def run_multikernel_replay(
                             "unpermitted_axiom_hard_error": True,
                             "nat_extension": True,
                             "string_extension": True,
-                            "num_threads": 4,
+                            "print_success_message": True,
                         }
                     ),
                     encoding="utf-8",
@@ -626,7 +631,7 @@ def run_multikernel_replay(
                 checkers_run.append(
                     {
                         "checker": "nanoda_bin",
-                        "version": ver_proc.stdout.strip() or ver_proc.stderr.strip(),
+                        "version": nanoda_version,
                         "ok": ok,
                         "returncode": nan_ok.returncode,
                         "negative_control_rejected_missing_choice": nan_neg.returncode != 0,

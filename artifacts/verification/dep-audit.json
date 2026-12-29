@@ -1,0 +1,149 @@
+﻿{
+  "ok": false,
+  "dependency_audit": {
+    "ok": false,
+    "targets_audited": 12,
+    "targets": [
+      {
+        "cone_size": 45669,
+        "excluded_checked": 15,
+        "forbidden_prefix_hits": [],
+        "missing_required": [],
+        "ok": true,
+        "present_excluded": [],
+        "required_checked": 33,
+        "target": "Uniform.Phase7.cardozo_corollary_one",
+        "target_present": true
+      },
+      {
+        "cone_size": 45673,
+        "excluded_checked": 8,
+        "forbidden_prefix_hits": [],
+        "missing_required": [],
+        "ok": true,
+        "present_excluded": [],
+        "required_checked": 7,
+        "target": "Uniform.Phase7.cardozo_theorem_one",
+        "target_present": true
+      },
+      {
+        "cone_size": 23843,
+        "excluded_checked": 7,
+        "forbidden_prefix_hits": [],
+        "missing_required": [],
+        "ok": true,
+        "present_excluded": [],
+        "required_checked": 5,
+        "target": "Uniform.Phase7.Tree.pure_identify",
+        "target_present": true
+      },
+      {
+        "cone_size": 13629,
+        "excluded_checked": 6,
+        "forbidden_prefix_hits": [],
+        "missing_required": [
+          "Uniform.MathEconLib991.Detection.OneStepTree.prob_bound_of_quadratic"
+        ],
+        "ok": false,
+        "present_excluded": [],
+        "required_checked": 2,
+        "target": "Uniform.Phase7.WeightedTree.detection_bound",
+        "target_present": true
+      },
+      {
+        "cone_size": 36969,
+        "excluded_checked": 7,
+        "forbidden_prefix_hits": [],
+        "missing_required": [],
+        "ok": true,
+        "present_excluded": [],
+        "required_checked": 4,
+        "target": "Uniform.Phase7.isUniformEquilibriumPayoff_of_pathwiseAchieves",
+        "target_present": true
+      },
+      {
+        "cone_size": 45670,
+        "excluded_checked": 6,
+        "forbidden_prefix_hits": [],
+        "missing_required": [],
+        "ok": true,
+        "present_excluded": [],
+        "required_checked": 4,
+        "target": "Uniform.Audit.Interface.phase7_cardozo_corollary_one",
+        "target_present": true
+      },
+      {
+        "cone_size": 45674,
+        "excluded_checked": 5,
+        "forbidden_prefix_hits": [],
+        "missing_required": [],
+        "ok": true,
+        "present_excluded": [],
+        "required_checked": 3,
+        "target": "Uniform.Audit.Interface.phase7_cardozo_theorem_one",
+        "target_present": true
+      },
+      {
+        "cone_size": 35986,
+        "excluded_checked": 3,
+        "forbidden_prefix_hits": [],
+        "missing_required": [],
+        "ok": true,
+        "present_excluded": [],
+        "required_checked": 4,
+        "target": "Uniform.Audit.Interface.absorbing_uniform_equilibrium",
+        "target_present": true
+      },
+      {
+        "cone_size": 36062,
+        "excluded_checked": 3,
+        "forbidden_prefix_hits": [],
+        "missing_required": [],
+        "ok": true,
+        "present_excluded": [],
+        "required_checked": 2,
+        "target": "Uniform.Audit.Interface.quitting_uniform_equilibrium",
+        "target_present": true
+      },
+      {
+        "cone_size": 29026,
+        "excluded_checked": 4,
+        "forbidden_prefix_hits": [],
+        "missing_required": [
+          "Uniform.CardozoQuittingSPE2026.solo_preference"
+        ],
+        "ok": false,
+        "present_excluded": [],
+        "required_checked": 3,
+        "target": "Uniform.Audit.Interface.quitting_spe_at_most_four",
+        "target_present": true
+      },
+      {
+        "cone_size": 26446,
+        "excluded_checked": 3,
+        "forbidden_prefix_hits": [],
+        "missing_required": [
+          "Uniform.CardozoQuittingSPE2026.five_threat_gain"
+        ],
+        "ok": false,
+        "present_excluded": [],
+        "required_checked": 2,
+        "target": "Uniform.Audit.Interface.quitting_spe_five_behavioral_exclusion",
+        "target_present": true
+      },
+      {
+        "cone_size": 16575,
+        "excluded_checked": 3,
+        "forbidden_prefix_hits": [],
+        "missing_required": [
+          "Uniform.MathEconLib991.SolanVieille2002.solanVieille2002RegretMax"
+        ],
+        "ok": false,
+        "present_excluded": [],
+        "required_checked": 2,
+        "target": "Uniform.Audit.Interface.solan_vieille_delivers_discounted",
+        "target_present": true
+      }
+    ]
+  }
+}

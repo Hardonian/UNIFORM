@@ -274,4 +274,101 @@ theorem audit_receipts_and_separations_verified :
   ⟨quitting_spe_not_five_stationary, quitting_spe_contingent_five,
     twoPlayerAbsorbingReceipt.regret_le⟩
 
+/-! ## 5. Phase 7 Pathwise Play-Law, True Corollary 1 (`TwoForms`), & `Tree.Pure` Witnesses -/
+
+/-- Anti-vacuity witness instantiating `phase7_absorbing_two_forms` (true Paper Corollary 1
+`TwoForms`, fixing `(ℓ, w)` and the alternative before `∀ ε > 0`, with embedded unique
+path-law witness `∀ σ, ∃! μ, Law p σ μ`) on the 4-player Solan--Vieille game. -/
+theorem solanVieille_phase7_twoForms :
+    Uniform.Phase7.TwoForms
+      (absorbingLivePayoff solanVieille2002 none)
+      (absorbingExitProb solanVieille2002 none)
+      (absorbingExitPayoff solanVieille2002 none) :=
+  phase7_absorbing_two_forms solanVieille2002 none solanVieille2002_isAbsorbingGame
+
+/-- Anti-vacuity witness instantiating `phase7_cardozo_corollary_one` (`TwoForms`) and
+`phase7_cardozo_theorem_one` (`PathwiseUniform`) on the genuinely non-quitting 2-player
+stochastic absorbing game `twoPlayerStochasticAbsorbing`. -/
+theorem twoPlayerStochasticAbsorbing_phase7_pathwise :
+    Uniform.Phase7.TwoForms
+      (absorbingLivePayoff twoPlayerStochasticAbsorbing false)
+      (absorbingExitProb twoPlayerStochasticAbsorbing false)
+      (absorbingExitPayoff twoPlayerStochasticAbsorbing false) ∧
+    Uniform.Phase7.PathwiseUniform
+      (absorbingLivePayoff twoPlayerStochasticAbsorbing false)
+      (absorbingExitProb twoPlayerStochasticAbsorbing false)
+      (absorbingExitPayoff twoPlayerStochasticAbsorbing false) := by
+  have hp : ∀ a, 0 ≤ absorbingExitProb twoPlayerStochasticAbsorbing false a ∧
+      absorbingExitProb twoPlayerStochasticAbsorbing false a ≤ 1 :=
+    fun a => ⟨exitProb_nonneg _ _ a, exitProb_le_one _ _ a⟩
+  exact ⟨phase7_cardozo_corollary_one _ _ _ hp, phase7_cardozo_theorem_one _ _ _ hp⟩
+
+/-- Anti-vacuity witness exercising the Phase 7 semantic bridge
+`phase7_pathwise_implies_uniform_equilibrium` from `TwoForms` (`Achieves`) to UNIFORM's joint
+Cesàro + discounted `Game.IsUniformEquilibriumPayoff` on `twoPlayerStochasticAbsorbing`. -/
+theorem twoPlayerStochasticAbsorbing_phase7_bridge :
+    ∃ w : Fin 2 → ℝ,
+      twoPlayerStochasticAbsorbing.IsUniformEquilibriumPayoff
+        (extendPayoff twoPlayerStochasticAbsorbing false w) := by
+  obtain ⟨_, _, w, _, halt⟩ :=
+    phase7_absorbing_two_forms twoPlayerStochasticAbsorbing false
+      twoPlayerStochasticAbsorbing_isAbsorbing
+  refine ⟨w, phase7_pathwise_implies_uniform_equilibrium
+    twoPlayerStochasticAbsorbing_isAbsorbing fun ε hε => ?_⟩
+  rcases halt with habs | ⟨_, _, hsafe⟩
+  · obtain ⟨σ, hach, _⟩ := habs.2 ε hε
+    exact ⟨σ, hach⟩
+  · obtain ⟨σ, _, _, _, _, hach, _, _⟩ := hsafe ε hε
+    exact ⟨σ, hach⟩
+
+/-- Fair coin distribution on `Bool` for constructing depth-2 decision tree witnesses. -/
+def fairCoinDist : FinDist Bool where
+  pmf _ := 1 / 2
+  nonneg _ := by norm_num
+  sum_one := by simp
+
+/-- Concrete depth-2 `WeightedTree 2 Bool` (strictly beyond `OneStepTree`) owned sequentially
+by player `0` then player `1`, marking only the `(true, true)` leaf (baseline probability `1/4`). -/
+def depthTwoWeightedTree : Uniform.Phase7.WeightedTree 2 Bool :=
+  .node (some 0) fairCoinDist fun b0 =>
+    if b0 then .node (some 1) fairCoinDist fun b1 => .leaf b1
+    else .leaf false
+
+/-- Exact baseline mark probability of `depthTwoWeightedTree` is `1 / 4`. -/
+theorem depthTwoWeightedTree_baseline :
+    depthTwoWeightedTree.baselineMarkProb = 1 / 4 := by
+  simp [depthTwoWeightedTree, Uniform.Phase7.WeightedTree.baselineMarkProb,
+    FinDist.expect, fairCoinDist]
+  norm_num
+
+/-- Anti-vacuity witness for `phase7_weighted_tree_detection_bound` on the concrete depth-2
+tree `depthTwoWeightedTree`: every player `i : Fin 2` and every arbitrary history-dependent
+behavioral deviation `dev` has misidentified mark probability at most `1 / 2`. -/
+theorem depthTwoWeightedTree_detection_witness (i : Fin 2)
+    (dev : Uniform.Phase7.WeightedTree.DevStrategy Bool) :
+    depthTwoWeightedTree.expectedGood (by decide) i dev ≤ 1 / 2 := by
+  have h := phase7_weighted_tree_detection_bound depthTwoWeightedTree (by decide) i dev
+  rw [depthTwoWeightedTree_baseline] at h
+  have hsqrt : Real.sqrt ((((2 : ℕ) : ℝ) - 1) * (1 / 4 : ℝ)) = 1 / 2 := by
+    rw [show ((((2 : ℕ) : ℝ) - 1) * (1 / 4 : ℝ)) = (1 / 2) ^ 2 by norm_num,
+      Real.sqrt_sq (by norm_num)]
+  linarith
+
+/-- Concrete depth-2 contingent public tree on `twoPlayerStochasticAbsorbing` (live state `false`)
+mixing with `fairCoinDist` at both stages. -/
+def depthTwoContingentTree : Uniform.Phase7.Tree (@twoStateAction 2) false :=
+  let fairRow : MixedRow (@twoStateAction 2) false := fun _ => fairCoinDist
+  .node fairRow fun _ => .node fairRow fun _ => .leaf
+
+/-- Anti-vacuity witness for `phase7_tree_pure_identify` on the concrete depth-2 contingent tree
+`depthTwoContingentTree` over `twoPlayerStochasticAbsorbing`. -/
+theorem depthTwoContingentTree_pure_identify_witness
+    (U : Fin 2 → Profile (@twoStateAction 2)) :
+    ∃ b : depthTwoContingentTree.Ends → Fin 2, ∀ (i : Fin 2) (τ : Profile (@twoStateAction 2)),
+      (∀ j : Fin 2, j ≠ i → τ j = (depthTwoContingentTree.run false U b) j) →
+      depthTwoContingentTree.leafLoss twoPlayerStochasticAbsorbing false b τ i ≤
+        2 * Real.sqrt (Uniform.Phase7.Detection.rate (Fin 2) *
+          (depthTwoContingentTree.evaluate twoPlayerStochasticAbsorbing false ![0, 0]).2.2) :=
+  phase7_tree_pure_identify twoPlayerStochasticAbsorbing false ![0, 0] depthTwoContingentTree U
+
 end UniformTest.AntiVacuity
