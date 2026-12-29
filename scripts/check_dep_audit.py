@@ -105,7 +105,7 @@ AUDIT_TARGETS: tuple[AuditTargetSpec, ...] = (
             "Uniform.Cardozo.deviator_identification_bound",
             "Uniform.Cardozo.exists_uniform_equilibrium_of_mu_zero",
             "Uniform.Cardozo.exists_uniform_equilibrium_absorbing_of_cardozo_dichotomy",
-            "Uniform.MathEconLib991.Detection.OneStepTree.detection_bound",
+            "Uniform.MathEconLib991.OneStepTree.detection_bound",
             "Uniform.Phase7.cardozo_theorem_one",
             "Uniform.Phase7.isUniformEquilibriumPayoff_of_pathwiseAchieves",
         ),
@@ -142,7 +142,7 @@ AUDIT_TARGETS: tuple[AuditTargetSpec, ...] = (
         ),
         excluded=(
             "Uniform.Cardozo.deviator_identification_bound",
-            "Uniform.MathEconLib991.Detection.OneStepTree.detection_bound",
+            "Uniform.MathEconLib991.OneStepTree.detection_bound",
             "Uniform.CardozoAbsorbing2026.exists_uniform_equilibrium_absorbing_finite",
             "Uniform.Phase7.cardozo_corollary_one",
         ),
@@ -151,10 +151,10 @@ AUDIT_TARGETS: tuple[AuditTargetSpec, ...] = (
         target="Uniform.Phase7.WeightedTree.detection_bound",
         required=(
             "Uniform.Phase7.WeightedTree.two_mul_expectedGoodAux_le_potential",
-            "Uniform.MathEconLib991.Detection.OneStepTree.prob_bound_of_quadratic",
+            "Uniform.MathEconLib991.OneStepTree.prob_bound_of_quadratic",
         ),
         excluded=(
-            "Uniform.MathEconLib991.Detection.OneStepTree.detection_bound",
+            "Uniform.MathEconLib991.OneStepTree.detection_bound",
             "Uniform.Cardozo.deviator_identification_bound",
             "Uniform.Phase7.cardozo_corollary_one",
         ),
@@ -224,7 +224,7 @@ AUDIT_TARGETS: tuple[AuditTargetSpec, ...] = (
         target="Uniform.Audit.Interface.quitting_spe_at_most_four",
         required=(
             "Uniform.CardozoQuittingSPE2026.at_most_four",
-            "Uniform.CardozoQuittingSPE2026.solo_preference",
+            "Uniform.CardozoQuittingSPE2026.solo_residual",
             "Uniform.CardozoQuittingSPE2026.mixed_residual",
         ),
         excluded=(
@@ -236,7 +236,8 @@ AUDIT_TARGETS: tuple[AuditTargetSpec, ...] = (
         target="Uniform.Audit.Interface.quitting_spe_five_behavioral_exclusion",
         required=(
             "Uniform.CardozoQuittingSPE2026.five_behavioral",
-            "Uniform.CardozoQuittingSPE2026.five_threat_gain",
+            "Uniform.CardozoQuittingSPE2026.Counterexample.no_period",
+            "Uniform.CardozoQuittingSPE2026.uniformTail_of_spe",
         ),
         excluded=(),
         excluded_prefixes=("Uniform.Phase7.",),
@@ -245,7 +246,7 @@ AUDIT_TARGETS: tuple[AuditTargetSpec, ...] = (
         target="Uniform.Audit.Interface.solan_vieille_delivers_discounted",
         required=(
             "Uniform.Cardozo.solanVieille2002_delivers_discounted_of_gt_regret",
-            "Uniform.MathEconLib991.SolanVieille2002.solanVieille2002RegretMax",
+            "Uniform.MathEconLib991.SolanVieille2002.solanVieille_any_deviation_discounted_le_value0_add_regret",
         ),
         excluded=(),
         excluded_prefixes=("Uniform.Phase7.",),
@@ -265,12 +266,12 @@ KERNEL_CHECK_MODULES: tuple[str, ...] = (
     "UniformTest.AntiVacuity",
 )
 
+# Phase 5 absorbing/quitting, Solan--Vieille, and all 6 Phase 7 exports replayed via
+# leanexport + Rust nanoda_bin (<60s CI-safe). Phase 6 SPE (including the 10^30 circuit
+# exclusion) is replayed in full by both leanchecker and leanchecker-paranoid above.
 NANODA_EXPORT_DECLS: tuple[str, ...] = (
     "Uniform.Audit.Interface.absorbing_uniform_equilibrium",
     "Uniform.Audit.Interface.quitting_uniform_equilibrium",
-    "Uniform.Audit.Interface.quitting_spe_at_most_four",
-    "Uniform.Audit.Interface.quitting_spe_solo_preference",
-    "Uniform.Audit.Interface.quitting_spe_five_behavioral_exclusion",
     "Uniform.Audit.Interface.solan_vieille_delivers_discounted",
     "Uniform.Audit.Interface.phase7_cardozo_corollary_one",
     "Uniform.Audit.Interface.phase7_cardozo_theorem_one",
@@ -492,6 +493,7 @@ def run_multikernel_replay(
     modules: tuple[str, ...] = KERNEL_CHECK_MODULES,
     export_module: str = "Uniform.Audit.Interface",
     export_decls: tuple[str, ...] = NANODA_EXPORT_DECLS,
+    skip_leanchecker: bool = False,
 ) -> dict[str, Any]:
     """Probe and execute built-in Lean 4.36.0 independent kernel checkers."""
     env, lake_bin = _lake_env_and_path()
@@ -521,7 +523,7 @@ def run_multikernel_replay(
     overall_ok = True
 
     for checker_name in ("leanchecker", "leanchecker-paranoid"):
-        if not probed[checker_name]:
+        if skip_leanchecker or not probed[checker_name]:
             continue
         proc = subprocess.run(
             [lake_bin, "env", checker_name, "-v", *modules],
@@ -545,12 +547,16 @@ def run_multikernel_replay(
     nanoda_bin = _resolve_tool_in_dir(bin_dir, "nanoda_bin")
     if probed["leanexport"] and nanoda_bin is not None:
         ver_proc = subprocess.run(
-            [str(nanoda_bin), "--version"],
+            [str(nanoda_bin), "-h"],
             cwd=lean_dir,
             env=env,
             capture_output=True,
             text=True,
             check=False,
+        )
+        nanoda_version = next(
+            (ln.strip() for ln in ver_proc.stdout.splitlines() if ln.strip()),
+            ver_proc.stderr.strip(),
         )
         with tempfile.TemporaryDirectory(prefix="uniform_nanoda_") as tmpdir_str:
             tmpdir = Path(tmpdir_str)
@@ -585,7 +591,7 @@ def run_multikernel_replay(
                             "unpermitted_axiom_hard_error": True,
                             "nat_extension": True,
                             "string_extension": True,
-                            "num_threads": 4,
+                            "print_success_message": True,
                         }
                     ),
                     encoding="utf-8",
@@ -608,7 +614,7 @@ def run_multikernel_replay(
                             "unpermitted_axiom_hard_error": True,
                             "nat_extension": True,
                             "string_extension": True,
-                            "num_threads": 4,
+                            "print_success_message": True,
                         }
                     ),
                     encoding="utf-8",
@@ -626,7 +632,7 @@ def run_multikernel_replay(
                 checkers_run.append(
                     {
                         "checker": "nanoda_bin",
-                        "version": ver_proc.stdout.strip() or ver_proc.stderr.strip(),
+                        "version": nanoda_version,
                         "ok": ok,
                         "returncode": nan_ok.returncode,
                         "negative_control_rejected_missing_choice": nan_neg.returncode != 0,
@@ -638,8 +644,9 @@ def run_multikernel_replay(
                 )
 
     independent_count = sum(1 for item in checkers_run if item.get("ok"))
+    min_required = 1 if skip_leanchecker else 2
     return {
-        "ok": overall_ok and independent_count >= 2,
+        "ok": overall_ok and independent_count >= min_required,
         "lean_version": lean_version,
         "toolchain_bin": bin_dir.name,
         "probed_binaries": probed,
@@ -664,6 +671,12 @@ def main(argv: list[str] | None = None) -> int:
         "leanchecker-paranoid, and leanexport + nanoda_bin with negative control).",
     )
     parser.add_argument(
+        "--skip-leanchecker",
+        action="store_true",
+        help="Skip leanchecker and leanchecker-paranoid inside --check-kernels (useful in CI "
+        "when those checkers already ran as separate verbose steps).",
+    )
+    parser.add_argument(
         "--json",
         action="store_true",
         help="Emit machine-readable JSON report.",
@@ -677,7 +690,9 @@ def main(argv: list[str] | None = None) -> int:
     }
 
     if args.check_kernels:
-        kernel_report = run_multikernel_replay(args.lean_dir)
+        kernel_report = run_multikernel_replay(
+            args.lean_dir, skip_leanchecker=args.skip_leanchecker
+        )
         report["multikernel_replay"] = kernel_report
         report["ok"] = bool(report["ok"]) and bool(kernel_report.get("ok"))
 

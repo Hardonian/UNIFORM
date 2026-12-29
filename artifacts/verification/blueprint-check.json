@@ -1,9 +1,9 @@
 {
   "cycles": [],
-  "edge_count": 27,
-  "lean_decl_count": 58,
+  "edge_count": 36,
+  "lean_decl_count": 92,
   "missing_decls": [],
   "missing_labels": [],
-  "node_count": 18,
+  "node_count": 23,
   "ok": true
 }

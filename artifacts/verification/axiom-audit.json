@@ -5,29 +5,29 @@
     "propext"
   ],
   "axiom_usage_counts": {
-    "Classical.choice": 2819,
-    "Quot.sound": 3521,
-    "propext": 3984
+    "Classical.choice": 3408,
+    "Quot.sound": 4123,
+    "propext": 4622
   },
   "custom_axioms": [],
-  "definition_count": 1665,
+  "definition_count": 2177,
   "disallowed_axioms": {},
-  "expected_modules": 109,
-  "files_scanned": 109,
+  "expected_modules": 114,
+  "files_scanned": 114,
   "forbidden_output": [],
   "imports": [
     "Uniform",
     "UniformTest.AntiVacuity",
     "UniformTest.ExamplesAudit"
   ],
-  "modules_audited": 109,
+  "modules_audited": 114,
   "ok": true,
-  "private_theorem_count": 1659,
-  "private_user_theorem_count": 684,
-  "public_theorem_count": 2682,
+  "private_theorem_count": 1759,
+  "private_user_theorem_count": 772,
+  "public_theorem_count": 3258,
   "returncode": 0,
-  "source_declaration_count": 1495,
+  "source_declaration_count": 1826,
   "source_findings": [],
-  "theorem_count": 4341,
+  "theorem_count": 5017,
   "unbuilt_test_modules": []
 }

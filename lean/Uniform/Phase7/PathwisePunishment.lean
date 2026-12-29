@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Marcos Cardozo, UNIFORM Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Marcos Cardozo, UNIFORM Contributors
+-/
 module
 
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -27,9 +32,12 @@ games:
    Combines backward-induction deviator identification (`Uniform.Phase7.Tree.pure_identify`) with
    `Sanction` leaf punishments to prove pathwise `Attains` and finite-horizon absorption bounds.
 
+Modification Notice (Apache License 2.0, Section 4(b)):
 Adapted from `Direct/{Potential,Monitoring,RealBound,Survival,ReceiptLimit,Punishment,Sanctions,
-TreePlay,Scaling,Public}.lean` of Marcos Cardozo's `mhcardozo/absorbing-games-lean` (`a24927e`,
-Apache-2.0; see repository `NOTICE`).
+TreePlay,Scaling,Public}.lean` in Marcos Cardozo's `mhcardozo/absorbing-games-lean` (commit
+`a24927e68daff38252fcc16ad356d080651eff94`, Apache-2.0), modified by UNIFORM Contributors for
+Lean 4.36.0 (`module`, `autoImplicit = false`), Mathlib v4.36.0, and integration with
+`Uniform.MathEconLib991.Game` and `Uniform.Cardozo`. See `NOTICE`.
 -/
 
 set_option autoImplicit false
@@ -689,6 +697,7 @@ theorem minmax_abs_le_half [∀ i, Nonempty (A i)] (norm : G.Normalized)
       have hr := (abs_le.mp (norm.stop a i)).1
       have hp := (G.prob a).1
       have hm : 0 ≤ ∏ j : I, (y j).pmf (a j) := (FinDist.productD y).nonneg a
+      have hmp : 0 ≤ (∏ j : I, (y j).pmf (a j)) * G.p a := mul_nonneg hm hp
       dsimp only
       nlinarith
     have hlv : -(1 / 2) ≤ G.live y i := (abs_le.mp (G.live_bound y i norm)).1
@@ -711,6 +720,7 @@ theorem minmax_abs_le_half [∀ i, Nonempty (A i)] (norm : G.Normalized)
       have hr := (abs_le.mp (norm.stop a i)).2
       have hp := (G.prob a).1
       have hm : 0 ≤ ∏ j : I, (y j).pmf (a j) := (FinDist.productD y).nonneg a
+      have hmp : 0 ≤ (∏ j : I, (y j).pmf (a j)) * G.p a := mul_nonneg hm hp
       dsimp only
       nlinarith
     have hlv : G.live y i ≤ 1 / 2 := (abs_le.mp (G.live_bound y i norm)).2
@@ -1694,7 +1704,6 @@ theorem tree_upper [∀ i, Nonempty (A i)] (norm : G.Normalized) {ℓ : I → �
           productMean (absRow τ) (fun a => (1 - G.p a) * e a) := by
         rw [Tree.leafLoss_node, rootRow_liftAbs, productMean_eq_expect]
         refine FinDist.expect_congr _ fun a => ?_
-        dsimp only
         rw [G.toStochasticGame_stayProb, nextProfile_liftAbs]
       rw [hll]
       refine le_trans (neg_le_neg (add_le_add_left (add_le_add_left hbest η) _)) ?_
@@ -1756,9 +1765,9 @@ theorem tree_estimates [Nonempty I] [∀ i, Nonempty (A i)] (norm : G.Normalized
       apply hgen
       funext j h
       rw [congrFun (congrFun (projAbs_liftAbs τ) j) h]
-      by_cases hj : j = i
-      · subst hj
-        exact (congrFun (congrFun (projAbs_liftAbs τ) i) h).symm
+      rcases eq_or_ne j i with rfl | hj
+      · simp only [projAbs, Function.update_self]
+        exact (congrFun (congrFun (projAbs_liftAbs τ) j) h).symm
       · simp only [projAbs, Function.update_of_ne hj]
         exact congrFun (dev j hj) h
     have hloss_le : T.leafLoss G.toStochasticGame none B (liftAbs τ) i ≤

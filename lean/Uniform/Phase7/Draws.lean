@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Marcos Cardozo, Yannik Ole Schiffner, UNIFORM Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Marcos Cardozo, Yannik Ole Schiffner, UNIFORM Contributors
+-/
 module
 
 public import Mathlib.Analysis.PSeries
@@ -32,9 +37,13 @@ and Kolmogorov projective limits:
    Provides bounded pathwise Cesàro `liminf`/`limsup` calculus (`drop`, `of_debt`, `neg_upper`)
    and fourth-moment Borel–Cantelli convergence (`ae_fourth`).
 
+Modification Notice (Apache License 2.0, Section 4(b)):
 Adapted from `Absorbing/{Paper,Cylinders,Record,Distribution,Transfer,Checks,Support}.lean`,
-`Direct/{Statement,Almost}.lean`, and `UniformEquilibrium/{Draws,Path}.lean` of Marcos Cardozo's
-`mhcardozo/absorbing-games-lean` (`a24927e`, Apache-2.0; see repository `NOTICE`).
+`Direct/{Statement,Almost}.lean`, and `UniformEquilibrium/{Draws,Path}.lean` in Marcos Cardozo's
+`mhcardozo/absorbing-games-lean` (commit `a24927e68daff38252fcc16ad356d080651eff94`, Apache-2.0),
+which builds on Yannik Ole Schiffner's formalization work (Zenodo DOIs `10.5281/zenodo.25285193`
+and `10.5281/zenodo.25012846`, Apache-2.0), modified by UNIFORM Contributors for Lean 4.36.0
+(`module`, `autoImplicit = false`), Mathlib v4.36.0, and `Uniform.MathEconLib991Core`. See `NOTICE`.
 -/
 
 set_option autoImplicit false

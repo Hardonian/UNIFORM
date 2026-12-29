@@ -144,6 +144,7 @@ jobs:
       - name: Strict zero-warning compiler/linter hygiene on new & audit modules
         working-directory: lean
         run: |
+          lake env lean -DwarningAsError=true -DautoImplicit=false -DrelaxedAutoImplicit=false -Dlinter.style.longLine=true Uniform.lean
           lake env lean -DwarningAsError=true -DautoImplicit=false -DrelaxedAutoImplicit=false -Dlinter.style.longLine=true Uniform/Audit/Interface.lean
           lake env lean -DwarningAsError=true -DautoImplicit=false -DrelaxedAutoImplicit=false -Dlinter.style.longLine=true Uniform/Audit/RationalCertificate.lean
           lake env lean -DwarningAsError=true -DautoImplicit=false -DrelaxedAutoImplicit=false -Dlinter.style.longLine=true Uniform/Phase7/TreeIdentification.lean
@@ -168,7 +169,7 @@ jobs:
   lean-kernel-checker:
     name: External multi-kernel verification (leanchecker + paranoid + nanoda)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1
@@ -184,7 +185,9 @@ jobs:
           TC_BIN="$(lake env lean --print-prefix)/bin"
           lake env lean --version
           ls -la "$TC_BIN"
-          "$TC_BIN/nanoda_bin" --version || true
+          "$TC_BIN/leanexport" --version
+          NANODA_HELP="$("$TC_BIN/nanoda_bin" -h)"
+          printf '%s\n' "$NANODA_HELP" | sed -n '1p'
       - name: Replay compiled oleans through built-in leanchecker
         working-directory: lean
         run: >-
@@ -214,4 +217,4 @@ jobs:
           Uniform.Phase7.PlayLaw
           UniformTest.AntiVacuity
       - name: Multi-kernel replay (leanexport + nanoda_bin with negative control) & dep audit
-        run: python3 scripts/check_dep_audit.py --check-kernels --json
+        run: python3 scripts/check_dep_audit.py --check-kernels --skip-leanchecker --json

@@ -61,22 +61,38 @@ cd lean && lake build Uniform UniformTest
 # 2. Strict zero-warning compiler/linter hygiene on new/touched modules
 lake env lean -DwarningAsError=true -DautoImplicit=false -DrelaxedAutoImplicit=false -Dlinter.style.longLine=true Uniform/Audit/Interface.lean
 lake env lean -DwarningAsError=true -DautoImplicit=false -DrelaxedAutoImplicit=false -Dlinter.style.longLine=true Uniform/Audit/RationalCertificate.lean
+lake env lean -DwarningAsError=true -DautoImplicit=false -DrelaxedAutoImplicit=false -Dlinter.style.longLine=true Uniform/Phase7/TreeIdentification.lean
+lake env lean -DwarningAsError=true -DautoImplicit=false -DrelaxedAutoImplicit=false -Dlinter.style.longLine=true Uniform/Phase7/Draws.lean
+lake env lean -DwarningAsError=true -DautoImplicit=false -DrelaxedAutoImplicit=false -Dlinter.style.longLine=true Uniform/Phase7/PathwisePunishment.lean
+lake env lean -DwarningAsError=true -DautoImplicit=false -DrelaxedAutoImplicit=false -Dlinter.style.longLine=true Uniform/Phase7/PathwiseSafePlay.lean
+lake env lean -DwarningAsError=true -DautoImplicit=false -DrelaxedAutoImplicit=false -Dlinter.style.longLine=true Uniform/Phase7/PlayLaw.lean
 lake env lean -DwarningAsError=true -DautoImplicit=false -DrelaxedAutoImplicit=false -Dlinter.style.longLine=true UniformTest/AntiVacuity.lean
 
-# 3. Independent kernel replay via built-in leanchecker
-lake env leanchecker Uniform.Audit.Interface Uniform.Audit.RationalCertificate \
-  Uniform.CardozoAbsorbing2026 Uniform.CardozoQuittingSPE2026 UniformTest.AntiVacuity
+# 3. Independent multi-kernel replay (leanchecker + leanchecker-paranoid + leanexport/nanoda_bin)
+lake env leanchecker -v Uniform.Audit.Interface Uniform.Audit.RationalCertificate \
+  Uniform.CardozoAbsorbing2026 Uniform.CardozoQuittingSPE2026 \
+  Uniform.Phase7.TreeIdentification Uniform.Phase7.Draws \
+  Uniform.Phase7.PathwisePunishment Uniform.Phase7.PathwiseSafePlay \
+  Uniform.Phase7.PlayLaw UniformTest.AntiVacuity
+lake env leanchecker-paranoid -v Uniform.Audit.Interface Uniform.Audit.RationalCertificate \
+  Uniform.CardozoAbsorbing2026 Uniform.CardozoQuittingSPE2026 \
+  Uniform.Phase7.TreeIdentification Uniform.Phase7.Draws \
+  Uniform.Phase7.PathwisePunishment Uniform.Phase7.PathwiseSafePlay \
+  Uniform.Phase7.PlayLaw UniformTest.AntiVacuity
 
 # 4. Full public + private axiom & forbidden-token audit across all .lean files
 cd .. && python scripts/check_lean_axioms.py --json
 
-# 5. Comparator-style statement-hash lock check (zero silent weakening)
+# 5. Transitive dependency inclusion/exclusion audit & nanoda_bin replay (with negative control)
+python scripts/check_dep_audit.py --check-kernels --json
+
+# 6. Comparator-style statement-hash lock check (zero silent weakening)
 python scripts/check_statement_lock.py
 
-# 6. Blueprint DAG and Lean declaration link check
+# 7. Blueprint DAG and Lean declaration link check
 python scripts/check_blueprint.py
 
-# 7. Secret scan & Python test/lint/type gate
+# 8. Secret scan & Python test/lint/type gate
 python scripts/check_secrets.py
 uv run pytest -q && uv run ruff check . && uv run mypy
 ```
@@ -92,7 +108,7 @@ execution under the Judge Gate above:
 | :---: | :--- | :--- |
 | **P0** | **Constructive / Computable Horizon & Discount Bounds (`N(ε)`, `l₀(ε)`)** | Replace existential `∃ N l₀` in `solanVieille2002_delivers_discounted_of_gt_regret` and `PeriodTwoReceipt` with explicit rational functions `N(ε)` and `l₀(ε)` (matching `C_cycle = 82688/6475` and `C_stage_g0 = 34400/6475` in `docs/worked_examples/SV02_CONVERGENCE_THRESHOLDS.md`), verified purely by `norm_num`/`linarith`. |
 | **P1** | **General Period-`p` Proof-Carrying Certificate Checker + Semantic Bridge** | Generalize `Uniform.Audit.RationalCertificate.PeriodTwoReceipt` to arbitrary period `p ≥ 1` (`Fin p → Fin n → ℚ`), prove a general `verifyPeriodicCert_sound` theorem, and connect every verified receipt directly to `Game.Delivers` (both Cesàro and discounted) against arbitrary history-dependent deviations via `MathEconLib991BellmanBridge`. |
-| **P2** | **`liminf` / `limsup` Uniform Equilibrium & Subgame Perfection Extensions** | Formalize `Filter.liminf` / `Filter.limsup` Cesàro payoff criteria alongside UNIFORM's finite-horizon uniform `Delivers` predicate; prove exact equivalence for bounded payoff streams and extend `exists_uniform_equilibrium_absorbing_finite` and `at_most_four` to `liminf`/`limsup` formulations. |
-| **P3** | **Arbitrary-Depth `Tree.weighted` Supermartingale Detection** | Close the explicit one-step caveat in `Uniform.MathEconLib991Detection` by formalizing arbitrary-depth finite decision trees for `Tree.weighted` and proving the Alon–Gunby–He–Shmaya–Solan (2024) $\sqrt{(n-1)p}$ deviator-identification bound inductively. |
+| **P2** | **`liminf` / `limsup` Uniform Equilibrium & Subgame Perfection Extensions** | **Absorbing-game `liminf`/`limsup` pathwise equilibrium (`TwoForms` + `PathwiseUniform` + semantic bridge) completed in Phase 7** (`Uniform.Phase7.PlayLaw`). Remaining open sub-frontier: extend `at_most_four` (Phase 6 SPE) to pathwise `liminf`/`limsup` subgame perfection. |
+| **P3** | **Arbitrary-Depth `Tree.weighted` Supermartingale Detection & `Tree.Pure`** | **Completed in Phase 7** (`Uniform.Phase7.TreeIdentification`): closed the one-step caveat via arbitrary-depth `WeightedTree.detection_bound` ($\sqrt{(N - 1) p}$), sharp `Detection.Data.identify_finite` ($2\sqrt{(1 - 1/|I|) b}$), and inductive backward-induction `Tree.Pure` / `Tree.pure_best` / `Tree.pure_identify`. |
 | **P4** | **Multi-State Non-Absorbing Stochastic Games (Zero-Sum & Correlated Equilibrium)** | Formalize Mertens–Neyman (1981) existence of the uniform value in finite two-player zero-sum stochastic games and Solan–Vieille (2002) existence of uniform correlated equilibrium in general multiplayer stochastic games on top of `Uniform.MathEconLib991.Game`. |
 | **P5** | **Exact Univariate Real-Algebraic Certificate Checker in Lean** | Formalize Sturm-sequence sign-variation root isolation in `ℚ[X]` inside Lean so the exact algebraic Solan–Vieille period-2 root ($27z^4 - 121z^3 + 179z^2 - 96z + 15 = 0$) is certified inside the Lean kernel with `0` regret. |

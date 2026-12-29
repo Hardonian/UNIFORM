@@ -196,3 +196,70 @@ initial equilibrium schedule \texttt{fivePlan} (with non-credible threat gain $4
 no undiscounted subgame-perfect $\varepsilon$-equilibrium (periodic or arbitrary behavioral)
 at $\varepsilon = 1 / (6 \times 10^{30})$.
 \end{theorem}
+
+\chapter{Phase 7: Pathwise Play-Law Equilibrium, True Corollary 1 (\texttt{TwoForms}), and Finite-Tree \texttt{Tree.Pure} Identification}
+
+\begin{definition}[Measure-Theoretic Public Play Law and Anti-Vacuity Safeguard]
+\label{def:phase7-play-law}
+\uses{def:absorbing-quitting}
+\lean{Uniform.Phase7.Law, Uniform.Phase7.Achieves, Uniform.Phase7.PathwiseUniform, Uniform.Phase7.TwoForms, Uniform.Phase7.AbsorbingPlay, Uniform.Phase7.SafePlay, Uniform.Phase7.Law.unique, Uniform.Phase7.AbsGame.unique_law}
+\leanok
+For any finite absorbing game $(g, p, r)$ on action space $A$, infinite public plays live in
+$\mathrm{Play}(A) := \N \to \mathrm{Record}(A)$ with cylinder probabilities $\mathrm{weight}(p, \sigma, x, n)$
+and path-law predicate $\mathrm{Law}(p, \sigma, \mu)$. Projective uniqueness (\texttt{Law.unique})
+and an explicit independent random-table construction (\texttt{AbsGame.unique\_law}) establish
+$\forall \sigma, \exists! \mu, \mathrm{Law}(p, \sigma, \mu)$, which is embedded directly inside both
+\texttt{PathwiseUniform} and \texttt{TwoForms} as an anti-vacuity safeguard. The predicate
+\texttt{Achieves} demands both finite-horizon expected Ces\`aro bounds for all $T \ge T_0$ and
+strictly stronger expected pathwise $\liminf$ / $\limsup$ bounds under every consistent play law.
+\end{definition}
+
+\begin{theorem}[Arbitrary-Depth Finite-Tree Deviator Identification (\texttt{WeightedTree} and \texttt{Tree.Pure})]
+\label{thm:phase7-tree-detection}
+\uses{def:absorbing-quitting}
+\lean{Uniform.Phase7.WeightedTree, Uniform.Phase7.WeightedTree.detection_bound, Uniform.Phase7.WeightedTree.ofOneStep, Uniform.Phase7.WeightedTree.ofOneStep_expectedGood, Uniform.Phase7.Detection.Data.identify_finite, Uniform.Phase7.Tree, Uniform.Phase7.Tree.Pure, Uniform.Phase7.Tree.pure_best, Uniform.Phase7.Tree.pure_identify, Uniform.Audit.Interface.phase7_tree_pure_identify, Uniform.Audit.Interface.phase7_weighted_tree_detection_bound}
+\leanok
+Closing the one-step scope boundary of \texttt{Uniform.MathEconLib991Detection}, arbitrary-depth
+weighted supermartingale trees \texttt{WeightedTree} satisfy the Alon--Gunby--He--Shmaya--Solan
+$\sqrt{(N - 1) p}$ detection bound against arbitrary history-dependent behavioral deviations while
+strictly generalizing \texttt{OneStepTree}. In parallel, backward induction on finite contingent
+public trees (\texttt{Tree.Pure}, \texttt{Tree.pure\_best}) reduces arbitrary behavioral deviations
+to finitely many pure contingent plans and applies \texttt{Detection.Data.identify\_finite} to prove
+the sharp $2\sqrt{(1 - 1/|I|) b}$ leaf-misidentification bound (\texttt{Tree.pure\_identify}).
+\end{theorem}
+
+\begin{theorem}[Pathwise Adaptive Punishment, Joint Alarm Coupling, and Perpetual Quiet Play]
+\label{thm:phase7-pathwise-coupling}
+\uses{def:phase7-play-law, thm:phase7-tree-detection}
+\lean{Uniform.Phase7.AbsGame.sanctions, Uniform.Phase7.AbsGame.tree_estimates, Uniform.Phase7.AbsGame.Paired.prefix, Uniform.Phase7.AbsGame.Paired.transfer, Uniform.Phase7.AbsGame.safe_estimates, Uniform.Phase7.AbsGame.clear_forever}
+\leanok
+On the common random-table space $\mathrm{Draws}.\Omega(A)$, adaptive-odds punishment policies
+combined with \texttt{Tree.pure\_identify} establish pathwise absorbing play whenever tree error
+vanishes (\texttt{tree\_estimates}), while coupling sentinel play against unmonitored repetition
+and opponent-suppressed \texttt{soloWatch} play (\texttt{Paired.prefix}, \texttt{Paired.transfer})
+pays the alarm risk once across all finite horizons and pathwise $\liminf$/$\limsup$ integrals
+(\texttt{safe\_estimates}, \texttt{clear\_forever}).
+\end{theorem}
+
+\begin{corollary}[True Paper Corollary 1 (\texttt{TwoForms}) and Pathwise Theorem 1 (\texttt{PathwiseUniform})]
+\label{cor:phase7-two-forms}
+\uses{thm:limiting-minmax, thm:safe-product, thm:phase7-pathwise-coupling}
+\lean{Uniform.Phase7.cardozo_corollary_one, Uniform.Phase7.cardozo_theorem_one, Uniform.Phase7.exists_twoForms_of_isAbsorbingGame, Uniform.Audit.Interface.phase7_cardozo_corollary_one, Uniform.Audit.Interface.phase7_cardozo_theorem_one, Uniform.Audit.Interface.phase7_absorbing_two_forms}
+\leanok
+Every finite $n$-player absorbing game satisfies Cardozo's true Corollary 1 (\texttt{TwoForms}):
+$\forall \sigma, \exists! \mu, \mathrm{Law}(p, \sigma, \mu)$, together with a limiting discounted
+minmax $\ell$ and equilibrium payoff $w$ fixing either \texttt{AbsorbingPlay} or \texttt{SafePlay}
+(with a single safe product row $x$) \emph{before} quantifying over $\varepsilon > 0$. Extracting
+\texttt{Achieves} immediately yields pathwise Theorem 1 (\texttt{PathwiseUniform}).
+\end{corollary}
+
+\begin{theorem}[Semantic Bridge from Pathwise Play-Law \texttt{Achieves} to \texttt{Game.IsUniformEquilibriumPayoff}]
+\label{thm:phase7-semantic-bridge}
+\uses{def:stochastic-game, cor:phase7-two-forms}
+\lean{Uniform.Phase7.isUniformEquilibriumPayoff_of_pathwiseAchieves, Uniform.Phase7.exists_uniformEquilibrium_via_twoForms, Uniform.Audit.Interface.phase7_pathwise_implies_uniform_equilibrium}
+\leanok
+Any live-state payoff vector $w : I \to \R$ satisfying the Phase 7 pathwise play-law
+\texttt{Achieves} condition on the projected absorbing game of $(G, s_0)$ automatically satisfies
+UNIFORM's joint finite-horizon Ces\`aro and normalized discounted
+$G.\mathrm{IsUniformEquilibriumPayoff}(\mathrm{extendPayoff}\,G\,s_0\,w)$ across all states $s \in S$.
+\end{theorem}
