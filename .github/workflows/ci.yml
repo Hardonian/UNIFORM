@@ -146,9 +146,16 @@ jobs:
         run: |
           lake env lean -DwarningAsError=true -DautoImplicit=false -DrelaxedAutoImplicit=false -Dlinter.style.longLine=true Uniform/Audit/Interface.lean
           lake env lean -DwarningAsError=true -DautoImplicit=false -DrelaxedAutoImplicit=false -Dlinter.style.longLine=true Uniform/Audit/RationalCertificate.lean
+          lake env lean -DwarningAsError=true -DautoImplicit=false -DrelaxedAutoImplicit=false -Dlinter.style.longLine=true Uniform/Phase7/TreeIdentification.lean
+          lake env lean -DwarningAsError=true -DautoImplicit=false -DrelaxedAutoImplicit=false -Dlinter.style.longLine=true Uniform/Phase7/Draws.lean
+          lake env lean -DwarningAsError=true -DautoImplicit=false -DrelaxedAutoImplicit=false -Dlinter.style.longLine=true Uniform/Phase7/PathwisePunishment.lean
+          lake env lean -DwarningAsError=true -DautoImplicit=false -DrelaxedAutoImplicit=false -Dlinter.style.longLine=true Uniform/Phase7/PathwiseSafePlay.lean
+          lake env lean -DwarningAsError=true -DautoImplicit=false -DrelaxedAutoImplicit=false -Dlinter.style.longLine=true Uniform/Phase7/PlayLaw.lean
           lake env lean -DwarningAsError=true -DautoImplicit=false -DrelaxedAutoImplicit=false -Dlinter.style.longLine=true UniformTest/AntiVacuity.lean
       - name: Expanded axiom gate (public + private across all .lean files)
         run: uv run python scripts/check_lean_axioms.py --json
+      - name: Transitive dependency inclusion and exclusion audit
+        run: uv run python scripts/check_dep_audit.py --json
       - name: Statement-hash lock verification
         run: uv run python scripts/check_statement_lock.py
       - name: Blueprint DAG and Lean declaration verification
@@ -159,7 +166,7 @@ jobs:
         run: uv run pytest -m lean tests/test_lean_export_compile.py -q
 
   lean-kernel-checker:
-    name: External kernel verification (leanchecker)
+    name: External multi-kernel verification (leanchecker + paranoid + nanoda)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -170,12 +177,41 @@ jobs:
       - name: Build target modules
         working-directory: lean
         run: lake build Uniform UniformTest
+      - name: Probe Lean 4.36.0 toolchain kernel checker binaries
+        working-directory: lean
+        run: |
+          set -Eeuo pipefail
+          TC_BIN="$(lake env lean --print-prefix)/bin"
+          lake env lean --version
+          ls -la "$TC_BIN"
+          "$TC_BIN/nanoda_bin" --version || true
       - name: Replay compiled oleans through built-in leanchecker
         working-directory: lean
         run: >-
-          lake env leanchecker
+          lake env leanchecker -v
           Uniform.Audit.Interface
           Uniform.Audit.RationalCertificate
           Uniform.CardozoAbsorbing2026
           Uniform.CardozoQuittingSPE2026
+          Uniform.Phase7.TreeIdentification
+          Uniform.Phase7.Draws
+          Uniform.Phase7.PathwisePunishment
+          Uniform.Phase7.PathwiseSafePlay
+          Uniform.Phase7.PlayLaw
           UniformTest.AntiVacuity
+      - name: Replay compiled oleans through independent leanchecker-paranoid
+        working-directory: lean
+        run: >-
+          lake env leanchecker-paranoid -v
+          Uniform.Audit.Interface
+          Uniform.Audit.RationalCertificate
+          Uniform.CardozoAbsorbing2026
+          Uniform.CardozoQuittingSPE2026
+          Uniform.Phase7.TreeIdentification
+          Uniform.Phase7.Draws
+          Uniform.Phase7.PathwisePunishment
+          Uniform.Phase7.PathwiseSafePlay
+          Uniform.Phase7.PlayLaw
+          UniformTest.AntiVacuity
+      - name: Multi-kernel replay (leanexport + nanoda_bin with negative control) & dep audit
+        run: python3 scripts/check_dep_audit.py --check-kernels --json
