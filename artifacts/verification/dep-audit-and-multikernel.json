@@ -1,7 +1,7 @@
-﻿{
-  "ok": false,
+{
+  "ok": true,
   "dependency_audit": {
-    "ok": false,
+    "ok": true,
     "targets_audited": 12,
     "targets": [
       {
@@ -41,10 +41,8 @@
         "cone_size": 13629,
         "excluded_checked": 6,
         "forbidden_prefix_hits": [],
-        "missing_required": [
-          "Uniform.MathEconLib991.Detection.OneStepTree.prob_bound_of_quadratic"
-        ],
-        "ok": false,
+        "missing_required": [],
+        "ok": true,
         "present_excluded": [],
         "required_checked": 2,
         "target": "Uniform.Phase7.WeightedTree.detection_bound",
@@ -109,10 +107,8 @@
         "cone_size": 29026,
         "excluded_checked": 4,
         "forbidden_prefix_hits": [],
-        "missing_required": [
-          "Uniform.CardozoQuittingSPE2026.solo_preference"
-        ],
-        "ok": false,
+        "missing_required": [],
+        "ok": true,
         "present_excluded": [],
         "required_checked": 3,
         "target": "Uniform.Audit.Interface.quitting_spe_at_most_four",
@@ -122,12 +118,10 @@
         "cone_size": 26446,
         "excluded_checked": 3,
         "forbidden_prefix_hits": [],
-        "missing_required": [
-          "Uniform.CardozoQuittingSPE2026.five_threat_gain"
-        ],
-        "ok": false,
+        "missing_required": [],
+        "ok": true,
         "present_excluded": [],
-        "required_checked": 2,
+        "required_checked": 3,
         "target": "Uniform.Audit.Interface.quitting_spe_five_behavioral_exclusion",
         "target_present": true
       },
@@ -135,14 +129,50 @@
         "cone_size": 16575,
         "excluded_checked": 3,
         "forbidden_prefix_hits": [],
-        "missing_required": [
-          "Uniform.MathEconLib991.SolanVieille2002.solanVieille2002RegretMax"
-        ],
-        "ok": false,
+        "missing_required": [],
+        "ok": true,
         "present_excluded": [],
         "required_checked": 2,
         "target": "Uniform.Audit.Interface.solan_vieille_delivers_discounted",
         "target_present": true
+      }
+    ]
+  },
+  "multikernel_replay": {
+    "ok": true,
+    "lean_version": "Lean (version 4.36.0, x86_64-w64-windows-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+    "toolchain_bin": "bin",
+    "probed_binaries": {
+      "leanchecker": true,
+      "leanchecker-paranoid": true,
+      "leanexport": true,
+      "nanoda_bin": true,
+      "lean4lean": true
+    },
+    "independent_checkers_passed": 3,
+    "checkers": [
+      {
+        "checker": "leanchecker",
+        "ok": true,
+        "returncode": 0,
+        "modules_checked": 10
+      },
+      {
+        "checker": "leanchecker-paranoid",
+        "ok": true,
+        "returncode": 0,
+        "modules_checked": 10
+      },
+      {
+        "checker": "nanoda_bin",
+        "version": "nanoda_bin 0.4.17",
+        "ok": true,
+        "returncode": 0,
+        "negative_control_rejected_missing_choice": true,
+        "negative_control_returncode": 1,
+        "declarations_exported": 9,
+        "export_bytes": 391023579,
+        "stdout": "Checked 47417 declarations with no typechecker errors, 1 pretty printer errors: [\n    \"Unable to print axioms\",\n]"
       }
     ]
   }

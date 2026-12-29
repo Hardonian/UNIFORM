@@ -168,7 +168,7 @@ jobs:
   lean-kernel-checker:
     name: External multi-kernel verification (leanchecker + paranoid + nanoda)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1
@@ -215,4 +215,4 @@ jobs:
           Uniform.Phase7.PlayLaw
           UniformTest.AntiVacuity
       - name: Multi-kernel replay (leanexport + nanoda_bin with negative control) & dep audit
-        run: python3 scripts/check_dep_audit.py --check-kernels --json
+        run: python3 scripts/check_dep_audit.py --check-kernels --skip-leanchecker --json

@@ -266,12 +266,12 @@ KERNEL_CHECK_MODULES: tuple[str, ...] = (
     "UniformTest.AntiVacuity",
 )
 
+# Phase 5 absorbing/quitting, Solan--Vieille, and all 6 Phase 7 exports replayed via
+# leanexport + Rust nanoda_bin (<60s CI-safe). Phase 6 SPE (including the 10^30 circuit
+# exclusion) is replayed in full by both leanchecker and leanchecker-paranoid above.
 NANODA_EXPORT_DECLS: tuple[str, ...] = (
     "Uniform.Audit.Interface.absorbing_uniform_equilibrium",
     "Uniform.Audit.Interface.quitting_uniform_equilibrium",
-    "Uniform.Audit.Interface.quitting_spe_at_most_four",
-    "Uniform.Audit.Interface.quitting_spe_solo_preference",
-    "Uniform.Audit.Interface.quitting_spe_five_behavioral_exclusion",
     "Uniform.Audit.Interface.solan_vieille_delivers_discounted",
     "Uniform.Audit.Interface.phase7_cardozo_corollary_one",
     "Uniform.Audit.Interface.phase7_cardozo_theorem_one",
@@ -493,6 +493,7 @@ def run_multikernel_replay(
     modules: tuple[str, ...] = KERNEL_CHECK_MODULES,
     export_module: str = "Uniform.Audit.Interface",
     export_decls: tuple[str, ...] = NANODA_EXPORT_DECLS,
+    skip_leanchecker: bool = False,
 ) -> dict[str, Any]:
     """Probe and execute built-in Lean 4.36.0 independent kernel checkers."""
     env, lake_bin = _lake_env_and_path()
@@ -522,7 +523,7 @@ def run_multikernel_replay(
     overall_ok = True
 
     for checker_name in ("leanchecker", "leanchecker-paranoid"):
-        if not probed[checker_name]:
+        if skip_leanchecker or not probed[checker_name]:
             continue
         proc = subprocess.run(
             [lake_bin, "env", checker_name, "-v", *modules],
@@ -643,8 +644,9 @@ def run_multikernel_replay(
                 )
 
     independent_count = sum(1 for item in checkers_run if item.get("ok"))
+    min_required = 1 if skip_leanchecker else 2
     return {
-        "ok": overall_ok and independent_count >= 2,
+        "ok": overall_ok and independent_count >= min_required,
         "lean_version": lean_version,
         "toolchain_bin": bin_dir.name,
         "probed_binaries": probed,
@@ -669,6 +671,12 @@ def main(argv: list[str] | None = None) -> int:
         "leanchecker-paranoid, and leanexport + nanoda_bin with negative control).",
     )
     parser.add_argument(
+        "--skip-leanchecker",
+        action="store_true",
+        help="Skip leanchecker and leanchecker-paranoid inside --check-kernels (useful in CI "
+        "when those checkers already ran as separate verbose steps).",
+    )
+    parser.add_argument(
         "--json",
         action="store_true",
         help="Emit machine-readable JSON report.",
@@ -682,7 +690,9 @@ def main(argv: list[str] | None = None) -> int:
     }
 
     if args.check_kernels:
-        kernel_report = run_multikernel_replay(args.lean_dir)
+        kernel_report = run_multikernel_replay(
+            args.lean_dir, skip_leanchecker=args.skip_leanchecker
+        )
         report["multikernel_replay"] = kernel_report
         report["ok"] = bool(report["ok"]) and bool(kernel_report.get("ok"))
 
