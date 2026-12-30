@@ -246,15 +246,15 @@ def CorrelationDevice.ofProfile (σ : Profile A) : CorrelationDevice A where
 lemma correlatedStream_ofProfile (G : Game A) (σ : Profile A) (s : S) (i : I) :
     correlatedStream G (CorrelationDevice.ofProfile σ) s i = G.stream s σ i := by
   funext t
-  simp [correlatedStream, CorrelationDevice.ofProfile]
+  exact FinDist.expect_pure () (fun _ => G.stream s σ i t)
 
 @[simp]
 lemma correlatedDevStream_ofProfile (G : Game A) (σ : Profile A) (s : S) (i : I)
-    (δ : Unit → Strategy A i) :
+    (δ : (CorrelationDevice.ofProfile σ).Ω → Strategy A i) :
     correlatedDevStream G (CorrelationDevice.ofProfile σ) s i δ =
       G.stream s (Function.update σ i (δ ())) i := by
   funext t
-  simp [correlatedDevStream, CorrelationDevice.ofProfile]
+  exact FinDist.expect_pure () (fun ω => G.stream s (Function.update σ i (δ ω)) i t)
 
 /-- Every Nash `Game.Delivers` witness embeds directly as a `CorrelatedDelivers` witness. -/
 theorem correlatedDelivers_of_delivers (G : Game A) {E : (ℕ → ℝ) → ℝ}
@@ -362,7 +362,7 @@ weighted by a public lottery `p : FinDist K`. -/
 def CorrelationDevice.mixture {K : Type} [Fintype K]
     (p : FinDist K) (D : K → CorrelationDevice A) : CorrelationDevice A where
   Ω := Σ k : K, (D k).Ω
-  law := p.bind fun k => (D k).law.map (Sigma.mk k)
+  law := p.bind fun k => (D k).law.map (fun ω => (⟨k, ω⟩ : Σ k' : K, (D k').Ω))
   recommend x := (D x.1).recommend x.2
 
 lemma correlatedStream_mixture {K : Type} [Fintype K]

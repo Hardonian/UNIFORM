@@ -920,7 +920,7 @@ theorem p4TwoStateGame_onePlayerMDP_bellman {l : ℝ} (hl0 : 0 < l) (hl1 : l ≤
       rw [p4_expect_joint_eq]
       fin_cases s <;> fin_cases a <;>
         simp [Fintype.sum_prod_type, Fin.sum_univ_two, p4TwoStateGame, Game.ofRat,
-          p4PayoffRat, p4JointEquiv, p4UniformMix, FinDist.pure] <;> norm_num
+          p4PayoffRat, p4JointEquiv, p4UniformMix, FinDist.pure]
     have hcont : ((FinDist.productD (p4PairDist (FinDist.pure a) p4UniformMix s)).bind fun b =>
           (p4TwoStateGame.transition s b).map fun s' => (s', id ())).expect v = 0 := by
       rw [FinDist.expect_bind]
