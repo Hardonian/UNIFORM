@@ -202,8 +202,10 @@ def exact_prod(values: Sequence[ExactNumber]) -> ExactNumber:
 
 def exact_str(value: ExactNumber) -> str:
     if isinstance(value, Fraction):
-        return f"{value.numerator}/{value.denominator}" if value.denominator != 1 else str(
-            value.numerator
+        return (
+            f"{value.numerator}/{value.denominator}"
+            if value.denominator != 1
+            else str(value.numerator)
         )
     return (
         f"Alg(poly={[str(c) for c in value.poly.coeffs]}, "

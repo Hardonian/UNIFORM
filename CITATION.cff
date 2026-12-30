@@ -1,9 +1,9 @@
 cff-version: 1.2.0
-message: "If you use UNIFORM or its Lean 4.36.0 formalization in your research, please cite it using the metadata below."
+message: "If you use UNIFORM, its uniform-cert-v1 certificate oracle, interop adapters, benchmark suite, or Lean 4.36.0 formalization in your research, please cite it using the metadata below."
 type: software
-title: "UNIFORM: Machine-Checked Lean 4 Formalization of Finite Absorbing & Quitting Games"
-version: "1.0.0rc2"
-date-released: "2026-12-28"
+title: "UNIFORM: Proof-Carrying Equilibrium Certificates, Interop & Lean 4 Formalization for Stochastic Games"
+version: "1.0.0rc3"
+date-released: "2026-12-29"
 license: Apache-2.0
 repository-code: "https://github.com/Hardonian/UNIFORM"
 url: "https://github.com/Hardonian/UNIFORM"
@@ -12,13 +12,18 @@ authors:
     given-names: Scott
     alias: Hardonian
 abstract: >-
-  UNIFORM is a reference-grade Lean 4.36.0 formalization and exact-arithmetic
-  research workbench for finite multiplayer absorbing, quitting, and stochastic
-  games. It includes complete, sorry-free, kernel-verified formalizations of
-  Cardozo (2026) on uniform equilibrium in finite absorbing and quitting games
-  (arXiv:2612.27766v1) and subgame-perfect equilibria in finite quitting games
-  (arXiv:2612.27767v1), alongside exact rational equilibrium certificates and
-  anti-vacuity witnesses for the four-player Solan-Vieille (2002/2003) game.
+  UNIFORM is a standalone proof-carrying equilibrium certificate, external-solver
+  interoperability, benchmark, and Lean 4.36.0 formalization platform for finite
+  multiplayer absorbing, quitting, and stochastic games. It provides the float-free
+  uniform-cert-v1 JSON Schema and zero-dependency exact rational and Sturm-sequence
+  real-algebraic Python verifier, exact Gambit (.nfg/.efg) and OpenSpiel/MARL
+  adapters with explicit 1/lambda discount normalization guards, a curated
+  benchmark suite spanning P0-P5 frontiers, and complete, sorry-free,
+  kernel-verified Lean 4.36.0 formalizations of Cardozo (2026) on uniform
+  equilibrium in finite absorbing/quitting games (arXiv:2612.27766v1),
+  subgame-perfect equilibria in finite quitting games (arXiv:2612.27767v1),
+  Phase 7 pathwise play-law equilibrium and general period-p certificates, and
+  Phase 8 computable Sturm root isolation.
 keywords:
   - game-theory
   - stochastic-games
@@ -26,9 +31,14 @@ keywords:
   - quitting-games
   - uniform-equilibrium
   - subgame-perfect-equilibrium
+  - proof-carrying-certificates
+  - sturm-sequences
+  - real-algebraic-numbers
   - exact-arithmetic
   - lean4
   - formal-verification
+  - gambit
+  - openspiel
 references:
   - type: article
     title: "Uniform equilibrium in absorbing games with finitely many players"
@@ -76,3 +86,16 @@ references:
     start: 362
     end: 399
     year: 2002
+  - type: article
+    title: "Stochastic Games"
+    authors:
+      - family-names: Mertens
+        given-names: Jean-Francois
+      - family-names: Neyman
+        given-names: Abraham
+    journal: "International Journal of Game Theory"
+    volume: 10
+    issue: 2
+    start: 53
+    end: 66
+    year: 1981

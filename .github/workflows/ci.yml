@@ -32,6 +32,18 @@ jobs:
       - run: uv run pytest -q --cov=uniform_lab --cov-report=term-missing --cov-fail-under=80
       - run: uv run ruff check .
       - run: uv run mypy
+      - run: uv run mypy tools
+      - name: Phase 8 standalone certificate oracle & benchmark gate
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          env -u TMPDIR bash -n scripts/verify_oracle.sh
+          ./scripts/verify_oracle.sh \
+            certificates/solan_vieille_4p_quitting.cert.json \
+            certificates/solan_vieille_4p_quitting_rescaled.cert.json \
+            certificates/p5_sturm_3p_irrational.cert.json \
+            certificates/p5_sturm_solan_vieille_exact.cert.json
+          uv run python scripts/run_benchmarks.py --json
       - name: Exercise both optional solver backends
         run: >-
           uv run uniform solve-campaign examples/one_player_zero.json
@@ -152,6 +164,7 @@ jobs:
           lake env lean -DwarningAsError=true -DautoImplicit=false -DrelaxedAutoImplicit=false -Dlinter.style.longLine=true Uniform/Phase7/PathwisePunishment.lean
           lake env lean -DwarningAsError=true -DautoImplicit=false -DrelaxedAutoImplicit=false -Dlinter.style.longLine=true Uniform/Phase7/PathwiseSafePlay.lean
           lake env lean -DwarningAsError=true -DautoImplicit=false -DrelaxedAutoImplicit=false -Dlinter.style.longLine=true Uniform/Phase7/PlayLaw.lean
+          lake env lean -DwarningAsError=true -DautoImplicit=false -DrelaxedAutoImplicit=false -Dlinter.style.longLine=true Uniform/Phase8/SturmCert.lean
           lake env lean -DwarningAsError=true -DautoImplicit=false -DrelaxedAutoImplicit=false -Dlinter.style.longLine=true UniformTest/AntiVacuity.lean
       - name: Expanded axiom gate (public + private across all .lean files)
         run: uv run python scripts/check_lean_axioms.py --json
@@ -201,6 +214,7 @@ jobs:
           Uniform.Phase7.PathwisePunishment
           Uniform.Phase7.PathwiseSafePlay
           Uniform.Phase7.PlayLaw
+          Uniform.Phase8.SturmCert
           UniformTest.AntiVacuity
       - name: Replay compiled oleans through independent leanchecker-paranoid
         working-directory: lean
@@ -215,6 +229,7 @@ jobs:
           Uniform.Phase7.PathwisePunishment
           Uniform.Phase7.PathwiseSafePlay
           Uniform.Phase7.PlayLaw
+          Uniform.Phase8.SturmCert
           UniformTest.AntiVacuity
       - name: Multi-kernel replay (leanexport + nanoda_bin with negative control) & dep audit
         run: python3 scripts/check_dep_audit.py --check-kernels --skip-leanchecker --json

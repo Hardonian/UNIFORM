@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export Lean-grounded and P5 Sturm-certified ``uniform-cert-v1`` certificates into ``certificates/``.
+"""Export Lean-grounded and P5 Sturm-certified ``uniform-cert-v1`` certificates.
 
 All numbers are constructed directly in exact ``fractions.Fraction`` or Sturm-certified
 ``RealAlgebraicNumber`` arithmetic — zero floating-point values or rounding ever participate.
@@ -87,7 +87,7 @@ def _sv_game_definition(*, scale: Fraction = Fraction(1)) -> dict[str, Any]:
 
 
 def build_solan_vieille_raw_cert(commit_sha: str) -> dict[str, Any]:
-    """Build Lean-verified Solan-Vieille 4-player quitting witness `(x, z) = (1/4, 1/4)` (raw B=4)."""
+    """Build Lean-verified Solan-Vieille 4-player quitting witness `(1/4, 1/4)` (raw B=4)."""
     game_def = _sv_game_definition(scale=Fraction(1))
     q = Fraction(1, 4)
     phase0_vals = [Fraction(181, 175), Fraction(244, 175), Fraction(172, 175), Fraction(228, 175)]
@@ -264,7 +264,7 @@ def build_two_player_absorbing_cert(commit_sha: str) -> dict[str, Any]:
 
 
 def build_cyclic_3p_period3_cert(commit_sha: str) -> dict[str, Any]:
-    """Build Lean-verified 3-player period-3 cyclic quitting witness (`cyclicThreePlayerReceipt`)."""
+    """Build Lean-verified 3-player period-3 cyclic quitting witness."""
     payoffs = {
         "1": [encode_rational(2), encode_rational(0), encode_rational(3)],
         "2": [encode_rational(3), encode_rational(2), encode_rational(0)],
@@ -373,7 +373,10 @@ def build_p5_sturm_3p_irrational_cert(commit_sha: str) -> dict[str, Any]:
     return {
         "schema_version": "uniform-cert-v1",
         "certificate_id": "p5-sturm-3p-golden-exact",
-        "title": "P5 Sturm-Certified 3-Player Irrational Algebraic Exact Equilibrium (x^2 + x - 1 = 0)",
+        "title": (
+            "P5 Sturm-Certified 3-Player Irrational Algebraic Exact Equilibrium "
+            "(x^2 + x - 1 = 0)"
+        ),
         "certificate_kind": "exact_equilibrium_witness",
         "game_family": "stochastic_normal_form",
         "payoff_semantics": "expected_average",
@@ -422,9 +425,7 @@ def build_p5_sturm_sv_exact_cert(commit_sha: str) -> dict[str, Any]:
     # Compute exact algebraic phase-0 and phase-1 values directly in Q[z]/(p(z))!
     from tools.uniform_cert.verifier import _quitting_periodic_values
 
-    payoffs_frac = {
-        mask: [Fraction(v) for v in vec] for mask, vec in SV_RAW_PAYOFFS.items()
-    }
+    payoffs_frac = {mask: [Fraction(v) for v in vec] for mask, vec in SV_RAW_PAYOFFS.items()}
     vals = _quitting_periodic_values(
         4,
         [Fraction(0)] * 4,
@@ -481,7 +482,7 @@ def build_p5_sturm_sv_exact_cert(commit_sha: str) -> dict[str, Any]:
             "notes": (
                 "Sturm root isolation & unique real root of 27z^4 - 121z^3 + 179z^2 - 96z + 15 = 0 "
                 "on [1/4, 27/100] are machine-checked in Lean 4.36.0 (Uniform.Phase8.SturmCert); "
-                "exact zero period-2 regret in Q[z]/(p(z)) is verified by the standalone Python oracle."
+                "exact zero period-2 regret in Q[z]/(p(z)) is verified by the Python oracle."
             ),
         },
     }
@@ -521,10 +522,7 @@ def build_five_player_spe_nonexistence_cert(commit_sha: str) -> dict[str, Any]:
         else:
             vec = [
                 wz[0] + Fraction(1, 100),
-                *(
-                    Fraction(1) if ((mask >> i) & 1) == 1 else base_p0[i]
-                    for i in range(1, 5)
-                ),
+                *(Fraction(1) if ((mask >> i) & 1) == 1 else base_p0[i] for i in range(1, 5)),
             ]
         payoffs[str(mask)] = [encode_rational(v) for v in vec]
 
@@ -543,7 +541,10 @@ def build_five_player_spe_nonexistence_cert(commit_sha: str) -> dict[str, Any]:
     return {
         "schema_version": "uniform-cert-v1",
         "certificate_id": "cardozo-5p-quitting-spe-nonexistence",
-        "title": "Cardozo (2026) Five-Player Quitting Game Undiscounted SPE Nonexistence Certificate",
+        "title": (
+            "Cardozo (2026) Five-Player Quitting Game Undiscounted SPE "
+            "Nonexistence Certificate"
+        ),
         "certificate_kind": "nonexistence_certificate",
         "game_family": "quitting",
         "payoff_semantics": "expected_average",

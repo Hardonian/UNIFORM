@@ -186,7 +186,7 @@
       "Uniform.Audit.RationalCertificate.twoPlayerAbsorbing_cert_passes",
       "Uniform.CardozoAbsorbing2026.exists_uniform_equilibrium_absorbing_finite"
     ],
-    "uniform_git_commit": "b3598209abd0904e910b562fb8017fdff7978680",
+    "uniform_git_commit": "6fdaf20aed6900ed6f278e229ea666f02ea7f7d6",
     "lean_toolchain": "leanprover/lean4:v4.36.0"
   }
 }

@@ -17,8 +17,12 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sub = parser.add_subparsers(dest="command", required=True)
     verify_cmd = sub.add_parser("verify", help="Verify one or more uniform-cert-v1 JSON files.")
-    verify_cmd.add_argument("files", nargs="+", type=Path, help="Certificate JSON file(s) to verify.")
-    verify_cmd.add_argument("--json", dest="json_output", action="store_true", help="Emit JSON output.")
+    verify_cmd.add_argument(
+        "files", nargs="+", type=Path, help="Certificate JSON file(s) to verify."
+    )
+    verify_cmd.add_argument(
+        "--json", dest="json_output", action="store_true", help="Emit JSON output."
+    )
     verify_cmd.add_argument(
         "--require-signature",
         action="store_true",

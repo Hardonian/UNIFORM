@@ -1,0 +1,293 @@
+{
+  "schema_version": "uniform-cert-v1",
+  "certificate_id": "p2-pathwise-liminf-limsup-spe-3p-target",
+  "title": "P2 Pathwise liminf/limsup SPE Benchmark Target (3-Player Quitting Game)",
+  "certificate_kind": "exact_equilibrium_witness",
+  "game_family": "quitting",
+  "payoff_semantics": "pathwise_liminf_limsup_spe",
+  "game_definition": {
+    "family": "quitting",
+    "players": 3,
+    "player_names": [
+      "P1",
+      "P2",
+      "P3"
+    ],
+    "continuation": [
+      {
+        "kind": "rational",
+        "num": "0",
+        "den": "1"
+      },
+      {
+        "kind": "rational",
+        "num": "0",
+        "den": "1"
+      },
+      {
+        "kind": "rational",
+        "num": "0",
+        "den": "1"
+      }
+    ],
+    "payoffs": {
+      "1": [
+        {
+          "kind": "rational",
+          "num": "2",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "3",
+          "den": "1"
+        }
+      ],
+      "2": [
+        {
+          "kind": "rational",
+          "num": "3",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "2",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        }
+      ],
+      "3": [
+        {
+          "kind": "rational",
+          "num": "-1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "-1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "-1",
+          "den": "1"
+        }
+      ],
+      "4": [
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "3",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "2",
+          "den": "1"
+        }
+      ],
+      "5": [
+        {
+          "kind": "rational",
+          "num": "-1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "-1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "-1",
+          "den": "1"
+        }
+      ],
+      "6": [
+        {
+          "kind": "rational",
+          "num": "-1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "-1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "-1",
+          "den": "1"
+        }
+      ],
+      "7": [
+        {
+          "kind": "rational",
+          "num": "-1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "-1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "-1",
+          "den": "1"
+        }
+      ]
+    },
+    "metadata": {
+      "frontier": "P2",
+      "open_target": "Pathwise liminf/limsup SPE extension of Uniform.CardozoQuittingSPE2026.at_most_four",
+      "closed_prerequisites": [
+        "Uniform.CardozoQuittingSPE2026.at_most_four",
+        "Uniform.Phase7.PlayLaw.cardozo_theorem_one"
+      ]
+    }
+  },
+  "game_hash_sha256": "50cc85566b57cf3f4e3b4403243bf86e9a341b4ad7511134a24581b03885033a",
+  "value_vector": {
+    "phase_0": [
+      {
+        "kind": "rational",
+        "num": "2",
+        "den": "1"
+      },
+      {
+        "kind": "rational",
+        "num": "1",
+        "den": "1"
+      },
+      {
+        "kind": "rational",
+        "num": "2",
+        "den": "1"
+      }
+    ],
+    "phase_1": [
+      {
+        "kind": "rational",
+        "num": "2",
+        "den": "1"
+      },
+      {
+        "kind": "rational",
+        "num": "2",
+        "den": "1"
+      },
+      {
+        "kind": "rational",
+        "num": "1",
+        "den": "1"
+      }
+    ],
+    "phase_2": [
+      {
+        "kind": "rational",
+        "num": "1",
+        "den": "1"
+      },
+      {
+        "kind": "rational",
+        "num": "2",
+        "den": "1"
+      },
+      {
+        "kind": "rational",
+        "num": "2",
+        "den": "1"
+      }
+    ]
+  },
+  "strategy_profile": {
+    "kind": "periodic_quitting",
+    "period": 3,
+    "phases": [
+      [
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "2"
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        }
+      ],
+      [
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "2"
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        }
+      ],
+      [
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "2"
+        }
+      ]
+    ]
+  },
+  "epsilon": {
+    "kind": "rational",
+    "num": "0",
+    "den": "1"
+  },
+  "max_unilateral_regret": {
+    "kind": "rational",
+    "num": "0",
+    "den": "1"
+  },
+  "provenance": {
+    "verification_status": "PROPOSED",
+    "axiom_gate_status": "proposed_unverified",
+    "lean_module": null,
+    "lean_theorems": [],
+    "uniform_git_commit": "b359820",
+    "lean_toolchain": "leanprover/lean4:v4.36.0",
+    "notes": "OPEN P2 frontier: expected-average periodic SPE for <=4 players is closed in CardozoQuittingSPE2026.at_most_four and absorbing pathwise liminf/limsup uniform equilibrium is closed in Uniform.Phase7.PlayLaw; pathwise liminf/limsup SPE remains OPEN in Lean. Exact periodic regret check passes the Python oracle."
+  }
+}

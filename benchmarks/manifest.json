@@ -1,0 +1,96 @@
+{
+  "schema_version": "uniform-benchmarks-manifest-v1",
+  "lean_toolchain": "leanprover/lean4:v4.36.0",
+  "entries": [
+    {
+      "id": "solan_vieille_4p_quitting_raw",
+      "title": "Solan-Vieille 4-Player Quitting Game (1/4, 1/4) Raw",
+      "frontier": "P0/P1 (CLOSED)",
+      "certificate_path": "certificates/solan_vieille_4p_quitting.cert.json",
+      "lean_status": "LEAN_VERIFIED",
+      "oracle_status": "ORACLE_VERIFIED",
+      "expected_regret": "128/6475"
+    },
+    {
+      "id": "solan_vieille_4p_quitting_rescaled",
+      "title": "Solan-Vieille 4-Player Quitting Game (1/4, 1/4) Rescaled",
+      "frontier": "P0/P1 (CLOSED)",
+      "certificate_path": "certificates/solan_vieille_4p_quitting_rescaled.cert.json",
+      "lean_status": "LEAN_VERIFIED",
+      "oracle_status": "ORACLE_VERIFIED",
+      "expected_regret": "32/6475"
+    },
+    {
+      "id": "two_player_absorbing_witness",
+      "title": "Two-Player Stochastic Absorbing Exact Witness",
+      "frontier": "Phase 5 (CLOSED)",
+      "certificate_path": "certificates/two_player_absorbing_witness.cert.json",
+      "lean_status": "LEAN_VERIFIED",
+      "oracle_status": "ORACLE_VERIFIED",
+      "expected_regret": "0"
+    },
+    {
+      "id": "three_player_absorbing_proposed",
+      "title": "Three-Player Stochastic Absorbing Game",
+      "frontier": "Phase 5 / Receipt Proposed",
+      "certificate_path": "benchmarks/certs/three_player_absorbing_proposed.cert.json",
+      "lean_status": "PROPOSED",
+      "oracle_status": "ORACLE_VERIFIED",
+      "expected_regret": "0"
+    },
+    {
+      "id": "cyclic_3p_period3_witness",
+      "title": "Three-Player Period-3 Cyclic Quitting Game",
+      "frontier": "P1 (CLOSED)",
+      "certificate_path": "certificates/cyclic_3p_period3_witness.cert.json",
+      "lean_status": "LEAN_VERIFIED",
+      "oracle_status": "ORACLE_VERIFIED",
+      "expected_regret": "0"
+    },
+    {
+      "id": "five_player_spe_nonexistence",
+      "title": "Cardozo Five-Player Quitting SPE Nonexistence",
+      "frontier": "Phase 6 (CLOSED)",
+      "certificate_path": "certificates/five_player_spe_nonexistence.cert.json",
+      "lean_status": "LEAN_VERIFIED",
+      "oracle_status": "ORACLE_VERIFIED",
+      "expected_regret": null
+    },
+    {
+      "id": "p2_pathwise_spe_at_most_four",
+      "title": "P2 Pathwise liminf/limsup SPE Extension Target",
+      "frontier": "P2 (OPEN for SPE; absorbing pathwise CLOSED)",
+      "certificate_path": "benchmarks/certs/p2_pathwise_spe_at_most_four.cert.json",
+      "lean_status": "PROPOSED",
+      "oracle_status": "ORACLE_VERIFIED",
+      "expected_regret": "0"
+    },
+    {
+      "id": "p4_two_state_non_absorbing_mn",
+      "title": "P4 Two-State Non-Absorbing Mertens-Neyman Seed",
+      "frontier": "P4 (OPEN in Lean; Oracle Verified)",
+      "certificate_path": "benchmarks/certs/p4_two_state_non_absorbing_mn.cert.json",
+      "lean_status": "PROPOSED",
+      "oracle_status": "ORACLE_VERIFIED",
+      "expected_regret": "0"
+    },
+    {
+      "id": "p5_sturm_3p_irrational",
+      "title": "P5 Sturm-Certified 3-Player Golden-Ratio Exact Equilibrium",
+      "frontier": "P5 (Sturm Root Lean-Verified; Game Regret Oracle-Verified)",
+      "certificate_path": "certificates/p5_sturm_3p_irrational.cert.json",
+      "lean_status": "PROPOSED",
+      "oracle_status": "ORACLE_VERIFIED",
+      "expected_regret": "0"
+    },
+    {
+      "id": "p5_sturm_solan_vieille_exact",
+      "title": "P5 Sturm-Certified Exact Algebraic Solan-Vieille Period-2 Witness",
+      "frontier": "P5 (Sturm Root Lean-Verified; 0-Regret Oracle-Verified)",
+      "certificate_path": "certificates/p5_sturm_solan_vieille_exact.cert.json",
+      "lean_status": "PROPOSED",
+      "oracle_status": "ORACLE_VERIFIED",
+      "expected_regret": "0"
+    }
+  ]
+}

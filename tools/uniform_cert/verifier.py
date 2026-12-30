@@ -102,7 +102,7 @@ def _solve_linear_exact(
     matrix: list[list[ExactNumber]],
     rhs: list[ExactNumber],
 ) -> list[ExactNumber]:
-    """Exact Gaussian elimination with partial pivoting over ``Fraction`` or ``RealAlgebraicNumber``."""
+    """Exact Gaussian elimination with partial pivoting over ExactNumber."""
     n = len(rhs)
     if len(matrix) != n or any(len(row) != n for row in matrix):
         raise CertificateError("linear system must be square")
@@ -332,7 +332,9 @@ def _verify_quitting_or_cyclic(
     n = int(game_def["players"])
     cont_raw = game_def.get("continuation")
     if not isinstance(cont_raw, list) or len(cont_raw) != n:
-        raise CertificateError("quitting/cyclic game requires continuation vector of length players")
+        raise CertificateError(
+            "quitting/cyclic game requires continuation vector of length players"
+        )
     continuation = [
         parse_canonical_rational(c, field=f"game_definition.continuation[{i}]")
         for i, c in enumerate(cont_raw)
@@ -354,7 +356,9 @@ def _verify_quitting_or_cyclic(
         ]
 
     if profile.get("kind") != "periodic_quitting":
-        raise CertificateError("quitting/cyclic witness requires strategy_profile.kind='periodic_quitting'")
+        raise CertificateError(
+            "quitting/cyclic witness requires strategy_profile.kind='periodic_quitting'"
+        )
     raw_phases = profile.get("phases")
     period = profile.get("period")
     if not isinstance(raw_phases, list) or not raw_phases:
@@ -449,7 +453,9 @@ def _verify_absorbing(
         key = str(mask)
         if key not in exit_prob_raw or key not in exit_payoff_raw or key not in live_payoff_raw:
             raise CertificateError(f"absorbing_table missing mask '{key}'")
-        ep = parse_canonical_rational(exit_prob_raw[key], field=f"absorbing_table.exit_prob['{key}']")
+        ep = parse_canonical_rational(
+            exit_prob_raw[key], field=f"absorbing_table.exit_prob['{key}']"
+        )
         _check_prob_01(ep, f"absorbing_table.exit_prob['{key}']")
         exit_prob[mask] = ep
         epay = exit_payoff_raw[key]
@@ -468,11 +474,16 @@ def _verify_absorbing(
         ]
 
     if profile.get("kind") != "stationary_absorbing":
-        raise CertificateError("absorbing witness requires strategy_profile.kind='stationary_absorbing'")
+        raise CertificateError(
+            "absorbing witness requires strategy_profile.kind='stationary_absorbing'"
+        )
     raw_q = profile.get("quit_probabilities")
     if not isinstance(raw_q, list) or len(raw_q) != n:
         raise CertificateError(f"quit_probabilities must have length {n}")
-    q = [decode_exact_number(v, field=f"strategy_profile.quit_probabilities[{i}]") for i, v in enumerate(raw_q)]
+    q = [
+        decode_exact_number(v, field=f"strategy_profile.quit_probabilities[{i}]")
+        for i, v in enumerate(raw_q)
+    ]
     for i, qi in enumerate(q):
         _check_prob_01(qi, f"strategy_profile.quit_probabilities[{i}]")
 
@@ -482,7 +493,9 @@ def _verify_absorbing(
         for i in range(n):
             if hazard == Fraction(0):
                 out.append(
-                    exact_sum([_quitting_weight(probs, m) * live_payoff[m][i] for m in range(1 << n)])
+                    exact_sum(
+                        [_quitting_weight(probs, m) * live_payoff[m][i] for m in range(1 << n)]
+                    )
                 )
             else:
                 rew = exact_sum(
@@ -501,7 +514,8 @@ def _verify_absorbing(
         dec = decode_exact_number(raw_v, field=f"value_vector[{i}]")
         if dec != vals[i]:
             raise CertificateError(
-                f"value_vector[{i}] mismatch: declared {exact_str(dec)} != computed {exact_str(vals[i])}"
+                f"value_vector[{i}] mismatch: declared {exact_str(dec)} "
+                f"!= computed {exact_str(vals[i])}"
             )
 
     regrets: list[ExactNumber] = [Fraction(0)]
@@ -579,7 +593,8 @@ def _verify_normal_form(
         dec = decode_exact_number(raw_v, field=f"value_vector[{i}]")
         if dec != vals[i]:
             raise CertificateError(
-                f"value_vector[{i}] mismatch: declared {exact_str(dec)} != computed {exact_str(vals[i])}"
+                f"value_vector[{i}] mismatch: declared {exact_str(dec)} "
+                f"!= computed {exact_str(vals[i])}"
             )
 
     regrets: list[ExactNumber] = [Fraction(0)]
@@ -649,7 +664,9 @@ def _verify_multi_state(
             row_p = [Fraction(0)] * s_count
             for nxt_s, raw_p in dist_raw.items():
                 if nxt_s not in state_idx:
-                    raise CertificateError(f"unknown next state '{nxt_s}' in transitions['{s}']['{key}']")
+                    raise CertificateError(
+                        f"unknown next state '{nxt_s}' in transitions['{s}']['{key}']"
+                    )
                 row_p[state_idx[nxt_s]] = parse_canonical_rational(
                     raw_p, field=f"transitions['{s}']['{key}']['{nxt_s}']"
                 )
@@ -694,7 +711,8 @@ def _verify_multi_state(
     if payoff_semantics == "discounted_normalized":
         if mode != "lambda_normalized":
             raise CertificateError(
-                "discounted_normalized multi-state game requires discount_convention.mode='lambda_normalized'"
+                "discounted_normalized multi-state game requires "
+                "discount_convention.mode='lambda_normalized'"
             )
         lam = parse_canonical_rational(
             discount_conv.get("lambda"), field="game_definition.discount_convention.lambda"
@@ -740,9 +758,7 @@ def _verify_multi_state(
         else:
             for pl in range(n):
                 vals_by_player.append(_exact_markov_average_values(p_mat, r_by_player[pl]))
-        return {
-            states[s_i]: [vals_by_player[pl][s_i] for pl in range(n)] for s_i in range(s_count)
-        }
+        return {states[s_i]: [vals_by_player[pl][s_i] for pl in range(n)] for s_i in range(s_count)}
 
     base_vals = eval_profile(strats)
     if not isinstance(declared_values, Mapping):
@@ -833,7 +849,8 @@ def verify_certificate(
     else:
         if game_def.get("family") != game_family:
             errors.append(
-                f"game_definition.family ({game_def.get('family')!r}) != game_family ({game_family!r})"
+                f"game_definition.family ({game_def.get('family')!r}) "
+                f"!= game_family ({game_family!r})"
             )
         actual_hash = canonical_game_hash(game_def)
         if declared_hash != actual_hash:
@@ -847,9 +864,13 @@ def verify_certificate(
         errors.append("missing or invalid provenance object")
     else:
         if prov.get("verification_status") not in VALID_VERIFICATION_STATUSES:
-            errors.append(f"invalid provenance.verification_status: {prov.get('verification_status')!r}")
+            errors.append(
+                f"invalid provenance.verification_status: {prov.get('verification_status')!r}"
+            )
         if prov.get("axiom_gate_status") not in VALID_AXIOM_GATE_STATUSES:
-            errors.append(f"invalid provenance.axiom_gate_status: {prov.get('axiom_gate_status')!r}")
+            errors.append(
+                f"invalid provenance.axiom_gate_status: {prov.get('axiom_gate_status')!r}"
+            )
         if (
             prov.get("verification_status") == "LEAN_VERIFIED"
             and prov.get("axiom_gate_status") != "clean_standard_axioms_only"
@@ -902,7 +923,8 @@ def verify_certificate(
                 raise CertificateError("nonexistence threshold_epsilon must be > 0")
             if thresh != eps:
                 raise CertificateError(
-                    f"nonexistence threshold_epsilon ({exact_str(thresh)}) != epsilon ({declared_eps_str})"
+                    f"nonexistence threshold_epsilon ({exact_str(thresh)}) "
+                    f"!= epsilon ({declared_eps_str})"
                 )
         else:
             profile = cert.get("strategy_profile")
@@ -934,7 +956,8 @@ def verify_certificate(
                 )
             if computed_regret > eps:
                 raise CertificateError(
-                    f"computed max_unilateral_regret ({computed_regret_str}) > epsilon ({declared_eps_str})"
+                    f"computed max_unilateral_regret ({computed_regret_str}) "
+                    f"> epsilon ({declared_eps_str})"
                 )
             if cert_kind == "exact_equilibrium_witness" and (
                 computed_regret != Fraction(0) or eps != Fraction(0)
@@ -948,7 +971,9 @@ def verify_certificate(
             pbound = cert.get("payoff_bound")
             if isinstance(pbound, Mapping):
                 if "scale_factor" in pbound and "rescaled_max_regret" in pbound:
-                    sf = decode_exact_number(pbound["scale_factor"], field="payoff_bound.scale_factor")
+                    sf = decode_exact_number(
+                        pbound["scale_factor"], field="payoff_bound.scale_factor"
+                    )
                     resc = decode_exact_number(
                         pbound["rescaled_max_regret"], field="payoff_bound.rescaled_max_regret"
                     )

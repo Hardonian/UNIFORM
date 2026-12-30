@@ -270,9 +270,9 @@ def refine_sturm_interval(
     return a, b
 
 
-def _interval_mul(lhs: tuple[Fraction, Fraction], rhs: tuple[Fraction, Fraction]) -> tuple[
-    Fraction, Fraction
-]:
+def _interval_mul(
+    lhs: tuple[Fraction, Fraction], rhs: tuple[Fraction, Fraction]
+) -> tuple[Fraction, Fraction]:
     prods = (lhs[0] * rhs[0], lhs[0] * rhs[1], lhs[1] * rhs[0], lhs[1] * rhs[1])
     return min(prods), max(prods)
 
@@ -309,9 +309,9 @@ class RealAlgebraicNumber:
         object.__setattr__(self, "expr", reduced)
 
     @classmethod
-    def from_rational(cls, value: Fraction | int, template: RealAlgebraicNumber) -> (
-        RealAlgebraicNumber
-    ):
+    def from_rational(
+        cls, value: Fraction | int, template: RealAlgebraicNumber
+    ) -> RealAlgebraicNumber:
         return cls(template.poly, template.lo, template.hi, QPoly.constant(value))
 
     def _check_compatible(self, other: RealAlgebraicNumber) -> None:
@@ -403,7 +403,7 @@ class RealAlgebraicNumber:
             return RealAlgebraicNumber(self.poly, lo, hi, self.expr - other.expr)
         return RealAlgebraicNumber(self.poly, self.lo, self.hi, self.expr - Fraction(other))
 
-    def __rsub__(self, other: RealAlgebraicNumber | Fraction | int) -> RealAlgebraicNumber:
+    def __rsub__(self, other: Fraction | int) -> RealAlgebraicNumber:
         return RealAlgebraicNumber(self.poly, self.lo, self.hi, Fraction(other) - self.expr)
 
     def __mul__(self, other: RealAlgebraicNumber | Fraction | int) -> RealAlgebraicNumber:

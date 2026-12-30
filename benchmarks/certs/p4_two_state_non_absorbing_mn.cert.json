@@ -1,0 +1,357 @@
+{
+  "schema_version": "uniform-cert-v1",
+  "certificate_id": "p4-two-state-non-absorbing-mn-seed",
+  "title": "P4 Two-State Non-Absorbing Stochastic Game (Mertens-Neyman / Solan-Vieille Seed)",
+  "certificate_kind": "exact_equilibrium_witness",
+  "game_family": "multi_state_non_absorbing",
+  "payoff_semantics": "expected_average",
+  "game_definition": {
+    "family": "multi_state_non_absorbing",
+    "players": 2,
+    "player_names": [
+      "P1",
+      "P2"
+    ],
+    "states": [
+      "s0",
+      "s1"
+    ],
+    "state_actions": {
+      "s0": [
+        [
+          "A",
+          "B"
+        ],
+        [
+          "A",
+          "B"
+        ]
+      ],
+      "s1": [
+        [
+          "A",
+          "B"
+        ],
+        [
+          "A",
+          "B"
+        ]
+      ]
+    },
+    "transitions": {
+      "s0": {
+        "0,0": {
+          "s0": {
+            "kind": "rational",
+            "num": "1",
+            "den": "2"
+          },
+          "s1": {
+            "kind": "rational",
+            "num": "1",
+            "den": "2"
+          }
+        },
+        "0,1": {
+          "s0": {
+            "kind": "rational",
+            "num": "1",
+            "den": "2"
+          },
+          "s1": {
+            "kind": "rational",
+            "num": "1",
+            "den": "2"
+          }
+        },
+        "1,0": {
+          "s0": {
+            "kind": "rational",
+            "num": "1",
+            "den": "2"
+          },
+          "s1": {
+            "kind": "rational",
+            "num": "1",
+            "den": "2"
+          }
+        },
+        "1,1": {
+          "s0": {
+            "kind": "rational",
+            "num": "1",
+            "den": "2"
+          },
+          "s1": {
+            "kind": "rational",
+            "num": "1",
+            "den": "2"
+          }
+        }
+      },
+      "s1": {
+        "0,0": {
+          "s0": {
+            "kind": "rational",
+            "num": "1",
+            "den": "3"
+          },
+          "s1": {
+            "kind": "rational",
+            "num": "2",
+            "den": "3"
+          }
+        },
+        "0,1": {
+          "s0": {
+            "kind": "rational",
+            "num": "2",
+            "den": "3"
+          },
+          "s1": {
+            "kind": "rational",
+            "num": "1",
+            "den": "3"
+          }
+        },
+        "1,0": {
+          "s0": {
+            "kind": "rational",
+            "num": "2",
+            "den": "3"
+          },
+          "s1": {
+            "kind": "rational",
+            "num": "1",
+            "den": "3"
+          }
+        },
+        "1,1": {
+          "s0": {
+            "kind": "rational",
+            "num": "1",
+            "den": "3"
+          },
+          "s1": {
+            "kind": "rational",
+            "num": "2",
+            "den": "3"
+          }
+        }
+      }
+    },
+    "stage_rewards": {
+      "s0": {
+        "0,0": [
+          {
+            "kind": "rational",
+            "num": "2",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "-2",
+            "den": "1"
+          }
+        ],
+        "0,1": [
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          }
+        ],
+        "1,0": [
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          }
+        ],
+        "1,1": [
+          {
+            "kind": "rational",
+            "num": "2",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "-2",
+            "den": "1"
+          }
+        ]
+      },
+      "s1": {
+        "0,0": [
+          {
+            "kind": "rational",
+            "num": "-2",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "2",
+            "den": "1"
+          }
+        ],
+        "0,1": [
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          }
+        ],
+        "1,0": [
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          }
+        ],
+        "1,1": [
+          {
+            "kind": "rational",
+            "num": "-2",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "2",
+            "den": "1"
+          }
+        ]
+      }
+    },
+    "discount_convention": {
+      "mode": "average_undiscounted"
+    },
+    "metadata": {
+      "source_adapter": "uniform_interop.openspiel_adapter",
+      "title": "P4 Two-State Non-Absorbing Zero-Sum Stochastic Game (Mertens-Neyman Seed)",
+      "frontier": "P4"
+    }
+  },
+  "game_hash_sha256": "ac45babe4d8f69ea956cdbf2c794d1de1a5871fc7b512a49a719af305abe59dd",
+  "value_vector": {
+    "s0": [
+      {
+        "kind": "rational",
+        "num": "0",
+        "den": "1"
+      },
+      {
+        "kind": "rational",
+        "num": "0",
+        "den": "1"
+      }
+    ],
+    "s1": [
+      {
+        "kind": "rational",
+        "num": "0",
+        "den": "1"
+      },
+      {
+        "kind": "rational",
+        "num": "0",
+        "den": "1"
+      }
+    ]
+  },
+  "strategy_profile": {
+    "kind": "stationary_markov",
+    "state_strategies": {
+      "s0": [
+        [
+          {
+            "kind": "rational",
+            "num": "1",
+            "den": "2"
+          },
+          {
+            "kind": "rational",
+            "num": "1",
+            "den": "2"
+          }
+        ],
+        [
+          {
+            "kind": "rational",
+            "num": "1",
+            "den": "2"
+          },
+          {
+            "kind": "rational",
+            "num": "1",
+            "den": "2"
+          }
+        ]
+      ],
+      "s1": [
+        [
+          {
+            "kind": "rational",
+            "num": "1",
+            "den": "2"
+          },
+          {
+            "kind": "rational",
+            "num": "1",
+            "den": "2"
+          }
+        ],
+        [
+          {
+            "kind": "rational",
+            "num": "1",
+            "den": "2"
+          },
+          {
+            "kind": "rational",
+            "num": "1",
+            "den": "2"
+          }
+        ]
+      ]
+    }
+  },
+  "epsilon": {
+    "kind": "rational",
+    "num": "0",
+    "den": "1"
+  },
+  "max_unilateral_regret": {
+    "kind": "rational",
+    "num": "0",
+    "den": "1"
+  },
+  "provenance": {
+    "verification_status": "ORACLE_VERIFIED",
+    "axiom_gate_status": "oracle_only_unformalized",
+    "lean_module": null,
+    "lean_theorems": [],
+    "uniform_git_commit": "b359820",
+    "lean_toolchain": "leanprover/lean4:v4.36.0",
+    "notes": "OPEN P4 frontier: Mertens-Neyman (1981) / Solan-Vieille (2002) multi-state non-absorbing stochastic game seed fixture. Exact stationary average value (0, 0) and 0 unilateral Markov regret are verified by the pure-Python oracle; Lean multi-state existence formalization remains OPEN."
+  }
+}
