@@ -371,4 +371,65 @@ theorem depthTwoContingentTree_pure_identify_witness
           (depthTwoContingentTree.evaluate twoPlayerStochasticAbsorbing false ![0, 0]).2.2) :=
   phase7_tree_pure_identify twoPlayerStochasticAbsorbing false ![0, 0] depthTwoContingentTree U
 
+/-! ## 6. Phase 7 P0/P1 Constructive Threshold & General Period-`p` Receipt Witnesses -/
+
+/-- Anti-vacuity witness instantiating `phase7_solan_vieille_delivers_at_C_stage_g0` and
+`phase7_solan_vieille_delivers_at_C_cycle` on `solanVieille2002Scaled` at concrete `ε = 1 / 10`:
+exact horizon `T = 56` (`C_stage_g0`) and discount step `l = 1231 / 165376` (`C_cycle`). -/
+theorem solanVieille_phase7_constructive_eps_1_10 :
+    solanVieille2002Scaled.Delivers (fun x => average x 56)
+      Uniform.Phase7.svScaledTargetPayoff (1 / 10) periodTwoProfile ∧
+    solanVieille2002Scaled.Delivers (fun x => discounted x (1231 / 165376))
+      Uniform.Phase7.svScaledTargetPayoff (1 / 10) periodTwoProfile := by
+  have hg0 := phase7_solan_vieille_delivers_at_C_stage_g0 (ε := 1 / 10) (by norm_num)
+  have hcyc := phase7_solan_vieille_delivers_at_C_cycle (ε := 1 / 10) (by norm_num)
+  refine ⟨hg0.1 56 ?_, hcyc.2 (1231 / 165376) (by norm_num) (by norm_num) (by norm_num)⟩
+  unfold Uniform.Phase7.cesaroHorizonN
+  refine max_le (by decide) ?_
+  rw [Nat.ceil_le]
+  norm_num
+
+/-- Anti-vacuity witness instantiating `phase7_solan_vieille_refined_delivers_explicit` for
+refined `(1/4, 4/15)` on `solanVieille2002` at `ε = 1 / 50 > 1 / 93` (explicit `T = 217` and
+`l = 1 / 250`). -/
+theorem solanVieille_phase7_refined_witness :
+    solanVieille2002.Delivers (fun x => average x 217)
+      (Uniform.Phase7.periodicTargetPayoff svRawTable (by decide : 0 < 2)
+        Uniform.Phase7.svRefinedProfile)
+      (1 / 50) Uniform.Phase7.svRefinedRawPeriodicReceipt.profile ∧
+    solanVieille2002.Delivers (fun x => discounted x (1 / 250))
+      (Uniform.Phase7.periodicTargetPayoff svRawTable (by decide : 0 < 2)
+        Uniform.Phase7.svRefinedProfile)
+      (1 / 50) Uniform.Phase7.svRefinedRawPeriodicReceipt.profile := by
+  have href := phase7_solan_vieille_refined_delivers_explicit (ε := 1 / 50) (by norm_num)
+  refine ⟨href.1 217 ?_, href.2 (1 / 250) (by norm_num) (by norm_num) (by norm_num)⟩
+  unfold Uniform.Phase7.cesaroHorizonN
+  refine max_le (by decide) ?_
+  rw [Nat.ceil_le]
+  norm_num
+
+/-- Anti-vacuity witness instantiating `phase7_cyclic_period3_delivers_explicit` on the genuine
+cyclic 3-player period-3 quitting game `cyclicThreePlayerTable`: confirms non-constant phase
+values (`2 ≠ 1`) and concrete Cesàro (`T = 20`) + discounted (`l = 1 / 20`) delivery at
+`ε = 1 / 10`. -/
+theorem cyclicThreePlayer_phase7_period3_witness :
+    Uniform.Phase7.cyclicThreePlayerReceipt.values 0 ⟨0, by decide⟩ ≠
+      Uniform.Phase7.cyclicThreePlayerReceipt.values 0 ⟨2, by decide⟩ ∧
+    (Uniform.Phase7.tableToStochasticGame Uniform.Phase7.cyclicThreePlayerTable).Delivers
+      (fun x => average x 20)
+      (Uniform.Phase7.periodicTargetPayoff Uniform.Phase7.cyclicThreePlayerTable
+        (by decide : 0 < 3) Uniform.Phase7.cyclicThreePlayerProfile)
+      (1 / 10) Uniform.Phase7.cyclicThreePlayerReceipt.profile ∧
+    (Uniform.Phase7.tableToStochasticGame Uniform.Phase7.cyclicThreePlayerTable).Delivers
+      (fun x => discounted x (1 / 20))
+      (Uniform.Phase7.periodicTargetPayoff Uniform.Phase7.cyclicThreePlayerTable
+        (by decide : 0 < 3) Uniform.Phase7.cyclicThreePlayerProfile)
+      (1 / 10) Uniform.Phase7.cyclicThreePlayerReceipt.profile := by
+  have hc := phase7_cyclic_period3_delivers_explicit (ε := 1 / 10) (by norm_num)
+  refine ⟨by decide +kernel, hc.1 20 ?_, hc.2 (1 / 20) (by norm_num) (by norm_num) (by norm_num)⟩
+  unfold Uniform.Phase7.cesaroHorizonN
+  refine max_le (by decide) ?_
+  rw [Nat.ceil_le]
+  norm_num
+
 end UniformTest.AntiVacuity

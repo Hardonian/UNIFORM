@@ -13,6 +13,8 @@ public import Uniform.MathEconLib991SolanVieille
 public import Uniform.MathEconLib991PeriodTwo
 public import Uniform.Phase7.Draws
 public import Uniform.Phase7.TreeIdentification
+public import Uniform.Phase7.PeriodicCertificate
+public import Uniform.Phase7.ConstructiveBounds
 
 import Uniform.CardozoAbsorbing2026
 import Uniform.CardozoQuittingSPE2026
@@ -271,5 +273,89 @@ theorem phase7_weighted_tree_detection_bound
     (dev : Uniform.Phase7.WeightedTree.DevStrategy A) :
     T.expectedGood hN i dev ≤ Real.sqrt (((N : ℝ) - 1) * T.baselineMarkProb) :=
   Uniform.Phase7.WeightedTree.detection_bound T hN i dev
+
+/-- General period-`p` proof-carrying certificate semantic bridge (Cesàro): any verified
+`PeriodicReceipt` delivers finite-horizon Cesàro `ε`-equilibrium across all states and
+arbitrary history-dependent deviations for every `T ≥ 1` with `C ≤ T * (ε - eps)`. -/
+theorem phase7_periodic_receipt_delivers_average
+    {n p : ℕ} {G : Uniform.Audit.RationalCertificate.QuittingTable n} {hp : 0 < p}
+    {q : Fin p → Fin n → ℚ} {U : Fin n → Fin p → ℚ} {eps : ℚ}
+    (r : Uniform.Phase7.PeriodicReceipt G hp q U eps) {ε C : ℝ} (hε : (eps : ℝ) < ε)
+    (hC : (Uniform.Phase7.totalTailConst G hp q U : ℝ) ≤ C) {T : ℕ} (hT : 1 ≤ T)
+    (hTbound : C ≤ (T : ℝ) * (ε - (eps : ℝ))) :
+    (Uniform.Phase7.tableToStochasticGame G).Delivers (fun x => average x T)
+      (Uniform.Phase7.periodicTargetPayoff G hp q) ε r.profile :=
+  r.delivers_average hε hC hT hTbound
+
+/-- General period-`p` proof-carrying certificate semantic bridge (discounted): any verified
+`PeriodicReceipt` delivers normalized discounted `ε`-equilibrium across all states and
+arbitrary history-dependent deviations for every `0 < l < 1` with `l * C ≤ ε - eps`. -/
+theorem phase7_periodic_receipt_delivers_discounted
+    {n p : ℕ} {G : Uniform.Audit.RationalCertificate.QuittingTable n} {hp : 0 < p}
+    {q : Fin p → Fin n → ℚ} {U : Fin n → Fin p → ℚ} {eps : ℚ}
+    (r : Uniform.Phase7.PeriodicReceipt G hp q U eps) {ε C : ℝ} (hε : (eps : ℝ) < ε)
+    (hC : (Uniform.Phase7.totalTailConst G hp q U : ℝ) ≤ C) {l : ℝ} (hl0 : 0 < l)
+    (hl1 : l < 1) (hlbound : l * C ≤ ε - (eps : ℝ)) :
+    (Uniform.Phase7.tableToStochasticGame G).Delivers (fun x => discounted x l)
+      (Uniform.Phase7.periodicTargetPayoff G hp q) ε r.profile :=
+  r.delivers_discounted hε hC hl0 hl1 hlbound
+
+/-- Constructive P0 convergence bounds for `1/4`-rescaled Solan--Vieille `(1/4, 1/4)` at
+`C_cycle = 82688 / 6475`: explicit `T₀(ε)` and `l₀(ε)` deliver both Cesàro and discounted
+`ε`-equilibrium across all 17 states and arbitrary history-dependent deviations. -/
+theorem phase7_solan_vieille_delivers_at_C_cycle {ε : ℝ} (hε : (32 / 6475 : ℝ) < ε) :
+    (∀ T : ℕ, Uniform.Phase7.cesaroHorizonN (82688 / 6475) (32 / 6475) ε ≤ T →
+      solanVieille2002Scaled.Delivers (fun x => average x T)
+        Uniform.Phase7.svScaledTargetPayoff ε periodTwoProfile) ∧
+    (∀ l : ℝ, 0 < l → l < 1 → l ≤ (ε - 32 / 6475) / (82688 / 6475) →
+      solanVieille2002Scaled.Delivers (fun x => discounted x l)
+        Uniform.Phase7.svScaledTargetPayoff ε periodTwoProfile) :=
+  Uniform.Phase7.solanVieille2002Scaled_delivers_at_C_cycle hε
+
+/-- Constructive P0 convergence bounds for `1/4`-rescaled Solan--Vieille `(1/4, 1/4)` at
+`C_stage_g0 = 34400 / 6475`: explicit `T₀(ε)` and `l₀(ε)` deliver both Cesàro and discounted
+`ε`-equilibrium across all 17 states and arbitrary history-dependent deviations. -/
+theorem phase7_solan_vieille_delivers_at_C_stage_g0 {ε : ℝ} (hε : (32 / 6475 : ℝ) < ε) :
+    (∀ T : ℕ, Uniform.Phase7.cesaroHorizonN (34400 / 6475) (32 / 6475) ε ≤ T →
+      solanVieille2002Scaled.Delivers (fun x => average x T)
+        Uniform.Phase7.svScaledTargetPayoff ε periodTwoProfile) ∧
+    (∀ l : ℝ, 0 < l → l < 1 → l ≤ (ε - 32 / 6475) / (34400 / 6475) →
+      solanVieille2002Scaled.Delivers (fun x => discounted x l)
+        Uniform.Phase7.svScaledTargetPayoff ε periodTwoProfile) :=
+  Uniform.Phase7.solanVieille2002Scaled_delivers_at_C_stage_g0 hε
+
+/-- Constructive P1 refined Solan--Vieille `(1/4, 4/15)` delivery on `solanVieille2002` at
+every `ε > 1 / 93` (explicit Cesàro and discounted thresholds). -/
+theorem phase7_solan_vieille_refined_delivers_explicit {ε : ℝ} (hε : (1 / 93 : ℝ) < ε) :
+    (∀ T : ℕ, Uniform.Phase7.cesaroHorizonN 2 (1 / 93) ε ≤ T →
+      solanVieille2002.Delivers (fun x => average x T)
+        (Uniform.Phase7.periodicTargetPayoff
+          Uniform.Audit.RationalCertificate.svRawTable (by decide : 0 < 2)
+          Uniform.Phase7.svRefinedProfile)
+        ε Uniform.Phase7.svRefinedRawPeriodicReceipt.profile) ∧
+    (∀ l : ℝ, 0 < l → l < 1 → l ≤ (ε - 1 / 93) / 2 →
+      solanVieille2002.Delivers (fun x => discounted x l)
+        (Uniform.Phase7.periodicTargetPayoff
+          Uniform.Audit.RationalCertificate.svRawTable (by decide : 0 < 2)
+          Uniform.Phase7.svRefinedProfile)
+        ε Uniform.Phase7.svRefinedRawPeriodicReceipt.profile) :=
+  Uniform.Phase7.solanVieille2002_refined_delivers_explicit hε
+
+/-- Constructive P1 cyclic 3-player period-3 (`p = 3`) quitting-game delivery at every
+`ε > 0` with exact `0` regret, explicit horizon `T ≥ max 1 ⌈2 / ε⌉`, and `0 < l ≤ ε / 2`. -/
+theorem phase7_cyclic_period3_delivers_explicit {ε : ℝ} (hε : 0 < ε) :
+    (∀ T : ℕ, Uniform.Phase7.cesaroHorizonN 2 0 ε ≤ T →
+      (Uniform.Phase7.tableToStochasticGame Uniform.Phase7.cyclicThreePlayerTable).Delivers
+        (fun x => average x T)
+        (Uniform.Phase7.periodicTargetPayoff Uniform.Phase7.cyclicThreePlayerTable
+          (by decide : 0 < 3) Uniform.Phase7.cyclicThreePlayerProfile)
+        ε Uniform.Phase7.cyclicThreePlayerReceipt.profile) ∧
+    (∀ l : ℝ, 0 < l → l < 1 → l ≤ ε / 2 →
+      (Uniform.Phase7.tableToStochasticGame Uniform.Phase7.cyclicThreePlayerTable).Delivers
+        (fun x => discounted x l)
+        (Uniform.Phase7.periodicTargetPayoff Uniform.Phase7.cyclicThreePlayerTable
+          (by decide : 0 < 3) Uniform.Phase7.cyclicThreePlayerProfile)
+        ε Uniform.Phase7.cyclicThreePlayerReceipt.profile) :=
+  Uniform.Phase7.cyclicThreePlayer_delivers_explicit hε
 
 end Uniform.Audit.Interface

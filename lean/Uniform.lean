@@ -26,9 +26,11 @@ public import Uniform.MathEconLib991Phase3
 public import Uniform.MathEconLib991SolanVieille
 public import Uniform.MathEconLib991UG2Bridge
 public import Uniform.OnePlayerZero
+public import Uniform.Phase7.ConstructiveBounds
 public import Uniform.Phase7.Draws
 public import Uniform.Phase7.PathwisePunishment
 public import Uniform.Phase7.PathwiseSafePlay
+public import Uniform.Phase7.PeriodicCertificate
 public import Uniform.Phase7.PlayLaw
 public import Uniform.Phase7.TreeIdentification
 public import Uniform.ThreePlayerMesh
