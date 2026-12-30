@@ -1,0 +1,516 @@
+{
+  "schema_version": "uniform-cert-v1",
+  "certificate_id": "solan-vieille-4p-quitting-quarter-raw",
+  "title": "Solan-Vieille (2002/2003) 4-Player Quitting Game Rational Witness (1/4, 1/4) Raw",
+  "certificate_kind": "epsilon_equilibrium_witness",
+  "game_family": "quitting",
+  "payoff_semantics": "discounted_normalized",
+  "game_definition": {
+    "family": "quitting",
+    "players": 4,
+    "player_names": [
+      "P1",
+      "P2",
+      "P3",
+      "P4"
+    ],
+    "continuation": [
+      {
+        "kind": "rational",
+        "num": "0",
+        "den": "1"
+      },
+      {
+        "kind": "rational",
+        "num": "0",
+        "den": "1"
+      },
+      {
+        "kind": "rational",
+        "num": "0",
+        "den": "1"
+      },
+      {
+        "kind": "rational",
+        "num": "0",
+        "den": "1"
+      }
+    ],
+    "payoffs": {
+      "1": [
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "4",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        }
+      ],
+      "2": [
+        {
+          "kind": "rational",
+          "num": "4",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        }
+      ],
+      "3": [
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        }
+      ],
+      "4": [
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "4",
+          "den": "1"
+        }
+      ],
+      "5": [
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        }
+      ],
+      "6": [
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        }
+      ],
+      "7": [
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        }
+      ],
+      "8": [
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "4",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        }
+      ],
+      "9": [
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        }
+      ],
+      "10": [
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        }
+      ],
+      "11": [
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        }
+      ],
+      "12": [
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        }
+      ],
+      "13": [
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        }
+      ],
+      "14": [
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        }
+      ],
+      "15": [
+        {
+          "kind": "rational",
+          "num": "-1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "-1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "-1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "-1",
+          "den": "1"
+        }
+      ]
+    },
+    "metadata": {
+      "source": "Solan & Vieille (2003), IJGT 31, 365-381, Fig. 2",
+      "lean_definition": "Uniform.MathEconLib991.SolanVieille2002.rawPayoffNat",
+      "scale": "1"
+    }
+  },
+  "game_hash_sha256": "c2169895ebf1379a05c8aeb444f541b044a1cf002b2da3c958af8049f7fdaf5e",
+  "value_vector": {
+    "phase_0": [
+      {
+        "kind": "rational",
+        "num": "181",
+        "den": "175"
+      },
+      {
+        "kind": "rational",
+        "num": "244",
+        "den": "175"
+      },
+      {
+        "kind": "rational",
+        "num": "172",
+        "den": "175"
+      },
+      {
+        "kind": "rational",
+        "num": "228",
+        "den": "175"
+      }
+    ],
+    "phase_1": [
+      {
+        "kind": "rational",
+        "num": "244",
+        "den": "175"
+      },
+      {
+        "kind": "rational",
+        "num": "181",
+        "den": "175"
+      },
+      {
+        "kind": "rational",
+        "num": "228",
+        "den": "175"
+      },
+      {
+        "kind": "rational",
+        "num": "172",
+        "den": "175"
+      }
+    ]
+  },
+  "strategy_profile": {
+    "kind": "periodic_quitting",
+    "period": 2,
+    "phases": [
+      [
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "4"
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "4"
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        }
+      ],
+      [
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "4"
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "4"
+        }
+      ]
+    ]
+  },
+  "epsilon": {
+    "kind": "rational",
+    "num": "128",
+    "den": "6475"
+  },
+  "max_unilateral_regret": {
+    "kind": "rational",
+    "num": "128",
+    "den": "6475"
+  },
+  "payoff_bound": {
+    "raw_bound": {
+      "kind": "rational",
+      "num": "4",
+      "den": "1"
+    },
+    "scale_factor": {
+      "kind": "rational",
+      "num": "1",
+      "den": "4"
+    },
+    "rescaled_max_regret": {
+      "kind": "rational",
+      "num": "32",
+      "den": "6475"
+    }
+  },
+  "provenance": {
+    "verification_status": "LEAN_VERIFIED",
+    "axiom_gate_status": "clean_standard_axioms_only",
+    "lean_module": "Uniform.Audit.RationalCertificate",
+    "lean_theorems": [
+      "Uniform.Audit.RationalCertificate.svRaw_cert_passes",
+      "Uniform.Audit.RationalCertificate.svRaw_maxRegret_exact",
+      "Uniform.Audit.RationalCertificate.svRawReceipt_delivers_discounted",
+      "Uniform.Phase7.svRaw_periodic_cert_passes",
+      "Uniform.Phase7.solanVieille2002Scaled_delivers_at_C_cycle"
+    ],
+    "uniform_git_commit": "b3598209abd0904e910b562fb8017fdff7978680",
+    "lean_toolchain": "leanprover/lean4:v4.36.0",
+    "source_citation": "E. Solan & N. Vieille (2003), IJGT 31, 365-381"
+  }
+}

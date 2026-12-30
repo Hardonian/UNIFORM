@@ -1,0 +1,465 @@
+{
+  "schema_version": "uniform-cert-v1",
+  "certificate_id": "p5-sturm-3p-golden-exact",
+  "title": "P5 Sturm-Certified 3-Player Irrational Algebraic Exact Equilibrium (x^2 + x - 1 = 0)",
+  "certificate_kind": "exact_equilibrium_witness",
+  "game_family": "stochastic_normal_form",
+  "payoff_semantics": "expected_average",
+  "game_definition": {
+    "family": "stochastic_normal_form",
+    "players": 3,
+    "player_names": [
+      "P1",
+      "P2",
+      "P3"
+    ],
+    "actions": [
+      [
+        "S",
+        "R"
+      ],
+      [
+        "S",
+        "R"
+      ],
+      [
+        "S",
+        "R"
+      ]
+    ],
+    "payoff_tensor": {
+      "0,0,0": [
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        }
+      ],
+      "0,0,1": [
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        }
+      ],
+      "0,1,0": [
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        }
+      ],
+      "0,1,1": [
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        }
+      ],
+      "1,0,0": [
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        }
+      ],
+      "1,0,1": [
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        }
+      ],
+      "1,1,0": [
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        }
+      ],
+      "1,1,1": [
+        {
+          "kind": "rational",
+          "num": "2",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "2",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "2",
+          "den": "1"
+        }
+      ]
+    },
+    "metadata": {
+      "frontier": "P5",
+      "defining_polynomial": "x^2 + x - 1 = 0",
+      "lean_sturm_module": "Uniform.Phase8.SturmCert"
+    }
+  },
+  "game_hash_sha256": "ec284dc264b94c96d3ba72d24c68ee1b0d0f2e036457505305e7bfde455a0349",
+  "value_vector": [
+    {
+      "kind": "rational",
+      "num": "1",
+      "den": "1"
+    },
+    {
+      "kind": "rational",
+      "num": "1",
+      "den": "1"
+    },
+    {
+      "kind": "rational",
+      "num": "1",
+      "den": "1"
+    }
+  ],
+  "strategy_profile": {
+    "kind": "mixed_normal_form",
+    "mixed_strategies": [
+      [
+        {
+          "kind": "algebraic_sturm",
+          "poly_coeffs": [
+            {
+              "kind": "rational",
+              "num": "-1",
+              "den": "1"
+            },
+            {
+              "kind": "rational",
+              "num": "1",
+              "den": "1"
+            },
+            {
+              "kind": "rational",
+              "num": "1",
+              "den": "1"
+            }
+          ],
+          "interval": [
+            {
+              "kind": "rational",
+              "num": "1",
+              "den": "2"
+            },
+            {
+              "kind": "rational",
+              "num": "2",
+              "den": "3"
+            }
+          ],
+          "sign_changes": 1,
+          "square_free": true,
+          "expr_coeffs": [
+            {
+              "kind": "rational",
+              "num": "1",
+              "den": "1"
+            },
+            {
+              "kind": "rational",
+              "num": "-1",
+              "den": "1"
+            }
+          ]
+        },
+        {
+          "kind": "algebraic_sturm",
+          "poly_coeffs": [
+            {
+              "kind": "rational",
+              "num": "-1",
+              "den": "1"
+            },
+            {
+              "kind": "rational",
+              "num": "1",
+              "den": "1"
+            },
+            {
+              "kind": "rational",
+              "num": "1",
+              "den": "1"
+            }
+          ],
+          "interval": [
+            {
+              "kind": "rational",
+              "num": "1",
+              "den": "2"
+            },
+            {
+              "kind": "rational",
+              "num": "2",
+              "den": "3"
+            }
+          ],
+          "sign_changes": 1,
+          "square_free": true
+        }
+      ],
+      [
+        {
+          "kind": "algebraic_sturm",
+          "poly_coeffs": [
+            {
+              "kind": "rational",
+              "num": "-1",
+              "den": "1"
+            },
+            {
+              "kind": "rational",
+              "num": "1",
+              "den": "1"
+            },
+            {
+              "kind": "rational",
+              "num": "1",
+              "den": "1"
+            }
+          ],
+          "interval": [
+            {
+              "kind": "rational",
+              "num": "1",
+              "den": "2"
+            },
+            {
+              "kind": "rational",
+              "num": "2",
+              "den": "3"
+            }
+          ],
+          "sign_changes": 1,
+          "square_free": true,
+          "expr_coeffs": [
+            {
+              "kind": "rational",
+              "num": "1",
+              "den": "1"
+            },
+            {
+              "kind": "rational",
+              "num": "-1",
+              "den": "1"
+            }
+          ]
+        },
+        {
+          "kind": "algebraic_sturm",
+          "poly_coeffs": [
+            {
+              "kind": "rational",
+              "num": "-1",
+              "den": "1"
+            },
+            {
+              "kind": "rational",
+              "num": "1",
+              "den": "1"
+            },
+            {
+              "kind": "rational",
+              "num": "1",
+              "den": "1"
+            }
+          ],
+          "interval": [
+            {
+              "kind": "rational",
+              "num": "1",
+              "den": "2"
+            },
+            {
+              "kind": "rational",
+              "num": "2",
+              "den": "3"
+            }
+          ],
+          "sign_changes": 1,
+          "square_free": true
+        }
+      ],
+      [
+        {
+          "kind": "algebraic_sturm",
+          "poly_coeffs": [
+            {
+              "kind": "rational",
+              "num": "-1",
+              "den": "1"
+            },
+            {
+              "kind": "rational",
+              "num": "1",
+              "den": "1"
+            },
+            {
+              "kind": "rational",
+              "num": "1",
+              "den": "1"
+            }
+          ],
+          "interval": [
+            {
+              "kind": "rational",
+              "num": "1",
+              "den": "2"
+            },
+            {
+              "kind": "rational",
+              "num": "2",
+              "den": "3"
+            }
+          ],
+          "sign_changes": 1,
+          "square_free": true,
+          "expr_coeffs": [
+            {
+              "kind": "rational",
+              "num": "1",
+              "den": "1"
+            },
+            {
+              "kind": "rational",
+              "num": "-1",
+              "den": "1"
+            }
+          ]
+        },
+        {
+          "kind": "algebraic_sturm",
+          "poly_coeffs": [
+            {
+              "kind": "rational",
+              "num": "-1",
+              "den": "1"
+            },
+            {
+              "kind": "rational",
+              "num": "1",
+              "den": "1"
+            },
+            {
+              "kind": "rational",
+              "num": "1",
+              "den": "1"
+            }
+          ],
+          "interval": [
+            {
+              "kind": "rational",
+              "num": "1",
+              "den": "2"
+            },
+            {
+              "kind": "rational",
+              "num": "2",
+              "den": "3"
+            }
+          ],
+          "sign_changes": 1,
+          "square_free": true
+        }
+      ]
+    ]
+  },
+  "epsilon": {
+    "kind": "rational",
+    "num": "0",
+    "den": "1"
+  },
+  "max_unilateral_regret": {
+    "kind": "rational",
+    "num": "0",
+    "den": "1"
+  },
+  "provenance": {
+    "verification_status": "ORACLE_VERIFIED",
+    "axiom_gate_status": "oracle_only_unformalized",
+    "lean_module": "Uniform.Phase8.SturmCert",
+    "lean_theorems": [
+      "Uniform.Phase8.SturmCert.goldenPoly_sturm_certified",
+      "Uniform.Phase8.SturmCert.goldenPoly_unique_real_root"
+    ],
+    "uniform_git_commit": "b3598209abd0904e910b562fb8017fdff7978680",
+    "lean_toolchain": "leanprover/lean4:v4.36.0",
+    "notes": "Sturm root isolation & unique real root proved in Lean 4.36.0 (Uniform.Phase8.SturmCert); full game regret check verified by exact Python real-algebraic oracle (0 regret)."
+  }
+}

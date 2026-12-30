@@ -1,19 +1,23 @@
 #!/usr/bin/env bash
-# Deterministic JSON verifier oracle for UNIFORM (EPYC Wave-7 / trajectory_collector.py).
-# Runs:
-#   1. lake build (requires 0 errors AND 0 warnings across the root Uniform library)
-#   2. lake lint
-#   3. scripts/check_lean_axioms.py
-#   4. scripts/check_examples_gates.sh
-#   5. scripts/export_witnesses.py --check
-# Emits a single deterministic machine-readable JSON document on stdout and exits 0 (PASS) or 1 (FAIL).
+# Deterministic standalone JSON verifier oracle for UNIFORM.
+#
+# Modes:
+#   1. Certificate mode (standalone, zero Lean dependency):
+#        ./scripts/verify_oracle.sh <cert1.json> [cert2.json ...]
+#      Runs tools.uniform_cert.cli verify --json on every passed uniform-cert-v1 file.
+#   2. Full repository oracle mode (no args or --lean-all):
+#      Runs lake build (0 errors, 0 warnings), lake lint, scripts/check_lean_axioms.py,
+#      scripts/check_examples_gates.sh, scripts/export_witnesses.py --check, and
+#      verifies all certificates/*.cert.json via tools.uniform_cert.
+#
+# Portable temp directory: never hardcodes /tmp (uses ${TMPDIR:-${HOME}/.cache/ai-standards/tmp}).
 set -Euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 LEAN_DIR="$ROOT/lean"
 
-if [[ -d "$HOME/.elan/bin" ]]; then
-  export PATH="$HOME/.elan/bin:$PATH"
+if [[ -d "${HOME:-}/.elan/bin" ]]; then
+  export PATH="${HOME}/.elan/bin:$PATH"
 fi
 
 if [[ -x "$ROOT/.venv/bin/python" ]]; then
@@ -26,11 +30,6 @@ else
   PYTHON="python"
 fi
 
-TOOLCHAIN="$(tr -d '[:space:]' < "$LEAN_DIR/lean-toolchain")"
-
-TMPDIR_ORACLE="$(mktemp -d)"
-trap 'rm -rf "$TMPDIR_ORACLE"' EXIT
-
 to_py_path() {
   if command -v cygpath >/dev/null 2>&1; then
     cygpath -w "$1"
@@ -38,6 +37,23 @@ to_py_path() {
     printf '%s' "$1"
   fi
 }
+
+# Mode 1: Standalone certificate verification when certificate path(s) are passed.
+if [[ "$#" -gt 0 && "${1:-}" != "--lean-all" ]]; then
+  PY_FILES=()
+  for arg in "$@"; do
+    PY_FILES+=("$(to_py_path "$arg")")
+  done
+  PYTHONPATH="$(to_py_path "$ROOT")" "$PYTHON" -m tools.uniform_cert verify --json "${PY_FILES[@]}"
+  exit $?
+fi
+
+TOOLCHAIN="$(tr -d '[:space:]' < "$LEAN_DIR/lean-toolchain")"
+
+TMP_BASE="${TMPDIR:-${HOME:-.}/.cache/ai-standards/tmp}"
+mkdir -p "$TMP_BASE"
+TMPDIR_ORACLE="$(mktemp -d "$TMP_BASE/uniform-oracle.XXXXXX")"
+trap 'rm -rf "$TMPDIR_ORACLE"' EXIT
 
 # 1. lake build (zero errors, zero warnings)
 (cd "$LEAN_DIR" && lake build) > "$TMPDIR_ORACLE/build.log" 2>&1
@@ -59,7 +75,7 @@ else
 fi
 
 # 3. scripts/check_lean_axioms.py --json
-"$PYTHON" "$ROOT/scripts/check_lean_axioms.py" --json > "$TMPDIR_ORACLE/axioms.log" 2>&1
+"$PYTHON" "$(to_py_path "$ROOT/scripts/check_lean_axioms.py")" --json > "$TMPDIR_ORACLE/axioms.log" 2>&1
 AXIOMS_RC=$?
 if [[ "$AXIOMS_RC" -eq 0 ]]; then
   AXIOMS_OK=true
@@ -77,7 +93,7 @@ else
 fi
 
 # 5. scripts/export_witnesses.py --check
-"$PYTHON" "$ROOT/scripts/export_witnesses.py" --check > "$TMPDIR_ORACLE/witnesses.log" 2>&1
+"$PYTHON" "$(to_py_path "$ROOT/scripts/export_witnesses.py")" --check > "$TMPDIR_ORACLE/witnesses.log" 2>&1
 WITNESS_RC=$?
 if [[ "$WITNESS_RC" -eq 0 ]]; then
   WITNESS_OK=true
@@ -85,13 +101,34 @@ else
   WITNESS_OK=false
 fi
 
-# Extract deterministic theorem counts from temp logs via Python and emit canonical JSON.
+# 6. Verify exported uniform-cert-v1 certificates if present
+CERT_FILES=()
+if [[ -d "$ROOT/certificates" ]]; then
+  for f in "$ROOT"/certificates/*.cert.json; do
+    [[ -f "$f" ]] && CERT_FILES+=("$(to_py_path "$f")")
+  done
+fi
+if [[ "${#CERT_FILES[@]}" -gt 0 ]]; then
+  PYTHONPATH="$(to_py_path "$ROOT")" "$PYTHON" -m tools.uniform_cert verify --json "${CERT_FILES[@]}" > "$TMPDIR_ORACLE/certs.log" 2>&1
+  CERTS_RC=$?
+else
+  printf '{"count": 0, "ok": true, "status": "PASS"}\n' > "$TMPDIR_ORACLE/certs.log"
+  CERTS_RC=0
+fi
+if [[ "$CERTS_RC" -eq 0 ]]; then
+  CERTS_OK=true
+else
+  CERTS_OK=false
+fi
+
+# Emit canonical JSON verdict
 "$PYTHON" - "$TOOLCHAIN" \
   "$BUILD_OK" "$BUILD_RC" "$BUILD_WARNINGS" \
   "$LINT_OK" "$LINT_RC" \
   "$AXIOMS_OK" "$AXIOMS_RC" "$(to_py_path "$TMPDIR_ORACLE/axioms.log")" \
   "$EXAMPLES_OK" "$EXAMPLES_RC" "$(to_py_path "$TMPDIR_ORACLE/examples.log")" \
-  "$WITNESS_OK" "$WITNESS_RC" "$(to_py_path "$TMPDIR_ORACLE/witnesses.log")" <<'PY'
+  "$WITNESS_OK" "$WITNESS_RC" "$(to_py_path "$TMPDIR_ORACLE/witnesses.log")" \
+  "$CERTS_OK" "$CERTS_RC" "$(to_py_path "$TMPDIR_ORACLE/certs.log")" <<'PY'
 import json
 import pathlib
 import re
@@ -104,6 +141,7 @@ import sys
     axioms_ok_s, axioms_rc_s, axioms_log_path,
     examples_ok_s, examples_rc_s, examples_log_path,
     witness_ok_s, witness_rc_s, witness_log_path,
+    certs_ok_s, certs_rc_s, certs_log_path,
 ) = sys.argv[1:]
 
 def to_bool(val: str) -> bool:
@@ -117,10 +155,12 @@ lint_ok = to_bool(lint_ok_s)
 axioms_ok = to_bool(axioms_ok_s)
 examples_ok = to_bool(examples_ok_s)
 witness_ok = to_bool(witness_ok_s)
+certs_ok = to_bool(certs_ok_s)
 
 axioms_out = read_text(axioms_log_path)
 examples_out = read_text(examples_log_path)
 witness_out = read_text(witness_log_path)
+certs_out = read_text(certs_log_path)
 
 root_theorem_count = 0
 try:
@@ -141,7 +181,14 @@ try:
 except Exception:
     witness_count = 0
 
-all_ok = build_ok and lint_ok and axioms_ok and examples_ok and witness_ok
+cert_count = 0
+try:
+    certs_data = json.loads(certs_out)
+    cert_count = int(certs_data.get("count", 0))
+except Exception:
+    cert_count = 0
+
+all_ok = build_ok and lint_ok and axioms_ok and examples_ok and witness_ok and certs_ok
 payload = {
     "checks": {
         "check_examples_gates": {
@@ -167,6 +214,11 @@ payload = {
         "lake_lint": {
             "exit_code": int(lint_rc_s),
             "status": "PASS" if lint_ok else "FAIL",
+        },
+        "uniform_cert_verify": {
+            "certificate_count": cert_count,
+            "exit_code": int(certs_rc_s),
+            "status": "PASS" if certs_ok else "FAIL",
         },
     },
     "exit_code": 0 if all_ok else 1,

@@ -1,0 +1,1125 @@
+{
+  "schema_version": "uniform-cert-v1",
+  "certificate_id": "p5-sturm-solan-vieille-4p-exact",
+  "title": "P5 Sturm-Certified Exact Algebraic Solan-Vieille Period-2 Equilibrium (0 Regret)",
+  "certificate_kind": "exact_equilibrium_witness",
+  "game_family": "quitting",
+  "payoff_semantics": "expected_average",
+  "game_definition": {
+    "family": "quitting",
+    "players": 4,
+    "player_names": [
+      "P1",
+      "P2",
+      "P3",
+      "P4"
+    ],
+    "continuation": [
+      {
+        "kind": "rational",
+        "num": "0",
+        "den": "1"
+      },
+      {
+        "kind": "rational",
+        "num": "0",
+        "den": "1"
+      },
+      {
+        "kind": "rational",
+        "num": "0",
+        "den": "1"
+      },
+      {
+        "kind": "rational",
+        "num": "0",
+        "den": "1"
+      }
+    ],
+    "payoffs": {
+      "1": [
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "4",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        }
+      ],
+      "2": [
+        {
+          "kind": "rational",
+          "num": "4",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        }
+      ],
+      "3": [
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        }
+      ],
+      "4": [
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "4",
+          "den": "1"
+        }
+      ],
+      "5": [
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        }
+      ],
+      "6": [
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        }
+      ],
+      "7": [
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        }
+      ],
+      "8": [
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "4",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        }
+      ],
+      "9": [
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        }
+      ],
+      "10": [
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        }
+      ],
+      "11": [
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        }
+      ],
+      "12": [
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        }
+      ],
+      "13": [
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        }
+      ],
+      "14": [
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        }
+      ],
+      "15": [
+        {
+          "kind": "rational",
+          "num": "-1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "-1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "-1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "-1",
+          "den": "1"
+        }
+      ]
+    },
+    "metadata": {
+      "source": "Solan & Vieille (2003), IJGT 31, 365-381, Fig. 2",
+      "lean_definition": "Uniform.MathEconLib991.SolanVieille2002.rawPayoffNat",
+      "scale": "1"
+    }
+  },
+  "game_hash_sha256": "c2169895ebf1379a05c8aeb444f541b044a1cf002b2da3c958af8049f7fdaf5e",
+  "value_vector": {
+    "phase_0": [
+      {
+        "kind": "algebraic_sturm",
+        "poly_coeffs": [
+          {
+            "kind": "rational",
+            "num": "15",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "-96",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "179",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "-121",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "27",
+            "den": "1"
+          }
+        ],
+        "interval": [
+          {
+            "kind": "rational",
+            "num": "1",
+            "den": "4"
+          },
+          {
+            "kind": "rational",
+            "num": "27",
+            "den": "100"
+          }
+        ],
+        "sign_changes": 1,
+        "square_free": true,
+        "expr_coeffs": [
+          {
+            "kind": "rational",
+            "num": "1",
+            "den": "1"
+          }
+        ]
+      },
+      {
+        "kind": "algebraic_sturm",
+        "poly_coeffs": [
+          {
+            "kind": "rational",
+            "num": "15",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "-96",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "179",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "-121",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "27",
+            "den": "1"
+          }
+        ],
+        "interval": [
+          {
+            "kind": "rational",
+            "num": "1",
+            "den": "4"
+          },
+          {
+            "kind": "rational",
+            "num": "27",
+            "den": "100"
+          }
+        ],
+        "sign_changes": 1,
+        "square_free": true,
+        "expr_coeffs": [
+          {
+            "kind": "rational",
+            "num": "-11",
+            "den": "4"
+          },
+          {
+            "kind": "rational",
+            "num": "85",
+            "den": "4"
+          },
+          {
+            "kind": "rational",
+            "num": "-47",
+            "den": "2"
+          },
+          {
+            "kind": "rational",
+            "num": "27",
+            "den": "4"
+          }
+        ]
+      },
+      {
+        "kind": "algebraic_sturm",
+        "poly_coeffs": [
+          {
+            "kind": "rational",
+            "num": "15",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "-96",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "179",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "-121",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "27",
+            "den": "1"
+          }
+        ],
+        "interval": [
+          {
+            "kind": "rational",
+            "num": "1",
+            "den": "4"
+          },
+          {
+            "kind": "rational",
+            "num": "27",
+            "den": "100"
+          }
+        ],
+        "sign_changes": 1,
+        "square_free": true,
+        "expr_coeffs": [
+          {
+            "kind": "rational",
+            "num": "1",
+            "den": "1"
+          }
+        ]
+      },
+      {
+        "kind": "algebraic_sturm",
+        "poly_coeffs": [
+          {
+            "kind": "rational",
+            "num": "15",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "-96",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "179",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "-121",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "27",
+            "den": "1"
+          }
+        ],
+        "interval": [
+          {
+            "kind": "rational",
+            "num": "1",
+            "den": "4"
+          },
+          {
+            "kind": "rational",
+            "num": "27",
+            "den": "100"
+          }
+        ],
+        "sign_changes": 1,
+        "square_free": true,
+        "expr_coeffs": [
+          {
+            "kind": "rational",
+            "num": "-4",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "36",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "-67",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "27",
+            "den": "1"
+          }
+        ]
+      }
+    ],
+    "phase_1": [
+      {
+        "kind": "algebraic_sturm",
+        "poly_coeffs": [
+          {
+            "kind": "rational",
+            "num": "15",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "-96",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "179",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "-121",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "27",
+            "den": "1"
+          }
+        ],
+        "interval": [
+          {
+            "kind": "rational",
+            "num": "1",
+            "den": "4"
+          },
+          {
+            "kind": "rational",
+            "num": "27",
+            "den": "100"
+          }
+        ],
+        "sign_changes": 1,
+        "square_free": true,
+        "expr_coeffs": [
+          {
+            "kind": "rational",
+            "num": "-11",
+            "den": "4"
+          },
+          {
+            "kind": "rational",
+            "num": "85",
+            "den": "4"
+          },
+          {
+            "kind": "rational",
+            "num": "-47",
+            "den": "2"
+          },
+          {
+            "kind": "rational",
+            "num": "27",
+            "den": "4"
+          }
+        ]
+      },
+      {
+        "kind": "algebraic_sturm",
+        "poly_coeffs": [
+          {
+            "kind": "rational",
+            "num": "15",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "-96",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "179",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "-121",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "27",
+            "den": "1"
+          }
+        ],
+        "interval": [
+          {
+            "kind": "rational",
+            "num": "1",
+            "den": "4"
+          },
+          {
+            "kind": "rational",
+            "num": "27",
+            "den": "100"
+          }
+        ],
+        "sign_changes": 1,
+        "square_free": true,
+        "expr_coeffs": [
+          {
+            "kind": "rational",
+            "num": "1",
+            "den": "1"
+          }
+        ]
+      },
+      {
+        "kind": "algebraic_sturm",
+        "poly_coeffs": [
+          {
+            "kind": "rational",
+            "num": "15",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "-96",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "179",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "-121",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "27",
+            "den": "1"
+          }
+        ],
+        "interval": [
+          {
+            "kind": "rational",
+            "num": "1",
+            "den": "4"
+          },
+          {
+            "kind": "rational",
+            "num": "27",
+            "den": "100"
+          }
+        ],
+        "sign_changes": 1,
+        "square_free": true,
+        "expr_coeffs": [
+          {
+            "kind": "rational",
+            "num": "-4",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "36",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "-67",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "27",
+            "den": "1"
+          }
+        ]
+      },
+      {
+        "kind": "algebraic_sturm",
+        "poly_coeffs": [
+          {
+            "kind": "rational",
+            "num": "15",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "-96",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "179",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "-121",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "27",
+            "den": "1"
+          }
+        ],
+        "interval": [
+          {
+            "kind": "rational",
+            "num": "1",
+            "den": "4"
+          },
+          {
+            "kind": "rational",
+            "num": "27",
+            "den": "100"
+          }
+        ],
+        "sign_changes": 1,
+        "square_free": true,
+        "expr_coeffs": [
+          {
+            "kind": "rational",
+            "num": "1",
+            "den": "1"
+          }
+        ]
+      }
+    ]
+  },
+  "strategy_profile": {
+    "kind": "periodic_quitting",
+    "period": 2,
+    "phases": [
+      [
+        {
+          "kind": "algebraic_sturm",
+          "poly_coeffs": [
+            {
+              "kind": "rational",
+              "num": "15",
+              "den": "1"
+            },
+            {
+              "kind": "rational",
+              "num": "-96",
+              "den": "1"
+            },
+            {
+              "kind": "rational",
+              "num": "179",
+              "den": "1"
+            },
+            {
+              "kind": "rational",
+              "num": "-121",
+              "den": "1"
+            },
+            {
+              "kind": "rational",
+              "num": "27",
+              "den": "1"
+            }
+          ],
+          "interval": [
+            {
+              "kind": "rational",
+              "num": "1",
+              "den": "4"
+            },
+            {
+              "kind": "rational",
+              "num": "27",
+              "den": "100"
+            }
+          ],
+          "sign_changes": 1,
+          "square_free": true,
+          "expr_coeffs": [
+            {
+              "kind": "rational",
+              "num": "-5",
+              "den": "44"
+            },
+            {
+              "kind": "rational",
+              "num": "3",
+              "den": "44"
+            },
+            {
+              "kind": "rational",
+              "num": "127",
+              "den": "22"
+            },
+            {
+              "kind": "rational",
+              "num": "-135",
+              "den": "44"
+            }
+          ]
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "algebraic_sturm",
+          "poly_coeffs": [
+            {
+              "kind": "rational",
+              "num": "15",
+              "den": "1"
+            },
+            {
+              "kind": "rational",
+              "num": "-96",
+              "den": "1"
+            },
+            {
+              "kind": "rational",
+              "num": "179",
+              "den": "1"
+            },
+            {
+              "kind": "rational",
+              "num": "-121",
+              "den": "1"
+            },
+            {
+              "kind": "rational",
+              "num": "27",
+              "den": "1"
+            }
+          ],
+          "interval": [
+            {
+              "kind": "rational",
+              "num": "1",
+              "den": "4"
+            },
+            {
+              "kind": "rational",
+              "num": "27",
+              "den": "100"
+            }
+          ],
+          "sign_changes": 1,
+          "square_free": true
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        }
+      ],
+      [
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "algebraic_sturm",
+          "poly_coeffs": [
+            {
+              "kind": "rational",
+              "num": "15",
+              "den": "1"
+            },
+            {
+              "kind": "rational",
+              "num": "-96",
+              "den": "1"
+            },
+            {
+              "kind": "rational",
+              "num": "179",
+              "den": "1"
+            },
+            {
+              "kind": "rational",
+              "num": "-121",
+              "den": "1"
+            },
+            {
+              "kind": "rational",
+              "num": "27",
+              "den": "1"
+            }
+          ],
+          "interval": [
+            {
+              "kind": "rational",
+              "num": "1",
+              "den": "4"
+            },
+            {
+              "kind": "rational",
+              "num": "27",
+              "den": "100"
+            }
+          ],
+          "sign_changes": 1,
+          "square_free": true,
+          "expr_coeffs": [
+            {
+              "kind": "rational",
+              "num": "-5",
+              "den": "44"
+            },
+            {
+              "kind": "rational",
+              "num": "3",
+              "den": "44"
+            },
+            {
+              "kind": "rational",
+              "num": "127",
+              "den": "22"
+            },
+            {
+              "kind": "rational",
+              "num": "-135",
+              "den": "44"
+            }
+          ]
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "algebraic_sturm",
+          "poly_coeffs": [
+            {
+              "kind": "rational",
+              "num": "15",
+              "den": "1"
+            },
+            {
+              "kind": "rational",
+              "num": "-96",
+              "den": "1"
+            },
+            {
+              "kind": "rational",
+              "num": "179",
+              "den": "1"
+            },
+            {
+              "kind": "rational",
+              "num": "-121",
+              "den": "1"
+            },
+            {
+              "kind": "rational",
+              "num": "27",
+              "den": "1"
+            }
+          ],
+          "interval": [
+            {
+              "kind": "rational",
+              "num": "1",
+              "den": "4"
+            },
+            {
+              "kind": "rational",
+              "num": "27",
+              "den": "100"
+            }
+          ],
+          "sign_changes": 1,
+          "square_free": true
+        }
+      ]
+    ]
+  },
+  "epsilon": {
+    "kind": "rational",
+    "num": "0",
+    "den": "1"
+  },
+  "max_unilateral_regret": {
+    "kind": "rational",
+    "num": "0",
+    "den": "1"
+  },
+  "provenance": {
+    "verification_status": "ORACLE_VERIFIED",
+    "axiom_gate_status": "oracle_only_unformalized",
+    "lean_module": "Uniform.Phase8.SturmCert",
+    "lean_theorems": [
+      "Uniform.Phase8.SturmCert.svQuartic_sturm_certified",
+      "Uniform.Phase8.SturmCert.svQuartic_unique_real_root"
+    ],
+    "uniform_git_commit": "b3598209abd0904e910b562fb8017fdff7978680",
+    "lean_toolchain": "leanprover/lean4:v4.36.0",
+    "source_citation": "E. Solan & N. Vieille (2003), IJGT 31, 365-381",
+    "notes": "Sturm root isolation & unique real root of 27z^4 - 121z^3 + 179z^2 - 96z + 15 = 0 on [1/4, 27/100] are machine-checked in Lean 4.36.0 (Uniform.Phase8.SturmCert); exact zero period-2 regret in Q[z]/(p(z)) is verified by the standalone Python oracle."
+  }
+}
