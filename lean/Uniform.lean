@@ -38,5 +38,6 @@ public import Uniform.Phase7.PlayLaw
 public import Uniform.Phase7.TreeIdentification
 public import Uniform.Phase8.SturmCert
 public import Uniform.Phase9.PathwiseSPEHelpers
+public import Uniform.Phase10.PathwiseSubgameSPE
 public import Uniform.ThreePlayerMesh
 public import Uniform.TwoPlayerCycle

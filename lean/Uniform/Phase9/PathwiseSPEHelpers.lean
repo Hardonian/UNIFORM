@@ -29,13 +29,13 @@ public history `h`, state `s`, player `i`, and arbitrary history-dependent unila
   every finite quitting game with `|I| ≤ 4` to obtain periodic profiles with uniform subgame
   `liminf`/`limsup` bounds across all histories and deviations.
 
-## Remaining Open P2 Subgoal (Documented Honestly, Zero Proof Escapes)
+## Downstream Phase 10 Pathwise Upgrade (Closed, Zero Proof Escapes)
 
 Upgrading from expected Cesàro subgame `liminf`/`limsup` (`liminf_n E[avg_n]`, `limsup_n E[avg_n]`)
 to *pathwise* expectation of `liminf`/`limsup` (`E[liminf_n avg_n]`, `E[limsup_n avg_n]`) under the
 subgame conditional play-law `Law p (shiftPlan σ h) μ` for arbitrary finite public histories `h`
-remains `OPEN` (absorbing-game initial-history pathwise `liminf`/`limsup` is closed in
-`Uniform.Phase7.PlayLaw`).
+is now closed in `Uniform.Phase10.PathwiseSubgameSPE` (all Phase 9 theorem signatures below remain
+unchanged).
 -/
 
 @[expose] public noncomputable section
