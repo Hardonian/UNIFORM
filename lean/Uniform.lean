@@ -5,7 +5,9 @@ public import Uniform.Audit.Interface
 public import Uniform.Audit.RationalCertificate
 public import Uniform.CardozoAbsorbing2026
 public import Uniform.CardozoQuittingSPE2026
+public import Uniform.Cert.QuotientField
 public import Uniform.Cert.Sturm
+public import Uniform.Cert.SturmSoundness
 public import Uniform.Certificate
 public import Uniform.Examples.AllianceDeterrence
 public import Uniform.Examples.Blotto3Front

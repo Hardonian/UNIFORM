@@ -37,13 +37,12 @@ to Mathlib's `Polynomial ℚ` and real-analysis root existence (`Polynomial.map 
    - `goldenPolyCert` for the three-player golden-ratio equilibrium `x^2 + x - 1`
      on `[1/2, 2/3]`, plus `∃!` uniqueness `goldenPolyCert_unique_real_root`.
 
-## Open Subgoal (Documented Honestly, Zero Proof Escapes)
+## Downstream Phase 10 Extensions (Closed, Zero Proof Escapes)
 
-General-degree Sturm theorem multiplicity soundness (`sturmVariationDrop coeffs lo hi =
-card {x ∈ (lo, hi) | eval x (p.map (algebraMap ℚ ℝ)) = 0}` for arbitrary degree `d`) remains
-`OPEN`; individual isolating certificates achieve kernel-verified uniqueness via `SturmCert`
-plus interval monotonicity (as in `svQuarticCert_unique_real_root` and
-`goldenPolyCert_unique_real_root`).
+General-degree Sturm multiplicity soundness (`sturmVariationDrop_eq_card_roots` and
+`SturmCert.unique_real_root` for arbitrary degree `d`) is closed in
+`Uniform.Cert.SturmSoundness`, and the in-kernel `ℚ[z]/(p(z))` zero-regret Solan--Vieille
+`Game.Delivers` / `IsUniformEquilibriumPayoff` bridge is closed in `Uniform.Cert.QuotientField`.
 -/
 
 @[expose] public noncomputable section
