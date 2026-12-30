@@ -41,5 +41,8 @@ public import Uniform.Phase9.PathwiseSPEHelpers
 public import Uniform.Phase10.MertensNeyman1981
 public import Uniform.Phase10.PathwiseSubgameSPE
 public import Uniform.Phase10.SolanVieille2002CE
+public import Uniform.Phase11.MatrixMinmax
+public import Uniform.Phase11.SemialgCurve
+public import Uniform.Phase11.MertensNeymanProof
 public import Uniform.ThreePlayerMesh
 public import Uniform.TwoPlayerCycle
