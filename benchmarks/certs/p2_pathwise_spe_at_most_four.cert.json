@@ -318,12 +318,17 @@
     ]
   },
   "provenance": {
-    "verification_status": "PROPOSED",
-    "axiom_gate_status": "proposed_unverified",
-    "lean_module": null,
-    "lean_theorems": [],
-    "uniform_git_commit": "50c71f7",
+    "verification_status": "LEAN_VERIFIED",
+    "axiom_gate_status": "clean_standard_axioms_only",
+    "lean_module": "Uniform.Phase10.PathwiseSubgameSPE",
+    "lean_theorems": [
+      "Uniform.Phase10.PathwiseSubgameSPE.quitting_pathwise_eq_expected",
+      "Uniform.Phase10.PathwiseSubgameSPE.pathwise_subgame_liminf_limsup_of_isUndiscountedSPE",
+      "Uniform.Phase10.PathwiseSubgameSPE.at_most_four_pathwise_subgame_liminf_limsup",
+      "Uniform.Phase7.PeriodicCertificate.cyclicThreePlayer_delivers_explicit"
+    ],
+    "uniform_git_commit": "0ef41fc",
     "lean_toolchain": "leanprover/lean4:v4.36.0",
-    "notes": "OPEN P2 frontier: expected-average periodic SPE for <=4 players is closed in CardozoQuittingSPE2026.at_most_four and absorbing pathwise liminf/limsup uniform equilibrium is closed in Uniform.Phase7.PlayLaw; pathwise liminf/limsup SPE remains OPEN in Lean. Exact periodic regret check passes the Python oracle."
+    "notes": "P2 CLOSED in Phase 10: pathwise subgame expectation bounds E[liminf avg_n] and E[limsup avg_n] under Law p (shiftPlan sigma h) mu are machine-checked in Uniform.Phase10.PathwiseSubgameSPE for all finite <=4-player quitting games (instantiating CardozoQuittingSPE2026.at_most_four), alongside the concrete 3-player period-3 witness in Uniform.Phase7.PeriodicCertificate."
   }
 }

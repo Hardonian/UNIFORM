@@ -6,19 +6,19 @@
       "propext"
     ],
     "custom_axioms": 0,
-    "definition_count": 2355,
+    "definition_count": 2517,
     "forbidden_tokens": 0,
-    "modules_audited": 119,
-    "private_theorem_count": 1801,
-    "public_theorem_count": 3508,
+    "modules_audited": 124,
+    "private_theorem_count": 1981,
+    "public_theorem_count": 3715,
     "status": "PASS",
-    "theorem_count": 5309
+    "theorem_count": 5696
   },
   "benchmarks": {
     "by_lean_status": {
-      "LEAN_VERIFIED": 5,
+      "LEAN_VERIFIED": 9,
       "ORACLE_VERIFIED": 0,
-      "PROPOSED": 6
+      "PROPOSED": 2
     },
     "by_oracle_status": {
       "LEAN_VERIFIED": 0,
@@ -32,15 +32,15 @@
   "certificates": {
     "all_oracle_verified": true,
     "by_provenance": {
-      "LEAN_VERIFIED": 5,
-      "ORACLE_VERIFIED": 2,
+      "LEAN_VERIFIED": 6,
+      "ORACLE_VERIFIED": 1,
       "PROPOSED": 0
     },
     "total": 7
   },
-  "git_commit": "50c71f77557d9e0a46e2040c4ed1f8dae2edbec6",
+  "git_commit": "0ef41fce585003270469e5dc2b84b0ad67b9a219",
   "lean_toolchain": "leanprover/lean4:v4.36.0",
-  "release_version": "2.0.0-rc1",
+  "release_version": "2.0.0-rc2",
   "schema": "uniform.release_scorecard.v1",
   "sha256sums_entries": 13,
   "sha256sums_file": "SHA256SUMS"

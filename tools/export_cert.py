@@ -468,20 +468,23 @@ def build_p5_sturm_sv_exact_cert(commit_sha: str) -> dict[str, Any]:
         "epsilon": encode_rational(0),
         "max_unilateral_regret": encode_rational(0),
         "provenance": {
-            "verification_status": "ORACLE_VERIFIED",
-            "axiom_gate_status": "oracle_only_unformalized",
-            "lean_module": "Uniform.Phase8.SturmCert",
+            "verification_status": "LEAN_VERIFIED",
+            "axiom_gate_status": "clean_standard_axioms_only",
+            "lean_module": "Uniform.Cert.QuotientField",
             "lean_theorems": [
-                "Uniform.Phase8.SturmCert.svQuartic_sturm_certified",
-                "Uniform.Phase8.SturmCert.svQuartic_unique_real_root",
+                "Uniform.Cert.SturmSoundness.sturmVariationDrop_eq_card_roots",
+                "Uniform.Cert.QuotientField.svExact_delivers_average",
+                "Uniform.Cert.QuotientField.svExact_isUniformEquilibriumPayoff",
+                "Uniform.Cert.QuotientField.svExactScaled_isUniformEquilibriumPayoff",
             ],
             "uniform_git_commit": commit_sha,
             "lean_toolchain": LEAN_TOOLCHAIN,
             "source_citation": "E. Solan & N. Vieille (2003), IJGT 31, 365-381",
             "notes": (
-                "Sturm root isolation & unique real root of 27z^4 - 121z^3 + 179z^2 - 96z + 15 = 0 "
-                "on [1/4, 27/100] are machine-checked in Lean 4.36.0 (Uniform.Phase8.SturmCert); "
-                "exact zero period-2 regret in Q[z]/(p(z)) is verified by the Python oracle."
+                "General-degree Sturm root-counting soundness (Uniform.Cert.SturmSoundness) and "
+                "in-kernel Q[z]/(svQuartic) zero-regret Game.Delivers / IsUniformEquilibriumPayoff "
+                "verification (Uniform.Cert.QuotientField) are machine-checked in Lean 4.36.0 "
+                "with zero sorry and standard axioms only."
             ),
         },
     }

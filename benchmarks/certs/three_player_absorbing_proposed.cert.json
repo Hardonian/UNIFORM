@@ -390,7 +390,7 @@
     "axiom_gate_status": "oracle_only_unformalized",
     "lean_module": null,
     "lean_theorems": [],
-    "uniform_git_commit": "50c71f7",
+    "uniform_git_commit": "0ef41fc",
     "lean_toolchain": "leanprover/lean4:v4.36.0",
     "notes": "General finite n-player absorbing equilibrium existence is Lean-verified in Uniform.CardozoAbsorbing2026, while this specific 3-player receipt is oracle-verified only and marked PROPOSED for a dedicated Lean receipt."
   }

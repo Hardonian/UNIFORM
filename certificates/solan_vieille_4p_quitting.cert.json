@@ -509,7 +509,7 @@
       "Uniform.Phase7.svRaw_periodic_cert_passes",
       "Uniform.Phase7.solanVieille2002Scaled_delivers_at_C_cycle"
     ],
-    "uniform_git_commit": "6fdaf20aed6900ed6f278e229ea666f02ea7f7d6",
+    "uniform_git_commit": "0ef41fce585003270469e5dc2b84b0ad67b9a219",
     "lean_toolchain": "leanprover/lean4:v4.36.0",
     "source_citation": "E. Solan & N. Vieille (2003), IJGT 31, 365-381"
   }

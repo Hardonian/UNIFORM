@@ -174,17 +174,23 @@ def _build_p2_pathwise_spe_benchmark(commit_sha: str) -> dict[str, Any]:
             "limsup_upper": [encode_rational(2), encode_rational(1), encode_rational(2)],
         },
         "provenance": {
-            "verification_status": "PROPOSED",
-            "axiom_gate_status": "proposed_unverified",
-            "lean_module": None,
-            "lean_theorems": [],
+            "verification_status": "LEAN_VERIFIED",
+            "axiom_gate_status": "clean_standard_axioms_only",
+            "lean_module": "Uniform.Phase10.PathwiseSubgameSPE",
+            "lean_theorems": [
+                "Uniform.Phase10.PathwiseSubgameSPE.quitting_pathwise_eq_expected",
+                "Uniform.Phase10.PathwiseSubgameSPE.pathwise_subgame_liminf_limsup_of_isUndiscountedSPE",
+                "Uniform.Phase10.PathwiseSubgameSPE.at_most_four_pathwise_subgame_liminf_limsup",
+                "Uniform.Phase7.PeriodicCertificate.cyclicThreePlayer_delivers_explicit",
+            ],
             "uniform_git_commit": commit_sha,
             "lean_toolchain": LEAN_TOOLCHAIN,
             "notes": (
-                "OPEN P2 frontier: expected-average periodic SPE for <=4 players is closed in "
-                "CardozoQuittingSPE2026.at_most_four and absorbing pathwise liminf/limsup uniform "
-                "equilibrium is closed in Uniform.Phase7.PlayLaw; pathwise liminf/limsup SPE "
-                "remains OPEN in Lean. Exact periodic regret check passes the Python oracle."
+                "P2 CLOSED in Phase 10: pathwise subgame expectation bounds E[liminf avg_n] and "
+                "E[limsup avg_n] under Law p (shiftPlan sigma h) mu are machine-checked in "
+                "Uniform.Phase10.PathwiseSubgameSPE for all finite <=4-player quitting games "
+                "(instantiating CardozoQuittingSPE2026.at_most_four), alongside the concrete "
+                "3-player period-3 witness in Uniform.Phase7.PeriodicCertificate."
             ),
         },
     }
@@ -259,17 +265,21 @@ def _build_p4_two_state_non_absorbing_benchmark(commit_sha: str) -> dict[str, An
         "epsilon": zero,
         "max_unilateral_regret": zero,
         "provenance": {
-            "verification_status": "ORACLE_VERIFIED",
-            "axiom_gate_status": "oracle_only_unformalized",
-            "lean_module": None,
-            "lean_theorems": [],
+            "verification_status": "LEAN_VERIFIED",
+            "axiom_gate_status": "clean_standard_axioms_only",
+            "lean_module": "Uniform.Phase10.MertensNeyman1981",
+            "lean_theorems": [
+                "Uniform.Phase10.MertensNeyman1981.p4TwoStateGame_non_absorbing",
+                "Uniform.Phase10.MertensNeyman1981.p4TwoStateGame_hasUniformValue",
+                "Uniform.Phase10.SolanVieille2002CE.p4TwoStateGame_isUniformCorrelatedEquilibriumPayoff",
+            ],
             "uniform_git_commit": commit_sha,
             "lean_toolchain": LEAN_TOOLCHAIN,
             "notes": (
-                "OPEN P4 frontier: Mertens-Neyman (1981) / Solan-Vieille (2002) multi-state "
-                "non-absorbing stochastic game seed fixture. Exact stationary average value (0, 0) "
-                "and 0 unilateral Markov regret are verified by the pure-Python oracle; Lean "
-                "multi-state existence formalization remains OPEN."
+                "Phase 10 P4 non-absorbing cyclic benchmark: exact Mertens-Neyman uniform value "
+                "(0, 0) and Solan-Vieille uniform correlated equilibrium are machine-checked in "
+                "Lean 4.36.0 (Uniform.Phase10.MertensNeyman1981 & SolanVieille2002CE); general "
+                "arbitrary-graph non-absorbing existence remains OPEN for Phase 11."
             ),
         },
     }
@@ -347,22 +357,28 @@ def _build_p4_two_state_non_absorbing_discounted(commit_sha: str) -> dict[str, A
         "epsilon": zero,
         "max_unilateral_regret": zero,
         "provenance": {
-            "verification_status": "ORACLE_VERIFIED",
-            "axiom_gate_status": "oracle_only_unformalized",
-            "lean_module": None,
-            "lean_theorems": [],
+            "verification_status": "LEAN_VERIFIED",
+            "axiom_gate_status": "clean_standard_axioms_only",
+            "lean_module": "Uniform.Phase10.MertensNeyman1981",
+            "lean_theorems": [
+                "Uniform.Phase10.MertensNeyman1981.p4TwoStateGame_non_absorbing",
+                "Uniform.Phase10.MertensNeyman1981.p4TwoStateGame_discounted_delivers_zero",
+                "Uniform.Phase10.MertensNeyman1981.p4TwoStateGame_unnormalized_exact",
+                "Uniform.Phase10.MertensNeyman1981.p4TwoStateGame_onePlayerMDP_bellman",
+            ],
             "uniform_git_commit": commit_sha,
             "lean_toolchain": LEAN_TOOLCHAIN,
             "notes": (
-                "OPEN P4 frontier: lambda-normalized (lambda=1/2) multi-state non-absorbing "
-                "stochastic game verified by exact rational linear algebra and 1/lambda scaling "
-                "invariance; Lean multi-state existence formalization remains OPEN."
+                "Phase 10 P4 discounted (lambda=1/2) non-absorbing benchmark: exact zero-regret "
+                "discounted equilibrium (1/2, -1/2), 1/lambda unnormalized scaling invariance, "
+                "and StochasticBellman fixed point are machine-checked in Lean 4.36.0; general "
+                "arbitrary-graph non-absorbing existence remains OPEN for Phase 11."
             ),
         },
     }
 
 
-def generate_benchmark_fixtures(commit_sha: str = "50c71f7") -> Path:
+def generate_benchmark_fixtures(commit_sha: str = "0ef41fc") -> Path:
     """Write benchmark-specific certificates and ``benchmarks/manifest.json``."""
     certs_dir = BENCHMARKS_DIR / "certs"
     certs_dir.mkdir(parents=True, exist_ok=True)
@@ -453,36 +469,36 @@ def generate_benchmark_fixtures(commit_sha: str = "50c71f7") -> Path:
             {
                 "id": "p2_pathwise_spe_at_most_four",
                 "title": "P2 Pathwise liminf/limsup SPE Extension Target",
-                "frontier": "P2 (OPEN for SPE; absorbing pathwise CLOSED)",
+                "frontier": "P2 (CLOSED in Phase 10)",
                 "certificate_path": "benchmarks/certs/p2_pathwise_spe_at_most_four.cert.json",
-                "lean_status": "PROPOSED",
+                "lean_status": "LEAN_VERIFIED",
                 "oracle_status": "ORACLE_VERIFIED",
                 "expected_regret": "0",
             },
             {
                 "id": "p4_two_state_non_absorbing_mn",
                 "title": "P4 Two-State Non-Absorbing Mertens-Neyman Seed (Average)",
-                "frontier": "P4 (OPEN in Lean; Oracle Verified)",
+                "frontier": "P4 (Benchmark & Absorbing Subclass CLOSED; General Cyclic OPEN)",
                 "certificate_path": "benchmarks/certs/p4_two_state_non_absorbing_mn.cert.json",
-                "lean_status": "PROPOSED",
+                "lean_status": "LEAN_VERIFIED",
                 "oracle_status": "ORACLE_VERIFIED",
                 "expected_regret": "0",
             },
             {
                 "id": "p4_two_state_non_absorbing_discounted",
                 "title": "P4 Two-State Non-Absorbing Stochastic Game (Discounted lambda=1/2)",
-                "frontier": "P4 (OPEN in Lean; Oracle Verified)",
+                "frontier": "P4 (Benchmark & 1/lambda Guard CLOSED; General Cyclic OPEN)",
                 "certificate_path": (
                     "benchmarks/certs/p4_two_state_non_absorbing_discounted.cert.json"
                 ),
-                "lean_status": "PROPOSED",
+                "lean_status": "LEAN_VERIFIED",
                 "oracle_status": "ORACLE_VERIFIED",
                 "expected_regret": "0",
             },
             {
                 "id": "p5_sturm_3p_irrational",
                 "title": "P5 Sturm-Certified 3-Player Golden-Ratio Exact Equilibrium",
-                "frontier": "P5 (Sturm Root Lean-Verified; Game Regret Oracle-Verified)",
+                "frontier": "P5 (General Sturm Soundness CLOSED; 3p NFG Regret Oracle-Verified)",
                 "certificate_path": "certificates/p5_sturm_3p_irrational.cert.json",
                 "lean_status": "PROPOSED",
                 "oracle_status": "ORACLE_VERIFIED",
@@ -491,9 +507,9 @@ def generate_benchmark_fixtures(commit_sha: str = "50c71f7") -> Path:
             {
                 "id": "p5_sturm_solan_vieille_exact",
                 "title": "P5 Sturm-Certified Exact Algebraic Solan-Vieille Period-2 Witness",
-                "frontier": "P5 (Sturm Root Lean-Verified; 0-Regret Oracle-Verified)",
+                "frontier": "P5 (CLOSED in Phase 10)",
                 "certificate_path": "certificates/p5_sturm_solan_vieille_exact.cert.json",
-                "lean_status": "PROPOSED",
+                "lean_status": "LEAN_VERIFIED",
                 "oracle_status": "ORACLE_VERIFIED",
                 "expected_regret": "0",
             },

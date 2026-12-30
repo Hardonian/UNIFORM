@@ -346,12 +346,16 @@
     "den": "1"
   },
   "provenance": {
-    "verification_status": "ORACLE_VERIFIED",
-    "axiom_gate_status": "oracle_only_unformalized",
-    "lean_module": null,
-    "lean_theorems": [],
-    "uniform_git_commit": "50c71f7",
+    "verification_status": "LEAN_VERIFIED",
+    "axiom_gate_status": "clean_standard_axioms_only",
+    "lean_module": "Uniform.Phase10.MertensNeyman1981",
+    "lean_theorems": [
+      "Uniform.Phase10.MertensNeyman1981.p4TwoStateGame_non_absorbing",
+      "Uniform.Phase10.MertensNeyman1981.p4TwoStateGame_hasUniformValue",
+      "Uniform.Phase10.SolanVieille2002CE.p4TwoStateGame_isUniformCorrelatedEquilibriumPayoff"
+    ],
+    "uniform_git_commit": "0ef41fc",
     "lean_toolchain": "leanprover/lean4:v4.36.0",
-    "notes": "OPEN P4 frontier: Mertens-Neyman (1981) / Solan-Vieille (2002) multi-state non-absorbing stochastic game seed fixture. Exact stationary average value (0, 0) and 0 unilateral Markov regret are verified by the pure-Python oracle; Lean multi-state existence formalization remains OPEN."
+    "notes": "Phase 10 P4 non-absorbing cyclic benchmark: exact Mertens-Neyman uniform value (0, 0) and Solan-Vieille uniform correlated equilibrium are machine-checked in Lean 4.36.0 (Uniform.Phase10.MertensNeyman1981 & SolanVieille2002CE); general arbitrary-graph non-absorbing existence remains OPEN for Phase 11."
   }
 }

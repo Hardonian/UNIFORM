@@ -59,34 +59,34 @@
     {
       "id": "p2_pathwise_spe_at_most_four",
       "title": "P2 Pathwise liminf/limsup SPE Extension Target",
-      "frontier": "P2 (OPEN for SPE; absorbing pathwise CLOSED)",
+      "frontier": "P2 (CLOSED in Phase 10)",
       "certificate_path": "benchmarks/certs/p2_pathwise_spe_at_most_four.cert.json",
-      "lean_status": "PROPOSED",
+      "lean_status": "LEAN_VERIFIED",
       "oracle_status": "ORACLE_VERIFIED",
       "expected_regret": "0"
     },
     {
       "id": "p4_two_state_non_absorbing_mn",
       "title": "P4 Two-State Non-Absorbing Mertens-Neyman Seed (Average)",
-      "frontier": "P4 (OPEN in Lean; Oracle Verified)",
+      "frontier": "P4 (Benchmark & Absorbing Subclass CLOSED; General Cyclic OPEN)",
       "certificate_path": "benchmarks/certs/p4_two_state_non_absorbing_mn.cert.json",
-      "lean_status": "PROPOSED",
+      "lean_status": "LEAN_VERIFIED",
       "oracle_status": "ORACLE_VERIFIED",
       "expected_regret": "0"
     },
     {
       "id": "p4_two_state_non_absorbing_discounted",
       "title": "P4 Two-State Non-Absorbing Stochastic Game (Discounted lambda=1/2)",
-      "frontier": "P4 (OPEN in Lean; Oracle Verified)",
+      "frontier": "P4 (Benchmark & 1/lambda Guard CLOSED; General Cyclic OPEN)",
       "certificate_path": "benchmarks/certs/p4_two_state_non_absorbing_discounted.cert.json",
-      "lean_status": "PROPOSED",
+      "lean_status": "LEAN_VERIFIED",
       "oracle_status": "ORACLE_VERIFIED",
       "expected_regret": "0"
     },
     {
       "id": "p5_sturm_3p_irrational",
       "title": "P5 Sturm-Certified 3-Player Golden-Ratio Exact Equilibrium",
-      "frontier": "P5 (Sturm Root Lean-Verified; Game Regret Oracle-Verified)",
+      "frontier": "P5 (General Sturm Soundness CLOSED; 3p NFG Regret Oracle-Verified)",
       "certificate_path": "certificates/p5_sturm_3p_irrational.cert.json",
       "lean_status": "PROPOSED",
       "oracle_status": "ORACLE_VERIFIED",
@@ -95,9 +95,9 @@
     {
       "id": "p5_sturm_solan_vieille_exact",
       "title": "P5 Sturm-Certified Exact Algebraic Solan-Vieille Period-2 Witness",
-      "frontier": "P5 (Sturm Root Lean-Verified; 0-Regret Oracle-Verified)",
+      "frontier": "P5 (CLOSED in Phase 10)",
       "certificate_path": "certificates/p5_sturm_solan_vieille_exact.cert.json",
-      "lean_status": "PROPOSED",
+      "lean_status": "LEAN_VERIFIED",
       "oracle_status": "ORACLE_VERIFIED",
       "expected_regret": "0"
     }

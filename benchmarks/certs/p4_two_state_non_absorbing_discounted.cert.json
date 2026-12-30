@@ -356,12 +356,17 @@
     "den": "1"
   },
   "provenance": {
-    "verification_status": "ORACLE_VERIFIED",
-    "axiom_gate_status": "oracle_only_unformalized",
-    "lean_module": null,
-    "lean_theorems": [],
-    "uniform_git_commit": "50c71f7",
+    "verification_status": "LEAN_VERIFIED",
+    "axiom_gate_status": "clean_standard_axioms_only",
+    "lean_module": "Uniform.Phase10.MertensNeyman1981",
+    "lean_theorems": [
+      "Uniform.Phase10.MertensNeyman1981.p4TwoStateGame_non_absorbing",
+      "Uniform.Phase10.MertensNeyman1981.p4TwoStateGame_discounted_delivers_zero",
+      "Uniform.Phase10.MertensNeyman1981.p4TwoStateGame_unnormalized_exact",
+      "Uniform.Phase10.MertensNeyman1981.p4TwoStateGame_onePlayerMDP_bellman"
+    ],
+    "uniform_git_commit": "0ef41fc",
     "lean_toolchain": "leanprover/lean4:v4.36.0",
-    "notes": "OPEN P4 frontier: lambda-normalized (lambda=1/2) multi-state non-absorbing stochastic game verified by exact rational linear algebra and 1/lambda scaling invariance; Lean multi-state existence formalization remains OPEN."
+    "notes": "Phase 10 P4 discounted (lambda=1/2) non-absorbing benchmark: exact zero-regret discounted equilibrium (1/2, -1/2), 1/lambda unnormalized scaling invariance, and StochasticBellman fixed point are machine-checked in Lean 4.36.0; general arbitrary-graph non-absorbing existence remains OPEN for Phase 11."
   }
 }
