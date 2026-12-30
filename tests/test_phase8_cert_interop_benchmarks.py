@@ -526,7 +526,7 @@ def test_propose_verify_certify_bridge_rational_and_sturm_and_rejections() -> No
 def test_benchmark_runner_and_fake_lean_provenance_rejection() -> None:
     report = run_benchmarks()
     assert report["ok"] is True
-    assert report["total"] == 10
+    assert report["total"] == 11
     assert report["failed"] == 0
     md = render_markdown_table(report)
     assert "solan_vieille_4p_quitting_raw" in md

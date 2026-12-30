@@ -1,0 +1,47 @@
+{
+  "axiom_gate": {
+    "allowed_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "custom_axioms": 0,
+    "definition_count": 2355,
+    "forbidden_tokens": 0,
+    "modules_audited": 119,
+    "private_theorem_count": 1801,
+    "public_theorem_count": 3508,
+    "status": "PASS",
+    "theorem_count": 5309
+  },
+  "benchmarks": {
+    "by_lean_status": {
+      "LEAN_VERIFIED": 5,
+      "ORACLE_VERIFIED": 0,
+      "PROPOSED": 6
+    },
+    "by_oracle_status": {
+      "LEAN_VERIFIED": 0,
+      "ORACLE_VERIFIED": 11,
+      "PROPOSED": 0
+    },
+    "failed": 0,
+    "passed": 11,
+    "total": 11
+  },
+  "certificates": {
+    "all_oracle_verified": true,
+    "by_provenance": {
+      "LEAN_VERIFIED": 5,
+      "ORACLE_VERIFIED": 2,
+      "PROPOSED": 0
+    },
+    "total": 7
+  },
+  "git_commit": "50c71f77557d9e0a46e2040c4ed1f8dae2edbec6",
+  "lean_toolchain": "leanprover/lean4:v4.36.0",
+  "release_version": "2.0.0-rc1",
+  "schema": "uniform.release_scorecard.v1",
+  "sha256sums_entries": 13,
+  "sha256sums_file": "SHA256SUMS"
+}

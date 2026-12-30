@@ -350,7 +350,7 @@
     "axiom_gate_status": "oracle_only_unformalized",
     "lean_module": null,
     "lean_theorems": [],
-    "uniform_git_commit": "b359820",
+    "uniform_git_commit": "50c71f7",
     "lean_toolchain": "leanprover/lean4:v4.36.0",
     "notes": "OPEN P4 frontier: Mertens-Neyman (1981) / Solan-Vieille (2002) multi-state non-absorbing stochastic game seed fixture. Exact stationary average value (0, 0) and 0 unilateral Markov regret are verified by the pure-Python oracle; Lean multi-state existence formalization remains OPEN."
   }

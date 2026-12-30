@@ -374,8 +374,7 @@ def build_p5_sturm_3p_irrational_cert(commit_sha: str) -> dict[str, Any]:
         "schema_version": "uniform-cert-v1",
         "certificate_id": "p5-sturm-3p-golden-exact",
         "title": (
-            "P5 Sturm-Certified 3-Player Irrational Algebraic Exact Equilibrium "
-            "(x^2 + x - 1 = 0)"
+            "P5 Sturm-Certified 3-Player Irrational Algebraic Exact Equilibrium (x^2 + x - 1 = 0)"
         ),
         "certificate_kind": "exact_equilibrium_witness",
         "game_family": "stochastic_normal_form",
@@ -542,8 +541,7 @@ def build_five_player_spe_nonexistence_cert(commit_sha: str) -> dict[str, Any]:
         "schema_version": "uniform-cert-v1",
         "certificate_id": "cardozo-5p-quitting-spe-nonexistence",
         "title": (
-            "Cardozo (2026) Five-Player Quitting Game Undiscounted SPE "
-            "Nonexistence Certificate"
+            "Cardozo (2026) Five-Player Quitting Game Undiscounted SPE Nonexistence Certificate"
         ),
         "certificate_kind": "nonexistence_certificate",
         "game_family": "quitting",

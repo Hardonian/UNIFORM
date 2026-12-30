@@ -281,12 +281,48 @@
     "num": "0",
     "den": "1"
   },
+  "p2_bounds": {
+    "liminf_lower": [
+      {
+        "kind": "rational",
+        "num": "2",
+        "den": "1"
+      },
+      {
+        "kind": "rational",
+        "num": "1",
+        "den": "1"
+      },
+      {
+        "kind": "rational",
+        "num": "2",
+        "den": "1"
+      }
+    ],
+    "limsup_upper": [
+      {
+        "kind": "rational",
+        "num": "2",
+        "den": "1"
+      },
+      {
+        "kind": "rational",
+        "num": "1",
+        "den": "1"
+      },
+      {
+        "kind": "rational",
+        "num": "2",
+        "den": "1"
+      }
+    ]
+  },
   "provenance": {
     "verification_status": "PROPOSED",
     "axiom_gate_status": "proposed_unverified",
     "lean_module": null,
     "lean_theorems": [],
-    "uniform_git_commit": "b359820",
+    "uniform_git_commit": "50c71f7",
     "lean_toolchain": "leanprover/lean4:v4.36.0",
     "notes": "OPEN P2 frontier: expected-average periodic SPE for <=4 players is closed in CardozoQuittingSPE2026.at_most_four and absorbing pathwise liminf/limsup uniform equilibrium is closed in Uniform.Phase7.PlayLaw; pathwise liminf/limsup SPE remains OPEN in Lean. Exact periodic regret check passes the Python oracle."
   }

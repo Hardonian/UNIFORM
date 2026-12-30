@@ -1,0 +1,367 @@
+{
+  "schema_version": "uniform-cert-v1",
+  "certificate_id": "p4-two-state-non-absorbing-discounted",
+  "title": "P4 Two-State Non-Absorbing Stochastic Game (Discounted lambda=1/2)",
+  "certificate_kind": "exact_equilibrium_witness",
+  "game_family": "multi_state_non_absorbing",
+  "payoff_semantics": "discounted_normalized",
+  "game_definition": {
+    "family": "multi_state_non_absorbing",
+    "players": 2,
+    "player_names": [
+      "P1",
+      "P2"
+    ],
+    "states": [
+      "s0",
+      "s1"
+    ],
+    "state_actions": {
+      "s0": [
+        [
+          "A",
+          "B"
+        ],
+        [
+          "A",
+          "B"
+        ]
+      ],
+      "s1": [
+        [
+          "A",
+          "B"
+        ],
+        [
+          "A",
+          "B"
+        ]
+      ]
+    },
+    "transitions": {
+      "s0": {
+        "0,0": {
+          "s0": {
+            "kind": "rational",
+            "num": "1",
+            "den": "2"
+          },
+          "s1": {
+            "kind": "rational",
+            "num": "1",
+            "den": "2"
+          }
+        },
+        "0,1": {
+          "s0": {
+            "kind": "rational",
+            "num": "1",
+            "den": "2"
+          },
+          "s1": {
+            "kind": "rational",
+            "num": "1",
+            "den": "2"
+          }
+        },
+        "1,0": {
+          "s0": {
+            "kind": "rational",
+            "num": "1",
+            "den": "2"
+          },
+          "s1": {
+            "kind": "rational",
+            "num": "1",
+            "den": "2"
+          }
+        },
+        "1,1": {
+          "s0": {
+            "kind": "rational",
+            "num": "1",
+            "den": "2"
+          },
+          "s1": {
+            "kind": "rational",
+            "num": "1",
+            "den": "2"
+          }
+        }
+      },
+      "s1": {
+        "0,0": {
+          "s0": {
+            "kind": "rational",
+            "num": "1",
+            "den": "3"
+          },
+          "s1": {
+            "kind": "rational",
+            "num": "2",
+            "den": "3"
+          }
+        },
+        "0,1": {
+          "s0": {
+            "kind": "rational",
+            "num": "2",
+            "den": "3"
+          },
+          "s1": {
+            "kind": "rational",
+            "num": "1",
+            "den": "3"
+          }
+        },
+        "1,0": {
+          "s0": {
+            "kind": "rational",
+            "num": "2",
+            "den": "3"
+          },
+          "s1": {
+            "kind": "rational",
+            "num": "1",
+            "den": "3"
+          }
+        },
+        "1,1": {
+          "s0": {
+            "kind": "rational",
+            "num": "1",
+            "den": "3"
+          },
+          "s1": {
+            "kind": "rational",
+            "num": "2",
+            "den": "3"
+          }
+        }
+      }
+    },
+    "stage_rewards": {
+      "s0": {
+        "0,0": [
+          {
+            "kind": "rational",
+            "num": "2",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "-2",
+            "den": "1"
+          }
+        ],
+        "0,1": [
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          }
+        ],
+        "1,0": [
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          }
+        ],
+        "1,1": [
+          {
+            "kind": "rational",
+            "num": "2",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "-2",
+            "den": "1"
+          }
+        ]
+      },
+      "s1": {
+        "0,0": [
+          {
+            "kind": "rational",
+            "num": "-2",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "2",
+            "den": "1"
+          }
+        ],
+        "0,1": [
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          }
+        ],
+        "1,0": [
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          }
+        ],
+        "1,1": [
+          {
+            "kind": "rational",
+            "num": "-2",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "2",
+            "den": "1"
+          }
+        ]
+      }
+    },
+    "discount_convention": {
+      "mode": "lambda_normalized",
+      "lambda": {
+        "kind": "rational",
+        "num": "1",
+        "den": "2"
+      },
+      "scaling_factor": {
+        "kind": "rational",
+        "num": "1",
+        "den": "1"
+      }
+    },
+    "metadata": {
+      "source_adapter": "uniform_interop.openspiel_adapter",
+      "title": "P4 Two-State Non-Absorbing Discounted Stochastic Game (lambda=1/2)",
+      "frontier": "P4"
+    }
+  },
+  "game_hash_sha256": "d5ab035b2e1099ac6bb8f601bd54b3f9912ed2b72c8c3e1d12cd0dab6ecdd585",
+  "value_vector": {
+    "s0": [
+      {
+        "kind": "rational",
+        "num": "1",
+        "den": "2"
+      },
+      {
+        "kind": "rational",
+        "num": "-1",
+        "den": "2"
+      }
+    ],
+    "s1": [
+      {
+        "kind": "rational",
+        "num": "-1",
+        "den": "2"
+      },
+      {
+        "kind": "rational",
+        "num": "1",
+        "den": "2"
+      }
+    ]
+  },
+  "strategy_profile": {
+    "kind": "stationary_markov",
+    "state_strategies": {
+      "s0": [
+        [
+          {
+            "kind": "rational",
+            "num": "1",
+            "den": "2"
+          },
+          {
+            "kind": "rational",
+            "num": "1",
+            "den": "2"
+          }
+        ],
+        [
+          {
+            "kind": "rational",
+            "num": "1",
+            "den": "2"
+          },
+          {
+            "kind": "rational",
+            "num": "1",
+            "den": "2"
+          }
+        ]
+      ],
+      "s1": [
+        [
+          {
+            "kind": "rational",
+            "num": "1",
+            "den": "2"
+          },
+          {
+            "kind": "rational",
+            "num": "1",
+            "den": "2"
+          }
+        ],
+        [
+          {
+            "kind": "rational",
+            "num": "1",
+            "den": "2"
+          },
+          {
+            "kind": "rational",
+            "num": "1",
+            "den": "2"
+          }
+        ]
+      ]
+    }
+  },
+  "epsilon": {
+    "kind": "rational",
+    "num": "0",
+    "den": "1"
+  },
+  "max_unilateral_regret": {
+    "kind": "rational",
+    "num": "0",
+    "den": "1"
+  },
+  "provenance": {
+    "verification_status": "ORACLE_VERIFIED",
+    "axiom_gate_status": "oracle_only_unformalized",
+    "lean_module": null,
+    "lean_theorems": [],
+    "uniform_git_commit": "50c71f7",
+    "lean_toolchain": "leanprover/lean4:v4.36.0",
+    "notes": "OPEN P4 frontier: lambda-normalized (lambda=1/2) multi-state non-absorbing stochastic game verified by exact rational linear algebra and 1/lambda scaling invariance; Lean multi-state existence formalization remains OPEN."
+  }
+}

@@ -12,6 +12,7 @@ from __future__ import annotations
 import hashlib
 import itertools
 import json
+import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from fractions import Fraction
@@ -45,6 +46,89 @@ VALID_VERIFICATION_STATUSES = frozenset({"LEAN_VERIFIED", "ORACLE_VERIFIED", "PR
 VALID_AXIOM_GATE_STATUSES = frozenset(
     {"clean_standard_axioms_only", "oracle_only_unformalized", "proposed_unverified"}
 )
+
+MAX_CERT_BYTES = 2_000_000
+MAX_JSON_DEPTH = 32
+_CERT_ID_RE = re.compile(r"^[a-zA-Z0-9._:-]+$")
+
+ALLOWED_TOP_KEYS = frozenset(
+    {
+        "schema_version",
+        "certificate_id",
+        "title",
+        "certificate_kind",
+        "game_family",
+        "payoff_semantics",
+        "game_definition",
+        "game_hash_sha256",
+        "value_vector",
+        "strategy_profile",
+        "epsilon",
+        "max_unilateral_regret",
+        "payoff_bound",
+        "nonexistence_claim",
+        "p2_bounds",
+        "provenance",
+        "signature",
+    }
+)
+ALLOWED_GAME_DEF_KEYS = frozenset(
+    {
+        "family",
+        "players",
+        "player_names",
+        "continuation",
+        "payoffs",
+        "absorbing_table",
+        "actions",
+        "payoff_tensor",
+        "states",
+        "state_actions",
+        "transitions",
+        "stage_rewards",
+        "discount_convention",
+        "metadata",
+    }
+)
+ALLOWED_STRATEGY_KEYS = frozenset(
+    {"kind", "period", "phases", "quit_probabilities", "mixed_strategies", "state_strategies"}
+)
+ALLOWED_PROVENANCE_KEYS = frozenset(
+    {
+        "verification_status",
+        "axiom_gate_status",
+        "lean_module",
+        "lean_theorems",
+        "uniform_git_commit",
+        "lean_toolchain",
+        "source_citation",
+        "notes",
+    }
+)
+ALLOWED_PAYOFF_BOUND_KEYS = frozenset({"raw_bound", "scale_factor", "rescaled_max_regret"})
+ALLOWED_NONEXISTENCE_KEYS = frozenset({"excluded_class", "threshold_epsilon", "statement"})
+ALLOWED_P2_BOUNDS_KEYS = frozenset({"liminf_lower", "limsup_upper"})
+ALLOWED_SIGNATURE_KEYS = frozenset(
+    {"algorithm", "public_key_b64", "signature_b64", "payload_sha256", "key_id"}
+)
+
+
+def _check_json_depth(obj: Any, *, max_depth: int = MAX_JSON_DEPTH, depth: int = 0) -> None:
+    if depth > max_depth:
+        raise CertificateError(f"JSON nesting depth exceeds maximum allowed ({max_depth})")
+    if isinstance(obj, Mapping):
+        for val in obj.values():
+            _check_json_depth(val, max_depth=max_depth, depth=depth + 1)
+    elif isinstance(obj, list | tuple):
+        for val in obj:
+            _check_json_depth(val, max_depth=max_depth, depth=depth + 1)
+
+
+def _reject_extra_keys(obj: Mapping[str, Any], allowed: frozenset[str], label: str) -> list[str]:
+    extra = sorted(set(obj.keys()) - allowed)
+    if extra:
+        return [f"{label}: unexpected keys forbidden by additionalProperties=false: {extra}"]
+    return []
 
 
 class CertificateError(ValueError):
@@ -822,8 +906,9 @@ def verify_certificate(
     sig_verified = False
 
     try:
+        _check_json_depth(cert)
         reject_floats(cert)
-    except NumberFormatError as exc:
+    except (CertificateError, NumberFormatError) as exc:
         return VerificationResult(
             ok=False,
             certificate_id=cert_id,
@@ -833,6 +918,12 @@ def verify_certificate(
             game_hash_sha256=declared_hash,
             errors=(str(exc),),
         )
+
+    errors.extend(_reject_extra_keys(cert, ALLOWED_TOP_KEYS, "certificate"))
+    if not isinstance(cert.get("certificate_id"), str) or not _CERT_ID_RE.match(
+        str(cert.get("certificate_id"))
+    ):
+        errors.append(f"invalid certificate_id format: {cert.get('certificate_id')!r}")
 
     if cert.get("schema_version") != "uniform-cert-v1":
         errors.append(f"invalid schema_version: {cert.get('schema_version')!r}")
@@ -847,11 +938,19 @@ def verify_certificate(
     if not isinstance(game_def, Mapping):
         errors.append("missing or invalid game_definition object")
     else:
+        errors.extend(_reject_extra_keys(game_def, ALLOWED_GAME_DEF_KEYS, "game_definition"))
         if game_def.get("family") != game_family:
             errors.append(
                 f"game_definition.family ({game_def.get('family')!r}) "
                 f"!= game_family ({game_family!r})"
             )
+        if payoff_semantics == "pathwise_liminf_limsup_spe":
+            dconv = game_def.get("discount_convention")
+            if isinstance(dconv, Mapping) and dconv.get("mode") == "lambda_normalized":
+                errors.append(
+                    "pathwise_liminf_limsup_spe semantics incompatible with "
+                    "discount_convention.mode='lambda_normalized'"
+                )
         actual_hash = canonical_game_hash(game_def)
         if declared_hash != actual_hash:
             errors.append(
@@ -863,6 +962,7 @@ def verify_certificate(
     if not isinstance(prov, Mapping):
         errors.append("missing or invalid provenance object")
     else:
+        errors.extend(_reject_extra_keys(prov, ALLOWED_PROVENANCE_KEYS, "provenance"))
         if prov.get("verification_status") not in VALID_VERIFICATION_STATUSES:
             errors.append(
                 f"invalid provenance.verification_status: {prov.get('verification_status')!r}"
@@ -883,6 +983,10 @@ def verify_certificate(
 
     # Optional signature check
     if "signature" in cert and cert["signature"] is not None:
+        if isinstance(cert["signature"], Mapping):
+            errors.extend(
+                _reject_extra_keys(cert["signature"], ALLOWED_SIGNATURE_KEYS, "signature")
+            )
         try:
             sig_verified = verify_certificate_signature(cert)
         except SignatureError as exc:
@@ -914,6 +1018,9 @@ def verify_certificate(
             claim = cert.get("nonexistence_claim")
             if not isinstance(claim, Mapping):
                 raise CertificateError("nonexistence_certificate requires nonexistence_claim")
+            extra_claim = _reject_extra_keys(claim, ALLOWED_NONEXISTENCE_KEYS, "nonexistence_claim")
+            if extra_claim:
+                raise CertificateError(extra_claim[0])
             if not claim.get("excluded_class") or not claim.get("statement"):
                 raise CertificateError("nonexistence_claim requires excluded_class and statement")
             thresh = decode_exact_number(
@@ -930,19 +1037,29 @@ def verify_certificate(
             profile = cert.get("strategy_profile")
             if not isinstance(profile, Mapping):
                 raise CertificateError("witness certificate requires strategy_profile")
+            extra_prof = _reject_extra_keys(profile, ALLOWED_STRATEGY_KEYS, "strategy_profile")
+            if extra_prof:
+                raise CertificateError(extra_prof[0])
             declared_values = cert.get("value_vector")
             declared_regret = decode_exact_number(
                 cert.get("max_unilateral_regret"), field="max_unilateral_regret"
             )
 
+            computed_values: Any = None
             if game_family in {"quitting", "cyclic"}:
-                computed_regret, _ = _verify_quitting_or_cyclic(game_def, profile, declared_values)
+                computed_regret, computed_values = _verify_quitting_or_cyclic(
+                    game_def, profile, declared_values
+                )
             elif game_family == "absorbing":
-                computed_regret, _ = _verify_absorbing(game_def, profile, declared_values)
+                computed_regret, computed_values = _verify_absorbing(
+                    game_def, profile, declared_values
+                )
             elif game_family == "stochastic_normal_form":
-                computed_regret, _ = _verify_normal_form(game_def, profile, declared_values)
+                computed_regret, computed_values = _verify_normal_form(
+                    game_def, profile, declared_values
+                )
             elif game_family == "multi_state_non_absorbing":
-                computed_regret, _ = _verify_multi_state(
+                computed_regret, computed_values = _verify_multi_state(
                     game_def, profile, declared_values, payoff_semantics
                 )
             else:
@@ -967,9 +1084,55 @@ def verify_certificate(
                     f"got regret={computed_regret_str}, epsilon={declared_eps_str}"
                 )
 
+            # Optional P2 liminf/limsup envelope consistency check
+            p2_bounds = cert.get("p2_bounds")
+            if p2_bounds is not None:
+                if not isinstance(p2_bounds, Mapping):
+                    raise CertificateError("p2_bounds must be an object")
+                extra_p2 = _reject_extra_keys(p2_bounds, ALLOWED_P2_BOUNDS_KEYS, "p2_bounds")
+                if extra_p2:
+                    raise CertificateError(extra_p2[0])
+                lows_raw = p2_bounds.get("liminf_lower")
+                highs_raw = p2_bounds.get("limsup_upper")
+                if not isinstance(lows_raw, list) or not isinstance(highs_raw, list):
+                    raise CertificateError("p2_bounds requires liminf_lower and limsup_upper lists")
+                if len(lows_raw) != len(highs_raw) or not lows_raw:
+                    raise CertificateError("p2_bounds lists must be non-empty and equal length")
+                lows = [
+                    decode_exact_number(v, field=f"p2_bounds.liminf_lower[{i}]")
+                    for i, v in enumerate(lows_raw)
+                ]
+                highs = [
+                    decode_exact_number(v, field=f"p2_bounds.limsup_upper[{i}]")
+                    for i, v in enumerate(highs_raw)
+                ]
+                ref_vec: list[ExactNumber] | None = None
+                if isinstance(computed_values, list) and computed_values:
+                    if isinstance(computed_values[0], list):
+                        ref_vec = computed_values[0]
+                    else:
+                        ref_vec = computed_values
+                if ref_vec is not None and len(ref_vec) != len(lows):
+                    raise CertificateError("p2_bounds length mismatch with player count")
+                two_eps = Fraction(2) * eps
+                for idx, (lo_v, hi_v) in enumerate(zip(lows, highs, strict=True)):
+                    if lo_v > hi_v:
+                        raise CertificateError(f"p2_bounds[{idx}]: liminf_lower > limsup_upper")
+                    if hi_v - lo_v > two_eps:
+                        raise CertificateError(
+                            f"p2_bounds[{idx}]: limsup - liminf exceeds 2*epsilon"
+                        )
+                    if ref_vec is not None and (ref_vec[idx] < lo_v or ref_vec[idx] > hi_v):
+                        raise CertificateError(
+                            f"p2_bounds[{idx}]: value outside [liminf_lower, limsup_upper]"
+                        )
+
             # Optional payoff_bound consistency check
             pbound = cert.get("payoff_bound")
             if isinstance(pbound, Mapping):
+                extra_pb = _reject_extra_keys(pbound, ALLOWED_PAYOFF_BOUND_KEYS, "payoff_bound")
+                if extra_pb:
+                    raise CertificateError(extra_pb[0])
                 if "scale_factor" in pbound and "rescaled_max_regret" in pbound:
                     sf = decode_exact_number(
                         pbound["scale_factor"], field="payoff_bound.scale_factor"
@@ -1005,17 +1168,36 @@ def verify_certificate_file(
     path: Path | str,
     *,
     require_signature: bool = False,
+    max_bytes: int = MAX_CERT_BYTES,
 ) -> VerificationResult:
     """Load JSON without float coercion and verify a ``uniform-cert-v1`` file."""
     file_path = Path(path)
-    raw = file_path.read_text(encoding="utf-8")
+    raw_bytes = file_path.read_bytes()
+    if len(raw_bytes) > max_bytes:
+        return VerificationResult(
+            ok=False,
+            certificate_id=file_path.name,
+            certificate_kind="<oversized>",
+            game_family="<oversized>",
+            payoff_semantics="<oversized>",
+            game_hash_sha256="",
+            errors=(f"certificate payload size {len(raw_bytes)} exceeds max_bytes={max_bytes}",),
+        )
+    raw = raw_bytes.decode("utf-8")
 
     def _reject_float_parse(val: str) -> Any:
         raise NumberFormatError(f"IEEE-754 float literal forbidden in certificate JSON: {val!r}")
 
+    def _reject_constant_parse(val: str) -> Any:
+        raise NumberFormatError(f"non-finite JSON constant forbidden: {val!r}")
+
     try:
-        doc = json.loads(raw, parse_float=_reject_float_parse)
-    except (json.JSONDecodeError, NumberFormatError) as exc:
+        doc = json.loads(
+            raw,
+            parse_float=_reject_float_parse,
+            parse_constant=_reject_constant_parse,
+        )
+    except (json.JSONDecodeError, NumberFormatError, RecursionError) as exc:
         return VerificationResult(
             ok=False,
             certificate_id=file_path.name,

@@ -66,6 +66,85 @@ def rescale_unnormalized_values(
     return {state: [lam * Fraction(v) for v in vec] for state, vec in unnormalized_values.items()}
 
 
+def check_non_absorbing_cycles(spec: MarkovGameSpec) -> bool:
+    """Return True iff the multi-state Markov spec has a non-trivial cycle across >= 2 states."""
+    if len(spec.states) < 2:
+        return False
+    adj: dict[str, set[str]] = {s: set() for s in spec.states}
+    for s in spec.states:
+        t_map = spec.transitions.get(s, {})
+        for dist in t_map.values():
+            for nxt, prob in dist.items():
+                if nxt != s and Fraction(prob) > 0:
+                    adj[s].add(nxt)
+    state_mark: dict[str, int] = {s: 0 for s in spec.states}
+
+    def dfs(u: str) -> bool:
+        state_mark[u] = 1
+        for v in adj[u]:
+            if state_mark[v] == 1:
+                return True
+            if state_mark[v] == 0 and dfs(v):
+                return True
+        state_mark[u] = 2
+        return False
+
+    return any(state_mark[s] == 0 and dfs(s) for s in spec.states)
+
+
+def verify_discount_scaling_invariance(
+    spec: MarkovGameSpec,
+    state_strategies: Mapping[str, Sequence[Sequence[Fraction]]],
+    *,
+    gamma: Fraction,
+) -> tuple[dict[str, list[Fraction]], dict[str, list[Fraction]]]:
+    """Verify exact ``1/lambda`` invariance: ``V_norm == (1 - gamma) * V_unnorm``."""
+    from tools.uniform_cert.numbers import ExactNumber
+    from tools.uniform_cert.verifier import _solve_linear_exact
+
+    if not isinstance(gamma, Fraction) or gamma <= Fraction(0) or gamma >= Fraction(1):
+        raise DiscountScalingGuardError(f"gamma must be an exact Fraction in (0, 1), got {gamma!r}")
+    lam = Fraction(1) - gamma
+    s_list = list(spec.states)
+    s_idx = {s: idx for idx, s in enumerate(s_list)}
+    s_count = len(s_list)
+    n = spec.players
+
+    p_mat: list[list[ExactNumber]] = [[Fraction(0)] * s_count for _ in range(s_count)]
+    r_pl: list[list[ExactNumber]] = [[Fraction(0)] * s_count for _ in range(n)]
+    for si, s in enumerate(s_list):
+        sizes = [len(a) for a in spec.state_actions[s]]
+        for combo in itertools.product(*(range(sz) for sz in sizes)):
+            prob = Fraction(1)
+            for pl in range(n):
+                prob *= Fraction(state_strategies[s][pl][combo[pl]])
+            if prob == 0:
+                continue
+            for nxt, tp in spec.transitions[s][combo].items():
+                p_mat[si][s_idx[nxt]] = p_mat[si][s_idx[nxt]] + prob * Fraction(tp)
+            for pl in range(n):
+                r_pl[pl][si] = r_pl[pl][si] + prob * Fraction(spec.stage_rewards[s][combo][pl])
+
+    sys_mat: list[list[ExactNumber]] = [
+        [(Fraction(1) if r == c else Fraction(0)) - gamma * p_mat[r][c] for c in range(s_count)]
+        for r in range(s_count)
+    ]
+    v_unnorm: dict[str, list[Fraction]] = {s: [] for s in s_list}
+    v_norm: dict[str, list[Fraction]] = {s: [] for s in s_list}
+    for pl in range(n):
+        sol_u = _solve_linear_exact(sys_mat, r_pl[pl])
+        sol_n = _solve_linear_exact(sys_mat, [lam * x for x in r_pl[pl]])
+        for si, s in enumerate(s_list):
+            u_val = sol_u[si]
+            n_val = sol_n[si]
+            assert isinstance(u_val, Fraction) and isinstance(n_val, Fraction)
+            if n_val != lam * u_val or u_val != (Fraction(1) / lam) * n_val:
+                raise DiscountScalingGuardError("1/lambda exact scaling invariance violated")
+            v_unnorm[s].append(u_val)
+            v_norm[s].append(n_val)
+    return v_unnorm, v_norm
+
+
 def _validate_exact_fraction(value: Any, label: str) -> Fraction:
     if isinstance(value, float):
         raise DiscountScalingGuardError(

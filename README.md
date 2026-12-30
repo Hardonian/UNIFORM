@@ -11,7 +11,7 @@
 
 `UNIFORM` is a standalone, float-free verification, interoperability, and benchmark platform for EconCS, numerical game-theory, and multi-agent AI/MARL researchers — enabling zero-Lean verification of exact rational and Sturm-isolated real-algebraic equilibrium certificates (`uniform-cert-v1`) alongside a complete, `0 sorry` Lean 4.36.0 formalization of Cardozo (`arXiv:2612.27766v1`, `arXiv:2612.27767v1`), Phase 7 pathwise play-law & period-`p` certificates, and Phase 8 computable Sturm root isolation.
 
-[3-Command Quickstart](#3-command-quickstart) · [Interop Matrix](#interop-matrix) · [Frontier Status](#phase-78-frontier-status) · [Phase 8 Methods Note](docs/PHASE8_METHODS_NOTE.md) · [Theorem Index](THEOREMS.md) · [Decoupled Interface](lean/Uniform/Audit/Interface.lean) · [Proof Contract](AGENT_PROOF_CONTRACT.md) · [Citation](CITATION.cff)
+[3-Command Quickstart](#3-command-quickstart) · [Interop Matrix](#interop-matrix) · [Frontier Status](#phase-79-frontier-status) · [Release Notes (`v2.0.0-rc1`)](docs/PHASE9_RELEASE_NOTES.md) · [Phase 8 Methods Note](docs/PHASE8_METHODS_NOTE.md) · [Release Scorecard](docs/RELEASE_SCORECARD.json) · [Theorem Index](THEOREMS.md) · [Proof Contract](AGENT_PROOF_CONTRACT.md) · [Citation](CITATION.cff)
 
 The package keeps strict trust boundaries between computational and formal claims: every benchmark and certificate carries an explicit `LEAN_VERIFIED`, `ORACLE_VERIFIED`, or `PROPOSED` label, exact Python verification uses zero IEEE-754 floats (`fractions.Fraction` + Sturm chains), and Lean 4 theorems are machine-checked by the Lean 4.36.0 kernel strictly inside standard axioms `{propext, Classical.choice, Quot.sound}` (`0 sorry`).
 
@@ -39,16 +39,16 @@ cd lean && lake build Uniform UniformTest && cd .. && python3 scripts/check_lean
 | **OpenSpiel / MARL Adapter** | Finite Markov & P4 multi-state non-absorbing games (`MarkovGameSpec` + optional `pyspiel` `Protocol`) | Explicit `1/λ` scaling guard between unnormalized `∑ γ^t r_t` and UNIFORM `λ ∑ (1-λ)^t r_t`; P2 `pathwise_liminf_limsup_spe` tag support; CPU-only tests with zero C++ builds | `tools/uniform_interop/openspiel_adapter.py` |
 | **Numerical-to-Formal Bridge** | `propose → verify → certify` | Independently recomputes exact values & unilateral regret, rejects invalid/excess-regret profiles, emits honest `ORACLE_VERIFIED` `uniform-cert-v1` draft + Lean stub | `tools/uniform_interop/bridge.py` |
 
-## Phase 7/8 Frontier Status
+## Phase 7–9 Frontier Status
 
 | Frontier | Scope | Lean 4.36.0 Status | Python Oracle / Interop Status |
 | :---: | :--- | :---: | :---: |
 | **P0** | Constructive Solan–Vieille horizon & discount bounds `T₀(ε)`, `l₀(ε)` | **DONE** (`Uniform.Phase7.ConstructiveBounds`) | **DONE** (`certificates/solan_vieille_4p_quitting*.cert.json`) |
 | **P1** | General period-`p` proof-carrying certificate checker & semantic bridge | **DONE** (`Uniform.Phase7.PeriodicCertificate`) | **DONE** (`tools/uniform_cert`, `cyclic_3p_period3_witness`) |
-| **P2** | Pathwise `liminf`/`limsup` uniform equilibrium & SPE extension of `at_most_four` | **PARTIAL** (absorbing pathwise **DONE** in `Uniform.Phase7.PlayLaw`; pathwise SPE extension of `at_most_four` **OPEN**) | **DONE** (`pathwise_liminf_limsup_spe` schema tag + benchmark entry) |
+| **P2** | Pathwise `liminf`/`limsup` uniform equilibrium & SPE extension of `at_most_four` | **PARTIAL** (absorbing pathwise **DONE** in `Uniform.Phase7.PlayLaw`; expected Cesàro subgame `liminf`/`limsup` SPE bounds **DONE** in `Uniform.Phase9.PathwiseSPEHelpers`; pathwise subgame conditional expectation **OPEN**) | **DONE** (`pathwise_liminf_limsup_spe` tag + `p2_bounds` envelope validator + benchmark entry) |
 | **P3** | Arbitrary-depth `WeightedTree` supermartingale detection & `Tree.Pure` | **DONE** (`Uniform.Phase7.TreeIdentification`) | N/A (Lean proof layer) |
-| **P4** | Multi-state non-absorbing Mertens–Neyman / Solan–Vieille stochastic games | **OPEN** (zero fake Lean provenance) | **DONE** (`multi_state_non_absorbing` schema, OpenSpiel adapter, exact Markov oracle, 2-state benchmark) |
-| **P5** | Sturm-sequence real-algebraic root certification | **PARTIAL** (computable `ℚ[X]` Sturm checker + `∃!` real roots for Solan–Vieille quartic & golden quadratic **DONE** in `Uniform.Phase8.SturmCert`; in-kernel algebraic regret bridge **OPEN**) | **DONE** (`tools/uniform_cert/sturm.py` exact `0`-regret verification for both Solan–Vieille quartic & 3P golden game) |
+| **P4** | Multi-state non-absorbing Mertens–Neyman / Solan–Vieille stochastic games | **OPEN** (zero fake Lean provenance) | **DONE** (`multi_state_non_absorbing` schema, OpenSpiel `1/λ` invariance & non-absorbing cycle checker, average + discounted 2-state benchmarks) |
+| **P5** | Sturm-sequence real-algebraic root certification | **PARTIAL** (`Uniform.Cert.Sturm` `Polynomial ℚ` `SturmCert` + IVT soundness + `∃!` real roots for SV quartic & golden quadratic **DONE**; general-degree Sturm multiplicity & in-kernel algebraic regret bridge **OPEN**) | **DONE** (`tools/uniform_cert/sturm.py` bit-for-bit matched to Lean + exact `0`-regret verification) |
 
 ## Cardozo (2026) Formalization (`arXiv:2612.27766v1`)
 

@@ -67,9 +67,18 @@
     },
     {
       "id": "p4_two_state_non_absorbing_mn",
-      "title": "P4 Two-State Non-Absorbing Mertens-Neyman Seed",
+      "title": "P4 Two-State Non-Absorbing Mertens-Neyman Seed (Average)",
       "frontier": "P4 (OPEN in Lean; Oracle Verified)",
       "certificate_path": "benchmarks/certs/p4_two_state_non_absorbing_mn.cert.json",
+      "lean_status": "PROPOSED",
+      "oracle_status": "ORACLE_VERIFIED",
+      "expected_regret": "0"
+    },
+    {
+      "id": "p4_two_state_non_absorbing_discounted",
+      "title": "P4 Two-State Non-Absorbing Stochastic Game (Discounted lambda=1/2)",
+      "frontier": "P4 (OPEN in Lean; Oracle Verified)",
+      "certificate_path": "benchmarks/certs/p4_two_state_non_absorbing_discounted.cert.json",
       "lean_status": "PROPOSED",
       "oracle_status": "ORACLE_VERIFIED",
       "expected_regret": "0"

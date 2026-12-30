@@ -19,9 +19,11 @@ from .openspiel_adapter import (
     MarkovGameSpec,
     OpenSpielGameProtocol,
     OpenSpielStateProtocol,
+    check_non_absorbing_cycles,
     from_markov_spec,
     from_pyspiel_game,
     rescale_unnormalized_values,
+    verify_discount_scaling_invariance,
 )
 
 __all__ = [
@@ -34,6 +36,7 @@ __all__ = [
     "OpenSpielGameProtocol",
     "OpenSpielStateProtocol",
     "UnsupportedGambitFeatureError",
+    "check_non_absorbing_cycles",
     "export_nfg",
     "from_markov_spec",
     "from_pyspiel_game",
@@ -42,4 +45,5 @@ __all__ = [
     "propose_verify_certify",
     "render_lean_formalization_template",
     "rescale_unnormalized_values",
+    "verify_discount_scaling_invariance",
 ]

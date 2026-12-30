@@ -28,7 +28,11 @@ from tools.uniform_cert import (  # noqa: E402
     verify_certificate,
     verify_certificate_file,
 )
-from tools.uniform_interop import MarkovGameSpec, from_markov_spec  # noqa: E402
+from tools.uniform_interop import (  # noqa: E402
+    MarkovGameSpec,
+    check_non_absorbing_cycles,
+    from_markov_spec,
+)
 
 BENCHMARKS_DIR = REPO_ROOT / "benchmarks"
 DEFAULT_MANIFEST = BENCHMARKS_DIR / "manifest.json"
@@ -165,6 +169,10 @@ def _build_p2_pathwise_spe_benchmark(commit_sha: str) -> dict[str, Any]:
         },
         "epsilon": encode_rational(0),
         "max_unilateral_regret": encode_rational(0),
+        "p2_bounds": {
+            "liminf_lower": [encode_rational(2), encode_rational(1), encode_rational(2)],
+            "limsup_upper": [encode_rational(2), encode_rational(1), encode_rational(2)],
+        },
         "provenance": {
             "verification_status": "PROPOSED",
             "axiom_gate_status": "proposed_unverified",
@@ -267,7 +275,94 @@ def _build_p4_two_state_non_absorbing_benchmark(commit_sha: str) -> dict[str, An
     }
 
 
-def generate_benchmark_fixtures(commit_sha: str = "b359820") -> Path:
+def _build_p4_two_state_non_absorbing_discounted(commit_sha: str) -> dict[str, Any]:
+    """P4 multi-state non-absorbing discounted (lambda = 1/2) Markov benchmark."""
+    spec = MarkovGameSpec(
+        players=2,
+        states=("s0", "s1"),
+        state_actions={
+            "s0": (("A", "B"), ("A", "B")),
+            "s1": (("A", "B"), ("A", "B")),
+        },
+        transitions={
+            "s0": {
+                (0, 0): {"s0": Fraction(1, 2), "s1": Fraction(1, 2)},
+                (0, 1): {"s0": Fraction(1, 2), "s1": Fraction(1, 2)},
+                (1, 0): {"s0": Fraction(1, 2), "s1": Fraction(1, 2)},
+                (1, 1): {"s0": Fraction(1, 2), "s1": Fraction(1, 2)},
+            },
+            "s1": {
+                (0, 0): {"s0": Fraction(1, 3), "s1": Fraction(2, 3)},
+                (0, 1): {"s0": Fraction(2, 3), "s1": Fraction(1, 3)},
+                (1, 0): {"s0": Fraction(2, 3), "s1": Fraction(1, 3)},
+                (1, 1): {"s0": Fraction(1, 3), "s1": Fraction(2, 3)},
+            },
+        },
+        stage_rewards={
+            "s0": {
+                (0, 0): (Fraction(2), Fraction(-2)),
+                (0, 1): (Fraction(0), Fraction(0)),
+                (1, 0): (Fraction(0), Fraction(0)),
+                (1, 1): (Fraction(2), Fraction(-2)),
+            },
+            "s1": {
+                (0, 0): (Fraction(-2), Fraction(2)),
+                (0, 1): (Fraction(0), Fraction(0)),
+                (1, 0): (Fraction(0), Fraction(0)),
+                (1, 1): (Fraction(-2), Fraction(2)),
+            },
+        },
+        player_names=("P1", "P2"),
+        discount_mode="lambda_normalized",
+        discount_param=Fraction(1, 2),
+        payoff_semantics="discounted_normalized",
+        title="P4 Two-State Non-Absorbing Discounted Stochastic Game (lambda=1/2)",
+    )
+    if not check_non_absorbing_cycles(spec):
+        raise RuntimeError("P4 discounted benchmark failed non-absorbing cycle check")
+    game_def, semantics = from_markov_spec(spec)
+    half = encode_rational(Fraction(1, 2))
+    neg_half = encode_rational(Fraction(-1, 2))
+    zero = encode_rational(0)
+    return {
+        "schema_version": "uniform-cert-v1",
+        "certificate_id": "p4-two-state-non-absorbing-discounted",
+        "title": "P4 Two-State Non-Absorbing Stochastic Game (Discounted lambda=1/2)",
+        "certificate_kind": "exact_equilibrium_witness",
+        "game_family": "multi_state_non_absorbing",
+        "payoff_semantics": semantics,
+        "game_definition": game_def,
+        "game_hash_sha256": canonical_game_hash(game_def),
+        "value_vector": {
+            "s0": [half, neg_half],
+            "s1": [neg_half, half],
+        },
+        "strategy_profile": {
+            "kind": "stationary_markov",
+            "state_strategies": {
+                "s0": [[half, half], [half, half]],
+                "s1": [[half, half], [half, half]],
+            },
+        },
+        "epsilon": zero,
+        "max_unilateral_regret": zero,
+        "provenance": {
+            "verification_status": "ORACLE_VERIFIED",
+            "axiom_gate_status": "oracle_only_unformalized",
+            "lean_module": None,
+            "lean_theorems": [],
+            "uniform_git_commit": commit_sha,
+            "lean_toolchain": LEAN_TOOLCHAIN,
+            "notes": (
+                "OPEN P4 frontier: lambda-normalized (lambda=1/2) multi-state non-absorbing "
+                "stochastic game verified by exact rational linear algebra and 1/lambda scaling "
+                "invariance; Lean multi-state existence formalization remains OPEN."
+            ),
+        },
+    }
+
+
+def generate_benchmark_fixtures(commit_sha: str = "50c71f7") -> Path:
     """Write benchmark-specific certificates and ``benchmarks/manifest.json``."""
     certs_dir = BENCHMARKS_DIR / "certs"
     certs_dir.mkdir(parents=True, exist_ok=True)
@@ -281,6 +376,10 @@ def generate_benchmark_fixtures(commit_sha: str = "b359820") -> Path:
         (
             "p4_two_state_non_absorbing_mn.cert.json",
             _build_p4_two_state_non_absorbing_benchmark(commit_sha),
+        ),
+        (
+            "p4_two_state_non_absorbing_discounted.cert.json",
+            _build_p4_two_state_non_absorbing_discounted(commit_sha),
         ),
     ]
     for filename, doc in fixtures:
@@ -362,9 +461,20 @@ def generate_benchmark_fixtures(commit_sha: str = "b359820") -> Path:
             },
             {
                 "id": "p4_two_state_non_absorbing_mn",
-                "title": "P4 Two-State Non-Absorbing Mertens-Neyman Seed",
+                "title": "P4 Two-State Non-Absorbing Mertens-Neyman Seed (Average)",
                 "frontier": "P4 (OPEN in Lean; Oracle Verified)",
                 "certificate_path": "benchmarks/certs/p4_two_state_non_absorbing_mn.cert.json",
+                "lean_status": "PROPOSED",
+                "oracle_status": "ORACLE_VERIFIED",
+                "expected_regret": "0",
+            },
+            {
+                "id": "p4_two_state_non_absorbing_discounted",
+                "title": "P4 Two-State Non-Absorbing Stochastic Game (Discounted lambda=1/2)",
+                "frontier": "P4 (OPEN in Lean; Oracle Verified)",
+                "certificate_path": (
+                    "benchmarks/certs/p4_two_state_non_absorbing_discounted.cert.json"
+                ),
                 "lean_status": "PROPOSED",
                 "oracle_status": "ORACLE_VERIFIED",
                 "expected_regret": "0",
