@@ -30,7 +30,7 @@ def _http_request(
         headers["Content-Type"] = content_type
     req = urllib.request.Request(url, data=body, headers=headers, method=method)
     try:
-        with urllib.request.urlopen(req, timeout=15) as resp:
+        with urllib.request.urlopen(req, timeout=90) as resp:
             raw = resp.read().decode("utf-8")
             return resp.status, dict(resp.headers.items()), json.loads(raw)
     except urllib.error.HTTPError as exc:

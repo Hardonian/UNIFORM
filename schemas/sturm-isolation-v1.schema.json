@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://uniform-lab.invalid/schemas/sturm-isolation-v1.schema.json",
+  "title": "UNIFORM exact Sturm real-root isolation summary",
+  "type": "object",
+  "required": [
+    "schema",
+    "degree",
+    "coeffs",
+    "interval",
+    "square_free",
+    "chain_length",
+    "variations_lo",
+    "variations_hi",
+    "eval_lo",
+    "eval_hi",
+    "root_count",
+    "unique_root_certified",
+    "error"
+  ],
+  "properties": {
+    "schema": {"const": "uniform.sturm-isolation/v1"},
+    "degree": {"type": "integer", "minimum": -1},
+    "coeffs": {"type": "array", "items": {"type": "string"}},
+    "interval": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {"type": "string"}
+    },
+    "square_free": {"type": "boolean"},
+    "chain_length": {"type": "integer", "minimum": 0},
+    "variations_lo": {"type": "integer", "minimum": 0},
+    "variations_hi": {"type": "integer", "minimum": 0},
+    "eval_lo": {"type": "string"},
+    "eval_hi": {"type": "string"},
+    "root_count": {"type": ["integer", "null"]},
+    "unique_root_certified": {"type": "boolean"},
+    "error": {"type": ["string", "null"]}
+  },
+  "additionalProperties": false
+}

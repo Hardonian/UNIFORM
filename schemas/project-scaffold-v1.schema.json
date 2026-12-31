@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://uniform-lab.invalid/schemas/project-scaffold-v1.schema.json",
+  "title": "UNIFORM project scaffold summary",
+  "type": "object",
+  "required": ["schema", "name", "players", "directory", "files"],
+  "properties": {
+    "schema": {"const": "uniform.project-scaffold/v1"},
+    "name": {"type": "string", "minLength": 1},
+    "players": {"type": "integer", "minimum": 1, "maximum": 6},
+    "directory": {"type": "string"},
+    "files": {"type": "array", "items": {"type": "string"}}
+  },
+  "additionalProperties": false
+}
