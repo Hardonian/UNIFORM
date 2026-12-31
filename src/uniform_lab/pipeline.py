@@ -48,10 +48,14 @@ def pipeline(path: Path) -> dict[str, Any]:
     atomic_write_text(directory / "regret.json", json.dumps(cert.to_dict(), sort_keys=True))
     code = export_lean_certificate(game, cert, module_name="Uniform.Generated.Pipeline")
     names = re.findall(r"^theorem (\w+)", code, re.M)
+    if re.search(
+        r"\b(sorry|sorryAx|admit|native_decide|ofReduceBool|implemented_by|unsafe|axiom)\b", code
+    ):
+        raise ValueError("proof contract violation")
     code += "\n" + "".join(f"#print axioms Uniform.Generated.Pipeline.{n}\n" for n in names)
     atomic_write_text(directory / "receipt.lean.txt", code)
     proc = subprocess.run(
-        ["lake", "env", "lean", "--stdin"],
+        ["lake", "env", "lean", "-DwarningAsError=true", "-DautoImplicit=false", "--stdin"],
         input=code,
         cwd=ROOT / "lean",
         capture_output=True,
@@ -84,11 +88,8 @@ def autopilot(path: Path) -> dict[str, Any]:
     result = pipeline(path)
     result["status"] = "PROPOSED"
     directory = Path(result["artifacts"])
-    source = (directory / "receipt.lean.txt").read_text("utf8")
-    if re.search(
-        r"\b(sorry|sorryAx|admit|native_decide|ofReduceBool|implemented_by|unsafe|axiom)\b", source
-    ):
-        raise ValueError("proof contract violation")
+    if not result["ok"]:
+        return result
     for label, cmd, cwd in [
         ("build", ["lake", "build", "Uniform", "UniformTest"], ROOT / "lean"),
         ("lock", [sys.executable, "scripts/check_statement_lock.py"], ROOT),
@@ -102,4 +103,5 @@ def autopilot(path: Path) -> dict[str, Any]:
         if run.returncode:
             result["ok"] = False
             break
+    atomic_write_text(directory / "autopilot.json", json.dumps(result, sort_keys=True))
     return result
