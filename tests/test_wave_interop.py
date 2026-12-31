@@ -17,6 +17,16 @@ t "" 3 "" { 0 }
 t "" 4 "" { 3 }"""
     game = parse_efg(text, {(0, 1): [Q(1, 2)] * 2})
     assert export_efg(game) == text
+    import copy
+
+    from tools.uniform_interop.gambit_adapter import replay_efg
+
+    edited = copy.deepcopy(game)
+    edited["tree"]["children"][0]["children"][0]["payoffs"] = ["6"]
+    updated = replay_efg(edited)
+    assert updated["behavioral_values"][0]["num"] == "2"
+    assert updated["behavior"] == game["behavior"]
+    assert parse_efg(export_efg(updated))["tree"] == edited["tree"]
     assert game["behavioral_values"] == [{"kind": "rational", "num": "3", "den": "2"}]
 
 
