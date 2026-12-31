@@ -100,10 +100,7 @@ fn run_sturm(args: &[String]) -> i32 {
         eprintln!("usage: uniform-cert-rs sturm --coeffs c0,c1,... --lo a/b --hi c/d [--json]");
         return 2;
     };
-    let parsed_coeffs: Result<Vec<BigRat>, String> = cs
-        .split(',')
-        .map(BigRat::parse_str)
-        .collect();
+    let parsed_coeffs: Result<Vec<BigRat>, String> = cs.split(',').map(BigRat::parse_str).collect();
     let res = (|| -> Result<SturmCliResult, String> {
         let poly = QPoly::new(parsed_coeffs?);
         let lo = BigRat::parse_str(&ls)?;
@@ -152,7 +149,10 @@ fn run_sturm(args: &[String]) -> i32 {
             out.variation_drop.unwrap_or(0)
         );
     } else {
-        eprintln!("FAIL: {}", out.error.as_deref().unwrap_or("sturm check failed"));
+        eprintln!(
+            "FAIL: {}",
+            out.error.as_deref().unwrap_or("sturm check failed")
+        );
     }
     if out.ok { 0 } else { 1 }
 }
@@ -160,14 +160,36 @@ fn run_sturm(args: &[String]) -> i32 {
 fn main() {
     let args: Vec<String> = env::args().skip(1).collect();
     if args.is_empty() {
-        eprintln!("usage: uniform-cert-rs <verify|sturm> [options]");
+        eprintln!("usage: uniform-cert-rs <verify|sturm|chain> [options]");
         process::exit(2);
     }
     let code = match args[0].as_str() {
+        "chain" if args.len() == 2 => {
+            use std::io::Read;
+            let mut buf = Vec::new();
+            let res = std::fs::File::open(&args[1])
+                .and_then(|file| file.take(2_000_001).read_to_end(&mut buf))
+                .map_err(|e| e.to_string())
+                .and_then(|_| uniform_scan::strict::parse(&buf))
+                .and_then(|v| uniform_scan::strict::oracle(&v));
+            match res {
+                Ok(out) => {
+                    println!("{out}");
+                    0
+                }
+                Err(e) => {
+                    eprintln!("{e}");
+                    1
+                }
+            }
+        }
         "verify" => run_verify(&args[1..]),
         "sturm" => run_sturm(&args[1..]),
         "--help" | "-h" => {
-            println!("uniform-cert-rs: zero-float Rust oracle for uniform-cert-v1 and Sturm root isolation");
+            println!(
+                "uniform-cert-rs: zero-float Rust oracle for uniform-cert-v1 and Sturm root isolation"
+            );
+            println!("  uniform-cert-rs chain <polynomial.json>");
             println!("  uniform-cert-rs verify <cert1.json> [...] [--json]");
             println!("  uniform-cert-rs sturm --coeffs c0,c1,... --lo a/b --hi c/d [--json]");
             0

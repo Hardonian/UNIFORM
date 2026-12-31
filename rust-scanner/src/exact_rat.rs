@@ -123,8 +123,8 @@ impl BigInt {
     fn sub_abs(a: &[u32], b: &[u32]) -> Vec<u32> {
         let mut out = Vec::with_capacity(a.len());
         let mut borrow: i64 = 0;
-        for i in 0..a.len() {
-            let av = a[i] as i64;
+        for (i, &digit) in a.iter().enumerate() {
+            let av = digit as i64;
             let bv = *b.get(i).unwrap_or(&0) as i64;
             let mut diff = av - bv - borrow;
             if diff < 0 {
@@ -207,7 +207,11 @@ impl BigInt {
             while matches!(q.last(), Some(&0)) {
                 q.pop();
             }
-            let r = if rem == 0 { Vec::new() } else { vec![rem as u32] };
+            let r = if rem == 0 {
+                Vec::new()
+            } else {
+                vec![rem as u32]
+            };
             return (q, r);
         }
 
@@ -256,7 +260,7 @@ impl BigInt {
         assert!(!rhs.is_zero(), "BigInt division by zero");
         let (q_limbs, r_limbs) = Self::div_rem_abs(&self.limbs, &rhs.limbs);
         let mut q = Self {
-            neg: self.neg ^ rhs.neg,
+            neg: self.neg != rhs.neg,
             limbs: q_limbs,
         };
         let mut r = Self {
@@ -367,7 +371,7 @@ impl Mul for &BigInt {
     type Output = BigInt;
     fn mul(self, rhs: &BigInt) -> BigInt {
         let mut out = BigInt {
-            neg: self.neg ^ rhs.neg,
+            neg: self.neg != rhs.neg,
             limbs: BigInt::mul_abs(&self.limbs, &rhs.limbs),
         };
         out.normalize();

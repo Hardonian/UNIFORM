@@ -6,3 +6,6 @@
 pub mod cert;
 pub mod exact_rat;
 pub mod sturm;
+
+mod replay;
+pub mod strict;

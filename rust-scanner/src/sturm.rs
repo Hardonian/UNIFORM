@@ -165,7 +165,9 @@ pub fn sign_variations(chain: &[QPoly], at: &BigRat) -> usize {
 
 pub fn sturm_root_count(poly: &QPoly, lo: &BigRat, hi: &BigRat) -> Result<isize, String> {
     if lo >= hi {
-        return Err(format!("isolating interval requires lo < hi, got [{lo}, {hi}]"));
+        return Err(format!(
+            "isolating interval requires lo < hi, got [{lo}, {hi}]"
+        ));
     }
     if !is_square_free(poly)? {
         return Err("polynomial is not square-free (gcd(p, p') has degree >= 1)".to_string());
@@ -222,9 +224,7 @@ mod tests {
             .unwrap(),
             1
         );
-        assert!(
-            certify_sturm_interval(&sv, &BigRat::from_i64(0), &BigRat::from_i64(1)).is_err()
-        );
+        assert!(certify_sturm_interval(&sv, &BigRat::from_i64(0), &BigRat::from_i64(1)).is_err());
 
         // Golden quadratic: x^2 + x - 1
         let golden = QPoly::new(vec![
