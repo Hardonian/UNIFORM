@@ -34,3 +34,14 @@ def test_models(tmp_path):
     small = minimize(game, lambda g: g.payoffs[0, (0,)][0] > 0)
     assert small.payoffs[1, (0,)] == (Q(),)
     assert sweep(Q(-3), Q(1), [Q(0)])["threshold"] == "1/3"
+
+
+def test_live_gambit():
+    import pytest
+
+    pytest.importorskip("pygambit")
+    from tools.uniform_interop.gambit_adapter import propose_nash
+
+    receipt = propose_nash('NFG 1 R "g" { "a" "b" } { 2 2 } 1 -1 -1 1 -1 1 1 -1\n')
+    assert receipt["regrets"] == ["0", "0"]
+    assert receipt["profile"] == [["1/2", "1/2"]] * 2

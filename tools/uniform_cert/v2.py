@@ -9,6 +9,9 @@ TIERS = ("PROPOSED", "ORACLE_VERIFIED", "LEAN_VERIFIED")
 
 
 def encode(doc: dict[str, Any], *, binary: bool = False) -> bytes:
+    from .numbers import reject_floats
+
+    reject_floats(doc)
     raw = json.dumps(doc, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
     if binary:
         try:
@@ -37,3 +40,21 @@ def check_links(doc: dict[str, Any], audit: dict[str, Any]) -> None:
     names = provenance.get("lean_theorems") or [claim["theorem"] for claim in doc.get("claims", [])]
     if not audit["ok"] or not names or set(names) - set(audit["theorems"]):
         raise ValueError(f"unclean audit or missing links: {set(names) - set(audit['theorems'])}")
+
+
+def check_statements(doc: dict[str, Any], hashes: dict[str, str]) -> None:
+    """Compare each claim with a trusted canonical Lean type digest."""
+    for claim in doc["claims"]:
+        name = claim["theorem"]
+        if name not in hashes or hashes[name] != claim["statement_sha256"]:
+            raise ValueError(f"missing or changed statement for {name}")
+
+
+def changes(before: dict[str, Any], after: dict[str, Any]) -> dict[str, Any]:
+    if before["certificate_id"] != after["certificate_id"]:
+        raise ValueError("different certificate identities")
+    return {
+        k: {"before": before.get(k), "after": after.get(k)}
+        for k in sorted(before.keys() | after.keys())
+        if before.get(k) != after.get(k)
+    }

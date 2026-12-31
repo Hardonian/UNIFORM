@@ -33,7 +33,7 @@ def pipeline(path: Path) -> dict[str, Any]:
     key = hashlib.sha256(
         json.dumps(["grid-v1", game.to_dict(), config], sort_keys=True).encode()
     ).hexdigest()
-    directory = path.parent.joinpath(".uniform-cache", key)
+    directory = Path(".uniform-cache").joinpath(key)
     directory.mkdir(parents=True, exist_ok=True)
     proposal = directory / "profile.json"
     hit = proposal.exists()

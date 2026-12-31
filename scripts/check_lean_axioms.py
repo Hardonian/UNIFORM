@@ -369,6 +369,39 @@ def run_axiom_audit(lean_dir: Path, *, timeout: float = 300.0) -> dict[str, Any]
 LEAN_DIR = DEFAULT_LEAN_DIR
 
 
+def _check_claims(doc: dict[str, Any], audit: dict[str, Any]) -> None:
+    """Render only names already confirmed by the kernel, with lock-compatible options."""
+    from scripts.check_statement_lock import _MARKER, _build_extractor_lean, _sha256_text
+    from tools.uniform_cert.v2 import check_statements
+
+    names = tuple(sorted({c["theorem"] for c in doc["claims"]}))
+    if not names or any(
+        name not in audit["theorems"]
+        or not re.fullmatch(r"Uniform(?:\.[A-Za-z_][A-Za-z_0-9']*)+", name)
+        for name in names
+    ):
+        raise ValueError("invalid or unknown claim name")
+    proc = subprocess.run(
+        ["lake", "env", "lean", "--stdin"],
+        cwd=DEFAULT_LEAN_DIR,
+        input=_build_extractor_lean(names, ()),
+        capture_output=True,
+        text=True,
+        encoding="utf8",
+        timeout=300,
+        check=True,
+    )
+    hashes = {}
+    for line in proc.stdout.splitlines():
+        if line.startswith(_MARKER):
+            row = json.loads(line[len(_MARKER) :])
+            if not row.get("missing"):
+                hashes[row["name"]] = _sha256_text(
+                    json.dumps([row["level_params"], row["canonical_type"]])
+                )
+    check_statements(doc, hashes)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--lean-dir", type=Path, default=DEFAULT_LEAN_DIR)
@@ -388,7 +421,13 @@ def main(argv: list[str] | None = None) -> int:
             for p in (REPO_ROOT / folder).glob("*.cert.json")
         ):
             try:
-                check_links(json.loads(path.read_text("utf8")), result)
+                doc = json.loads(path.read_text("utf8"))
+                check_links(doc, result)
+                if (
+                    doc.get("schema_version") == "uniform-cert-v2"
+                    and doc.get("status") == "LEAN_VERIFIED"
+                ):
+                    _check_claims(doc, result)
             except ValueError as exc:
                 errors.append(f"{path.name}: {exc}")
         result["certificate_link_errors"] = errors

@@ -57,6 +57,8 @@ def register(sub: Any) -> None:
                 )
             if group == "interop":
                 p.add_argument("file", type=Path)
+                if action == "gambit":
+                    p.add_argument("--propose", action="store_true")
                 if action == "openspiel":
                     p.add_argument("--convert-gamma", action="store_true")
             if group == "lean":
@@ -260,7 +262,10 @@ def dispatch(args: argparse.Namespace) -> dict[str, Any]:
         if args.action == "openspiel":
             return openspiel(load_json(args.file), args.convert_gamma)
         text = args.file.read_text(encoding="utf-8")
-        from tools.uniform_interop.gambit_adapter import parse_efg
+        from tools.uniform_interop.gambit_adapter import parse_efg, propose_nash
+
+        if args.propose:
+            return propose_nash(text)
 
         parse = parse_efg if text.lstrip().startswith("EFG") else parse_nfg
         return {"game_definition": parse(text)}

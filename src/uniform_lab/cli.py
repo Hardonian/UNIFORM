@@ -10,6 +10,7 @@ from collections.abc import Mapping
 from fractions import Fraction
 from importlib.util import find_spec
 from pathlib import Path
+from typing import Any
 
 from . import __version__, workbench
 from .algebraic import certify_algebraic_profile, load_algebraic_profile
@@ -107,7 +108,7 @@ def _parser() -> argparse.ArgumentParser:
     grid.add_argument("--denominator", type=_bounded_int, required=True)
     grid.add_argument("--period", type=_bounded_int, required=True)
     grid.add_argument("--keep", type=_bounded_int, default=10)
-    grid.add_argument("--max-profiles", type=int)
+    grid.add_argument("--max-profiles", type=_bounded_int)
     grid.add_argument("--shard-index", type=_bounded_int, default=0)
     grid.add_argument("--shard-count", type=_bounded_int, default=1)
     grid.add_argument("--output")
@@ -116,7 +117,7 @@ def _parser() -> argparse.ArgumentParser:
     horizon = sub.add_parser("horizon", help="compute an exact finite-horizon certificate")
     horizon.add_argument("game")
     horizon.add_argument("profile")
-    horizon.add_argument("horizon", type=int)
+    horizon.add_argument("horizon", type=_bounded_int)
     horizon.add_argument("--start-phase", type=_bounded_int, default=0)
 
     smt = sub.add_parser("smt", help="export bounded-period QF_NRA")
@@ -131,7 +132,7 @@ def _parser() -> argparse.ArgumentParser:
     solve.add_argument("--timeout", type=float, default=60)
     solve.add_argument("--proof", action="store_true")
     solve.add_argument("--game")
-    solve.add_argument("--period", type=int)
+    solve.add_argument("--period", type=_bounded_int)
     solve.add_argument("--epsilon", default="0")
     solve.add_argument("--output-dir")
 
@@ -145,6 +146,7 @@ def _parser() -> argparse.ArgumentParser:
     campaign.add_argument("--timeout", type=float, default=60)
     campaign.add_argument("--proof", action="store_true")
     campaign.add_argument("--output-dir", required=True)
+    campaign.add_argument("--resume", action="store_true")
 
     check = sub.add_parser("check-model", help="independently check a rational SAT model")
     check.add_argument("game")
@@ -173,6 +175,7 @@ def _parser() -> argparse.ArgumentParser:
     stochastic_campaign.add_argument("--timeout", type=float, default=60)
     stochastic_campaign.add_argument("--proof", action="store_true")
     stochastic_campaign.add_argument("--output-dir", required=True)
+    stochastic_campaign.add_argument("--resume", action="store_true")
 
     stochastic_check = sub.add_parser(
         "stochastic-check-model", help="independently check a rational stochastic SAT model"
@@ -329,13 +332,13 @@ def _parser() -> argparse.ArgumentParser:
     sub.add_parser("autopilot").add_argument("game", type=Path)
     completion = sub.add_parser("completion")
     completion.add_argument("shell", choices=["bash", "zsh", "fish", "powershell"])
-    completion.set_defaults(words=" ".join(sorted(sub.choices)))
     pipeline = sub.add_parser("verify-pipeline")
     pipeline.add_argument("game", type=Path)
+    completion.set_defaults(words=" ".join(sorted(sub.choices)))
     return parser
 
 
-def _run(argv: list[str] | None = None, *, structured: bool = False) -> int:
+def _run(argv: list[str] | None = None, *, structured: bool = False, events: Any = None) -> int:
     args = _parser().parse_args(argv)
     if structured:
         args.json = True
@@ -468,20 +471,26 @@ def _run(argv: list[str] | None = None, *, structured: bool = False) -> int:
         output.mkdir(parents=True, exist_ok=True)
         query = output / "query.smt2"
         atomic_write_text(query, export_periodic_qfnra(game, args.period, epsilon))
-        artifacts = [
-            build_solver_artifact(
+        artifacts = []
+        for solver in dict.fromkeys(args.solvers):
+            artifact = build_solver_artifact(
                 query,
                 solver,
                 timeout=args.timeout,
+                resume=args.resume,
                 produce_proof=args.proof,
                 game=game,
                 period=args.period,
                 epsilon=epsilon,
             )
-            for solver in dict.fromkeys(args.solvers)
-        ]
-        for artifact in artifacts:
+            artifacts.append(artifact)
             persist_solver_artifact(artifact, output)
+            if events is not None:
+                print(
+                    json.dumps({"event": "solver", "result": artifact.to_dict(include_raw=False)}),
+                    file=events,
+                    flush=True,
+                )
         summary = campaign_summary(artifacts)
         summary_path = output / "campaign.json"
         dump_json(summary, summary_path)
@@ -524,20 +533,26 @@ def _run(argv: list[str] | None = None, *, structured: bool = False) -> int:
         output.mkdir(parents=True, exist_ok=True)
         query = output / "query.smt2"
         atomic_write_text(query, export_discounted_stationary_qfnra(stochastic_game, beta, epsilon))
-        artifacts = [
-            build_stochastic_solver_artifact(
+        artifacts = []
+        for solver in dict.fromkeys(args.solvers):
+            artifact = build_stochastic_solver_artifact(
                 query,
                 solver,
                 game=stochastic_game,
                 beta=beta,
                 epsilon=epsilon,
                 timeout=args.timeout,
+                resume=args.resume,
                 produce_proof=args.proof,
             )
-            for solver in dict.fromkeys(args.solvers)
-        ]
-        for artifact in artifacts:
+            artifacts.append(artifact)
             persist_solver_artifact(artifact, output)
+            if events is not None:
+                print(
+                    json.dumps({"event": "solver", "result": artifact.to_dict(include_raw=False)}),
+                    file=events,
+                    flush=True,
+                )
         summary = campaign_summary(artifacts)
         dump_json(summary, output / "campaign.json")
         print(dump_json(summary), end="")
@@ -898,7 +913,8 @@ def main(argv: list[str] | None = None) -> int:
     if [a for a in args if a not in ("--json", "--jsonl")] == ["mcp-serve"]:
         return _run(["mcp-serve"])
     if {"--json", "--jsonl"}.intersection(args):
-        return workbench.structured(args, lambda argv: _run(argv, structured=True))
+        events = sys.stdout if "--jsonl" in args else None
+        return workbench.structured(args, lambda argv: _run(argv, structured=True, events=events))
     try:
         return _run(args)
     except (

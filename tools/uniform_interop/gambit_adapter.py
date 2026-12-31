@@ -502,7 +502,9 @@ def propose_nash(text: str) -> dict[str, Any]:
 
     gambit = importlib.import_module("pygambit")
     ir = parse_nfg(text)
-    game = gambit.Game.parse_game(text)
+    from io import BytesIO
+
+    game = gambit.read_nfg(BytesIO(text.encode()))
     for proposal in gambit.nash.enummixed_solve(game, rational=True).equilibria:
         rows = [[Fraction(str(proposal[s])) for s in p.strategies] for p in game.players]
         if len(rows) != 2 or any(min(row) < 0 or sum(row) != 1 for row in rows):

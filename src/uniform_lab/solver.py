@@ -417,6 +417,7 @@ def build_solver_artifact(
     *,
     timeout: float = 60.0,
     produce_proof: bool = False,
+    resume: bool = False,
     game: QuittingGame | None = None,
     period: int | None = None,
     epsilon: Q | None = None,
@@ -433,6 +434,7 @@ def build_solver_artifact(
         solver,
         timeout=timeout,
         produce_proof=produce_proof,
+        resume=resume,
         period=period,
         epsilon=epsilon,
         parameters={
@@ -455,12 +457,14 @@ def build_stochastic_solver_artifact(
     epsilon: Q,
     timeout: float = 60.0,
     produce_proof: bool = False,
+    resume: bool = False,
 ) -> SolverArtifact:
     return _build_solver_artifact(
         path,
         solver,
         timeout=timeout,
         produce_proof=produce_proof,
+        resume=resume,
         period=None,
         epsilon=epsilon,
         parameters={
@@ -480,6 +484,7 @@ def _build_solver_artifact(
     *,
     timeout: float,
     produce_proof: bool,
+    resume: bool,
     period: int | None,
     epsilon: Q | None,
     parameters: Mapping[str, str],
@@ -489,7 +494,22 @@ def _build_solver_artifact(
 ) -> SolverArtifact:
     query_path = Path(path)
     query = query_path.read_bytes()
-    run = run_solver(query_path, solver, timeout=timeout, produce_proof=produce_proof)
+    # Only a rational SAT proposal can be resumed. Never cache a verdict.
+    cache = Path(".uniform-cache").joinpath(
+        hashlib.sha256(solver.encode() + b"\0" + query).hexdigest()
+    )
+    if resume and not produce_proof and cache.is_file():
+        run = SolverRun(
+            solver, "cache", "proposal", 0, cache.read_text("utf8"), "", backend="cached-model"
+        )
+        try:
+            valid_cache = run.status == "sat" and checker is not None and checker(run.stdout)
+        except (ArithmeticError, KeyError, TypeError, ValueError):
+            valid_cache = False
+        if not valid_cache:
+            run = run_solver(query_path, solver, timeout=timeout, produce_proof=produce_proof)
+    else:
+        run = run_solver(query_path, solver, timeout=timeout, produce_proof=produce_proof)
     parsed = parse_solver_model(run.stdout)
     verification: Literal["passed", "failed", "unverified-algebraic", "not-applicable"]
     note: str
@@ -513,6 +533,9 @@ def _build_solver_artifact(
             else:
                 verification = "failed"
             note = f"independent checker rejected model: {type(exc).__name__}: {exc}"
+    if resume and verification == "passed" and not produce_proof:
+        cache.parent.mkdir(exist_ok=True)
+        atomic_write_text(cache, run.stdout)
     scope_match = re.search(r"(?m)^; SCOPE:\s*(.+)$", query.decode("utf-8"))
     scope = scope_match.group(1).strip() if scope_match else "unspecified bounded SMT query"
     game_hash = None
