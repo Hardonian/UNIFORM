@@ -450,12 +450,22 @@ class Algebraic:
         return float(self.polynomial.evaluate(midpoint))
 
     def to_decimal_approx(self, decimals: int = 15) -> str:
-        """Return a verified decimal approximation string."""
+        """Return a verified decimal approximation string using pure integer arithmetic."""
+        if decimals < 0:
+            raise ValueError("decimals must be non-negative")
         max_width = Fraction(1, 10 ** (decimals + 3))
         lower, upper = self.field.refine_interval(max_width)
         midpoint = (lower + upper) / 2
-        val = float(self.polynomial.evaluate(midpoint))
-        return f"{val:.{decimals}f}"
+        val = self.polynomial.evaluate(midpoint)
+        sign = "-" if val < 0 else ""
+        abs_val = abs(val)
+        scale = 10**decimals
+        # Round half-up using exact integer arithmetic (zero IEEE-754 floats)
+        scaled = (abs_val.numerator * scale * 2 + abs_val.denominator) // (2 * abs_val.denominator)
+        if decimals == 0:
+            return f"{sign}{scaled}"
+        whole, frac = divmod(scaled, scale)
+        return f"{sign}{whole}.{frac:0{decimals}d}"
 
     def to_dict(self) -> dict[str, Any]:
         return {
