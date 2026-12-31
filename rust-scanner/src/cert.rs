@@ -7,8 +7,8 @@
 //! - Exact FIPS 180-4 SHA-256 `game_hash_sha256` match over canonical sorted ASCII JSON
 //! - Exact Sturm-sequence certification of every `algebraic_sturm` number
 //! - Exact probability simplex validation (`0 <= p <= 1`, `sum == 1`)
-//! - Independent exact `BigRat` regret recomputation for rational quitting, absorbing,
-//!   and normal-form certificates (checking `computed_max_regret <= epsilon`).
+//! - Independent exact regret recomputation for quitting, absorbing,
+//!   normal-form and Markov certificates (checking `computed_max_regret <= epsilon`).
 
 use crate::exact_rat::{BigInt, BigRat};
 use crate::sturm::{QPoly, certify_sturm_interval};
@@ -84,7 +84,7 @@ pub fn sha256_hex(data: &[u8]) -> String {
     }
     msg.extend_from_slice(&bit_len.to_be_bytes());
 
-    for chunk in msg.chunks_exact(64) {
+    for chunk in msg.as_chunks::<64>().0 {
         let mut w = [0u32; 64];
         for i in 0..16 {
             w[i] = u32::from_be_bytes([
@@ -266,7 +266,9 @@ pub fn parse_canonical_rational(val: &Value, label: &str) -> Result<BigRat, Stri
         return Err(format!("{label}: expected kind='rational', got '{kind}'"));
     }
     if obj.len() != 3 || !obj.contains_key("num") || !obj.contains_key("den") {
-        return Err(format!("{label}: rational object must contain exactly {{kind, num, den}}"));
+        return Err(format!(
+            "{label}: rational object must contain exactly {{kind, num, den}}"
+        ));
     }
     let num_s = obj
         .get("num")
@@ -339,7 +341,10 @@ fn verify_sturm_object(map: &Map<String, Value>, label: &str) -> Result<(), Stri
         .ok_or_else(|| format!("{label}: missing poly_coeffs array"))?;
     let mut coeffs = Vec::with_capacity(coeffs_val.len());
     for (idx, c) in coeffs_val.iter().enumerate() {
-        coeffs.push(parse_canonical_rational(c, &format!("{label}.poly_coeffs[{idx}]"))?);
+        coeffs.push(parse_canonical_rational(
+            c,
+            &format!("{label}.poly_coeffs[{idx}]"),
+        )?);
     }
     let interval_val = map
         .get("interval")
@@ -372,294 +377,6 @@ fn verify_sturm_object(map: &Map<String, Value>, label: &str) -> Result<(), Stri
     Ok(())
 }
 
-/// Exact rational evaluation of a periodic quitting game profile and its maximum unilateral regret.
-fn compute_rational_periodic_quitting_regret(
-    game_def: &Map<String, Value>,
-    strategy: &Map<String, Value>,
-) -> Result<Option<BigRat>, String> {
-    let players = game_def
-        .get("players")
-        .and_then(Value::as_u64)
-        .ok_or("quitting game_definition missing integer players")? as usize;
-    let cont_arr = game_def
-        .get("continuation")
-        .and_then(Value::as_array)
-        .ok_or("quitting game_definition missing continuation")?;
-    if cont_arr.len() != players {
-        return Err("continuation length != players".to_string());
-    }
-    let continuation: Vec<BigRat> = cont_arr
-        .iter()
-        .enumerate()
-        .map(|(i, v)| parse_canonical_rational(v, &format!("continuation[{i}]")))
-        .collect::<Result<_, _>>()?;
-    let payoffs_obj = game_def
-        .get("payoffs")
-        .and_then(Value::as_object)
-        .ok_or("quitting game_definition missing payoffs")?;
-    let max_mask = (1usize << players) - 1;
-    let mut payoffs: Vec<Vec<BigRat>> = vec![Vec::new(); max_mask + 1];
-    for mask in 1..=max_mask {
-        let arr = payoffs_obj
-            .get(&mask.to_string())
-            .and_then(Value::as_array)
-            .ok_or_else(|| format!("missing payoff mask {mask}"))?;
-        if arr.len() != players {
-            return Err(format!("payoff mask {mask} length != players"));
-        }
-        payoffs[mask] = arr
-            .iter()
-            .enumerate()
-            .map(|(i, v)| parse_canonical_rational(v, &format!("payoffs[{mask}][{i}]")))
-            .collect::<Result<_, _>>()?;
-    }
-
-    let phases_arr = strategy
-        .get("phases")
-        .and_then(Value::as_array)
-        .ok_or("periodic_quitting missing phases")?;
-    let period = phases_arr.len();
-    if period == 0 {
-        return Err("periodic_quitting phases must be non-empty".to_string());
-    }
-
-    // If any phase probability is algebraic_sturm, return Ok(None) (Sturm already certified above).
-    let mut phases: Vec<Vec<BigRat>> = Vec::with_capacity(period);
-    for (p_idx, ph) in phases_arr.iter().enumerate() {
-        let row = ph.as_array().ok_or("phase must be an array")?;
-        if row.len() != players {
-            return Err(format!("phase {p_idx} length != players"));
-        }
-        let mut parsed_row = Vec::with_capacity(players);
-        for (i, prob_val) in row.iter().enumerate() {
-            if prob_val
-                .as_object()
-                .and_then(|m| m.get("kind"))
-                .and_then(Value::as_str)
-                == Some("algebraic_sturm")
-            {
-                return Ok(None);
-            }
-            let q = parse_canonical_rational(prob_val, &format!("phases[{p_idx}][{i}]"))?;
-            if q.is_negative() || q > BigRat::one() {
-                return Err(format!("phases[{p_idx}][{i}]={q} outside [0, 1]"));
-            }
-            parsed_row.push(q);
-        }
-        phases.push(parsed_row);
-    }
-
-    let eval_profile = |prof: &[Vec<BigRat>]| -> Vec<Vec<BigRat>> {
-        let mut survive = Vec::with_capacity(period);
-        let mut stage_abs = Vec::with_capacity(period);
-        for ph in prof {
-            let mut s = BigRat::one();
-            for q in ph {
-                s = &s * &(&BigRat::one() - q);
-            }
-            survive.push(s);
-            let mut acc = vec![BigRat::zero(); players];
-            for mask in 1..=max_mask {
-                let mut prob = BigRat::one();
-                for i in 0..players {
-                    if (mask & (1 << i)) != 0 {
-                        prob = &prob * &ph[i];
-                    } else {
-                        prob = &prob * &(&BigRat::one() - &ph[i]);
-                    }
-                }
-                if !prob.is_zero() {
-                    for i in 0..players {
-                        acc[i] = &acc[i] + &(&prob * &payoffs[mask][i]);
-                    }
-                }
-            }
-            stage_abs.push(acc);
-        }
-        let mut cycle_surv = BigRat::one();
-        for s in &survive {
-            cycle_surv = &cycle_surv * s;
-        }
-        let denom = &BigRat::one() - &cycle_surv;
-        let mut vals = Vec::with_capacity(period);
-        for start in 0..period {
-            if denom.is_zero() {
-                vals.push(continuation.clone());
-            } else {
-                let mut num = vec![BigRat::zero(); players];
-                let mut prefix = BigRat::one();
-                for offset in 0..period {
-                    let idx = (start + offset) % period;
-                    for i in 0..players {
-                        num[i] = &num[i] + &(&prefix * &stage_abs[idx][i]);
-                    }
-                    prefix = &prefix * &survive[idx];
-                }
-                vals.push(num.into_iter().map(|v| &v / &denom).collect());
-            }
-        }
-        vals
-    };
-
-    let base_vals = eval_profile(&phases);
-    let mut max_regret = BigRat::zero();
-    for player in 0..players {
-        // Test all 2^period pure periodic deviations of `player`
-        for dev_bits in 0..(1usize << period) {
-            let mut dev_prof = phases.clone();
-            for ph in 0..period {
-                dev_prof[ph][player] = if (dev_bits & (1 << ph)) != 0 {
-                    BigRat::one()
-                } else {
-                    BigRat::zero()
-                };
-            }
-            let dev_vals = eval_profile(&dev_prof);
-            for ph in 0..period {
-                let r = &dev_vals[ph][player] - &base_vals[ph][player];
-                if r > max_regret {
-                    max_regret = r;
-                }
-            }
-        }
-    }
-    Ok(Some(max_regret))
-}
-
-/// Exact rational evaluation of a stationary absorbing game profile and its max unilateral regret.
-fn compute_rational_absorbing_regret(
-    game_def: &Map<String, Value>,
-    strategy: &Map<String, Value>,
-) -> Result<Option<BigRat>, String> {
-    let players = game_def
-        .get("players")
-        .and_then(Value::as_u64)
-        .ok_or("absorbing game_definition missing players")? as usize;
-    let table = game_def
-        .get("absorbing_table")
-        .and_then(Value::as_object)
-        .ok_or("absorbing game_definition missing absorbing_table")?;
-    let exit_prob_obj = table
-        .get("exit_prob")
-        .and_then(Value::as_object)
-        .ok_or("missing exit_prob")?;
-    let exit_pay_obj = table
-        .get("exit_payoff")
-        .and_then(Value::as_object)
-        .ok_or("missing exit_payoff")?;
-    let live_pay_obj = table
-        .get("live_payoff")
-        .and_then(Value::as_object)
-        .ok_or("missing live_payoff")?;
-    let total_masks = 1usize << players;
-    let mut exit_prob = Vec::with_capacity(total_masks);
-    let mut exit_pay = Vec::with_capacity(total_masks);
-    let mut live_pay = Vec::with_capacity(total_masks);
-    for m in 0..total_masks {
-        let k = m.to_string();
-        let ep = parse_canonical_rational(
-            exit_prob_obj.get(&k).ok_or("missing exit_prob mask")?,
-            &format!("exit_prob[{k}]"),
-        )?;
-        if ep.is_negative() || ep > BigRat::one() {
-            return Err(format!("exit_prob[{k}]={ep} outside [0, 1]"));
-        }
-        exit_prob.push(ep);
-        let epay_arr = exit_pay_obj
-            .get(&k)
-            .and_then(Value::as_array)
-            .ok_or("missing exit_payoff mask")?;
-        let lpay_arr = live_pay_obj
-            .get(&k)
-            .and_then(Value::as_array)
-            .ok_or("missing live_payoff mask")?;
-        exit_pay.push(
-            epay_arr
-                .iter()
-                .enumerate()
-                .map(|(i, v)| parse_canonical_rational(v, &format!("exit_payoff[{k}][{i}]")))
-                .collect::<Result<Vec<_>, _>>()?,
-        );
-        live_pay.push(
-            lpay_arr
-                .iter()
-                .enumerate()
-                .map(|(i, v)| parse_canonical_rational(v, &format!("live_payoff[{k}][{i}]")))
-                .collect::<Result<Vec<_>, _>>()?,
-        );
-    }
-
-    let q_arr = strategy
-        .get("quit_probabilities")
-        .and_then(Value::as_array)
-        .ok_or("stationary_absorbing missing quit_probabilities")?;
-    if q_arr.len() != players {
-        return Err("quit_probabilities length != players".to_string());
-    }
-    let mut q = Vec::with_capacity(players);
-    for (i, v) in q_arr.iter().enumerate() {
-        if v.as_object()
-            .and_then(|m| m.get("kind"))
-            .and_then(Value::as_str)
-            == Some("algebraic_sturm")
-        {
-            return Ok(None);
-        }
-        let val = parse_canonical_rational(v, &format!("quit_probabilities[{i}]"))?;
-        if val.is_negative() || val > BigRat::one() {
-            return Err(format!("quit_probabilities[{i}]={val} outside [0, 1]"));
-        }
-        q.push(val);
-    }
-
-    let eval_abs = |probs: &[BigRat]| -> Vec<BigRat> {
-        let mut total_exit = BigRat::zero();
-        let mut exp_exit = vec![BigRat::zero(); players];
-        let mut exp_live = vec![BigRat::zero(); players];
-        for m in 0..total_masks {
-            let mut w = BigRat::one();
-            for i in 0..players {
-                if (m & (1 << i)) != 0 {
-                    w = &w * &probs[i];
-                } else {
-                    w = &w * &(&BigRat::one() - &probs[i]);
-                }
-            }
-            if w.is_zero() {
-                continue;
-            }
-            let w_exit = &w * &exit_prob[m];
-            let w_stay = &w * &(&BigRat::one() - &exit_prob[m]);
-            total_exit = &total_exit + &w_exit;
-            for i in 0..players {
-                exp_exit[i] = &exp_exit[i] + &(&w_exit * &exit_pay[m][i]);
-                exp_live[i] = &exp_live[i] + &(&w_stay * &live_pay[m][i]);
-            }
-        }
-        if total_exit.is_zero() {
-            exp_live
-        } else {
-            exp_exit.into_iter().map(|v| &v / &total_exit).collect()
-        }
-    };
-
-    let base = eval_abs(&q);
-    let mut max_regret = BigRat::zero();
-    for player in 0..players {
-        for dev_action in [BigRat::zero(), BigRat::one()] {
-            let mut dev_q = q.clone();
-            dev_q[player] = dev_action;
-            let dv = eval_abs(&dev_q);
-            let r = &dv[player] - &base[player];
-            if r > max_regret {
-                max_regret = r;
-            }
-        }
-    }
-    Ok(Some(max_regret))
-}
-
-/// Verify a `uniform-cert-v1` JSON string completely without using floats.
 pub fn verify_certificate_str(raw: &str) -> RustCertVerification {
     let mut errors = Vec::new();
     let mut sturm_count = 0usize;
@@ -683,7 +400,7 @@ pub fn verify_certificate_str(raw: &str) -> RustCertVerification {
         };
     }
 
-    let val: Value = match serde_json::from_str(raw) {
+    let val: Value = match crate::strict::parse(raw.as_bytes()) {
         Ok(v) => v,
         Err(e) => {
             return RustCertVerification {
@@ -795,35 +512,14 @@ pub fn verify_certificate_str(raw: &str) -> RustCertVerification {
         .filter(|v| !v.is_null())
         .and_then(|v| parse_canonical_rational(v, "epsilon").ok());
 
-    let mut computed_regret: Option<BigRat> = None;
-    if errors.is_empty() && cert_kind != "nonexistence_certificate" {
-        if let (Some(gdef), Some(strat)) = (
-            obj.get("game_definition").and_then(Value::as_object),
-            obj.get("strategy_profile").and_then(Value::as_object),
-        ) {
-            let strat_kind = strat.get("kind").and_then(Value::as_str).unwrap_or("");
-            match strat_kind {
-                "periodic_quitting" => {
-                    match compute_rational_periodic_quitting_regret(gdef, strat) {
-                        Ok(r) => computed_regret = r,
-                        Err(e) => errors.push(e),
-                    }
-                }
-                "stationary_absorbing" => match compute_rational_absorbing_regret(gdef, strat) {
-                    Ok(r) => computed_regret = r,
-                    Err(e) => errors.push(e),
-                },
-                _ => {}
-            }
-        }
+    let mut computed_regret = None;
+    if let Err(e) = crate::strict::verify(&val) {
+        errors.push(e);
     }
-
-    if let (Some(reg), Some(eps)) = (&computed_regret, &declared_epsilon) {
-        if reg > eps {
-            errors.push(format!(
-                "computed max_unilateral_regret ({reg}) exceeds declared epsilon ({eps})"
-            ));
-        }
+    if errors.is_empty()
+        && let Err(e) = crate::replay::verify(&val, &mut computed_regret)
+    {
+        errors.push(e);
     }
 
     let ok = errors.is_empty();
@@ -836,14 +532,20 @@ pub fn verify_certificate_str(raw: &str) -> RustCertVerification {
         payoff_semantics,
         game_hash_sha256: computed_hash,
         sturm_numbers_verified: sturm_count,
-        computed_max_regret: computed_regret.map(|r| r.to_string()),
+        computed_max_regret: computed_regret,
         declared_epsilon: declared_epsilon.map(|e| e.to_string()),
         errors,
     }
 }
 
 pub fn verify_certificate_file(path: &Path) -> RustCertVerification {
-    match fs::read_to_string(path) {
+    use std::io::Read;
+    match fs::File::open(path).and_then(|f| {
+        let mut text = String::new();
+        f.take((MAX_CERT_BYTES + 1) as u64)
+            .read_to_string(&mut text)?;
+        Ok(text)
+    }) {
         Ok(text) => verify_certificate_str(&text),
         Err(e) => RustCertVerification {
             ok: false,
@@ -897,7 +599,8 @@ mod tests {
 
     #[test]
     fn rejects_float_and_unreduced_rational() {
-        let bad_float = r#"{"schema_version":"uniform-cert-v1","certificate_id":"x","epsilon":0.01}"#;
+        let bad_float =
+            r#"{"schema_version":"uniform-cert-v1","certificate_id":"x","epsilon":0.01}"#;
         let res = verify_certificate_str(bad_float);
         assert!(!res.ok);
         assert!(res.errors.iter().any(|e| e.contains("float")));

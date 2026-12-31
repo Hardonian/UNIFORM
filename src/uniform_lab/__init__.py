@@ -41,4 +41,4 @@ __all__ = [
     "prune_quitting_game",
     "schema_names",
 ]
-__version__ = "1.0.0rc1"
+__version__ = "2.0.0rc4"

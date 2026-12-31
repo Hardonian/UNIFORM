@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-"""Single-source-of-truth version synchronizer and checker for UNIFORM."""
+"""Single-source-of-truth version synchronizer, dry-run planner, and checker for UNIFORM."""
 
 from __future__ import annotations
 
 import argparse
+import difflib
 import json
 import re
 from pathlib import Path
 from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+ROOT = REPO_ROOT
 
 _VERSION_RE = re.compile(r"^(\d+\.\d+\.\d+)(?:-?rc(\d+))?$")
 
@@ -25,9 +27,7 @@ def parse_release_version(raw: str) -> tuple[str, str]:
     cleaned = raw.strip().lstrip("v")
     match = _VERSION_RE.match(cleaned)
     if not match:
-        raise ValueError(
-            f"Unsupported version format {raw!r}; expected MAJOR.MINOR.PATCH[-rcN]"
-        )
+        raise ValueError(f"Unsupported version format {raw!r}; expected MAJOR.MINOR.PATCH[-rcN]")
     base, rc = match.group(1), match.group(2)
     if rc is None:
         return base, base
@@ -44,7 +44,7 @@ def _extract_regex(path: Path, pattern: str) -> str | None:
 
 def read_versions(root: Path = REPO_ROOT) -> dict[str, str | None]:
     """Read raw version strings from all tracked version surfaces."""
-    return {
+    versions = {
         "pyproject.toml": _extract_regex(root / "pyproject.toml", r'^version\s*=\s*"([^"]+)"'),
         "src/uniform_lab/__init__.py": _extract_regex(
             root / "src" / "uniform_lab" / "__init__.py",
@@ -60,6 +60,28 @@ def read_versions(root: Path = REPO_ROOT) -> dict[str, str | None]:
             r'id="meta-version-badge">([^<]+)<',
         ),
     }
+
+    zenodo = root / ".zenodo.json"
+    if root == REPO_ROOT or zenodo.is_file() or (root / "VERSION").is_file():
+        versions.update(
+            {
+                "VERSION": _extract_regex(root / "VERSION", r"^(\S+)$"),
+                ".zenodo.json": json.loads(zenodo.read_text(encoding="utf-8")).get("version")
+                if zenodo.is_file()
+                else None,
+                "uv.lock": _extract_regex(
+                    root / "uv.lock", r'(?<=name = "uniform-lab"\n)version = "([^"]+)"'
+                ),
+                "README.md": _extract_regex(
+                    root / "README.md", r"Release Notes \(\x60(v[\d.rc-]+)"
+                ),
+                "README.md (API)": _extract_regex(
+                    root / "README.md",
+                    r"\x60([\d.rc-]+)\x60 is the API-stabilization release candidate",
+                ),
+            }
+        )
+    return versions
 
 
 def check_version_consistency(root: Path = REPO_ROOT) -> dict[str, Any]:
@@ -91,55 +113,76 @@ def check_version_consistency(root: Path = REPO_ROOT) -> dict[str, Any]:
     }
 
 
-def _replace_once(path: Path, pattern: str, replacement: str) -> None:
-    text = path.read_text(encoding="utf-8")
-    updated, count = re.subn(pattern, replacement, text, count=1, flags=re.MULTILINE)
-    if count != 1:
-        raise ValueError(f"Expected 1 version match in {path}, matched {count}")
-    path.write_text(updated, encoding="utf-8")
+def plan(tag: str, root: Path = ROOT) -> dict[str, str]:
+    """Preview synchronized version edits across release metadata files without writing."""
+    release, pep = parse_release_version(tag)
+
+    def read(name: str) -> str:
+        return (root / name).read_text(encoding="utf-8")
+
+    changes: dict[str, str] = {}
+    zenodo_path = root / ".zenodo.json"
+    full = root == ROOT or zenodo_path.is_file() or (root / "VERSION").is_file()
+    if full:
+        changes["VERSION"] = release + "\n"
+        zenodo = json.loads(read(".zenodo.json"))
+        zenodo["version"] = release
+        changes[".zenodo.json"] = json.dumps(zenodo, indent=2, ensure_ascii=False) + "\n"
+
+    targets = [
+        ("pyproject.toml", r'^version = ".*?"', f'version = "{pep}"'),
+        ("src/uniform_lab/__init__.py", r'^__version__ = ".*?"', f'__version__ = "{pep}"'),
+        (
+            "scripts/build_cert_bundle.py",
+            r'^RELEASE_VERSION = ".*?"',
+            f'RELEASE_VERSION = "{release}"',
+        ),
+        ("CITATION.cff", r"^version: .*", f'version: "{release}"'),
+        ("uv.lock", r'(?<=name = "uniform-lab"\n)version = ".*?"', f'version = "{pep}"'),
+        ("README.md", r"(?<=Release Notes \(`)v[\d.rc-]+", f"v{release}"),
+        (
+            "src/uniform_lab/web/index.html",
+            r'id="meta-version-badge">[^<]+<',
+            f'id="meta-version-badge">v{release}<',
+        ),
+    ]
+    for name, pattern, replacement in targets:
+        if not full and name in {"README.md", "uv.lock"}:
+            continue
+        updated, n = re.subn(pattern, replacement, read(name), flags=re.MULTILINE)
+        if n != 1:
+            raise ValueError(f"expected one release field in {name}, found {n}")
+        changes[name] = updated
+
+    if "README.md" in changes:
+        changes["README.md"], count = re.subn(
+            r"`[\d.rc-]+` is the API-stabilization release candidate",
+            f"`{pep}` is the API-stabilization release candidate",
+            changes["README.md"],
+        )
+        if count != 1:
+            raise ValueError("expected one README API version")
+    return changes
 
 
 def bump_version(new_version: str, *, root: Path = REPO_ROOT) -> dict[str, Any]:
-    """Atomically synchronize version strings across all tracked files."""
     semver, pep440 = parse_release_version(new_version)
-    targets: list[tuple[Path, str, str]] = [
-        (root / "pyproject.toml", r'^version\s*=\s*"[^"]+"', f'version = "{pep440}"'),
-        (
-            root / "src" / "uniform_lab" / "__init__.py",
-            r'^__version__\s*=\s*"[^"]+"',
-            f'__version__ = "{pep440}"',
-        ),
-        (root / "CITATION.cff", r'^version:\s*"[^"]+"', f'version: "{semver}"'),
-        (
-            root / "scripts" / "build_cert_bundle.py",
-            r'^RELEASE_VERSION\s*=\s*"[^"]+"',
-            f'RELEASE_VERSION = "{semver}"',
-        ),
-        (
-            root / "src" / "uniform_lab" / "web" / "index.html",
-            r'id="meta-version-badge">[^<]+<',
-            f'id="meta-version-badge">v{semver}<',
-        ),
-    ]
-    updated_files: list[str] = []
-    for path, pattern, repl in targets:
-        if path.is_file():
-            _replace_once(path, pattern, repl)
-            updated_files.append(path.relative_to(root).as_posix())
-    return {
-        "ok": True,
-        "semver": semver,
-        "pep440": pep440,
-        "updated_files": updated_files,
-    }
+    changes = plan(semver, root)
+    for name, after in changes.items():
+        (root / name).write_text(after, encoding="utf-8", newline="\n")
+    return {"ok": True, "semver": semver, "pep440": pep440, "updated_files": list(changes)}
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Synchronize or verify UNIFORM release versions across all tracked files."
+        description="Synchronize, preview, or verify UNIFORM release versions across tracked files."
     )
     parser.add_argument("version", nargs="?", help="New release version (e.g., 2.0.0-rc4).")
     parser.add_argument("--check", action="store_true", help="Check version consistency only.")
+    parser.add_argument(
+        "--dry-run", action="store_true", help="Preview unified diff without writing."
+    )
+    parser.add_argument("--apply", action="store_true", help="Apply planned release edits.")
     parser.add_argument("--json", action="store_true", help="Emit JSON output.")
     args = parser.parse_args(argv)
 
@@ -156,6 +199,26 @@ def main(argv: list[str] | None = None) -> int:
 
     if not args.version:
         parser.error("Either provide a version argument or pass --check")
+
+    if args.dry_run and args.apply:
+        parser.error("choose one of --dry-run and --apply")
+    if not args.apply:
+        for name, after in plan(args.version).items():
+            path = ROOT / name
+            before = path.read_text(encoding="utf-8") if path.exists() else ""
+            if before != after:
+                print(
+                    "".join(
+                        difflib.unified_diff(
+                            before.splitlines(True),
+                            after.splitlines(True),
+                            fromfile="a/" + name,
+                            tofile="b/" + name,
+                        )
+                    ),
+                    end="",
+                )
+        return 0
 
     result = bump_version(args.version)
     if args.json:

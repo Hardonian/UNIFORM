@@ -35,5 +35,6 @@
       "relation": "isDerivedFrom",
       "scheme": "arxiv"
     }
-  ]
+  ],
+  "version": "2.0.0-rc4"
 }

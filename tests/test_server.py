@@ -145,7 +145,7 @@ def test_server_rejects_unsafe_or_unbounded_requests() -> None:
         too_large = urllib.request.Request(
             f"{base_url}/api/validate-game",
             data=b"{}",
-            headers={"Content-Type": "application/json", "Content-Length": "1048577"},
+            headers={"Content-Type": "application/json", "Content-Length": "2000001"},
         )
         try:
             urllib.request.urlopen(too_large)

@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://uniform-lab.invalid/schemas/cert-diff-v1.schema.json",
+  "title": "UNIFORM exact certificate diff",
+  "type": "object",
+  "required": [
+    "schema",
+    "left_path",
+    "right_path",
+    "left_id",
+    "right_id",
+    "same_game_hash",
+    "changed_top_keys",
+    "epsilon",
+    "max_unilateral_regret",
+    "provenance",
+    "sturm_paths_changed",
+    "identical"
+  ],
+  "properties": {
+    "schema": {"const": "uniform.cert-diff/v1"},
+    "left_path": {"type": "string"},
+    "right_path": {"type": "string"},
+    "left_id": {"type": ["string", "null"]},
+    "right_id": {"type": ["string", "null"]},
+    "same_game_hash": {"type": "boolean"},
+    "changed_top_keys": {"type": "array", "items": {"type": "string"}},
+    "epsilon": {
+      "type": "object",
+      "required": ["left", "right", "delta"],
+      "properties": {
+        "left": {"type": ["string", "null"]},
+        "right": {"type": ["string", "null"]},
+        "delta": {"type": ["string", "null"]}
+      },
+      "additionalProperties": false
+    },
+    "max_unilateral_regret": {
+      "type": "object",
+      "required": ["left", "right", "delta"],
+      "properties": {
+        "left": {"type": ["string", "null"]},
+        "right": {"type": ["string", "null"]},
+        "delta": {"type": ["string", "null"]}
+      },
+      "additionalProperties": false
+    },
+    "provenance": {
+      "type": "object",
+      "required": ["left_status", "right_status", "theorems_added", "theorems_removed"],
+      "properties": {
+        "left_status": {"type": ["string", "null"]},
+        "right_status": {"type": ["string", "null"]},
+        "theorems_added": {"type": "array", "items": {"type": "string"}},
+        "theorems_removed": {"type": "array", "items": {"type": "string"}}
+      },
+      "additionalProperties": false
+    },
+    "sturm_paths_changed": {"type": "array", "items": {"type": "string"}},
+    "identical": {"type": "boolean"}
+  },
+  "additionalProperties": false
+}

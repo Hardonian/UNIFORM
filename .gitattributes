@@ -8,3 +8,11 @@
 *.json text eol=lf
 *.toml text eol=lf
 *.cff text eol=lf
+SHA256SUMS text eol=lf
+*.rs text eol=lf
+VERSION text eol=lf
+uv.lock text eol=lf
+scripts/** text eol=lf
+schemas/** text eol=lf
+*.html text eol=lf
+*.js text eol=lf

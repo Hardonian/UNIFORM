@@ -394,8 +394,8 @@ def scaffold_project(
 
     game_path = out_dir / "game.json"
     profile_path = out_dir / "profile.json"
-    test_path = out_dir / f"test_{clean_slug.lower()}.py"
-    lean_path = out_dir / f"{pascal}Receipt.lean"
+    test_path = out_dir.joinpath(f"test_{clean_slug.lower()}.py")
+    lean_path = out_dir.joinpath(f"{pascal}Receipt.lean")
 
     atomic_write_text(game_path, dump_json(game_doc))
     atomic_write_text(profile_path, dump_json(profile_doc))

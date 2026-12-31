@@ -4,13 +4,14 @@ import argparse
 import json
 import platform
 import shutil
+import subprocess
 import sys
 from collections.abc import Mapping
 from fractions import Fraction
 from importlib.util import find_spec
 from pathlib import Path
 
-from . import __version__
+from . import __version__, workbench
 from .algebraic import certify_algebraic_profile, load_algebraic_profile
 from .cert_ops import (
     diff_certificates,
@@ -38,7 +39,6 @@ from .lean_exporter import (
     export_sturm_lean,
     resolve_namespace,
 )
-from .mcp_server import serve_mcp_stdio
 from .polytopes import iterate_essential_aps
 from .proofs import FarkasCertificate, SmtProofTrace
 from .quitting import (
@@ -75,7 +75,10 @@ def _profile(game_path: str, profile_path: str) -> tuple[QuittingGame, Profile]:
 
 
 def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="uniform", description="Exact UNIFORM Lab research tools")
+    parser = argparse.ArgumentParser(
+        prog="uniform",
+        description="Exact UNIFORM Lab research tools. Append --json or --jsonl to any command.",
+    )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
     validate = sub.add_parser("validate-game", help="strictly validate a quitting-game JSON file")
@@ -119,7 +122,7 @@ def _parser() -> argparse.ArgumentParser:
     solve = sub.add_parser("solve", help="run z3/cvc5 and stamp the result")
     solve.add_argument("smt_file")
     solve.add_argument("--solver", choices=("z3", "cvc5"), required=True)
-    solve.add_argument("--timeout", type=float, default=60.0)
+    solve.add_argument("--timeout", type=float, default=60)
     solve.add_argument("--proof", action="store_true")
     solve.add_argument("--game")
     solve.add_argument("--period", type=int)
@@ -133,7 +136,7 @@ def _parser() -> argparse.ArgumentParser:
     campaign.add_argument("--period", type=int, required=True)
     campaign.add_argument("--epsilon", default="0")
     campaign.add_argument("--solvers", choices=("z3", "cvc5"), nargs="+", default=["z3", "cvc5"])
-    campaign.add_argument("--timeout", type=float, default=60.0)
+    campaign.add_argument("--timeout", type=float, default=60)
     campaign.add_argument("--proof", action="store_true")
     campaign.add_argument("--output-dir", required=True)
 
@@ -161,7 +164,7 @@ def _parser() -> argparse.ArgumentParser:
     stochastic_campaign.add_argument(
         "--solvers", choices=("z3", "cvc5"), nargs="+", default=["z3", "cvc5"]
     )
-    stochastic_campaign.add_argument("--timeout", type=float, default=60.0)
+    stochastic_campaign.add_argument("--timeout", type=float, default=60)
     stochastic_campaign.add_argument("--proof", action="store_true")
     stochastic_campaign.add_argument("--output-dir", required=True)
 
@@ -204,6 +207,7 @@ def _parser() -> argparse.ArgumentParser:
     serve.add_argument("--port", type=int, default=8080)
     serve.add_argument("--open", action="store_true", help="open web browser automatically")
 
+    workbench.register(sub)
     sub.add_parser(
         "mcp-serve",
         help="run the stdio JSON-RPC 2.0 Model Context Protocol (MCP) server",
@@ -229,6 +233,7 @@ def _parser() -> argparse.ArgumentParser:
     cert_diff_p.add_argument("--json", action="store_true")
 
     bench_p = sub.add_parser("bench", help="run the repository exact-certificate benchmark suite")
+    bench_p.add_argument("action", nargs="?", choices=["run"])
     bench_p.add_argument("--generate", action="store_true")
     bench_p.add_argument("--markdown", action="store_true")
     bench_p.add_argument("--json", action="store_true")
@@ -253,6 +258,7 @@ def _parser() -> argparse.ArgumentParser:
     repro_p = sub.add_parser(
         "repro", help="run cross-platform UNIFORM verification gates (Windows/Linux/macOS)"
     )
+    repro_p.add_argument("--full", action="store_true", help="Include build and test gates")
     repro_p.add_argument("--skip-lean", action="store_true")
     repro_p.add_argument("--skip-rust", action="store_true")
     repro_p.add_argument("--skip-pytest", action="store_true")
@@ -317,10 +323,16 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _run(argv: list[str] | None = None) -> int:
-    if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+def _run(argv: list[str] | None = None, *, structured: bool = False) -> int:
     args = _parser().parse_args(argv)
+    if structured:
+        args.json = True
+    if args.command == "mcp-serve":
+        from .mcp import serve
+
+        return serve(sys.stdin.buffer, sys.stdout)
+    if hasattr(args, "handler"):
+        return workbench.render(args)
     if args.command == "validate-game":
         game = load_quitting_game(args.game)
         print(
@@ -478,9 +490,7 @@ def _run(argv: list[str] | None = None) -> int:
         output = Path(args.output_dir)
         output.mkdir(parents=True, exist_ok=True)
         query = output / "query.smt2"
-        atomic_write_text(
-            query, export_discounted_stationary_qfnra(stochastic_game, beta, epsilon)
-        )
+        atomic_write_text(query, export_discounted_stationary_qfnra(stochastic_game, beta, epsilon))
         artifacts = [
             build_stochastic_solver_artifact(
                 query,
@@ -621,14 +631,15 @@ def _run(argv: list[str] | None = None) -> int:
     if args.command == "serve":
         start_server(host=args.host, port=args.port, open_browser=args.open)
         return 0
-    if args.command == "mcp-serve":
-        return serve_mcp_stdio()
     if args.command == "doctor":
         diagnostics = _doctor_diagnostics()
         fixes = doctor_fix_suggestions(diagnostics)
         if args.json:
-            print(dump_json({"diagnostics": diagnostics, "fixes": fixes}), end="")
+            payload = {**workbench.doctor(), "diagnostics": diagnostics, "fixes": fixes}
+            print(dump_json(payload), end="")
             return 0
+        if not args.fix:
+            return workbench.render(args)
         checks = [
             ("Python Runtime", sys.version.split()[0], True),
             ("Platform", platform.platform(), True),
@@ -728,6 +739,8 @@ def _run(argv: list[str] | None = None) -> int:
         print(dump_json(summary), end="")
         return 0
     if args.command == "repro":
+        if not (args.full or args.skip_lean or args.skip_rust or args.skip_pytest):
+            return workbench.render(args)
         report = run_repro(
             skip_lean=args.skip_lean,
             skip_rust=args.skip_rust,
@@ -839,9 +852,26 @@ def _run(argv: list[str] | None = None) -> int:
 def main(argv: list[str] | None = None) -> int:
     """CLI entry point with concise diagnostics for expected user/input failures."""
 
+    args = list(sys.argv[1:] if argv is None else argv)
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+    if [a for a in args if a not in ("--json", "--jsonl")] == ["mcp-serve"]:
+        return _run(["mcp-serve"])
+    if {"--json", "--jsonl"}.intersection(args):
+        return workbench.structured(args, lambda argv: _run(argv, structured=True))
     try:
-        return _run(argv)
-    except (OSError, TypeError, ValueError, KeyError) as exc:
+        return _run(args)
+    except (
+        OSError,
+        TypeError,
+        ValueError,
+        KeyError,
+        IndexError,
+        RuntimeError,
+        ImportError,
+        ArithmeticError,
+        subprocess.SubprocessError,
+    ) as exc:
         print(f"uniform: error: {exc}", file=sys.stderr)
         return 2
 

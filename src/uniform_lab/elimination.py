@@ -7,7 +7,6 @@ polynomials without black-box SMT Cylindrical Algebraic Decomposition timeouts.
 
 from __future__ import annotations
 
-import math
 from collections.abc import Mapping
 from dataclasses import dataclass
 from fractions import Fraction
@@ -17,6 +16,12 @@ from typing import Any
 from .algebraic import RationalPolynomial, isolate_real_roots
 from .quitting import QuittingGame
 from .rational import Q, rational_text
+
+
+def gcd(a: int, b: int) -> int:
+    while b:
+        a, b = b, a % b
+    return abs(a)
 
 
 def _as_poly(val: MultivariatePolynomial | Q | int, n_vars: int) -> MultivariatePolynomial:
@@ -113,15 +118,17 @@ class MultivariatePolynomial:
             return self
         lcm_den = 1
         for v in self.terms.values():
-            lcm_den = (lcm_den * v.denominator) // math.gcd(lcm_den, v.denominator)
+            lcm_den = (lcm_den * v.denominator) // gcd(lcm_den, v.denominator)
         gcd_num = 0
         for v in self.terms.values():
             int_c = v.numerator * (lcm_den // v.denominator)
-            gcd_num = math.gcd(gcd_num, abs(int_c))
+            gcd_num = gcd(gcd_num, abs(int_c))
         if gcd_num == 0:
             return self
         scale = Fraction(gcd_num, lcm_den)
-        return MultivariatePolynomial(self.n_vars, {k: v / scale for k, v in self.terms.items()})
+        return MultivariatePolynomial(
+            self.n_vars, {k: v / Fraction(scale) for k, v in self.terms.items()}
+        )
 
     def collect(self, var_idx: int) -> dict[int, MultivariatePolynomial]:
         """Collect coefficients as a dict: power -> polynomial in remaining variables."""

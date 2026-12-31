@@ -8,6 +8,8 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any, TextIO
 
+from tools.uniform_cert.verifier import MAX_CERT_BYTES
+
 from . import __version__
 from .cert_ops import (
     diff_certificates,
@@ -18,15 +20,18 @@ from .cert_ops import (
     verify_cert_document,
     verify_cert_paths,
 )
-from .io import dump_json, load_json
+from .io import dump_json
+from .mcp import decode
 from .quitting import QuittingGame, normalize_profile, periodic_regret_certificate
 from .server import _doctor_diagnostics
+from .workbench import ROOT
 
 MCP_PROTOCOL_VERSION = "2024-11-05"
 
 
 class _UnknownToolError(Exception):
     """Raised when tools/call names a tool not registered in TOOLS_SPEC."""
+
 
 TOOLS_SPEC: list[dict[str, Any]] = [
     {
@@ -110,8 +115,8 @@ TOOLS_SPEC: list[dict[str, Any]] = [
             "properties": {
                 "generate": {
                     "type": "boolean",
-                    "default": False,
-                    "description": "Regenerate benchmark fixtures before verifying.",
+                    "const": False,
+                    "description": "Read-only benchmark replay.",
                 },
             },
             "additionalProperties": False,
@@ -155,6 +160,20 @@ def _jsonrpc_error(req_id: Any, code: int, message: str) -> dict[str, Any]:
     return {"jsonrpc": "2.0", "id": req_id, "error": {"code": code, "message": message}}
 
 
+def _receipt_path(value: Any) -> Path:
+    if not isinstance(value, str) or ".." in Path(value).parts:
+        raise ValueError("Expected a bundled certificate path")
+    path = ROOT.joinpath(value).resolve(strict=True)
+    if (
+        path.parent not in {ROOT / "certificates", ROOT / "benchmarks/certs"}
+        or not path.name.endswith(".cert.json")
+        or not path.is_file()
+        or path.stat().st_size > MAX_CERT_BYTES
+    ):
+        raise ValueError("Expected a bundled certificate path")
+    return path
+
+
 def _dispatch_tool(name: str, arguments: Mapping[str, Any]) -> Any:
     if name == "verify_certificate":
         path = arguments.get("path")
@@ -162,34 +181,46 @@ def _dispatch_tool(name: str, arguments: Mapping[str, Any]) -> Any:
         if path is not None and cert is not None:
             raise ValueError("Provide either 'path' or 'certificate', not both")
         if path is not None:
-            return verify_cert_paths([str(path)])[0]
+            return verify_cert_paths([_receipt_path(path)])[0]
         if isinstance(cert, Mapping):
             return verify_cert_document(cert)
         raise ValueError("Either 'path' or 'certificate' must be provided")
 
     if name == "diff_certificates":
-        return diff_certificates(str(arguments["left_path"]), str(arguments["right_path"]))
+        return diff_certificates(
+            _receipt_path(arguments["left_path"]), _receipt_path(arguments["right_path"])
+        )
 
     if name == "sturm_isolate_roots":
         raw_coeffs = arguments.get("poly_coeffs")
-        if not isinstance(raw_coeffs, list):
+        if not isinstance(raw_coeffs, list) or len(raw_coeffs) > 65:
             raise ValueError("'poly_coeffs' must be a list of exact rational strings or integers")
         return sturm_isolate_summary(raw_coeffs, arguments["lo"], arguments["hi"])
 
     if name == "periodic_regret":
-        game = QuittingGame.from_dict(arguments["game"])
+        raw_game = arguments["game"]
+        if (
+            not isinstance(raw_game, dict)
+            or type(raw_game.get("players")) is not int
+            or not 1 <= raw_game["players"] <= 10
+        ):
+            raise ValueError("Expected 1 to 10 players")
+        if not isinstance(arguments["profile"], list) or not 1 <= len(arguments["profile"]) <= 8:
+            raise ValueError("Expected 1 to 8 phases")
+        game = QuittingGame.from_dict(raw_game)
         profile = normalize_profile(game, arguments["profile"])
         return periodic_regret_certificate(game, profile).to_dict()
 
     if name == "run_benchmarks":
-        generate = bool(arguments.get("generate", False))
-        return run_benchmark_suite(generate=generate)
+        if arguments.get("generate", False) is not False:
+            raise ValueError("The MCP server is read-only")
+        return run_benchmark_suite(generate=False)
 
     if name == "export_latex":
         path = arguments.get("path")
         cert = arguments.get("certificate")
         if path is not None:
-            loaded = load_json(Path(str(path)))
+            loaded = decode(_receipt_path(path).read_bytes())
             if not isinstance(loaded, Mapping):
                 raise ValueError("certificate file must contain a JSON object")
             return {"latex": export_certificate_latex(loaded)}
@@ -274,13 +305,19 @@ def serve_mcp_stdio(
     """Run the newline-delimited JSON-RPC 2.0 MCP server on stdio until EOF."""
     in_stream = stdin if stdin is not None else sys.stdin
     out_stream = stdout if stdout is not None else sys.stdout
-    for raw_line in in_stream:
+    while raw_line := in_stream.readline(MAX_CERT_BYTES + 1):
+        if len(raw_line) > MAX_CERT_BYTES:
+            while raw_line and not raw_line.endswith("\n"):
+                raw_line = in_stream.readline(MAX_CERT_BYTES + 1)
+            out_stream.write(json.dumps(_jsonrpc_error(None, -32700, "Message too large")) + "\n")
+            out_stream.flush()
+            continue
         line = raw_line.strip()
         if not line:
             continue
         try:
-            msg = json.loads(line)
-        except json.JSONDecodeError as exc:
+            msg = decode(line.encode("utf-8"))
+        except (ValueError, RecursionError) as exc:
             resp: dict[str, Any] | None = _jsonrpc_error(None, -32700, f"Parse error: {exc}")
         else:
             resp = handle_mcp_message(msg)

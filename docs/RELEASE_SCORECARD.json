@@ -1,7 +1,18 @@
 {
   "axiom_gate": {
-    "note": "Run with --run-lean-audit or --axiom-json <file> to embed live Lean axiom counts.",
-    "status": "NOT_RUN"
+    "allowed_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "custom_axioms": 0,
+    "definition_count": 2799,
+    "forbidden_tokens": 0,
+    "modules_audited": 133,
+    "private_theorem_count": 2112,
+    "public_theorem_count": 4087,
+    "status": "PASS",
+    "theorem_count": 6199
   },
   "benchmarks": {
     "by_lean_status": {
@@ -27,9 +38,9 @@
     },
     "total": 7
   },
-  "git_commit": "f0a0b81e2423514272a1b84f1c039878b3edb8cf",
+  "git_commit": "3b80236b8e3a18a16cb3fe392d2f4904b23643fb",
   "lean_toolchain": "leanprover/lean4:v4.36.0",
-  "release_version": "2.0.0-rc3",
+  "release_version": "2.0.0-rc4",
   "schema": "uniform.release_scorecard.v1",
   "sha256sums_entries": 13,
   "sha256sums_file": "SHA256SUMS"

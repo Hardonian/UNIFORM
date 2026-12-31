@@ -28,7 +28,7 @@ from scripts.check_no_float_in_exact import audit_paths  # noqa: E402
 from tools.uniform_cert import verify_certificate_file  # noqa: E402
 
 _LEAN_FORBIDDEN_RE = re.compile(
-    r"\b(sorry|admit|native_decide|ofReduceBool|implemented_by|unsafe)\b"
+    r"\b(sorry|sorryAx|admit|native_decide|ofReduceBool|implemented_by|unsafe)\b"
 )
 
 

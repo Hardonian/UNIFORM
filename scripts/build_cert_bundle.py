@@ -31,7 +31,7 @@ DEFAULT_MANIFEST = REPO_ROOT / "benchmarks" / "manifest.json"
 DEFAULT_SUMS_PATH = REPO_ROOT / "SHA256SUMS"
 DEFAULT_SCORECARD_PATH = REPO_ROOT / "docs" / "RELEASE_SCORECARD.json"
 LEAN_TOOLCHAIN = (REPO_ROOT / "lean" / "lean-toolchain").read_text(encoding="utf-8").strip()
-RELEASE_VERSION = "2.0.0-rc3"
+RELEASE_VERSION = "2.0.0-rc4"
 
 
 def _run_benchmarks_report(manifest_path: Path) -> dict[str, Any]:
@@ -167,7 +167,7 @@ def build_cert_bundle(
     if check_only:
         if not sums_path.is_file():
             raise RuntimeError(f"Missing {sums_path}")
-        existing = sums_path.read_text(encoding="utf-8")
+        existing = sums_path.read_bytes().decode("utf-8").replace("\r\n", "\n")
         if existing != sums_text:
             raise RuntimeError(f"{sums_path.name} is out of date; re-run build_cert_bundle.py")
         if not scorecard_path.is_file():
@@ -181,7 +181,11 @@ def build_cert_bundle(
         "release_version": RELEASE_VERSION,
         "lean_toolchain": LEAN_TOOLCHAIN,
         "git_commit": _git_head(),
-        "sha256sums_file": sums_path.relative_to(REPO_ROOT).as_posix(),
+        "sha256sums_file": (
+            sums_path.relative_to(REPO_ROOT).as_posix()
+            if sums_path.is_relative_to(REPO_ROOT)
+            else sums_path.name
+        ),
         "sha256sums_entries": len(bundle_paths),
         "certificates": {
             "total": len(cert_files),

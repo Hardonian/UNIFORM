@@ -189,7 +189,7 @@ def evaluate_rational(expression: Token) -> Q | None:
             result *= value
         return result
     if operator == "/" and len(values) == 2 and values[1] != 0:
-        return values[0] / values[1]
+        return values[0] / Fraction(values[1])
     return None
 
 

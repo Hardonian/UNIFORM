@@ -10,7 +10,6 @@ Strict guarantees:
 
 from __future__ import annotations
 
-import math
 import re
 from collections.abc import Mapping, Sequence
 from fractions import Fraction
@@ -59,9 +58,9 @@ def parse_canonical_rational(obj: Any, *, field: str = "rational") -> Fraction:
         raise NumberFormatError(f"{field}: unexpected keys {sorted(extra)}")
     num_s = obj.get("num")
     den_s = obj.get("den")
-    if not isinstance(num_s, str) or not _INT_RE.match(num_s):
+    if not isinstance(num_s, str) or not _INT_RE.fullmatch(num_s):
         raise NumberFormatError(f"{field}.num must be canonical integer string, got {num_s!r}")
-    if not isinstance(den_s, str) or not _POS_INT_RE.match(den_s):
+    if not isinstance(den_s, str) or not _POS_INT_RE.fullmatch(den_s):
         raise NumberFormatError(
             f"{field}.den must be canonical positive integer string, got {den_s!r}"
         )
@@ -69,10 +68,8 @@ def parse_canonical_rational(obj: Any, *, field: str = "rational") -> Fraction:
         raise NumberFormatError(f"{field}.num must not be '-0'")
     num = int(num_s)
     den = int(den_s)
-    if math.gcd(abs(num), den) != 1:
-        raise NumberFormatError(
-            f"{field}: non-canonical fraction {num}/{den} (gcd={math.gcd(abs(num), den)} != 1)"
-        )
+    if Fraction(num, den).denominator != den:
+        raise NumberFormatError(f"{field}: non-canonical fraction {num}/{den}")
     return Fraction(num, den)
 
 
@@ -173,7 +170,9 @@ def exact_mul(a: ExactNumber, b: ExactNumber) -> ExactNumber:
 
 
 def exact_div(a: ExactNumber, b: ExactNumber) -> ExactNumber:
-    return a / b
+    if isinstance(b, RealAlgebraicNumber):
+        return a * b.inverse()
+    return a / Fraction(b)
 
 
 def exact_max(values: Sequence[ExactNumber]) -> ExactNumber:

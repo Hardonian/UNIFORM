@@ -140,7 +140,7 @@ class AbsorptionPath:
                 mass[mask] * self.game.payoffs[mask][player]
                 for mask in range(1, 1 << self.game.players)
             )
-            / total
+            / Fraction(total)
             for player in range(self.game.players)
         )
 
@@ -311,7 +311,7 @@ def t_i_points(
                     if all(value >= 0 for value in endpoint):
                         output.add(endpoint)
             continue
-        lam = continuation[player] / denominator
+        lam = continuation[player] / Fraction(denominator)
         if 0 <= lam <= 1:
             point = tuple(lam * row[i] + (1 - lam) * continuation[i] for i in range(game.players))
             if all(value >= 0 for value in point):

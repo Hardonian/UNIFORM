@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use UNIFORM, its uniform-cert-v1 certificate oracle, interop adapters, benchmark suite, or Lean 4.36.0 formalization in your research, please cite it using the metadata below."
 type: software
 title: "UNIFORM: Proof-Carrying Equilibrium Certificates, Interop & Lean 4 Formalization for Stochastic Games"
-version: "2.0.0-rc3"
+version: "2.0.0-rc4"
 date-released: "2026-12-31"
 license: Apache-2.0
 repository-code: "https://github.com/Hardonian/UNIFORM"
@@ -19,7 +19,7 @@ abstract: >-
   real-algebraic Python verifier, exact Gambit (.nfg/.efg) and OpenSpiel/MARL
   adapters with explicit 1/lambda discount normalization guards, a curated
   benchmark suite spanning P0-P5 frontiers, and complete, sorry-free,
-  kernel-verified Lean 4.36.0 formalizations (131 audited modules, 6,093 kernel
+  kernel-verified Lean 4.36.0 formalizations (133 audited modules, 6,199 kernel
   theorems, standard axioms only) covering Cardozo (2026) on uniform equilibrium
   in finite absorbing/quitting games (arXiv:2612.27766v1), subgame-perfect
   equilibria in finite quitting games (arXiv:2612.27767v1) with pathwise subgame
