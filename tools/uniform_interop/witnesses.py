@@ -52,7 +52,7 @@ def farkas(data: dict[str, Any]) -> FarkasCertificate:
             [parse_rational(x) - y for x, y in zip(row, target, strict=True)]
             for row in data["dominance"]["alternatives"]
         ]
-        rows.extend([[-int(i == j) for i in range(n)] for j in range(n)])
+        rows.extend([[Fraction(-int(i == j)) for i in range(n)] for j in range(n)])
         data = {**data, "matrix": rows + [[1] * n, [-1] * n], "bounds": [0] * len(rows) + [1, -1]}
     a = tuple(tuple(map(parse_rational, row)) for row in data["matrix"])
     b = tuple(map(parse_rational, data["bounds"]))

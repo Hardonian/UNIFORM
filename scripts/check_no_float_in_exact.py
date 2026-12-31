@@ -18,7 +18,7 @@ EXCLUDED = {
 
 def python_issues(source: str) -> list[tuple[int, str]]:
     tree = ast.parse(source)
-    issues = []
+    issues: list[tuple[int, str]] = []
     math = {"math"}
     floats = {"float"}
     for node in ast.walk(tree):
@@ -74,7 +74,7 @@ TOKEN = re.compile(
 
 
 def rust_issues(source: str) -> list[tuple[int, str]]:
-    issues = []
+    issues: list[tuple[int, str]] = []
     pos = 0
     while pos < len(source):
         token = TOKEN.search(source, pos)
@@ -96,7 +96,7 @@ def rust_issues(source: str) -> list[tuple[int, str]]:
 
 
 def audit(root: Path = ROOT) -> dict[str, Any]:
-    findings = []
+    findings: list[dict[str, Any]] = []
     count = 0
     for directory, suffix in (
         ("src/uniform_lab", "py"),

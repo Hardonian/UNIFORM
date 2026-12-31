@@ -21,7 +21,7 @@ DOC = {
         {"type": "string", "description": "Repository-relative certificate path"},
     ]
 }
-TOOLS = {
+TOOLS: dict[str, tuple[str, dict[str, Any]]] = {
     "verify_certificate": (
         "Verify an inline certificate or a bundled receipt",
         {"certificate": DOC},
@@ -77,7 +77,8 @@ def call(name: str, args: dict[str, Any]) -> dict[str, Any]:
     if name == "verify_certificate":
         return verify_certificate(document(args["certificate"])).to_dict()
     if name == "list_benchmarks":
-        return json.loads((ROOT / "benchmarks/manifest.json").read_bytes())
+        with (ROOT / "benchmarks/manifest.json").open("rb") as handle:
+            return decode(handle.read(MAX_CERT_BYTES + 1))
     if name == "diff_certificates":
         return diff(document(args["a"]), document(args["b"]))
     if name == "export_farkas_sturm":

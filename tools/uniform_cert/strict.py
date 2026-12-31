@@ -18,7 +18,8 @@ def schema() -> dict[str, Any]:
         from uniform_lab.resources import load_schema
 
         return load_schema(path.name)
-    return json.loads(path.read_text(encoding="utf-8"))
+    result: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+    return result
 
 
 def validate(value: Any, rule: dict[str, Any] | None = None, path: str = "$") -> None:
@@ -74,7 +75,7 @@ def validate(value: Any, rule: dict[str, Any] | None = None, path: str = "$") ->
         }[kind]
     ):
         raise ValueError(f"{path}: expected {kind}")
-    if kind == "object":
+    if kind == "object" and isinstance(value, dict):
         for name in rule.get("required", ()):
             if name not in value:
                 raise ValueError(f"{path}: missing {name}")
@@ -84,14 +85,18 @@ def validate(value: Any, rule: dict[str, Any] | None = None, path: str = "$") ->
                 raise ValueError(f"{path}: additionalProperties=false forbids {k!r}")
             if sub is not True:
                 validate(v, sub, f"{path}.{k}")
-    if kind == "array":
+    if kind == "array" and isinstance(value, list):
         if not rule.get("minItems", 0) <= len(value) <= rule.get("maxItems", len(value)):
             raise ValueError(f"{path}: invalid array size")
         for i, v in enumerate(value):
             validate(v, rule["items"], f"{path}[{i}]")
-    if kind == "string" and (
-        len(value) < rule.get("minLength", 0)
-        or ("pattern" in rule and not re.fullmatch(rule["pattern"], value))
+    if (
+        kind == "string"
+        and isinstance(value, str)
+        and (
+            len(value) < rule.get("minLength", 0)
+            or ("pattern" in rule and not re.fullmatch(rule["pattern"], value))
+        )
     ):
         raise ValueError(f"{path}: invalid string")
     if kind == "integer" and value < rule.get("minimum", value):

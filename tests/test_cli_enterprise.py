@@ -1,4 +1,6 @@
 import json
+import tomllib
+from pathlib import Path
 
 import pytest
 
@@ -17,7 +19,10 @@ def test_cli_version(capsys) -> None:
     with pytest.raises(SystemExit) as exc:
         main(["--version"])
     assert exc.value.code == 0
-    assert "uniform 1.0.0rc1" in capsys.readouterr().out
+    expected = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))["project"][
+        "version"
+    ]
+    assert capsys.readouterr().out.strip() == f"uniform {expected}"
 
 
 def test_cli_expected_error_is_concise(capsys) -> None:

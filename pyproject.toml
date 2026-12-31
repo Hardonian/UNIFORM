@@ -87,6 +87,8 @@ extend-exclude = ["lean/.lake"]
 select = ["E", "F", "I", "UP", "B"]
 
 [tool.mypy]
+explicit_package_bases = true
+mypy_path = ["src", "."]
 python_version = "3.11"
 strict = true
 files = ["src/uniform_lab", "scripts"]
