@@ -104,17 +104,11 @@ def diff_certificates(path_a: str | Path, path_b: str | Path) -> dict[str, Any]:
     sturm_a = _collect_sturm_entries(doc_a)
     sturm_b = _collect_sturm_entries(doc_b)
     sturm_changes = [
-        k
-        for k in sorted(set(sturm_a) | set(sturm_b))
-        if sturm_a.get(k) != sturm_b.get(k)
+        k for k in sorted(set(sturm_a) | set(sturm_b)) if sturm_a.get(k) != sturm_b.get(k)
     ]
 
     same_game = doc_a.get("game_hash_sha256") == doc_b.get("game_hash_sha256")
-    changed_top_keys = sorted(
-        k
-        for k in (set(doc_a) | set(doc_b))
-        if doc_a.get(k) != doc_b.get(k)
-    )
+    changed_top_keys = sorted(k for k in (set(doc_a) | set(doc_b)) if doc_a.get(k) != doc_b.get(k))
     return {
         "schema": "uniform.cert-diff/v1",
         "left_path": str(path_a),
@@ -397,6 +391,7 @@ def scaffold_project(
     test_path = out_dir.joinpath(f"test_{clean_slug.lower()}.py")
     lean_path = out_dir.joinpath(f"{pascal}Receipt.lean")
 
+    atomic_write_text(out_dir / "uniform.toml", "[grid]\nperiod = 1\ndenominator = 2\n")
     atomic_write_text(game_path, dump_json(game_doc))
     atomic_write_text(profile_path, dump_json(profile_doc))
     atomic_write_text(

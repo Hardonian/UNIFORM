@@ -320,6 +320,11 @@ def _parser() -> argparse.ArgumentParser:
 
     proof_check.add_argument("--type", choices=("smt", "farkas"), default="smt")
     proof_check.add_argument("--output")
+    completion = sub.add_parser("completion")
+    completion.add_argument("shell", choices=["bash", "zsh", "fish", "powershell"])
+    completion.set_defaults(words=" ".join(sorted(sub.choices)))
+    pipeline = sub.add_parser("verify-pipeline")
+    pipeline.add_argument("game", type=Path)
     return parser
 
 
@@ -331,6 +336,27 @@ def _run(argv: list[str] | None = None, *, structured: bool = False) -> int:
         from .mcp import serve
 
         return serve(sys.stdin.buffer, sys.stdout)
+    if args.command == "completion":
+        words = args.words
+        print(
+            {
+                "bash": f"complete -W '{words}' uniform",
+                "zsh": f"#compdef uniform\\n_arguments '1:command:({words})'".replace("\\n", "\n"),
+                "fish": f"complete -c uniform -f -a '{words}'",
+                "powershell": "Register-ArgumentCompleter -Native -CommandName uniform "
+                + "{ param($wordToComplete) '"
+                + words
+                + "' -split ' ' | "
+                + 'Where-Object { $_ -like "$wordToComplete*" } }',
+            }[args.shell]
+        )
+        return 0
+    if args.command == "verify-pipeline":
+        from .pipeline import pipeline
+
+        result = pipeline(args.game)
+        print(dump_json(result))
+        return 0 if result["ok"] else 1
     if hasattr(args, "handler"):
         return workbench.render(args)
     if args.command == "validate-game":
@@ -672,6 +698,11 @@ def _run(argv: list[str] | None = None, *, structured: bool = False) -> int:
         for name, detail, ok in checks:
             status = "[OK] " if ok else "[WARN]"
             print(f"{status} {name:<26} : {detail}")
+        health = workbench.doctor()
+        print("Lean pin", health["lean"])
+        for tool, info in health["tools"].items():
+            if not info["available"]:
+                print(tool, info["hint"])
         if args.fix and fixes:
             print("--- Suggested Remediation Commands ---")
             for item in fixes:

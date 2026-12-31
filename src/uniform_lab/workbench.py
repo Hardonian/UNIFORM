@@ -63,7 +63,7 @@ def register(sub: Any) -> None:
                 )
             if group == "bundle":
                 p.add_argument("--output-dir", type=Path, default=Path("dist/cert-bundle"))
-    p = sub.add_parser("diff", help="Exact numeric deltas B minus A")
+    p = sub.add_parser("diff", aliases=["diff-game"], help="Exact numeric deltas B minus A")
     p.add_argument("files", type=Path, nargs=2)
     p.set_defaults(handler=dispatch)
 
@@ -234,7 +234,7 @@ def dispatch(args: argparse.Namespace) -> dict[str, Any]:
         return export(cmd.removeprefix("export-"), data)
     if cmd == "doctor":
         return doctor()
-    if cmd == "diff":
+    if cmd in ("diff","diff-game"):
         return diff(*(load_json(p) for p in args.files))
     if cmd == "cert":
         results = [

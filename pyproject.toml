@@ -45,6 +45,7 @@ solvers = ["z3-solver>=4.13", "cvc5>=1.4.2,<1.5"]
 uniform = "uniform_lab.cli:main"
 
 [tool.hatch.build.targets.wheel]
+dev-mode-dirs = ["src", "."]
 packages = ["src/uniform_lab"]
 
 [tool.hatch.build.targets.wheel.force-include]

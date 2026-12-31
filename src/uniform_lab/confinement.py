@@ -1,7 +1,6 @@
 """Execute external tools in disposable directories with bounded lifetime."""
 
 import ctypes
-import math
 import os
 import subprocess
 import sys
@@ -18,7 +17,7 @@ def run(command: list[str], *, timeout: float, **kwargs: Any) -> subprocess.Comp
             sys.executable,
             "-I",
             str(Path(__file__).resolve()),
-            str(math.ceil(timeout)),
+            str(int(timeout) + 1),
             *command,
         ]
         return subprocess.run(args, cwd=directory, env=env, timeout=timeout, **kwargs)
