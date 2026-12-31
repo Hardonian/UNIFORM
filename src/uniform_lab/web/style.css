@@ -1202,3 +1202,19 @@ html, body {
   overflow-x: auto;
 }
 
+
+.theme-light {
+  color-scheme: light;
+  --bg-base:#f6f8fc; --bg-deep:#eef1f7; --bg-surface:white; --bg-surface-elevated:#edf3ff;
+  --bg-glass:#ffffffed; --bg-glass-elevated:#edf3ffed;
+  --text-primary:#102744; --text-muted:#445774; --text-secondary:#334865;
+  --cyan-primary:#005a86; --text-accent:#005a86; --border-medium:#7c8da6;
+  --border-subtle:#bdc9d7;
+}
+#commands { background:var(--bg-surface);color:var(--text-primary);border:1px solid var(--border-medium);border-radius:16px;padding:1rem;max-height:75vh; }
+#commands::backdrop {background:#08132799}
+#commands button, #palette-open, #tamper {color:var(--text-primary);background:var(--bg-surface-elevated)}
+#commands button {display:block;width:100%;margin:.25rem 0}
+:focus-visible {outline:3px solid var(--cyan-primary);outline-offset:3px}
+#components {display:flex;flex-wrap:wrap;gap:.5rem;margin:.7rem 0}
+#components span {border:1px solid var(--cyan-primary);border-radius:.6rem;padding:.6rem}

@@ -1,0 +1,502 @@
+[
+  {
+    "id": "solan_vieille_4p_quitting_raw",
+    "tier": "LEAN_VERIFIED",
+    "difficulty": "reference"
+  },
+  {
+    "id": "solan_vieille_4p_quitting_rescaled",
+    "tier": "LEAN_VERIFIED",
+    "difficulty": "reference"
+  },
+  {
+    "id": "two_player_absorbing_witness",
+    "tier": "LEAN_VERIFIED",
+    "difficulty": "reference"
+  },
+  {
+    "id": "three_player_absorbing_proposed",
+    "tier": "LEAN_VERIFIED",
+    "difficulty": "reference"
+  },
+  {
+    "id": "cyclic_3p_period3_witness",
+    "tier": "LEAN_VERIFIED",
+    "difficulty": "reference"
+  },
+  {
+    "id": "five_player_spe_nonexistence",
+    "tier": "LEAN_VERIFIED",
+    "difficulty": "reference"
+  },
+  {
+    "id": "p2_pathwise_spe_at_most_four",
+    "tier": "LEAN_VERIFIED",
+    "difficulty": "reference"
+  },
+  {
+    "id": "p4_two_state_non_absorbing_mn",
+    "tier": "LEAN_VERIFIED",
+    "difficulty": "reference"
+  },
+  {
+    "id": "p4_two_state_non_absorbing_discounted",
+    "tier": "LEAN_VERIFIED",
+    "difficulty": "reference"
+  },
+  {
+    "id": "p5_sturm_3p_irrational",
+    "tier": "LEAN_VERIFIED",
+    "difficulty": "reference"
+  },
+  {
+    "id": "p5_sturm_solan_vieille_exact",
+    "tier": "LEAN_VERIFIED",
+    "difficulty": "reference"
+  },
+  {
+    "id": "proposed-012",
+    "tier": "PROPOSED",
+    "difficulty": "advanced"
+  },
+  {
+    "id": "proposed-013",
+    "tier": "PROPOSED",
+    "difficulty": "introductory"
+  },
+  {
+    "id": "proposed-014",
+    "tier": "PROPOSED",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "proposed-015",
+    "tier": "PROPOSED",
+    "difficulty": "advanced"
+  },
+  {
+    "id": "proposed-016",
+    "tier": "PROPOSED",
+    "difficulty": "introductory"
+  },
+  {
+    "id": "proposed-017",
+    "tier": "PROPOSED",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "proposed-018",
+    "tier": "PROPOSED",
+    "difficulty": "advanced"
+  },
+  {
+    "id": "proposed-019",
+    "tier": "PROPOSED",
+    "difficulty": "introductory"
+  },
+  {
+    "id": "proposed-020",
+    "tier": "PROPOSED",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "proposed-021",
+    "tier": "PROPOSED",
+    "difficulty": "advanced"
+  },
+  {
+    "id": "proposed-022",
+    "tier": "PROPOSED",
+    "difficulty": "introductory"
+  },
+  {
+    "id": "proposed-023",
+    "tier": "PROPOSED",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "proposed-024",
+    "tier": "PROPOSED",
+    "difficulty": "advanced"
+  },
+  {
+    "id": "proposed-025",
+    "tier": "PROPOSED",
+    "difficulty": "introductory"
+  },
+  {
+    "id": "proposed-026",
+    "tier": "PROPOSED",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "proposed-027",
+    "tier": "PROPOSED",
+    "difficulty": "advanced"
+  },
+  {
+    "id": "proposed-028",
+    "tier": "PROPOSED",
+    "difficulty": "introductory"
+  },
+  {
+    "id": "proposed-029",
+    "tier": "PROPOSED",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "proposed-030",
+    "tier": "PROPOSED",
+    "difficulty": "advanced"
+  },
+  {
+    "id": "proposed-031",
+    "tier": "PROPOSED",
+    "difficulty": "introductory"
+  },
+  {
+    "id": "proposed-032",
+    "tier": "PROPOSED",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "proposed-033",
+    "tier": "PROPOSED",
+    "difficulty": "advanced"
+  },
+  {
+    "id": "proposed-034",
+    "tier": "PROPOSED",
+    "difficulty": "introductory"
+  },
+  {
+    "id": "proposed-035",
+    "tier": "PROPOSED",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "proposed-036",
+    "tier": "PROPOSED",
+    "difficulty": "advanced"
+  },
+  {
+    "id": "proposed-037",
+    "tier": "PROPOSED",
+    "difficulty": "introductory"
+  },
+  {
+    "id": "proposed-038",
+    "tier": "PROPOSED",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "proposed-039",
+    "tier": "PROPOSED",
+    "difficulty": "advanced"
+  },
+  {
+    "id": "proposed-040",
+    "tier": "PROPOSED",
+    "difficulty": "introductory"
+  },
+  {
+    "id": "proposed-041",
+    "tier": "PROPOSED",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "proposed-042",
+    "tier": "PROPOSED",
+    "difficulty": "advanced"
+  },
+  {
+    "id": "proposed-043",
+    "tier": "PROPOSED",
+    "difficulty": "introductory"
+  },
+  {
+    "id": "proposed-044",
+    "tier": "PROPOSED",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "proposed-045",
+    "tier": "PROPOSED",
+    "difficulty": "advanced"
+  },
+  {
+    "id": "proposed-046",
+    "tier": "PROPOSED",
+    "difficulty": "introductory"
+  },
+  {
+    "id": "proposed-047",
+    "tier": "PROPOSED",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "proposed-048",
+    "tier": "PROPOSED",
+    "difficulty": "advanced"
+  },
+  {
+    "id": "proposed-049",
+    "tier": "PROPOSED",
+    "difficulty": "introductory"
+  },
+  {
+    "id": "proposed-050",
+    "tier": "PROPOSED",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "proposed-051",
+    "tier": "PROPOSED",
+    "difficulty": "advanced"
+  },
+  {
+    "id": "proposed-052",
+    "tier": "PROPOSED",
+    "difficulty": "introductory"
+  },
+  {
+    "id": "proposed-053",
+    "tier": "PROPOSED",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "proposed-054",
+    "tier": "PROPOSED",
+    "difficulty": "advanced"
+  },
+  {
+    "id": "proposed-055",
+    "tier": "PROPOSED",
+    "difficulty": "introductory"
+  },
+  {
+    "id": "proposed-056",
+    "tier": "PROPOSED",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "proposed-057",
+    "tier": "PROPOSED",
+    "difficulty": "advanced"
+  },
+  {
+    "id": "proposed-058",
+    "tier": "PROPOSED",
+    "difficulty": "introductory"
+  },
+  {
+    "id": "proposed-059",
+    "tier": "PROPOSED",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "proposed-060",
+    "tier": "PROPOSED",
+    "difficulty": "advanced"
+  },
+  {
+    "id": "proposed-061",
+    "tier": "PROPOSED",
+    "difficulty": "introductory"
+  },
+  {
+    "id": "proposed-062",
+    "tier": "PROPOSED",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "proposed-063",
+    "tier": "PROPOSED",
+    "difficulty": "advanced"
+  },
+  {
+    "id": "proposed-064",
+    "tier": "PROPOSED",
+    "difficulty": "introductory"
+  },
+  {
+    "id": "proposed-065",
+    "tier": "PROPOSED",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "proposed-066",
+    "tier": "PROPOSED",
+    "difficulty": "advanced"
+  },
+  {
+    "id": "proposed-067",
+    "tier": "PROPOSED",
+    "difficulty": "introductory"
+  },
+  {
+    "id": "proposed-068",
+    "tier": "PROPOSED",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "proposed-069",
+    "tier": "PROPOSED",
+    "difficulty": "advanced"
+  },
+  {
+    "id": "proposed-070",
+    "tier": "PROPOSED",
+    "difficulty": "introductory"
+  },
+  {
+    "id": "proposed-071",
+    "tier": "PROPOSED",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "proposed-072",
+    "tier": "PROPOSED",
+    "difficulty": "advanced"
+  },
+  {
+    "id": "proposed-073",
+    "tier": "PROPOSED",
+    "difficulty": "introductory"
+  },
+  {
+    "id": "proposed-074",
+    "tier": "PROPOSED",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "proposed-075",
+    "tier": "PROPOSED",
+    "difficulty": "advanced"
+  },
+  {
+    "id": "proposed-076",
+    "tier": "PROPOSED",
+    "difficulty": "introductory"
+  },
+  {
+    "id": "proposed-077",
+    "tier": "PROPOSED",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "proposed-078",
+    "tier": "PROPOSED",
+    "difficulty": "advanced"
+  },
+  {
+    "id": "proposed-079",
+    "tier": "PROPOSED",
+    "difficulty": "introductory"
+  },
+  {
+    "id": "proposed-080",
+    "tier": "PROPOSED",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "proposed-081",
+    "tier": "PROPOSED",
+    "difficulty": "advanced"
+  },
+  {
+    "id": "proposed-082",
+    "tier": "PROPOSED",
+    "difficulty": "introductory"
+  },
+  {
+    "id": "proposed-083",
+    "tier": "PROPOSED",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "proposed-084",
+    "tier": "PROPOSED",
+    "difficulty": "advanced"
+  },
+  {
+    "id": "proposed-085",
+    "tier": "PROPOSED",
+    "difficulty": "introductory"
+  },
+  {
+    "id": "proposed-086",
+    "tier": "PROPOSED",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "proposed-087",
+    "tier": "PROPOSED",
+    "difficulty": "advanced"
+  },
+  {
+    "id": "proposed-088",
+    "tier": "PROPOSED",
+    "difficulty": "introductory"
+  },
+  {
+    "id": "proposed-089",
+    "tier": "PROPOSED",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "proposed-090",
+    "tier": "PROPOSED",
+    "difficulty": "advanced"
+  },
+  {
+    "id": "proposed-091",
+    "tier": "PROPOSED",
+    "difficulty": "introductory"
+  },
+  {
+    "id": "proposed-092",
+    "tier": "PROPOSED",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "proposed-093",
+    "tier": "PROPOSED",
+    "difficulty": "advanced"
+  },
+  {
+    "id": "proposed-094",
+    "tier": "PROPOSED",
+    "difficulty": "introductory"
+  },
+  {
+    "id": "proposed-095",
+    "tier": "PROPOSED",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "proposed-096",
+    "tier": "PROPOSED",
+    "difficulty": "advanced"
+  },
+  {
+    "id": "proposed-097",
+    "tier": "PROPOSED",
+    "difficulty": "introductory"
+  },
+  {
+    "id": "proposed-098",
+    "tier": "PROPOSED",
+    "difficulty": "intermediate"
+  },
+  {
+    "id": "proposed-099",
+    "tier": "PROPOSED",
+    "difficulty": "advanced"
+  },
+  {
+    "id": "proposed-100",
+    "tier": "PROPOSED",
+    "difficulty": "introductory"
+  }
+]

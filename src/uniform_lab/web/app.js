@@ -186,6 +186,68 @@
   // --- Initializer ---
   function init() {
     setupNavigation();
+    const byId = id => document.getElementById(id);
+    const palette = byId("commands");
+    byId("palette-open").onclick = () => palette.showModal();
+    document.addEventListener("keydown", event => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        palette.open ? palette.close() : palette.showModal();
+      }
+    });
+    document.querySelectorAll(".nav-item").forEach(item => {
+      const button = document.createElement("button");
+      button.className = "btn";
+      button.textContent = item.textContent.trim();
+      button.onclick = () => { palette.close(); item.click(); };
+      palette.append(button);
+    });
+    byId("theme-toggle").onclick = () => {
+      document.body.classList.toggle("theme-light");
+      document.body.classList.toggle("theme-dark");
+    };
+    const editors = ["game-json-editor","cert-json-input","edges"];
+    byId("snapshot").onclick = () => {
+      const data = editors.map(id => byId(id).value);
+      location.hash = "workspace=" + encodeURIComponent(JSON.stringify(data));
+      palette.close();
+    };
+    function components() {
+      const output = byId("components");
+      output.replaceChildren();
+      try {
+        const edges = JSON.parse(byId("edges").value);
+        if (!Array.isArray(edges) || !edges.length || edges.length > 64 ||
+            edges.some(row => !Array.isArray(row) || row.length > 64 ||
+              row.some(i => !Number.isInteger(i) || i < 0 || i >= edges.length))) throw Error();
+        const reach = edges.map((row,i) => new Set([...row,i]));
+        for (const visited of reach) for (const v of visited)
+          for (const w of edges[v]) visited.add(w);
+        const group = reach.map((row,i) => Math.min(...[...row].filter(j => reach[j].has(i))));
+        for (const g of new Set(group)) {
+          const members = group.map((_,i) => i).filter(i => group[i] === g);
+          const exits = new Set(members.flatMap(i => edges[i]).map(j => group[j]));
+          exits.delete(g);
+          const node = document.createElement("span");
+          node.textContent = "C" + g + " {" + members.join(", ") + "} " +
+            (exits.size ? "→ " + [...exits].map(j => "C"+j).join(", ") :
+              members.length === 1 ? "absorbing" : "closed");
+          output.append(node);
+        }
+      } catch { output.textContent = "Enter 1–64 lists of valid state indices."; }
+    }
+    byId("edges").oninput = components;
+    queueMicrotask(() => {
+      if (location.hash.startsWith("#workspace=")) {
+        try {
+          const data = JSON.parse(decodeURIComponent(location.hash.slice(11)));
+          if (Array.isArray(data) && data.length === editors.length &&
+              data.every(v => typeof v === "string" && v.length <= 2000000))
+            editors.forEach((id,i) => { byId(id).value = data[i]; });
+        } catch { byId("edges").value = ""; }
+      }
+      components();
+    });
     renderMilestones();
     setupQuittingStudio();
     setupStrategyExplorer();
@@ -1370,12 +1432,23 @@ end Uniform.SolanVieille2002
     const benchBody = document.getElementById("benchmarks-table-body");
 
     if (btnVerify && input && output) {
-      btnVerify.addEventListener("click", () => {
+      let wasm;
+      import("./uniform_scan.js").then(async mod => {
+        await mod.default();
+        wasm = mod.verify;
+      }).catch(() => { /* Optional local module. Server replay stays available. */ });
+      const verify = raw => {
+        if (wasm) {
+          try {
+            output.textContent = JSON.stringify(JSON.parse(wasm(raw)), null, 2);
+            return;
+          } catch { /* retry on exact server */ }
+        }
         output.textContent = "Verifying via POST /api/cert/verify ...";
         fetch("/api/cert/verify", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: input.value || "{}"
+          body: raw
         })
           .then(res => res.json())
           .then(data => {
@@ -1384,7 +1457,15 @@ end Uniform.SolanVieille2002
           .catch(err => {
             output.textContent = "Verification request failed: " + String(err);
           });
-      });
+      };
+      btnVerify.onclick = () => verify(input.value || "{}");
+      document.getElementById("tamper").onclick = () => {
+        try {
+          const copy = JSON.parse(input.value);
+          copy.game_hash_sha256 = "0".repeat(64);
+          verify(JSON.stringify(copy));
+        } catch { output.textContent = "Invalid certificate JSON"; }
+      };
     }
 
     if (btnLatex && input && output) {

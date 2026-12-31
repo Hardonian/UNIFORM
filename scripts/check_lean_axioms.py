@@ -382,7 +382,11 @@ def main(argv: list[str] | None = None) -> int:
         from tools.uniform_cert.v2 import check_links
 
         errors = []
-        for path in sorted(DEFAULT_LEAN_DIR.parent.glob("certificates/*.cert.json")):
+        for path in sorted(
+            p
+            for folder in ("certificates", "benchmarks/certs")
+            for p in (REPO_ROOT / folder).glob("*.cert.json")
+        ):
             try:
                 check_links(json.loads(path.read_text("utf8")), result)
             except ValueError as exc:

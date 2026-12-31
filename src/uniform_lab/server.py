@@ -85,7 +85,7 @@ class WorkbenchRequestHandler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.send_header(
             "Content-Security-Policy",
-            "default-src 'self'; script-src 'self'; style-src 'self'; "
+            "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; "
             "img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; "
             "base-uri 'none'; object-src 'none'; form-action 'none'",
         )
@@ -116,7 +116,14 @@ class WorkbenchRequestHandler(BaseHTTPRequestHandler):
 
         web_root = WEB_DIR.resolve()
         resource = unquote(path)
-        if resource not in {"/", "/index.html", "/style.css", "/app.js"}:
+        if resource not in {
+            "/",
+            "/index.html",
+            "/style.css",
+            "/app.js",
+            "/uniform_scan.js",
+            "/uniform_scan_bg.wasm",
+        }:
             self._send_json({"error": "Unknown asset"}, 404)
             return
         try:

@@ -97,6 +97,12 @@
           <span class="page-subtitle" id="page-subtitle-text">Exact arithmetic research for finite multiplayer quitting and stochastic games</span>
         </div>
         <div class="topbar-right">
+          <button class="btn" id="palette-open" aria-keyshortcuts="Control+k">Commands · Ctrl K</button>
+          <dialog id="commands" aria-label="Workspace commands">
+            <button class="btn" id="theme-toggle">Switch light or dark theme</button>
+            <button class="btn" id="snapshot">Save editor snapshot in URL</button>
+            <form method="dialog"><button class="btn">Close</button></form>
+          </dialog>
           <div class="reproducibility-badge" id="reproducibility-pill" title="All calculations verified with exact fractions or algebraic fields">
             <span class="badge-icon">🛡️</span>
             <span>EXACT PROOF BOUNDARY</span>
@@ -528,6 +534,12 @@
             <div class="card-panel">
               <h3 class="panel-title">State Transition & Action Graph</h3>
               <div class="canvas-wrapper">
+                <details open>
+                  <summary>Communicating components and exits</summary>
+                  <label for="edges">Outgoing states by index, as JSON</label>
+                  <textarea class="code-editor" id="edges" rows="2">[[0,1],[0,2],[2]]</textarea>
+                  <div id="components" aria-live="polite"></div>
+                </details>
                 <canvas id="canvas-stochastic-graph" width="540" height="320" class="interactive-canvas"></canvas>
               </div>
             </div>
@@ -704,7 +716,8 @@
               <textarea id="cert-json-input" class="code-editor" rows="16" aria-label="Certificate JSON Input" spellcheck="false" placeholder='{"schema_version": "uniform-cert-v1", ...}'></textarea>
               <div class="mt-4">
                 <h4 class="subheading">Verification / LaTeX Output</h4>
-                <pre id="cert-verify-output" class="terminal-content">Ready. Paste a uniform-cert-v1 JSON document and click Verify Certificate JSON.</pre>
+                <button class="btn" id="tamper">Check a copy with a changed game hash</button>
+                <pre aria-live="polite" id="cert-verify-output" class="terminal-content">Ready. Paste a uniform-cert-v1 JSON document and click Verify Certificate JSON.</pre>
               </div>
             </div>
 

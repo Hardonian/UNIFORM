@@ -73,3 +73,33 @@ def pipeline(path: Path) -> dict[str, Any]:
         "artifacts": str(directory),
         "maximum_regret": str(cert.maximum_regret),
     }
+
+
+def autopilot(path: Path) -> dict[str, Any]:
+    """Capture evidence without ever promoting a proposed claim."""
+    import sys
+
+    if ROOT.joinpath("lean", "lean-toolchain").read_text().strip() != "leanprover/lean4:v4.36.0":
+        raise ValueError("Lean pin mismatch")
+    result = pipeline(path)
+    result["status"] = "PROPOSED"
+    directory = Path(result["artifacts"])
+    source = (directory / "receipt.lean.txt").read_text("utf8")
+    if re.search(
+        r"\b(sorry|sorryAx|admit|native_decide|ofReduceBool|implemented_by|unsafe|axiom)\b", source
+    ):
+        raise ValueError("proof contract violation")
+    for label, cmd, cwd in [
+        ("build", ["lake", "build", "Uniform", "UniformTest"], ROOT / "lean"),
+        ("lock", [sys.executable, "scripts/check_statement_lock.py"], ROOT),
+        ("audit", [sys.executable, "scripts/check_lean_axioms.py", "--json"], ROOT),
+    ]:
+        run = subprocess.run(
+            cmd, cwd=cwd, capture_output=True, text=True, encoding="utf8", timeout=1800
+        )
+        atomic_write_text(directory / f"{label}.log", run.stdout + run.stderr)
+        result[label] = run.returncode
+        if run.returncode:
+            result["ok"] = False
+            break
+    return result

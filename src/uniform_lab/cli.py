@@ -326,6 +326,7 @@ def _parser() -> argparse.ArgumentParser:
 
     proof_check.add_argument("--type", choices=("smt", "farkas"), default="smt")
     proof_check.add_argument("--output")
+    sub.add_parser("autopilot").add_argument("game", type=Path)
     completion = sub.add_parser("completion")
     completion.add_argument("shell", choices=["bash", "zsh", "fish", "powershell"])
     completion.set_defaults(words=" ".join(sorted(sub.choices)))
@@ -357,10 +358,10 @@ def _run(argv: list[str] | None = None, *, structured: bool = False) -> int:
             }[args.shell]
         )
         return 0
-    if args.command == "verify-pipeline":
-        from .pipeline import pipeline
+    if args.command in ("verify-pipeline", "autopilot"):
+        from .pipeline import autopilot, pipeline
 
-        result = pipeline(args.game)
+        result = (autopilot if args.command == "autopilot" else pipeline)(args.game)
         print(dump_json(result))
         return 0 if result["ok"] else 1
     if hasattr(args, "handler"):
