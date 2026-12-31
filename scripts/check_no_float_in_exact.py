@@ -131,7 +131,7 @@ def audit_paths(
 ) -> dict[str, Any]:
     """Run zero-float AST audit across exact-arithmetic modules."""
     all_findings: list[FloatFinding] = []
-    target_paths = []
+    target_paths: list[Path] = []
     if paths is None:
         for directory, glob in (
             ("src/uniform_lab", "*.py"),

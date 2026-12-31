@@ -43,8 +43,7 @@ def test_cvc5_proof_command_requests_standalone_alethe(monkeypatch, tmp_path: Pa
             command,
             0,
             stdout=(
-                "unsat\n(\n(assume a0 false)\n"
-                "(step t0 (cl) :rule resolution :premises (a0))\n)\n"
+                "unsat\n(\n(assume a0 false)\n(step t0 (cl) :rule resolution :premises (a0))\n)\n"
             ),
             stderr="",
         )
@@ -112,9 +111,7 @@ def test_carcara_accepts_persisted_cvc5_proof(tmp_path: Path, capsys) -> None:
 
 
 @pytest.mark.proofcheck
-def test_python_binding_cvc5_proof_is_real_alethe(
-    tmp_path: Path, monkeypatch, capsys
-) -> None:
+def test_python_binding_cvc5_proof_is_real_alethe(tmp_path: Path, monkeypatch, capsys) -> None:
     if find_spec("cvc5") is None or shutil.which("carcara") is None:
         pytest.skip("cvc5 Python bindings and carcara are required for this Alethe gate")
 
@@ -142,8 +139,11 @@ def test_drat_trim_accepts_cadical_proof(tmp_path: Path, capsys) -> None:
     cnf = tmp_path / "trivial.cnf"
     proof = tmp_path / "trivial.drat"
     cnf.write_text("p cnf 1 2\n1 0\n-1 0\n", encoding="utf-8")
-    completed = subprocess.run(
+    from uniform_lab import confinement
+
+    completed = confinement.run(
         [shutil.which("cadical") or "cadical", "--no-binary", str(cnf), str(proof)],
+        timeout=120,
         check=False,
         capture_output=True,
         text=True,

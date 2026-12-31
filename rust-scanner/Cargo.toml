@@ -22,7 +22,7 @@ crate-type = ["rlib", "cdylib"]
 wasm = ["dep:wasm-bindgen"]
 
 [dependencies.wasm-bindgen]
-version = "0.2"
+version = "=0.2.126"
 optional = true
 
 [dev-dependencies]

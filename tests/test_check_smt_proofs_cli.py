@@ -125,7 +125,7 @@ def test_json_verified_and_failed_proofs(
             return subprocess.CompletedProcess(cmd, 0, stdout=ver, stderr="")
         return subprocess.CompletedProcess(cmd, 0, stdout="valid\n", stderr="")
 
-    monkeypatch.setattr(mod.subprocess, "run", _fake_run)
+    monkeypatch.setattr(mod.confinement, "run", _fake_run)
 
     rc = mod.main(["--search-dir", str(tmp_path), "--strict", "--json"])
     captured = capsys.readouterr()
@@ -148,7 +148,7 @@ def test_json_verified_and_failed_proofs(
             return subprocess.CompletedProcess(cmd, 0, stdout=ver, stderr="")
         return subprocess.CompletedProcess(cmd, 1, stdout="", stderr="invalid proof step")
 
-    monkeypatch.setattr(mod.subprocess, "run", _fake_run_fail)
+    monkeypatch.setattr(mod.confinement, "run", _fake_run_fail)
 
     rc_fail = mod.main(["--search-dir", str(tmp_path), "--json"])
     captured_fail = capsys.readouterr()

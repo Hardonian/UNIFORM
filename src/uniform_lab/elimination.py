@@ -44,7 +44,7 @@ class MultivariatePolynomial:
             if (
                 len(powers) != self.n_vars
                 or any(type(x) is not int or x < 0 for x in powers)
-                or sum(powers) > 64
+                or sum(powers) > 512
                 or max(coefficient.numerator.bit_length(), coefficient.denominator.bit_length())
                 > 4096
             ):
