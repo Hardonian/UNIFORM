@@ -38,6 +38,17 @@ class MultivariatePolynomial:
     terms: Mapping[tuple[int, ...], Q]
 
     def __post_init__(self) -> None:
+        if not 1 <= self.n_vars <= 64 or len(self.terms) > 10000:
+            raise ValueError("polynomial size limit")
+        for powers, coefficient in self.terms.items():
+            if (
+                len(powers) != self.n_vars
+                or any(type(x) is not int or x < 0 for x in powers)
+                or sum(powers) > 64
+                or max(coefficient.numerator.bit_length(), coefficient.denominator.bit_length())
+                > 4096
+            ):
+                raise ValueError("polynomial degree or coefficient limit")
         clean = {k: v for k, v in self.terms.items() if v != 0}
         object.__setattr__(self, "terms", clean)
 
@@ -103,6 +114,8 @@ class MultivariatePolynomial:
         return self.__mul__(other)
 
     def __pow__(self, exponent: int) -> MultivariatePolynomial:
+        if type(exponent) is not int or exponent > 64:
+            raise ValueError("exponent limit 64")
         if exponent < 0:
             raise ValueError("Negative exponents not supported in polynomial ring")
         if exponent == 0:
@@ -198,6 +211,8 @@ def resultant(
     p1: MultivariatePolynomial, p2: MultivariatePolynomial, var_idx: int
 ) -> MultivariatePolynomial:
     """Exact Sylvester resultant of p1 and p2 eliminating variable var_idx."""
+    if p1.degree(var_idx) + p2.degree(var_idx) > 8:
+        raise ValueError("Sylvester matrix size limit")
     d1 = p1.degree(var_idx)
     d2 = p2.degree(var_idx)
     if d1 < 0 or d2 < 0:

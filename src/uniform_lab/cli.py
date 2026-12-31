@@ -74,6 +74,12 @@ def _profile(game_path: str, profile_path: str) -> tuple[QuittingGame, Profile]:
     return game, normalize_profile(game, raw)
 
 
+def _bounded_int(text: str) -> int:
+    if len(text) > 21 or abs(int(text)).bit_length() > 64:
+        raise ValueError("integer limit")
+    return int(text)
+
+
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="uniform",
@@ -98,12 +104,12 @@ def _parser() -> argparse.ArgumentParser:
 
     grid = sub.add_parser("grid", help="exhaustively search an exact rational profile grid")
     grid.add_argument("game")
-    grid.add_argument("--denominator", type=int, required=True)
-    grid.add_argument("--period", type=int, required=True)
-    grid.add_argument("--keep", type=int, default=10)
+    grid.add_argument("--denominator", type=_bounded_int, required=True)
+    grid.add_argument("--period", type=_bounded_int, required=True)
+    grid.add_argument("--keep", type=_bounded_int, default=10)
     grid.add_argument("--max-profiles", type=int)
-    grid.add_argument("--shard-index", type=int, default=0)
-    grid.add_argument("--shard-count", type=int, default=1)
+    grid.add_argument("--shard-index", type=_bounded_int, default=0)
+    grid.add_argument("--shard-count", type=_bounded_int, default=1)
     grid.add_argument("--output")
     grid.add_argument("--csv")
 
@@ -111,11 +117,11 @@ def _parser() -> argparse.ArgumentParser:
     horizon.add_argument("game")
     horizon.add_argument("profile")
     horizon.add_argument("horizon", type=int)
-    horizon.add_argument("--start-phase", type=int, default=0)
+    horizon.add_argument("--start-phase", type=_bounded_int, default=0)
 
     smt = sub.add_parser("smt", help="export bounded-period QF_NRA")
     smt.add_argument("game")
-    smt.add_argument("--period", type=int, required=True)
+    smt.add_argument("--period", type=_bounded_int, required=True)
     smt.add_argument("--epsilon", default="0")
     smt.add_argument("--output", required=True)
 
@@ -133,7 +139,7 @@ def _parser() -> argparse.ArgumentParser:
         "solve-campaign", help="export, run, stamp, and cross-check a bounded solver campaign"
     )
     campaign.add_argument("game")
-    campaign.add_argument("--period", type=int, required=True)
+    campaign.add_argument("--period", type=_bounded_int, required=True)
     campaign.add_argument("--epsilon", default="0")
     campaign.add_argument("--solvers", choices=("z3", "cvc5"), nargs="+", default=["z3", "cvc5"])
     campaign.add_argument("--timeout", type=float, default=60)
@@ -143,7 +149,7 @@ def _parser() -> argparse.ArgumentParser:
     check = sub.add_parser("check-model", help="independently check a rational SAT model")
     check.add_argument("game")
     check.add_argument("model")
-    check.add_argument("--period", type=int, required=True)
+    check.add_argument("--period", type=_bounded_int, required=True)
     check.add_argument("--epsilon", default="0")
 
     stochastic_smt = sub.add_parser(
@@ -189,7 +195,7 @@ def _parser() -> argparse.ArgumentParser:
     )
     aps.add_argument("game")
     aps.add_argument("sets")
-    aps.add_argument("--steps", type=int, default=1)
+    aps.add_argument("--steps", type=_bounded_int, default=1)
     aps.add_argument("--output")
 
     stochastic = sub.add_parser(
@@ -198,13 +204,13 @@ def _parser() -> argparse.ArgumentParser:
     stochastic.add_argument("game")
     stochastic.add_argument("profile")
     stochastic.add_argument("--beta", default="9/10")
-    stochastic.add_argument("--horizon", type=int, default=10)
+    stochastic.add_argument("--horizon", type=_bounded_int, default=10)
 
     sub.add_parser("environment", help="print reproducibility-relevant runtime metadata")
 
     serve = sub.add_parser("serve", help="launch the local interactive research workbench")
     serve.add_argument("--host", default="127.0.0.1")
-    serve.add_argument("--port", type=int, default=8080)
+    serve.add_argument("--port", type=_bounded_int, default=8080)
     serve.add_argument("--open", action="store_true", help="open web browser automatically")
 
     workbench.register(sub)
@@ -253,7 +259,7 @@ def _parser() -> argparse.ArgumentParser:
     init_p = sub.add_parser("init", help="scaffold a starter UNIFORM quitting-game project")
     init_p.add_argument("directory")
     init_p.add_argument("--name", default="MyQuittingGame")
-    init_p.add_argument("--players", type=int, default=3)
+    init_p.add_argument("--players", type=_bounded_int, default=3)
 
     repro_p = sub.add_parser(
         "repro", help="run cross-platform UNIFORM verification gates (Windows/Linux/macOS)"
@@ -314,7 +320,7 @@ def _parser() -> argparse.ArgumentParser:
     bivariate.add_argument("game")
     bivariate.add_argument("--domain-lo", default="1/100")
     bivariate.add_argument("--domain-hi", default="99/100")
-    bivariate.add_argument("--max-evaluations", type=int, default=500)
+    bivariate.add_argument("--max-evaluations", type=_bounded_int, default=500)
     bivariate.add_argument("--min-width", default="1/256")
     bivariate.add_argument("--output")
 
@@ -826,6 +832,8 @@ def _run(argv: list[str] | None = None, *, structured: bool = False) -> int:
         raw_tokens = [tok.strip() for tok in stripped.split(",") if tok.strip()]
         if not raw_tokens:
             raise ValueError("--coeffs must provide at least one rational coefficient")
+        if len(raw_tokens) > 65:
+            raise ValueError("degree limit 64")
         coeffs = tuple(parse_rational(tok, field="coeffs") for tok in raw_tokens)
         lo_q = parse_rational(args.lo, field="lo")
         hi_q = parse_rational(args.hi, field="hi")

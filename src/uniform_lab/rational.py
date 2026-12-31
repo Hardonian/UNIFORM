@@ -12,24 +12,32 @@ from typing import TypeAlias
 Q: TypeAlias = Fraction
 
 
+def _bounded(value: Fraction) -> Fraction:
+    if max(value.numerator.bit_length(), value.denominator.bit_length()) > 4096:
+        raise ValueError("integer exceeds 4096-bit limit")
+    return value
+
+
 def parse_rational(value: object, *, field: str = "value") -> Q:
     """Parse a Fraction, integer, or ``a/b`` decimal-free string exactly."""
 
     if isinstance(value, Fraction):
-        return value
+        return _bounded(value)
     if isinstance(value, bool):
         raise TypeError(f"{field}: booleans are not rational numbers")
     if isinstance(value, int):
-        return Fraction(value)
+        return _bounded(Fraction(value))
     if isinstance(value, float):
         raise TypeError(f"{field}: floating-point JSON is forbidden; use a string fraction")
     if not isinstance(value, str):
         raise TypeError(f"{field}: expected integer or rational string, got {type(value).__name__}")
+    if len(value) > 2470:
+        raise ValueError("rational input too long")
     text = value.strip()
     if not text or any(ch in text.lower() for ch in (".", "e")):
         raise ValueError(f"{field}: expected an integer or a/b, got {value!r}")
     try:
-        return Fraction(text)
+        return _bounded(Fraction(text))
     except (ValueError, ZeroDivisionError) as exc:
         raise ValueError(f"{field}: invalid rational {value!r}") from exc
 
@@ -61,7 +69,7 @@ def parse_rational_object(value: object, *, field: str = "value") -> Q:
         raise ValueError(f"{field}.den: denominator must be non-zero")
     if den < 0:
         raise ValueError(f"{field}.den: denominator must be positive")
-    return Fraction(num, den)
+    return _bounded(Fraction(num, den))
 
 
 def rational_object_text(value: Q) -> str:
