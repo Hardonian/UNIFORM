@@ -219,6 +219,13 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Restore or save exact Lean build products
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: |
+            lean/.lake/build/lib/lean/Uniform*
+            lean/.lake/build/ir/Uniform*
+          key: oleans-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json', 'lean/lakefile.toml', 'lean/Uniform*.lean', 'lean/Uniform/**/*.lean', 'lean/UniformTest/**/*.lean') }}
       - uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1
         with:
           lake-package-directory: lean
