@@ -38,7 +38,7 @@
     },
     "total": 7
   },
-  "git_commit": "3b80236b8e3a18a16cb3fe392d2f4904b23643fb",
+  "git_commit": "a8a0c4195ddd93f526dd5f32ce19859ed6b33768",
   "lean_toolchain": "leanprover/lean4:v4.36.0",
   "release_version": "2.0.0-rc4",
   "schema": "uniform.release_scorecard.v1",
