@@ -1,13 +1,17 @@
 import json
 from fractions import Fraction
 from pathlib import Path
+
 import pytest
-from hypothesis import given, strategies as st
-from uniform_lab.elimination import MultivariatePolynomial as Poly, resultant
-from uniform_lab.rational import parse_rational
+from hypothesis import given
+from hypothesis import strategies as st
+
 from tools.uniform_cert import parse_canonical_rational, verify_certificate
-from tools.uniform_interop.gambit_adapter import parse_nfg, export_nfg
+from tools.uniform_interop.gambit_adapter import export_nfg, parse_nfg
 from tools.uniform_interop.openspiel_adapter import rescale_unnormalized_values
+from uniform_lab.elimination import MultivariatePolynomial as Poly
+from uniform_lab.elimination import resultant
+from uniform_lab.rational import parse_rational
 
 
 def test_limits():

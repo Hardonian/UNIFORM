@@ -91,6 +91,13 @@ class QuittingGame:
             provenance=dict(provenance),
         )
 
+    def _repr_html_(self) -> str:
+        import html
+        import json
+
+        data = html.escape(json.dumps(self.to_dict(), indent=2, default=str))
+        return f"<details open><summary>{type(self).__name__}</summary><pre>{data}</pre></details>"
+
     def to_dict(self) -> dict[str, Any]:
         return {
             "schema": "uniform.quitting-game/v1",
@@ -212,6 +219,13 @@ class PeriodicRegretCertificate:
     @property
     def maximum_regret(self) -> Q:
         return max(value for phase in self.regrets for value in phase)
+
+    def _repr_html_(self) -> str:
+        import html
+        import json
+
+        data = html.escape(json.dumps(self.to_dict(), indent=2, default=str))
+        return f"<details open><summary>{type(self).__name__}</summary><pre>{data}</pre></details>"
 
     def to_dict(self) -> dict[str, Any]:
         def matrix(values: Iterable[Iterable[Q]]) -> list[list[str]]:

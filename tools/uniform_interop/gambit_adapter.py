@@ -272,7 +272,12 @@ class _EfgDecision:
     children: list[_EfgTerminal | _EfgDecision]
 
 
-def parse_efg_minimal(text: str) -> dict[str, Any]:
+def parse_efg_minimal(
+    text: str,
+    *,
+    extended: bool = False,
+    behavior: Mapping[tuple[int, int], list[Fraction]] | None = None,
+) -> dict[str, Any]:
     """Parse a documented minimal Gambit ``EFG 2 R`` subset into reduced normal-form UNIFORM IR.
 
     Supported subset:
@@ -301,6 +306,7 @@ def parse_efg_minimal(text: str) -> dict[str, Any]:
     if pos < len(tokens) and tokens[pos].startswith('"'):
         pos += 1
 
+    chance: dict[int, list[Fraction]] = {}
     seen_infosets: set[tuple[int, int]] = set()
     player_infosets: list[list[tuple[int, list[str]]]] = [[] for _ in range(n_players)]
 
@@ -309,6 +315,21 @@ def parse_efg_minimal(text: str) -> dict[str, Any]:
             raise GambitParseError("unexpected EOF while parsing EFG tree")
         kind = tokens[idx]
         idx += 1
+        if kind == "c" and extended:
+            labels, idx = _read_brace_list(tokens, idx + 3)
+            if len(labels) % 2 or tokens[idx] != "0":
+                raise GambitParseError("expected chance pairs and zero outcome")
+            weights = [_parse_exact_payoff_token(x) for x in labels[1::2]]
+            if sum(weights) != 1 or min(weights) < 0:
+                raise GambitParseError("invalid chance simplex")
+            key = len(chance)
+            chance[key] = weights
+            idx += 1
+            branches: list[_EfgTerminal | _EfgDecision] = []
+            for _ in weights:
+                branch, idx = parse_node(idx)
+                branches.append(branch)
+            return _EfgDecision(-1, key, [_unquote(x) for x in labels[::2]], branches), idx
         if kind == "c":
             raise UnsupportedGambitFeatureError(
                 "EFG chance nodes ('c') are outside the minimal perfect-information EFG subset"
@@ -344,7 +365,7 @@ def parse_efg_minimal(text: str) -> dict[str, Any]:
             player_0 = player_num - 1
             infoset_id = int(tokens[idx])
             idx += 1
-            if (player_0, infoset_id) in seen_infosets:
+            if not extended and (player_0, infoset_id) in seen_infosets:
                 raise UnsupportedGambitFeatureError(
                     f"imperfect information (reused infoset ({player_num}, {infoset_id})) "
                     "is outside the minimal perfect-information EFG subset"
@@ -364,7 +385,11 @@ def parse_efg_minimal(text: str) -> dict[str, Any]:
                     "non-zero intermediate node outcomes are outside the minimal EFG subset"
                 )
             idx += 1
-            player_infosets[player_0].append((infoset_id, act_labels))
+            menu = dict(player_infosets[player_0]).get(infoset_id)
+            if menu is None:
+                player_infosets[player_0].append((infoset_id, act_labels))
+            elif menu != act_labels:
+                raise GambitParseError("inconsistent information set")
             children: list[_EfgTerminal | _EfgDecision] = []
             for _ in act_labels:
                 child, idx = parse_node(idx)
@@ -377,6 +402,12 @@ def parse_efg_minimal(text: str) -> dict[str, Any]:
         raise GambitParseError(f"unexpected trailing EFG tokens starting at {tokens[end_pos]!r}")
 
     # Convert perfect-information tree to exact strategic/normal form
+    count = 1
+    for menus in player_infosets:
+        for _, menu in menus:
+            count *= len(menu)
+            if count > 100000:
+                raise GambitParseError("strategic expansion limit")
     pure_plans: list[list[dict[int, int]]] = []
     actions_str: list[list[str]] = []
     for p in range(n_players):
@@ -403,6 +434,23 @@ def parse_efg_minimal(text: str) -> dict[str, Any]:
     ) -> list[Fraction]:
         if isinstance(node, _EfgTerminal):
             return node.payoffs
+        if node.player == -1 or (behavior is not None and not plans):
+            if node.player == -1:
+                probs = chance[node.infoset_id]
+            else:
+                assert behavior is not None
+                probs = behavior[node.player, node.infoset_id]
+            if (
+                len(probs) != len(node.children)
+                or any(not isinstance(p, Fraction) or p < 0 for p in probs)
+                or sum(probs) != 1
+            ):
+                raise GambitParseError("invalid behavioral simplex")
+            values = [eval_tree(child, plans) for child in node.children]
+            return [
+                sum((p * v[i] for p, v in zip(probs, values, strict=True)), Fraction())
+                for i in range(n_players)
+            ]
         act_idx = plans[node.player][node.infoset_id]
         return eval_tree(node.children[act_idx], plans)
 
@@ -426,4 +474,54 @@ def parse_efg_minimal(text: str) -> dict[str, Any]:
             ),
         },
     }
+    if extended:
+        game_def["metadata"].update(source_format="gambit_efg_v2_R", efg=text)
+        if behavior is not None:
+            game_def["behavioral_values"] = [encode_rational(v) for v in eval_tree(root, ())]
     return game_def
+
+
+def parse_efg(
+    text: str, behavior: Mapping[tuple[int, int], list[Fraction]] | None = None
+) -> dict[str, Any]:
+    return parse_efg_minimal(text, extended=True, behavior=behavior)
+
+
+def export_efg(game: Mapping[str, Any]) -> str:
+    """Lossless re-export only if the strategic form still agrees with its source."""
+    source = str(game["metadata"]["efg"])
+    original = parse_efg(source)
+    if any(original[k] != game[k] for k in ("players", "player_names", "actions", "payoff_tensor")):
+        raise GambitParseError("strategic form differs from EFG source")
+    return source
+
+
+def propose_nash(text: str) -> dict[str, Any]:
+    """Request rational mixed equilibria, then recompute every pure deviation."""
+    import importlib
+
+    gambit = importlib.import_module("pygambit")
+    ir = parse_nfg(text)
+    game = gambit.Game.parse_game(text)
+    for proposal in gambit.nash.enummixed_solve(game, rational=True).equilibria:
+        rows = [[Fraction(str(proposal[s])) for s in p.strategies] for p in game.players]
+        if len(rows) != 2 or any(min(row) < 0 or sum(row) != 1 for row in rows):
+            continue
+        regrets = []
+        for i, row in enumerate(rows):
+            values = []
+            for a in range(len(row)):
+                value = Fraction()
+                for b, prob in enumerate(rows[1 - i]):
+                    key = f"{a},{b}" if i == 0 else f"{b},{a}"
+                    value += prob * parse_canonical_rational(ir["payoff_tensor"][key][i])
+                values.append(value)
+            regrets.append(max(values) - sum(p * v for p, v in zip(row, values, strict=True)))
+        if not any(regrets):
+            return {
+                "status": "ORACLE_VERIFIED",
+                "game": ir,
+                "profile": [list(map(str, row)) for row in rows],
+                "regrets": list(map(str, regrets)),
+            }
+    raise ValueError("no exact two-player equilibrium verified")

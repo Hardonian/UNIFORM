@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Any
 
 from tools.uniform_cert import parse_canonical_rational, verify_certificate_file
-from tools.uniform_interop import MarkovGameSpec, from_markov_spec, parse_efg_minimal, parse_nfg
+from tools.uniform_interop import MarkovGameSpec, from_markov_spec, parse_nfg
 
 from .io import load_json
 from .rational import parse_rational
@@ -260,7 +260,9 @@ def dispatch(args: argparse.Namespace) -> dict[str, Any]:
         if args.action == "openspiel":
             return openspiel(load_json(args.file), args.convert_gamma)
         text = args.file.read_text(encoding="utf-8")
-        parse = parse_efg_minimal if text.lstrip().startswith("EFG") else parse_nfg
+        from tools.uniform_interop.gambit_adapter import parse_efg
+
+        parse = parse_efg if text.lstrip().startswith("EFG") else parse_nfg
         return {"game_definition": parse(text)}
     if not (ROOT / "scripts/run_benchmarks.py").is_file():
         raise FileNotFoundError("Run this command from a UNIFORM source checkout")

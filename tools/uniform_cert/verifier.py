@@ -152,6 +152,13 @@ class VerificationResult:
     signature_verified: bool = False
     errors: tuple[str, ...] = field(default_factory=tuple)
 
+    def _repr_html_(self) -> str:
+        import html
+        import json
+
+        data = html.escape(json.dumps(self.to_dict(), indent=2, default=str))
+        return f"<details open><summary>{type(self).__name__}</summary><pre>{data}</pre></details>"
+
     def to_dict(self) -> dict[str, Any]:
         return {
             "ok": self.ok,

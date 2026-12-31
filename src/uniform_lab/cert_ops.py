@@ -236,6 +236,28 @@ def export_certificate_latex(cert: Mapping[str, Any]) -> str:
             "",
         ]
     )
+    game = cert.get("game_definition", {})
+    absorbing = game.get("absorbing_table", {})
+    rows = game.get("payoffs", absorbing.get("exit_payoff", {}))
+    if isinstance(rows, Mapping) and rows:
+        lines.append(r"\begin{tabular}{ll}Action & Payoff vector \\")
+        for action, row in rows.items():
+            if isinstance(row, list):
+                values = ", ".join(_format_latex_exact(v) for v in row)
+                lines.append(rf"{_escape_latex(str(action))} & $({values})$ \\")
+        lines.append(r"\end{tabular}")
+    if absorbing:
+        lines.extend([r"\begin{tikzpicture}", r"\node[draw] (s) at (0,0) {Active};"])
+        for i, (action, p) in enumerate(absorbing["exit_prob"].items()):
+            if _try_parse_exact_rat(p):
+                label = _escape_latex(str(action))
+                lines.append(rf"\node[draw] (t{i}) at (5,{-i}) {{Exit {label}}};")
+                lines.append(
+                    rf"\draw[->] (s) -- node[above] {{$ {_format_latex_exact(p)} $}} (t{i});"
+                )
+        lines.append(r"\end{tikzpicture}")
+    for theorem in lean_theorems:
+        lines.append(r"\fbox{\texttt{" + _escape_latex(str(theorem)) + r"}}")
     return "\n".join(lines)
 
 
