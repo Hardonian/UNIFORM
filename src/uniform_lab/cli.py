@@ -12,6 +12,15 @@ from pathlib import Path
 
 from . import __version__
 from .algebraic import certify_algebraic_profile, load_algebraic_profile
+from .cert_ops import (
+    diff_certificates,
+    doctor_fix_suggestions,
+    export_certificate_latex,
+    parse_gambit_nfg_file,
+    run_benchmark_suite,
+    scaffold_project,
+    verify_cert_paths,
+)
 from .grid import periodic_grid_search, write_grid_csv
 from .io import (
     atomic_write_text,
@@ -34,6 +43,7 @@ from .quitting import (
     periodic_regret_certificate,
 )
 from .rational import parse_rational, rational_text
+from .repro import run_repro
 from .screening import verify_screen_document
 from .server import _doctor_diagnostics, start_server
 from .smt import export_periodic_qfnra, independently_check_model
@@ -188,7 +198,54 @@ def _parser() -> argparse.ArgumentParser:
     serve.add_argument("--port", type=int, default=8080)
     serve.add_argument("--open", action="store_true", help="open web browser automatically")
 
-    sub.add_parser("doctor", help="run comprehensive toolchain and environment diagnostics")
+    doctor_p = sub.add_parser(
+        "doctor", help="run comprehensive toolchain and environment diagnostics"
+    )
+    doctor_p.add_argument("--fix", action="store_true", help="print actionable install commands")
+    doctor_p.add_argument("--json", action="store_true", help="emit JSON diagnostics")
+
+    cert_verify_p = sub.add_parser(
+        "cert-verify", help="verify one or more uniform-cert-v1 JSON certificates"
+    )
+    cert_verify_p.add_argument("certificates", nargs="+")
+    cert_verify_p.add_argument("--json", action="store_true")
+
+    cert_diff_p = sub.add_parser(
+        "cert-diff", help="compute exact rational, Sturm, and provenance diff of two certificates"
+    )
+    cert_diff_p.add_argument("left")
+    cert_diff_p.add_argument("right")
+    cert_diff_p.add_argument("--json", action="store_true")
+
+    bench_p = sub.add_parser("bench", help="run the repository exact-certificate benchmark suite")
+    bench_p.add_argument("--generate", action="store_true")
+    bench_p.add_argument("--markdown", action="store_true")
+    bench_p.add_argument("--json", action="store_true")
+
+    gambit_p = sub.add_parser(
+        "interop-gambit", help="parse a Gambit .nfg file into exact UNIFORM IR"
+    )
+    gambit_p.add_argument("nfg_file")
+    gambit_p.add_argument("--output")
+
+    latex_p = sub.add_parser(
+        "export-latex", help="export a uniform-cert-v1 certificate as publication-ready LaTeX"
+    )
+    latex_p.add_argument("certificate")
+    latex_p.add_argument("--output")
+
+    init_p = sub.add_parser("init", help="scaffold a starter UNIFORM quitting-game project")
+    init_p.add_argument("directory")
+    init_p.add_argument("--name", default="MyQuittingGame")
+    init_p.add_argument("--players", type=int, default=3)
+
+    repro_p = sub.add_parser(
+        "repro", help="run cross-platform UNIFORM verification gates (Windows/Linux/macOS)"
+    )
+    repro_p.add_argument("--skip-lean", action="store_true")
+    repro_p.add_argument("--skip-rust", action="store_true")
+    repro_p.add_argument("--skip-pytest", action="store_true")
+    repro_p.add_argument("--json", action="store_true")
 
     export_lean = sub.add_parser(
         "export-lean", help="export a Lean 4 exact-arithmetic certificate file"
@@ -533,6 +590,10 @@ def _run(argv: list[str] | None = None) -> int:
         return 0
     if args.command == "doctor":
         diagnostics = _doctor_diagnostics()
+        fixes = doctor_fix_suggestions(diagnostics)
+        if args.json:
+            print(dump_json({"diagnostics": diagnostics, "fixes": fixes}), end="")
+            return 0
         checks = [
             ("Python Runtime", sys.version.split()[0], True),
             ("Platform", platform.platform(), True),
@@ -565,9 +626,85 @@ def _run(argv: list[str] | None = None) -> int:
         for name, detail, ok in checks:
             status = "[OK] " if ok else "[WARN]"
             print(f"{status} {name:<26} : {detail}")
+        if args.fix and fixes:
+            print("--- Suggested Remediation Commands ---")
+            for item in fixes:
+                print(f"  {item['tool']}: {item['command']}")
         print("-" * 50)
         print("Core Status: READY; optional backends are reported separately")
         return 0
+    if args.command == "cert-verify":
+        results = verify_cert_paths(args.certificates)
+        all_ok = all(r["ok"] for r in results)
+        if args.json:
+            payload = results[0] if len(results) == 1 else {"ok": all_ok, "results": results}
+            print(dump_json(payload), end="")
+        else:
+            for r in results:
+                print(
+                    f"[{r['status']}] {r['path']} "
+                    f"(id={r['certificate_id']}, regret={r['computed_max_regret']})"
+                )
+                for err in r["errors"]:
+                    print(f"  error: {err}", file=sys.stderr)
+        return 0 if all_ok else 1
+    if args.command == "cert-diff":
+        diff = diff_certificates(args.left, args.right)
+        if args.json:
+            print(dump_json(diff), end="")
+        else:
+            print(f"Left:  {diff['left_id']} ({diff['left_path']})")
+            print(f"Right: {diff['right_id']} ({diff['right_path']})")
+            print(f"Same game hash: {diff['same_game_hash']}")
+            print(f"Epsilon delta:  {diff['epsilon']['delta']}")
+            print(f"Regret delta:   {diff['max_unilateral_regret']['delta']}")
+            print(
+                f"Status:         {diff['provenance']['left_status']} -> "
+                f"{diff['provenance']['right_status']}"
+            )
+        return 0
+    if args.command == "bench":
+        report = run_benchmark_suite(generate=args.generate)
+        if args.markdown:
+            from scripts.run_benchmarks import render_markdown_table
+
+            print(render_markdown_table(report))
+        else:
+            print(dump_json(report), end="")
+        return 0 if report.get("ok") else 1
+    if args.command == "interop-gambit":
+        ir = parse_gambit_nfg_file(args.nfg_file)
+        text = dump_json(ir, args.output)
+        if args.output is None:
+            print(text, end="")
+        return 0
+    if args.command == "export-latex":
+        raw_cert = load_json(args.certificate)
+        if not isinstance(raw_cert, Mapping):
+            raise TypeError("certificate file must contain a JSON object")
+        latex = export_certificate_latex(raw_cert)
+        if args.output:
+            atomic_write_text(args.output, latex)
+        else:
+            print(latex, end="")
+        return 0
+    if args.command == "init":
+        summary = scaffold_project(args.directory, name=args.name, players=args.players)
+        print(dump_json(summary), end="")
+        return 0
+    if args.command == "repro":
+        report = run_repro(
+            skip_lean=args.skip_lean,
+            skip_rust=args.skip_rust,
+            skip_pytest=args.skip_pytest,
+        )
+        if args.json:
+            print(dump_json(report), end="")
+        else:
+            for step in report["steps"]:
+                tag = "SKIP" if step["skipped"] else ("PASS" if step["ok"] else "FAIL")
+                print(f"[{tag}] {step['name']} ({step['duration_seconds']}s)")
+        return 0 if report["ok"] else 1
     if args.command == "export-lean":
         game, profile = _profile(args.game, args.profile)
         cert = periodic_regret_certificate(game, profile)
