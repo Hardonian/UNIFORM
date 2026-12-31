@@ -6,13 +6,13 @@
       "propext"
     ],
     "custom_axioms": 0,
-    "definition_count": 2517,
+    "definition_count": 2713,
     "forbidden_tokens": 0,
-    "modules_audited": 124,
-    "private_theorem_count": 1981,
-    "public_theorem_count": 3715,
+    "modules_audited": 131,
+    "private_theorem_count": 2096,
+    "public_theorem_count": 3997,
     "status": "PASS",
-    "theorem_count": 5696
+    "theorem_count": 6093
   },
   "benchmarks": {
     "by_lean_status": {
@@ -38,9 +38,9 @@
     },
     "total": 7
   },
-  "git_commit": "0ef41fce585003270469e5dc2b84b0ad67b9a219",
+  "git_commit": "d6332f325642b2c54a6572acfc754a60b926b1db",
   "lean_toolchain": "leanprover/lean4:v4.36.0",
-  "release_version": "2.0.0-rc2",
+  "release_version": "2.0.0-rc3",
   "schema": "uniform.release_scorecard.v1",
   "sha256sums_entries": 13,
   "sha256sums_file": "SHA256SUMS"
