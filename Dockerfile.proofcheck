@@ -19,6 +19,13 @@ git -C "$RUNNER_TEMP/drat-trim" checkout -q "$DRAT_TRIM_COMMIT"
 gcc -O2 -o "$HOME/.local/bin/drat-trim" "$RUNNER_TEMP/drat-trim/drat-trim.c"
 EOF
 WORKDIR /repo
-COPY . .
+COPY pyproject.toml uv.lock README.md LICENSE ./
+COPY src src
+COPY tools tools
+COPY tests tests
+COPY examples examples
+COPY schemas schemas
+COPY scripts scripts
 RUN uv sync --frozen --extra dev --extra solvers
-CMD ["uv","run","--no-sync","pytest","-m","proofcheck","-v"]
+RUN for tool in z3 cvc5 carcara cadical drat-trim; do command -v "$tool" || exit 1; done
+CMD [".venv/bin/python","-m","pytest","-v","tests/test_smt_proof_harness.py"]

@@ -28,8 +28,27 @@ jobs:
       - uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c
         with:
           lake-package-directory: lean
+          # Run the explicit regression check below against the frozen proof sources.
+          lint: false
       - run: uv sync --frozen --extra dev --extra solvers
-      - run: uv run uniform repro --full
+      - run: uv run uniform repro --full --json > repro.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: repro-${{ matrix.os }}
+          path: repro.json
+          if-no-files-found: error
+
+  required:
+    name: UNIFORM release gate
+    if: always()
+    needs: [release-gate, python, proofcheck, proof-container, package, rust, lean, lean-kernel-checker]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require all matrix entries and independent checks
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: jq -e 'all(.[]; .result == "success")' <<< "$RESULTS"
 
   python:
     name: Python ${{ matrix.python-version }}
@@ -69,6 +88,13 @@ jobs:
           uv run uniform solve-campaign examples/one_player_zero.json
           --period 1 --epsilon 0 --solvers z3 cvc5 --timeout 30
           --output-dir solver-output/ci
+
+  proof-container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - run: docker build -t uniform-proof -f Dockerfile.proofcheck .
+      - run: docker run --rm --network none uniform-proof
 
   proofcheck:
     name: Semantic proof checkers
@@ -161,6 +187,8 @@ jobs:
       - uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1
         with:
           lake-package-directory: lean
+          # Run the explicit regression check below against the frozen proof sources.
+          lint: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.13"
@@ -174,6 +202,7 @@ jobs:
       - name: Build Lean library and test/anti-vacuity modules
         working-directory: lean
         run: lake build Uniform UniformTest
+      - run: uv run python scripts/check_lint_delta.py
       - name: Strict zero-warning compiler/linter hygiene on new & audit modules
         working-directory: lean
         run: |
@@ -215,6 +244,8 @@ jobs:
       - uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1
         with:
           lake-package-directory: lean
+          # Run the explicit regression check below against the frozen proof sources.
+          lint: false
       - name: Build target modules
         working-directory: lean
         run: lake build Uniform UniformTest

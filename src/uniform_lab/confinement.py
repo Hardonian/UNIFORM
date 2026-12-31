@@ -20,19 +20,37 @@ def run(command: list[str], *, timeout: float, **kwargs: Any) -> subprocess.Comp
             str(int(timeout) + 1),
             *command,
         ]
-        return subprocess.run(args, cwd=directory, env=env, timeout=timeout, **kwargs)
+        if sys.platform != "win32":
+            return subprocess.run(args, cwd=directory, env=env, timeout=timeout, **kwargs)
+        import uuid
+
+        user = ctypes.WinDLL("userenv")
+        name = "Uniform.Solver." + uuid.uuid4().hex
+        sid = ctypes.c_void_p()
+        status = user.CreateAppContainerProfile(name, name, name, None, 0, ctypes.byref(sid))
+        if status:
+            raise OSError(f"AppContainer setup failed: {status}")
+        ctypes.WinDLL("advapi32").FreeSid(sid)
+        env["UNIFORM_PROFILE"] = name
+        try:
+            return subprocess.run(args, cwd=directory, env=env, timeout=timeout, **kwargs)
+        finally:
+            user.DeleteAppContainerProfile(name)
 
 
-def _windows() -> None:
+def _windows(seconds: int) -> None:
     # Extended job information layout for 64-bit Windows. Closing the wrapper's
     # only job handle on timeout also terminates its descendants.
     if ctypes.sizeof(ctypes.c_void_p) != 8:
         raise RuntimeError("64-bit Windows required")
+    if sys.platform != "win32":
+        raise RuntimeError("requires Windows")
     kernel = ctypes.WinDLL("kernel32")
     kernel.CreateJobObjectW.restype = ctypes.c_void_p
     job = ctypes.c_void_p(kernel.CreateJobObjectW(None, None))
     limits = ctypes.create_string_buffer(144)
-    ctypes.c_uint32.from_buffer(limits, 16).value = 0x2200
+    ctypes.c_int64.from_buffer(limits, 8).value = seconds * 10_000_000
+    ctypes.c_uint32.from_buffer(limits, 16).value = 0x2204
     ctypes.c_uint64.from_buffer(limits, 120).value = 2 << 30
     if not (
         job
@@ -44,12 +62,17 @@ def _windows() -> None:
 
 def _exec(command: list[str], seconds: int) -> None:
     if sys.platform == "win32":
-        _windows()
-        raise SystemExit(subprocess.call(command))
+        _windows(seconds)
+        import runpy
+
+        launch = runpy.run_path(str(Path(__file__).with_name("windows_box.py")))["launch"]
+        raise SystemExit(launch(command))
     import resource
 
     resource.setrlimit(resource.RLIMIT_CPU, (seconds, seconds))
-    resource.setrlimit(resource.RLIMIT_AS, (2 << 30, 2 << 30))
+    soft, hard = resource.getrlimit(resource.RLIMIT_AS)
+    limit = 2 << 30 if hard == resource.RLIM_INFINITY else min(2 << 30, hard)
+    resource.setrlimit(resource.RLIMIT_AS, (limit, hard))
     if sys.platform == "darwin":
         command = [
             "/usr/bin/sandbox-exec",
