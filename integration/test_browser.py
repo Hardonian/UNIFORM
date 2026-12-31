@@ -1,6 +1,7 @@
 """Ephemeral headless integration test against the actual workbench server."""
 
 import json
+import os
 import shutil
 import threading
 from pathlib import Path
@@ -19,7 +20,7 @@ def test_workbench(tmp_path, monkeypatch, wasm):
     for name in ("uniform_scan.js", "uniform_scan_bg.wasm"):
         (root / name).unlink(missing_ok=True)
         if wasm:
-            shutil.copyfile(Path("pkg") / name, root / name)
+            shutil.copyfile(Path(os.getenv("UNIFORM_WASM_DIR", "pkg")) / name, root / name)
     with server.WorkbenchHTTPServer(("127.0.0.1", 0), server.WorkbenchRequestHandler) as http:
         threading.Thread(target=http.serve_forever, daemon=True).start()
         try:
@@ -28,7 +29,7 @@ def test_workbench(tmp_path, monkeypatch, wasm):
                 page = browser.new_page()
                 errors = []
                 page.on("pageerror", lambda exc: errors.append(str(exc)))
-                page.add_init_script(path="package/axe.min.js")
+                page.add_init_script(path=os.getenv("UNIFORM_AXE", "package/axe.min.js"))
                 page.goto(f"http://127.0.0.1:{http.server_port}/")
                 page.keyboard.press("Control+k")
                 expect(page.get_by_role("dialog")).to_be_visible()
@@ -41,6 +42,28 @@ def test_workbench(tmp_path, monkeypatch, wasm):
                     )
                     check_accessibility(page, ["#commands"])
                 page.keyboard.press("Escape")
+                page.locator("#nav-btn-studio").click()
+                expect(page.locator("#geometry-text")).to_contain_text("leaves")
+                page.locator("#policy-table input[type=text]").first.fill("7/3")
+                page.locator("#solve-curve").click()
+                expect(page.locator("#job-output")).to_have_text("41 / 41 exact points")
+                page.locator("#plot-step").press("End")
+                expect(page.locator("#plot-value")).to_contain_text("vλ = 7/3")
+                node = page.locator("#policy-graph circle").first
+                rect = node.bounding_box()
+                page.mouse.move(rect["x"] + 12, rect["y"] + 12)
+                page.mouse.down()
+                page.mouse.move(rect["x"] + 42, rect["y"] + 17, steps=5)
+                page.mouse.up()
+                assert node.get_attribute("cx") != "68"
+                page.locator("#geometry-mode").select_option(index=1)
+                expect(page.locator("#geometry-plot circle")).to_have_count(4)
+                page.locator("#gallery-choice").select_option(label="Minmax gap")
+                page.locator("#gallery-param").press("Home")
+                for _ in range(9):
+                    page.locator("#gallery-param").press("ArrowRight")
+                expect(page.locator("#gallery-answer")).to_contain_text("3/4")
+                check_accessibility(page, ["#view-studio"])
                 page.locator("#nav-btn-stochastic").click()
                 page.locator("#edges").fill("[[1],[0,2],[2]]")
                 expect(page.locator("#components")).to_contain_text("C0 {0, 1} → C2")

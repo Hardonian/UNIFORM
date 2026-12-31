@@ -330,6 +330,7 @@ def _parser() -> argparse.ArgumentParser:
     proof_check.add_argument("--type", choices=("smt", "farkas"), default="smt")
     proof_check.add_argument("--output")
     sub.add_parser("autopilot").add_argument("game", type=Path)
+    sub.add_parser("shell", help="Textual grid monitor").add_argument("game", nargs="?", type=Path)
     completion = sub.add_parser("completion")
     completion.add_argument("shell", choices=["bash", "zsh", "fish", "powershell"])
     pipeline = sub.add_parser("verify-pipeline")
@@ -346,6 +347,15 @@ def _run(argv: list[str] | None = None, *, structured: bool = False, events: Any
         from .mcp import serve
 
         return serve(sys.stdin.buffer, sys.stdout)
+    if args.command == "shell":
+        from .terminal import dashboard
+
+        try:
+            dashboard(args.game).run()
+        except (RuntimeError, ValueError, OSError) as exc:
+            print(exc, file=sys.stderr)
+            return 2
+        return 0
     if args.command == "completion":
         words = args.words
         print(

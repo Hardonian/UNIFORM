@@ -121,6 +121,7 @@ class WorkbenchRequestHandler(BaseHTTPRequestHandler):
             "/index.html",
             "/style.css",
             "/app.js",
+            "/studio.js",
             "/uniform_scan.js",
             "/uniform_scan_bg.wasm",
         }:
@@ -217,6 +218,29 @@ class WorkbenchRequestHandler(BaseHTTPRequestHandler):
             return
         if not isinstance(payload, dict):
             self._send_json({"error": "JSON request body must be an object"}, status=400)
+            return
+        if path in ("/api/studio/curve", "/api/studio/geometry"):
+            from .studio import curve, geometry
+
+            try:
+                if path.endswith("geometry"):
+                    self._send_json(geometry(int(payload["level"])))
+                    return
+                stream = curve(payload)
+            except REQUEST_ERRORS as exc:
+                self._send_json({"error": str(exc)}, 400)
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "text/event-stream")
+            self.send_header("Connection", "close")
+            self.close_connection = True
+            self.end_headers()
+            try:
+                for point in stream:
+                    self.wfile.write(("data: " + json.dumps(point) + "\n\n").encode())
+                    self.wfile.flush()
+            except (BrokenPipeError, ConnectionResetError):
+                return
             return
         if path == "/api/cert/verify":
             try:

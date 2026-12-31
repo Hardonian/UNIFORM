@@ -1,0 +1,22 @@
+site_name: UNIFORM Lab
+site_description: Exact game analysis and certificate replay
+docs_dir: scratch/manual-source
+site_dir: scratch/manual-site
+theme:
+  name: material
+  font: false
+  palette:
+    primary: indigo
+    accent: teal
+  features:
+    - navigation.sections
+    - content.code.copy
+plugins: []
+nav:
+  - Getting started: index.md
+  - Solvers and experiments: WAVE2.md
+  - Offline verifier: replay.md
+  - Replication: JOURNAL_REPLICATION.md
+  - API stability: API_STABILITY.md
+  - Theorem index: THEOREMS.md
+use_directory_urls: false
