@@ -188,6 +188,12 @@ def openspiel(data: dict[str, Any], convert: bool) -> dict[str, Any]:
 
 
 def rust_replay(path: Path) -> dict[str, Any]:
+    from .native import verify
+
+    return verify(path)
+
+
+def _installed_replay(path: Path) -> dict[str, Any]:
     binary = shutil.which("uniform_cert_rs")
     if not binary:
         name = "uniform_cert_rs.exe" if os.name == "nt" else "uniform_cert_rs"

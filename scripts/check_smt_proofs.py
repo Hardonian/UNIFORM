@@ -20,6 +20,8 @@ from pathlib import Path
 from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO_ROOT / "src"))
+from uniform_lab import confinement  # noqa: E402
 
 
 def _discover_alethe_pairs(search_root: Path) -> list[tuple[Path, Path]]:
@@ -68,8 +70,8 @@ def _discover_drat_pairs(search_root: Path) -> list[tuple[Path, Path]]:
 def _run_checker(cmd: list[str], *, timeout: float = 120.0) -> tuple[int, str]:
     """Run a checker without a shell and with a bounded timeout."""
     try:
-        completed = subprocess.run(
-            cmd,
+        completed = confinement.run(
+            [str(Path(a).resolve()) if Path(a).is_file() else a for a in cmd],
             capture_output=True,
             text=True,
             check=False,
@@ -107,7 +109,7 @@ def _probe_version(binary_path: str | None) -> str | None:
         return None
     for flag in ("--version", "-v"):
         try:
-            completed = subprocess.run(
+            completed = confinement.run(
                 [binary_path, flag],
                 capture_output=True,
                 text=True,

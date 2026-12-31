@@ -1,0 +1,6 @@
+.venv
+.git
+**/target
+lean/.lake
+scratch
+.env

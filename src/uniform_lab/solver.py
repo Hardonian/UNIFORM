@@ -15,6 +15,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Literal
 
+from . import confinement
 from .io import atomic_write_bytes, atomic_write_text
 from .quitting import QuittingGame
 from .rational import Q, rational_text
@@ -86,12 +87,12 @@ def run_solver(
         raise ValueError("solver must be z3 or cvc5")
     if timeout <= 0:
         raise ValueError("timeout must be positive")
-    query = Path(path)
+    query = Path(path).resolve()
     executable = shutil.which(solver)
     if executable is None:
         return _run_python_binding(query, solver, timeout, produce_proof=produce_proof)
     try:
-        version = subprocess.run(
+        version = confinement.run(
             [executable, "--version"], check=False, capture_output=True, text=True, timeout=10
         ).stdout.strip()
     except subprocess.TimeoutExpired:
@@ -102,7 +103,7 @@ def run_solver(
     command.append(str(query))
     started = time.monotonic()
     try:
-        completed = subprocess.run(
+        completed = confinement.run(
             command, check=False, capture_output=True, text=True, timeout=timeout
         )
         elapsed = time.monotonic() - started
@@ -172,7 +173,7 @@ def _run_command_line_proof(
         input_text = input_text.replace("(get-model)", "")
         command.extend(["--lang=smt2", "--dump-proofs", "--proof-format-mode=alethe"])
     try:
-        completed = subprocess.run(
+        completed = confinement.run(
             command,
             input=input_text,
             check=False,
@@ -204,7 +205,7 @@ def _run_python_binding(
         "1" if produce_proof else "0",
     ]
     try:
-        completed = subprocess.run(
+        completed = confinement.run(
             command,
             check=False,
             capture_output=True,
