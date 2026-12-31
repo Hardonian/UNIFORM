@@ -181,7 +181,11 @@ def build_cert_bundle(
         "release_version": RELEASE_VERSION,
         "lean_toolchain": LEAN_TOOLCHAIN,
         "git_commit": _git_head(),
-        "sha256sums_file": sums_path.relative_to(REPO_ROOT).as_posix(),
+        "sha256sums_file": (
+            sums_path.relative_to(REPO_ROOT).as_posix()
+            if sums_path.is_relative_to(REPO_ROOT)
+            else sums_path.name
+        ),
         "sha256sums_entries": len(bundle_paths),
         "certificates": {
             "total": len(cert_files),

@@ -4,13 +4,14 @@ import argparse
 import json
 import platform
 import shutil
+import subprocess
 import sys
 from collections.abc import Mapping
 from fractions import Fraction
 from importlib.util import find_spec
 from pathlib import Path
 
-from . import __version__
+from . import __version__, workbench
 from .algebraic import certify_algebraic_profile, load_algebraic_profile
 from .grid import periodic_grid_search, write_grid_csv
 from .io import (
@@ -35,7 +36,7 @@ from .quitting import (
 )
 from .rational import parse_rational, rational_text
 from .screening import verify_screen_document
-from .server import _doctor_diagnostics, start_server
+from .server import start_server
 from .smt import export_periodic_qfnra, independently_check_model
 from .solver import (
     build_solver_artifact,
@@ -59,7 +60,10 @@ def _profile(game_path: str, profile_path: str) -> tuple[QuittingGame, Profile]:
 
 
 def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="uniform", description="Exact UNIFORM Lab research tools")
+    parser = argparse.ArgumentParser(
+        prog="uniform",
+        description="Exact UNIFORM Lab research tools. Append --json or --jsonl to any command.",
+    )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
     validate = sub.add_parser("validate-game", help="strictly validate a quitting-game JSON file")
@@ -188,7 +192,7 @@ def _parser() -> argparse.ArgumentParser:
     serve.add_argument("--port", type=int, default=8080)
     serve.add_argument("--open", action="store_true", help="open web browser automatically")
 
-    sub.add_parser("doctor", help="run comprehensive toolchain and environment diagnostics")
+    workbench.register(sub)
 
     export_lean = sub.add_parser(
         "export-lean", help="export a Lean 4 exact-arithmetic certificate file"
@@ -228,9 +232,9 @@ def _parser() -> argparse.ArgumentParser:
 
 
 def _run(argv: list[str] | None = None) -> int:
-    if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     args = _parser().parse_args(argv)
+    if hasattr(args, "handler"):
+        return workbench.render(args)
     if args.command == "validate-game":
         game = load_quitting_game(args.game)
         print(
@@ -388,9 +392,7 @@ def _run(argv: list[str] | None = None) -> int:
         output = Path(args.output_dir)
         output.mkdir(parents=True, exist_ok=True)
         query = output / "query.smt2"
-        atomic_write_text(
-            query, export_discounted_stationary_qfnra(stochastic_game, beta, epsilon)
-        )
+        atomic_write_text(query, export_discounted_stationary_qfnra(stochastic_game, beta, epsilon))
         artifacts = [
             build_stochastic_solver_artifact(
                 query,
@@ -531,43 +533,6 @@ def _run(argv: list[str] | None = None) -> int:
     if args.command == "serve":
         start_server(host=args.host, port=args.port, open_browser=args.open)
         return 0
-    if args.command == "doctor":
-        diagnostics = _doctor_diagnostics()
-        checks = [
-            ("Python Runtime", sys.version.split()[0], True),
-            ("Platform", platform.platform(), True),
-            (
-                "Cargo / Rust (optional)",
-                "Available" if diagnostics["rust_cargo"] else "Missing",
-                diagnostics["rust_cargo"],
-            ),
-            (
-                "Lean 4 / Lake (optional)",
-                "Available" if diagnostics["lake"] else "Missing",
-                diagnostics["lake"],
-            ),
-            (
-                "Z3 binding (optional)",
-                "Available" if diagnostics["z3_binding"] else "Missing",
-                diagnostics["z3_binding"],
-            ),
-            (
-                "cvc5 binding (optional)",
-                "Available" if diagnostics["cvc5_binding"] else "Missing",
-                diagnostics["cvc5_binding"],
-            ),
-            ("Bundled JSON schemas", str(diagnostics["schemas_available"]), True),
-            ("Exact Fractional Core", "Active", True),
-            ("Real Algebraic Fields", "Sturm sequences active", True),
-            ("Essential APS Polytopes", "Canonical Caratheodory active", True),
-        ]
-        print("=== UNIFORM Lab System Diagnostics ===")
-        for name, detail, ok in checks:
-            status = "[OK] " if ok else "[WARN]"
-            print(f"{status} {name:<26} : {detail}")
-        print("-" * 50)
-        print("Core Status: READY; optional backends are reported separately")
-        return 0
     if args.command == "export-lean":
         game, profile = _profile(args.game, args.profile)
         cert = periodic_regret_certificate(game, profile)
@@ -636,9 +601,24 @@ def _run(argv: list[str] | None = None) -> int:
 def main(argv: list[str] | None = None) -> int:
     """CLI entry point with concise diagnostics for expected user/input failures."""
 
+    args = list(sys.argv[1:] if argv is None else argv)
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+    if {"--json", "--jsonl"}.intersection(args):
+        return workbench.structured(args, _run)
     try:
-        return _run(argv)
-    except (OSError, TypeError, ValueError, KeyError) as exc:
+        return _run(args)
+    except (
+        OSError,
+        TypeError,
+        ValueError,
+        KeyError,
+        IndexError,
+        RuntimeError,
+        ImportError,
+        ArithmeticError,
+        subprocess.SubprocessError,
+    ) as exc:
         print(f"uniform: error: {exc}", file=sys.stderr)
         return 2
 
