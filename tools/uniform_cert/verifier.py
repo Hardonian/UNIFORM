@@ -33,6 +33,7 @@ from .numbers import (
 )
 from .signing import SignatureError, verify_certificate_signature
 from .strict import unique, validate
+from .witness import verify_witness
 
 VALID_CERT_KINDS = frozenset(
     {"epsilon_equilibrium_witness", "exact_equilibrium_witness", "nonexistence_certificate"}
@@ -920,6 +921,7 @@ def verify_certificate(
         _check_json_depth(cert)
         reject_floats(cert)
         validate(cert)
+        verify_witness(dict(cert))
         game = cert["game_definition"]
         if game["players"] > 128 or len(game.get("states", [])) > 128:
             raise CertificateError("game size exceeds verification limit")
@@ -933,7 +935,7 @@ def verify_certificate(
             and game.get("discount_convention", {}).get("mode") == "lambda_normalized"
         ):
             raise CertificateError("incompatible normalized discount")
-    except (ValueError, TypeError, RecursionError) as exc:
+    except (ValueError, TypeError, RecursionError, KeyError, IndexError, ArithmeticError) as exc:
         return VerificationResult(
             ok=False,
             certificate_id=cert_id,

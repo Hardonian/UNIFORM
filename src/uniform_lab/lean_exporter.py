@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from fractions import Fraction
 
+from .proofs import FarkasCertificate
 from .quitting import PeriodicRegretCertificate, QuittingGame
 from .rational import rational_text
 
@@ -253,3 +254,21 @@ def export_lean_certificate(
     lines.append("")
 
     return "\n".join(lines)
+
+
+def export_farkas_lean(cert: FarkasCertificate) -> str:
+    """Produce a closed Lean theorem over rational variables and the original rows."""
+    valid, why = cert.verify()
+    if not valid:
+        raise ValueError(why)
+    columns = len(cert.matrix[0])
+    variables = " ".join(f"x{i}" for i in range(columns))
+    lines = ["import Mathlib.Tactic.Linarith", "", f"theorem farkas_infeasible ({variables} : ℚ)"]
+    used = []
+    for i, (row, b, w) in enumerate(zip(cert.matrix, cert.bounds, cert.multipliers, strict=True)):
+        terms = " + ".join(f"({_lean_rat(a)}) * x{j}" for j, a in enumerate(row))
+        lines.append(f"    (h{i} : {terms} ≤ ({_lean_rat(b)}))")
+        if w > 0:
+            used.append(f"h{i}")
+    lines.extend(["    : False := by", "  linarith only [" + ", ".join(used) + "]"])
+    return "\n".join(lines) + "\n"

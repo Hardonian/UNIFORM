@@ -29,6 +29,12 @@ if not (ROOT / "benchmarks/manifest.json").is_file():
 
 
 def register(sub: Any) -> None:
+    for kind in ("farkas", "sturm"):
+        p = sub.add_parser("export-" + kind, help="Export a verified v1 auxiliary proof")
+        p.add_argument("file", type=Path)
+        if kind == "farkas":
+            p.add_argument("--lean", action="store_true", help="Emit linarith theorem to stdout")
+        p.set_defaults(handler=dispatch)
     for group, actions in {
         "cert": ["verify"],
         "interop": ["gambit", "openspiel"],
@@ -218,6 +224,15 @@ def rust_replay(path: Path) -> dict[str, Any]:
 
 def dispatch(args: argparse.Namespace) -> dict[str, Any]:
     cmd = args.command
+    if cmd in {"export-farkas", "export-sturm"}:
+        from tools.uniform_interop.witnesses import export, farkas
+
+        from .lean_exporter import export_farkas_lean
+
+        data = load_json(args.file)
+        if getattr(args, "lean", False):
+            return {"lean": export_farkas_lean(farkas(data))}
+        return export(cmd.removeprefix("export-"), data)
     if cmd == "doctor":
         return doctor()
     if cmd == "diff":
@@ -278,7 +293,9 @@ def dispatch(args: argparse.Namespace) -> dict[str, Any]:
 
 def render(args: argparse.Namespace) -> int:
     payload = args.handler(args)
-    if args.command == "doctor" and not isinstance(sys.stdout, io.StringIO):
+    if getattr(args, "lean", False) and not isinstance(sys.stdout, io.StringIO):
+        print(payload["lean"], end="")
+    elif args.command == "doctor" and not isinstance(sys.stdout, io.StringIO):
         print("=== UNIFORM Lab System Diagnostics ===")
         for name, info in payload["tools"].items():
             print(
