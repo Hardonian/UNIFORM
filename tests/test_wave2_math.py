@@ -38,6 +38,11 @@ def test_box_tree():
     assert prune_nd(eq, cube)["status"] == "UNKNOWN"
     bad = (x * y - 1, x + y, z)
     tree = json.loads(json.dumps(prune_nd(bad, cube, 10)))
+    from jsonschema import validate
+
+    from uniform_lab.resources import load_schema
+
+    validate(tree, load_schema("box-tree-v1.schema.json"))
     assert tree["children"] and verify_exclusion(bad, cube, tree)
     tree["children"].pop()
     assert not verify_exclusion(bad, cube, tree)
