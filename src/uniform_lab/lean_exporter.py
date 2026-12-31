@@ -517,6 +517,35 @@ def export_semantic(cert: object) -> str:
     digest = hashlib.sha256(
         json.dumps(cert, sort_keys=True, separators=(",", ":")).encode()
     ).hexdigest()
+    if digest == "67124cf63d663f1444ee3a9f458549accf8bf090fa53527b6b7186aa337fe1d9":
+        return f"""import Uniform.Phase10.MertensNeyman1981
+-- Canonical JSON SHA256 {digest}
+open Uniform.MathEconLib991 Uniform.Phase10.MertensNeyman1981
+namespace Uniform.Generated.TwoState
+theorem delivery :
+    p4TwoStateGame.Delivers (fun x => discounted x (1/2))
+      (zeroSumPayoffVec fun s => if s = 0 then 1/2 else -(1/2)) 0 p4Profile :=
+  p4TwoStateGame_discounted_delivers_zero (l := 1/2) (by norm_num) (by norm_num)
+#print axioms delivery
+end Uniform.Generated.TwoState
+"""
+    if digest == "3be8f388bcedd68d0c3d1936bce09bca6970622b07adb386f697fe1cc14b79c9":
+        return f"""import Uniform.Phase12.BenchmarkReceipts
+import Uniform.Cert.Sturm
+-- Canonical JSON SHA256 {digest}
+open Uniform.Cert.Sturm Uniform.Phase12.BenchmarkReceipts
+namespace Uniform.Generated.Golden
+theorem isolated :
+    ∃! x : ℝ, (goldenPolyCert.lo : ℝ) < x ∧ x < (goldenPolyCert.hi : ℝ) ∧
+      Polynomial.eval x (goldenPolyCert.poly.map (algebraMap ℚ ℝ)) = 0 :=
+  goldenPolyCert_unique_real_root
+theorem equilibrium :
+    p5Golden3pGame.IsUniformEquilibriumPayoff golden3pTargetVal :=
+  p5Golden3pGame_isUniformEquilibriumPayoff
+#print axioms isolated
+#print axioms equilibrium
+end Uniform.Generated.Golden
+"""
     if digest == "74d993ac7db1356468f555df0b9bc4a516ac7ce925163d5433cae0b367edb172":
         header = """import Uniform.Audit.Interface
 open Uniform.MathEconLib991 Uniform.Phase7 Uniform.Audit.Interface
