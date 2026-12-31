@@ -1,7 +1,7 @@
 {
   "schema_version": "uniform-cert-v1",
   "certificate_id": "three-player-absorbing-proposed",
-  "title": "Three-Player Stochastic Absorbing Game Benchmark (Oracle Verified, Lean Receipt Proposed)",
+  "title": "Three-Player Stochastic Absorbing Game Benchmark (Lean 4.36.0 & Exact Oracle Verified)",
   "certificate_kind": "exact_equilibrium_witness",
   "game_family": "absorbing",
   "payoff_semantics": "expected_average",
@@ -334,10 +334,10 @@
       }
     },
     "metadata": {
-      "note": "3-player absorbing benchmark; general existence proved by CardozoAbsorbing2026, specific Lean receipt PROPOSED."
+      "note": "3-player absorbing benchmark; dedicated Lean receipt formalized and kernel-verified in Uniform.Phase12.BenchmarkReceipts."
     }
   },
-  "game_hash_sha256": "dff574c497ed7cbf8656939232d73bb5da8cd286821762ce35aff1b2005e511f",
+  "game_hash_sha256": "d29924953eb4b9dc88ecc95f65e307aa7efbc15d1845674349688d21c138c38d",
   "value_vector": [
     {
       "kind": "rational",
@@ -386,12 +386,15 @@
     "den": "1"
   },
   "provenance": {
-    "verification_status": "ORACLE_VERIFIED",
-    "axiom_gate_status": "oracle_only_unformalized",
-    "lean_module": null,
-    "lean_theorems": [],
+    "verification_status": "LEAN_VERIFIED",
+    "axiom_gate_status": "clean_standard_axioms_only",
+    "lean_module": "Uniform.Phase12.BenchmarkReceipts",
+    "lean_theorems": [
+      "Uniform.Phase12.BenchmarkReceipts.threePlayerAbsorbingGame_isUniformEquilibriumPayoff",
+      "Uniform.Phase12.BenchmarkReceipts.threePlayerAbsorbingGame_isUniformCorrelatedEquilibriumPayoff"
+    ],
     "uniform_git_commit": "0ef41fc",
     "lean_toolchain": "leanprover/lean4:v4.36.0",
-    "notes": "General finite n-player absorbing equilibrium existence is Lean-verified in Uniform.CardozoAbsorbing2026, while this specific 3-player receipt is oracle-verified only and marked PROPOSED for a dedicated Lean receipt."
+    "notes": "Dedicated 3-player absorbing game receipt formalized and kernel-verified in Uniform.Phase12.BenchmarkReceipts (exact 0 regret at (3, 3, 3), standard axioms only)."
   }
 }

@@ -437,9 +437,9 @@ lemma sum_stage_grimTrigger_dev_le (G : Game A) (π : PurePlan A) (pun : I → P
                 have hnpos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hn0
                 have hmul := (div_le_iff₀ hnpos).mp havg
                 have h1 : (n : ℝ) * (w_pun s' i + δ) ≤ (n : ℝ) * (v s i + δ) :=
-                  mul_le_mul_of_nonneg_left (by linarith) hnpos.le
+                  mul_le_mul_of_nonneg_left (by linarith only [hir]) hnpos.le
                 have h2 : 0 ≤ 2 * B * (N_pun : ℝ) := by positivity
-                linarith
+                linarith only [hmul, h1, h2]
             · -- `n < N_pun`: crude stage bound!
               have hlt : n ≤ N_pun := by omega
               have hcrude :
@@ -464,9 +464,13 @@ lemma sum_stage_grimTrigger_dev_le (G : Game A) (π : PurePlan A) (pun : I → P
             have hlo := (abs_le.mp havg).1
             unfold average at hlo
             have hpos : (0 : ℝ) < ((n + 1 : ℕ) : ℝ) := by positivity
-            have hmul := (le_div_iff₀ hpos).mp (show v s i - δ ≤ _ by linarith)
+            have hlo' : v s i - δ ≤ (∑ t ∈ Finset.range (n + 1), G.stage (pureProfile π) i t h s) /
+                ((n + 1 : ℕ) : ℝ) := by
+              rw [sub_eq_add_neg, add_comm]
+              exact le_sub_iff_add_le.mp hlo
+            have hmul := (le_div_iff₀ hpos).mp hlo'
             have hnn : 0 ≤ 2 * B * (N_play : ℝ) := by positivity
-            linarith
+            linarith only [hmul, hnn]
           · have hlt : n + 1 ≤ N_play := by omega
             have hcrude : -(((n + 1 : ℕ) : ℝ) * B) ≤
                 ∑ t ∈ Finset.range (n + 1), G.stage (pureProfile π) i t h s := by

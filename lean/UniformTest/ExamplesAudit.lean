@@ -16,6 +16,8 @@ public import Uniform.Examples.SchellingEscalation
 public import Uniform.Examples.TariffWarMonitoring
 public import Uniform.Phase11.MertensNeymanProof
 public import Uniform.Phase11.AutonomousDevice
+public import Uniform.Phase12.Tactics
+public import Uniform.Phase12.BenchmarkReceipts
 
 /-!
 # Worked Examples Audit: Signature Pins, Mixed-Row Timing Pins, and `#print axioms`
@@ -1093,3 +1095,19 @@ end
 #print axioms Uniform.Phase11.AutonomousDevice.threePlayerMinmaxGapGame_privateDevice_stage0_half
 #print axioms Uniform.Phase11.AutonomousDevice.threePlayerMinmaxGapGame_public_allows_three_quarters
 #print axioms Uniform.Phase11.AutonomousDevice.public_vs_private_correlated_minmax_strict_gap
+
+-- Phase 12: Tactics, Closed Benchmark Receipts & Blackwell--Ferguson Big Match
+#print axioms Uniform.Phase12.Tactics.isUniformEquilibrium_of_stage_bounds
+#print axioms Uniform.Phase12.Tactics.isUniformCorrelatedEquilibrium_of_stage_bounds
+#print axioms Uniform.Phase12.Tactics.hasUniformValue_of_const_shapleyFixed
+#print axioms Uniform.Phase12.BenchmarkReceipts.threePlayerAbsorbingGame_isUniformEquilibriumPayoff
+#print axioms
+  Uniform.Phase12.BenchmarkReceipts.threePlayerAbsorbingGame_isUniformCorrelatedEquilibriumPayoff
+#print axioms Uniform.Phase12.BenchmarkReceipts.p5Golden3pGame_stage_eq_one_any_dev
+#print axioms Uniform.Phase12.BenchmarkReceipts.p5Golden3pGame_isUniformEquilibriumPayoff
+#print axioms Uniform.Phase12.BenchmarkReceipts.p5Golden3pGame_isUniformCorrelatedEquilibriumPayoff
+#print axioms Uniform.Phase12.BenchmarkReceipts.bigMatchGame_isZeroSum
+#print axioms Uniform.Phase12.BenchmarkReceipts.bigMatchGame_vLam_eq
+#print axioms Uniform.Phase12.BenchmarkReceipts.bigMatchGame_hasUniformValue_half
+#print axioms Uniform.Phase12.BenchmarkReceipts.bigMatchGame_no_optimal_stationary
+#print axioms Uniform.Phase12.BenchmarkReceipts.bigMatchGame_no_stationary_guarantees_quarter

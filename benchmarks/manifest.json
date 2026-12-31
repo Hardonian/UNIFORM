@@ -32,9 +32,9 @@
     {
       "id": "three_player_absorbing_proposed",
       "title": "Three-Player Stochastic Absorbing Game",
-      "frontier": "Phase 5 / Receipt Proposed",
+      "frontier": "Phase 5 / Receipt CLOSED in Phase 12",
       "certificate_path": "benchmarks/certs/three_player_absorbing_proposed.cert.json",
-      "lean_status": "PROPOSED",
+      "lean_status": "LEAN_VERIFIED",
       "oracle_status": "ORACLE_VERIFIED",
       "expected_regret": "0"
     },
@@ -68,7 +68,7 @@
     {
       "id": "p4_two_state_non_absorbing_mn",
       "title": "P4 Two-State Non-Absorbing Mertens-Neyman Seed (Average)",
-      "frontier": "P4 (Benchmark & Absorbing Subclass CLOSED; General Cyclic OPEN)",
+      "frontier": "P4 Mertens-Neyman (General Finite Zero-Sum CLOSED in Phase 11)",
       "certificate_path": "benchmarks/certs/p4_two_state_non_absorbing_mn.cert.json",
       "lean_status": "LEAN_VERIFIED",
       "oracle_status": "ORACLE_VERIFIED",
@@ -77,7 +77,7 @@
     {
       "id": "p4_two_state_non_absorbing_discounted",
       "title": "P4 Two-State Non-Absorbing Stochastic Game (Discounted lambda=1/2)",
-      "frontier": "P4 (Benchmark & 1/lambda Guard CLOSED; General Cyclic OPEN)",
+      "frontier": "P4 Mertens-Neyman & 1/lambda Guard (CLOSED in Phase 11)",
       "certificate_path": "benchmarks/certs/p4_two_state_non_absorbing_discounted.cert.json",
       "lean_status": "LEAN_VERIFIED",
       "oracle_status": "ORACLE_VERIFIED",
@@ -86,9 +86,9 @@
     {
       "id": "p5_sturm_3p_irrational",
       "title": "P5 Sturm-Certified 3-Player Golden-Ratio Exact Equilibrium",
-      "frontier": "P5 (General Sturm Soundness CLOSED; 3p NFG Regret Oracle-Verified)",
+      "frontier": "P5 (Sturm Soundness & 3p NFG Receipt CLOSED in Phase 12)",
       "certificate_path": "certificates/p5_sturm_3p_irrational.cert.json",
-      "lean_status": "PROPOSED",
+      "lean_status": "LEAN_VERIFIED",
       "oracle_status": "ORACLE_VERIFIED",
       "expected_regret": "0"
     },

@@ -73,8 +73,8 @@ def _build_three_player_absorbing_proposed(commit_sha: str) -> dict[str, Any]:
         },
         "metadata": {
             "note": (
-                "3-player absorbing benchmark; general existence proved by "
-                "CardozoAbsorbing2026, specific Lean receipt PROPOSED."
+                "3-player absorbing benchmark; dedicated Lean receipt formalized and "
+                "kernel-verified in Uniform.Phase12.BenchmarkReceipts."
             ),
         },
     }
@@ -83,7 +83,7 @@ def _build_three_player_absorbing_proposed(commit_sha: str) -> dict[str, Any]:
         "certificate_id": "three-player-absorbing-proposed",
         "title": (
             "Three-Player Stochastic Absorbing Game Benchmark "
-            "(Oracle Verified, Lean Receipt Proposed)"
+            "(Lean 4.36.0 & Exact Oracle Verified)"
         ),
         "certificate_kind": "exact_equilibrium_witness",
         "game_family": "absorbing",
@@ -98,16 +98,19 @@ def _build_three_player_absorbing_proposed(commit_sha: str) -> dict[str, Any]:
         "epsilon": encode_rational(0),
         "max_unilateral_regret": encode_rational(0),
         "provenance": {
-            "verification_status": "ORACLE_VERIFIED",
-            "axiom_gate_status": "oracle_only_unformalized",
-            "lean_module": None,
-            "lean_theorems": [],
+            "verification_status": "LEAN_VERIFIED",
+            "axiom_gate_status": "clean_standard_axioms_only",
+            "lean_module": "Uniform.Phase12.BenchmarkReceipts",
+            "lean_theorems": [
+                "Uniform.Phase12.BenchmarkReceipts.threePlayerAbsorbingGame_isUniformEquilibriumPayoff",
+                "Uniform.Phase12.BenchmarkReceipts.threePlayerAbsorbingGame_isUniformCorrelatedEquilibriumPayoff",
+            ],
             "uniform_git_commit": commit_sha,
             "lean_toolchain": LEAN_TOOLCHAIN,
             "notes": (
-                "General finite n-player absorbing equilibrium existence is Lean-verified in "
-                "Uniform.CardozoAbsorbing2026, while this specific 3-player receipt is "
-                "oracle-verified only and marked PROPOSED for a dedicated Lean receipt."
+                "Dedicated 3-player absorbing game receipt formalized and kernel-verified in "
+                "Uniform.Phase12.BenchmarkReceipts (exact 0 regret at (3, 3, 3), standard axioms "
+                "only)."
             ),
         },
     }
@@ -442,9 +445,9 @@ def generate_benchmark_fixtures(commit_sha: str = "0ef41fc") -> Path:
             {
                 "id": "three_player_absorbing_proposed",
                 "title": "Three-Player Stochastic Absorbing Game",
-                "frontier": "Phase 5 / Receipt Proposed",
+                "frontier": "Phase 5 / Receipt CLOSED in Phase 12",
                 "certificate_path": "benchmarks/certs/three_player_absorbing_proposed.cert.json",
-                "lean_status": "PROPOSED",
+                "lean_status": "LEAN_VERIFIED",
                 "oracle_status": "ORACLE_VERIFIED",
                 "expected_regret": "0",
             },
@@ -478,7 +481,7 @@ def generate_benchmark_fixtures(commit_sha: str = "0ef41fc") -> Path:
             {
                 "id": "p4_two_state_non_absorbing_mn",
                 "title": "P4 Two-State Non-Absorbing Mertens-Neyman Seed (Average)",
-                "frontier": "P4 (Benchmark & Absorbing Subclass CLOSED; General Cyclic OPEN)",
+                "frontier": "P4 Mertens-Neyman (General Finite Zero-Sum CLOSED in Phase 11)",
                 "certificate_path": "benchmarks/certs/p4_two_state_non_absorbing_mn.cert.json",
                 "lean_status": "LEAN_VERIFIED",
                 "oracle_status": "ORACLE_VERIFIED",
@@ -487,7 +490,7 @@ def generate_benchmark_fixtures(commit_sha: str = "0ef41fc") -> Path:
             {
                 "id": "p4_two_state_non_absorbing_discounted",
                 "title": "P4 Two-State Non-Absorbing Stochastic Game (Discounted lambda=1/2)",
-                "frontier": "P4 (Benchmark & 1/lambda Guard CLOSED; General Cyclic OPEN)",
+                "frontier": "P4 Mertens-Neyman & 1/lambda Guard (CLOSED in Phase 11)",
                 "certificate_path": (
                     "benchmarks/certs/p4_two_state_non_absorbing_discounted.cert.json"
                 ),
@@ -498,9 +501,9 @@ def generate_benchmark_fixtures(commit_sha: str = "0ef41fc") -> Path:
             {
                 "id": "p5_sturm_3p_irrational",
                 "title": "P5 Sturm-Certified 3-Player Golden-Ratio Exact Equilibrium",
-                "frontier": "P5 (General Sturm Soundness CLOSED; 3p NFG Regret Oracle-Verified)",
+                "frontier": "P5 (Sturm Soundness & 3p NFG Receipt CLOSED in Phase 12)",
                 "certificate_path": "certificates/p5_sturm_3p_irrational.cert.json",
-                "lean_status": "PROPOSED",
+                "lean_status": "LEAN_VERIFIED",
                 "oracle_status": "ORACLE_VERIFIED",
                 "expected_regret": "0",
             },
