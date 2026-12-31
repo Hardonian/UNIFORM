@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "uniform-lab"
-version = "1.0.0rc1"
+version = "2.0.0rc4"
 description = "Exact and explicitly scoped experiments for multiplayer quitting and stochastic games"
 readme = "README.md"
 requires-python = ">=3.11"

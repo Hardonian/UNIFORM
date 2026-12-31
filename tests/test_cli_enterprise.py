@@ -2,6 +2,7 @@ import json
 
 import pytest
 
+from uniform_lab import __version__
 from uniform_lab.cli import main
 
 
@@ -17,7 +18,7 @@ def test_cli_version(capsys) -> None:
     with pytest.raises(SystemExit) as exc:
         main(["--version"])
     assert exc.value.code == 0
-    assert "uniform 1.0.0rc1" in capsys.readouterr().out
+    assert f"uniform {__version__}" in capsys.readouterr().out
 
 
 def test_cli_expected_error_is_concise(capsys) -> None:
