@@ -7,6 +7,7 @@ import json
 import shutil
 import subprocess
 from fractions import Fraction
+from functools import cache
 from pathlib import Path
 
 import pytest
@@ -23,28 +24,29 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 RUST_MANIFEST = REPO_ROOT / "rust-scanner" / "Cargo.toml"
 
 
+@cache
 def _ensure_rust_cert_binary() -> Path:
     if shutil.which("cargo") is None:
         pytest.skip("cargo is not installed")
-    exe_name = "uniform_cert_rs.exe" if Path("C:/").exists() else "uniform_cert_rs"
-    bin_path = REPO_ROOT / "rust-scanner" / "target" / "release" / exe_name
-    if not bin_path.exists():
-        proc = subprocess.run(
-            [
-                "cargo",
-                "build",
-                "--release",
-                "--manifest-path",
-                str(RUST_MANIFEST),
-                "--bin",
-                "uniform_cert_rs",
-            ],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        assert proc.returncode == 0, f"cargo build failed:\n{proc.stderr}"
-    return bin_path
+    proc = subprocess.run(
+        [
+            "cargo",
+            "build",
+            "--manifest-path",
+            str(RUST_MANIFEST),
+            "--bin",
+            "uniform_cert_rs",
+            "--message-format=json",
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    return next(
+        Path(obj["executable"])
+        for line in proc.stdout.splitlines()
+        if (obj := json.loads(line)).get("executable")
+    )
 
 
 def test_rust_and_python_agree_on_all_repo_certificates() -> None:
@@ -153,3 +155,61 @@ def test_rust_rejects_tampered_float_hash_and_regret(tmp_path: Path) -> None:
     out2 = json.loads(r2.stdout)
     assert not out2["ok"]
     assert out2["computed_max_regret"] == "128/6475"
+
+
+@pytest.mark.parametrize(
+    "coeffs,lo,hi",
+    [
+        ([-2, 0, 1], 0, 2),
+        ([0, 1], -1, 1),
+        ([-1, 0, 1], -2, 2),
+        ([1, 0, 1], -1, 1),
+        ([1, -2, 1], 0, 3),
+        ([0, 1], 0, 1),
+        ([0, 1], -1, 0),
+        ([1], 0, 2),
+        ([0], 0, 1),
+        ([0, 1], 2, 1),
+        ([-1, 1], 1, 1),
+        ([-(2**160 + 7), 2**161 + 17], 0, 1),
+        ([Fraction(-1, 3), 0, Fraction(5, 7)], 0, 1),
+    ],
+)
+def test_chain_bytes(tmp_path, coeffs, lo, hi):
+    from tools.uniform_cert.sturm import (
+        refine_sturm_interval,
+        sign_variations,
+        sturm_chain,
+        sturm_root_count,
+    )
+
+    p = QPoly(tuple(map(Fraction, coeffs)))
+    lo, hi = Fraction(lo), Fraction(hi)
+    raw = {
+        "poly_coeffs": list(map(encode_rational, coeffs)),
+        "interval": list(map(encode_rational, [lo, hi])),
+    }
+    expected = None
+    try:
+        count = sturm_root_count(p, lo, hi)
+        seq = sturm_chain(p)
+        expected = {
+            "chain": [list(map(str, t.coeffs)) for t in seq],
+            "count": count,
+            "variations": [sign_variations(seq, x) for x in [lo, hi]],
+        }
+        if count == 1:
+            width = Fraction(1, 128)
+            raw["max_width"] = encode_rational(width)
+            expected["refined"] = list(map(str, refine_sturm_interval(p, lo, hi, max_width=width)))
+    except SturmCertificateError:
+        assert expected is None
+    path = tmp_path / "input.json"
+    path.write_text(json.dumps(raw), encoding="utf-8")
+    proc = subprocess.run([_ensure_rust_cert_binary(), "chain", path], capture_output=True)
+    assert proc.returncode == int(expected is None)
+    if expected is not None:
+        assert (
+            proc.stdout
+            == json.dumps(expected, sort_keys=True, separators=(",", ":")).encode() + b"\n"
+        )
