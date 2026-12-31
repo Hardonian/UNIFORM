@@ -103,7 +103,7 @@ def _compute_candidate_values_and_regret(
     if family == "absorbing":
         n = int(game_def["players"])
         table = game_def["absorbing_table"]
-        from tools.uniform_cert.numbers import exact_sum, parse_canonical_rational
+        from tools.uniform_cert.numbers import exact_div, exact_sum, parse_canonical_rational
         from tools.uniform_cert.verifier import _quitting_weight
 
         q = [
@@ -130,7 +130,7 @@ def _compute_candidate_values_and_regret(
                 rew = exact_sum(
                     [_quitting_weight(q, m) * ep[m] * epay[m][i] for m in range(1 << n)]
                 )
-                vals_abs.append(rew / haz)
+                vals_abs.append(exact_div(rew, haz))
         enc_vals = [_encode_exact(v) for v in vals_abs]
         regret, _ = _verify_absorbing(game_def, strategy_profile, enc_vals)
         return enc_vals, regret

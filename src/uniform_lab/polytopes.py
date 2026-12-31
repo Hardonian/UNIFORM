@@ -48,7 +48,7 @@ def _full_column_rank_solution(
             return None
         augmented[pivot_row], augmented[pivot] = augmented[pivot], augmented[pivot_row]
         scale = augmented[pivot_row][column]
-        augmented[pivot_row] = [value / scale for value in augmented[pivot_row]]
+        augmented[pivot_row] = [value / Fraction(scale) for value in augmented[pivot_row]]
         for row in range(len(augmented)):
             if row == pivot_row:
                 continue
@@ -135,7 +135,7 @@ class RationalPolytope:
                 right = self.vertices[right_index]
                 left_offset, right_offset = offsets[left_index], offsets[right_index]
                 if (left_offset < 0 < right_offset) or (right_offset < 0 < left_offset):
-                    weight = -left_offset / (right_offset - left_offset)
+                    weight = -left_offset / (Fraction(right_offset - left_offset))
                     output.add(
                         tuple(
                             left[axis] + weight * (right[axis] - left[axis])
@@ -203,7 +203,8 @@ class RationalPolytope:
         """Compute the arithmetic mean of extreme vertices."""
         n = Fraction(len(self.vertices))
         return tuple(
-            sum((v[i] for v in self.vertices), Fraction(0)) / n for i in range(self.dimension)
+            sum((v[i] for v in self.vertices), Fraction(0)) / Fraction(n)
+            for i in range(self.dimension)
         )
 
     def h_representation_2d(self) -> list[tuple[Point, Q]]:

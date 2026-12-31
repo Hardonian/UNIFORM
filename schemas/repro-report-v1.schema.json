@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://uniform-lab.invalid/schemas/repro-report-v1.schema.json",
+  "title": "UNIFORM cross-platform verification gate report",
+  "type": "object",
+  "required": ["schema", "ok", "repo_root", "steps"],
+  "properties": {
+    "schema": {"const": "uniform.repro-report/v1"},
+    "ok": {"type": "boolean"},
+    "repo_root": {"type": "string"},
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "command", "ok", "returncode", "duration_seconds", "skipped", "detail"],
+        "properties": {
+          "name": {"type": "string"},
+          "command": {"type": "array", "items": {"type": "string"}},
+          "ok": {"type": "boolean"},
+          "returncode": {"type": "integer"},
+          "duration_seconds": {"type": "number", "minimum": 0},
+          "skipped": {"type": "boolean"},
+          "detail": {"type": "string"}
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

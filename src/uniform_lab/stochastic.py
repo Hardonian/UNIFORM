@@ -25,7 +25,7 @@ def solve_linear(matrix: Sequence[Sequence[Q]], rhs: Sequence[Q]) -> tuple[Q, ..
             raise ValueError("singular linear system")
         augmented[column], augmented[pivot] = augmented[pivot], augmented[column]
         scale = augmented[column][column]
-        augmented[column] = [entry / scale for entry in augmented[column]]
+        augmented[column] = [entry / Fraction(scale) for entry in augmented[column]]
         for row in range(n):
             if row == column:
                 continue
@@ -265,7 +265,7 @@ class StochasticGame:
             profile_total, best_total = next_profile, next_best
         return tuple(
             tuple(
-                (best_total[player][state] - profile_total[player][state]) / horizon
+                (best_total[player][state] - profile_total[player][state]) / Fraction(horizon)
                 for player in range(self.players)
             )
             for state in range(self.states)

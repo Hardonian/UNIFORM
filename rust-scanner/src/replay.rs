@@ -473,6 +473,7 @@ impl<'a> Game<'a> {
     }
 }
 pub fn verify(v: &V, out: &mut Option<String>) -> Check<()> {
+    crate::witness::check(v)?;
     let mut f = Field::default();
     for key in [
         "epsilon",

@@ -42,6 +42,7 @@ def _run_step(name: str, command: list[str], *, cwd: Path) -> GateStepResult:
         cwd=str(cwd),
         capture_output=True,
         text=True,
+        encoding="utf-8",
         check=False,
     )
     dt = time.monotonic() - t0
@@ -81,7 +82,7 @@ def run_repro(
     if not skip_pytest:
         steps.append(_run_step("pytest", [py, "-m", "pytest", "-q"], cwd=root))
     else:
-        steps.append(GateStepResult("pytest", (), True, 0, 0.0, skipped=True, detail="skipped"))
+        steps.append(GateStepResult("pytest", (), True, 0, 0, skipped=True, detail="skipped"))
 
     if not skip_rust:
         cargo = shutil.which("cargo")
@@ -101,14 +102,14 @@ def run_repro(
                     (),
                     True,
                     0,
-                    0.0,
+                    0,
                     skipped=True,
                     detail="cargo or manifest unavailable",
                 )
             )
     else:
         steps.append(
-            GateStepResult("rust_cargo_test", (), True, 0, 0.0, skipped=True, detail="skipped")
+            GateStepResult("rust_cargo_test", (), True, 0, 0, skipped=True, detail="skipped")
         )
 
     if not skip_lean:
@@ -141,14 +142,14 @@ def run_repro(
                     (),
                     True,
                     0,
-                    0.0,
+                    0,
                     skipped=True,
                     detail="lake or lean/ unavailable",
                 )
             )
     else:
         steps.append(
-            GateStepResult("lean_build", (), True, 0, 0.0, skipped=True, detail="skipped")
+            GateStepResult("lean_build", (), True, 0, 0, skipped=True, detail="skipped")
         )
 
     all_ok = all(s.ok for s in steps)

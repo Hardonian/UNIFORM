@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Sequence
 from fractions import Fraction
 
+from .proofs import FarkasCertificate
 from .quitting import PeriodicRegretCertificate, QuittingGame
 from .rational import rational_text
 
@@ -253,3 +255,255 @@ def export_lean_certificate(
     lines.append("")
 
     return "\n".join(lines)
+
+
+def _validate_module_name(module_name: str) -> str:
+    parts = module_name.split(".")
+    if not parts or any(not _LEAN_IDENTIFIER.fullmatch(part) for part in parts):
+        raise ValueError("module_name must be a dot-separated Lean identifier")
+    if any(part == "GeneratedInstance" for part in parts):
+        raise ValueError("module_name must not use generic GeneratedInstance")
+    return ".".join(parts)
+
+
+def _lean_rat_paren(value: Fraction) -> str:
+    if value.denominator == 1:
+        return f"({value.numerator} : ℚ)"
+    return f"({value.numerator} / {value.denominator} : ℚ)"
+
+
+def export_farkas_lean(
+    certificate: FarkasCertificate,
+    *,
+    module_name: str = "Uniform.Generated.FarkasCert",
+) -> str:
+    """Export a semantic Lean 4.36.0 infeasibility proof for a verified Farkas certificate.
+
+    Proves directly in the Lean 4 kernel that no rational vector ``x : Fin cols -> Q``
+    satisfies ``A x <= b`` by combining ``lam >= 0``, ``lam^T A = 0``, and ``lam^T b < 0``.
+    """
+    valid, message = certificate.verify()
+    if not valid:
+        raise ValueError(f"Cannot export invalid Farkas certificate: {message}")
+
+    namespace = _validate_module_name(module_name)
+    rows = len(certificate.matrix)
+    cols = len(certificate.matrix[0])
+
+    lines: list[str] = [
+        "/-",
+        "Copyright (c) 2026 UNIFORM Contributors. All rights reserved.",
+        "Released under Apache 2.0 license as described in the file LICENSE.",
+        "Authors: UNIFORM Contributors",
+        "-/",
+        "module",
+        "",
+        "public import Mathlib.Algebra.BigOperators.Fin",
+        "public import Mathlib.Algebra.Order.BigOperators.Group.Finset",
+        "public import Mathlib.Data.Fintype.BigOperators",
+        "public import Mathlib.Data.Rat.Defs",
+        "import Mathlib.Tactic.FinCases",
+        "import Mathlib.Tactic.Linarith",
+        "import Mathlib.Tactic.NormNum",
+        "import Mathlib.Tactic.Ring",
+        "",
+        "/-!",
+        "# Semantic Lean 4 Farkas Infeasibility Certificate",
+        "",
+        f"System dimensions: {rows} inequalities in {cols} variables (`A x ≤ b`).",
+        "Proves `¬ ∃ x : Fin cols → ℚ, ∀ i : Fin rows, (∑ j, A i j * x j) ≤ b i`",
+        "directly in the Lean 4 kernel with zero custom axioms.",
+        "-/",
+        "",
+        "@[expose] public section",
+        "",
+        f"namespace {namespace}",
+        "",
+        "/-- Number of linear inequality constraints (`rows`). -/",
+        f"abbrev rows : Nat := {rows}",
+        "",
+        "/-- Number of decision variables (`cols`). -/",
+        f"abbrev cols : Nat := {cols}",
+        "",
+        "/-- Exact rational constraint matrix `A`. -/",
+        "def A (i : Fin rows) (j : Fin cols) : ℚ :=",
+        "  match i.val, j.val with",
+    ]
+    for r_idx, row in enumerate(certificate.matrix):
+        for c_idx, val in enumerate(row):
+            lines.append(f"  | {r_idx}, {c_idx} => {_lean_rat_paren(val)}")
+    lines.append("  | _, _ => 0")
+    lines.append("")
+
+    lines.append("/-- Exact rational right-hand side vector `b`. -/")
+    lines.append("def b (i : Fin rows) : ℚ :=")
+    lines.append("  match i.val with")
+    for r_idx, val in enumerate(certificate.bounds):
+        lines.append(f"  | {r_idx} => {_lean_rat_paren(val)}")
+    lines.append("  | _ => 0")
+    lines.append("")
+
+    lines.append("/-- Exact non-negative Farkas multiplier vector `λ`. -/")
+    lines.append("def lam (i : Fin rows) : ℚ :=")
+    lines.append("  match i.val with")
+    for r_idx, val in enumerate(certificate.multipliers):
+        lines.append(f"  | {r_idx} => {_lean_rat_paren(val)}")
+    lines.append("  | _ => 0")
+    lines.append("")
+
+    lines.extend(
+        [
+            "/-- Every Farkas multiplier is non-negative (`λ ≥ 0`). -/",
+            "theorem lam_nonneg (i : Fin rows) : 0 ≤ lam i := by",
+            "  fin_cases i <;> norm_num [lam]",
+            "",
+            "/-- Every column combination vanishes (`λᵀ A = 0`). -/",
+            "theorem lam_transpose_A_eq_zero (j : Fin cols) :",
+            "    (∑ i : Fin rows, lam i * A i j) = 0 := by",
+            "  fin_cases j <;> norm_num [Fin.sum_univ_succ, lam, A]",
+            "",
+            "/-- The weighted right-hand side is strictly negative (`λᵀ b < 0`). -/",
+            "theorem lam_dot_b_lt_zero :",
+            "    (∑ i : Fin rows, lam i * b i) < 0 := by",
+            "  norm_num [Fin.sum_univ_succ, lam, b]",
+            "",
+            "/-- Semantic infeasibility: no rational vector `x` satisfies `A x ≤ b`. -/",
+            "theorem infeasible :",
+            "    ¬ ∃ x : Fin cols → ℚ, ∀ i : Fin rows, (∑ j : Fin cols, A i j * x j) ≤ b i := by",
+            "  rintro ⟨x, hx⟩",
+            "  have h1 : (∑ i : Fin rows, lam i * (∑ j : Fin cols, A i j * x j)) ≤",
+            "      ∑ i : Fin rows, lam i * b i := by",
+            "    refine Finset.sum_le_sum fun i _ => ?_",
+            "    exact mul_le_mul_of_nonneg_left (hx i) (lam_nonneg i)",
+            "  have h2 : (∑ i : Fin rows, lam i * (∑ j : Fin cols, A i j * x j)) = 0 := by",
+            "    simp_rw [Finset.mul_sum]",
+            "    rw [Finset.sum_comm]",
+            "    refine Finset.sum_eq_zero fun j _ => ?_",
+            "    have hmul : (∑ i : Fin rows, lam i * (A i j * x j)) =",
+            "        (∑ i : Fin rows, lam i * A i j) * x j := by",
+            "      rw [Finset.sum_mul]",
+            "      refine Finset.sum_congr rfl fun i _ => by ring",
+            "    rw [hmul, lam_transpose_A_eq_zero j, zero_mul]",
+            "  have h3 : (∑ i : Fin rows, lam i * b i) < 0 := lam_dot_b_lt_zero",
+            "  linarith",
+            "",
+            f"end {namespace}",
+            "",
+        ]
+    )
+    return "\n".join(lines)
+
+
+def export_sturm_lean(
+    coeffs: Sequence[Fraction],
+    lo: Fraction,
+    hi: Fraction,
+    *,
+    module_name: str = "Uniform.Generated.SturmRootCert",
+    cert_name: str = "rootCert",
+) -> str:
+    """Export a semantic Lean 4.36.0 unique-real-root theorem backed by ``SturmSoundness``.
+
+    Verifies the Sturm isolating interval with ``tools.uniform_cert.sturm`` before emitting a
+    self-contained Lean 4 module whose ``unique_real_root`` theorem proves ``exists! x in (lo, hi)``
+    via ``Uniform.Cert.Sturm.SturmCert.unique_real_root``.
+    """
+    import sys
+    from pathlib import Path
+
+    repo_root = Path(__file__).resolve().parents[2]
+    if str(repo_root) not in sys.path:
+        sys.path.insert(0, str(repo_root))
+
+    from tools.uniform_cert.sturm import QPoly, certify_sturm_interval
+
+    poly = QPoly(tuple(coeffs))
+    certify_sturm_interval(poly, lo, hi)
+    namespace = _validate_module_name(module_name)
+    if not _LEAN_IDENTIFIER.fullmatch(cert_name):
+        raise ValueError("cert_name must be a valid Lean identifier")
+
+    coeff_items = [_lean_rat(c) for c in poly.coeffs]
+    lines: list[str] = [
+        "/-",
+        "Copyright (c) 2026 UNIFORM Contributors. All rights reserved.",
+        "Released under Apache 2.0 license as described in the file LICENSE.",
+        "Authors: UNIFORM Contributors",
+        "-/",
+        "module",
+        "",
+        "public import Uniform.Cert.SturmSoundness",
+        "",
+        "/-!",
+        "# Semantic Lean 4 Sturm Unique-Real-Root Certificate",
+        "",
+        f"Polynomial degree: {poly.degree}",
+        f"Isolating interval: ({rational_text(lo)}, {rational_text(hi)})",
+        "Backed by general-degree Sturm multiplicity soundness (`Uniform.Cert.SturmSoundness`).",
+        "-/",
+        "",
+        "@[expose] public section",
+        "",
+        f"namespace {namespace}",
+        "",
+        "open Uniform.Phase8.SturmCert",
+        "open Uniform.Cert.Sturm",
+        "",
+    ]
+    lines.extend(
+        _format_list_def(
+            "Ascending-degree exact rational polynomial coefficients `[c₀, c₁, ..., c_d]`.",
+            "def coeffs : List ℚ",
+            coeff_items,
+        )
+    )
+    lines.extend(
+        [
+            "",
+            "/-- Left rational endpoint of the Sturm isolating interval. -/",
+            f"def lo : ℚ := {_lean_rat(lo)}",
+            "",
+            "/-- Right rational endpoint of the Sturm isolating interval. -/",
+            f"def hi : ℚ := {_lean_rat(hi)}",
+            "",
+            "/-- Kernel-decidable Sturm variation drop `= 1` and square-free certification. -/",
+            "theorem sturm_verified : verifySturmInterval coeffs lo hi = true := by",
+            "  decide +kernel",
+            "",
+            "/-- Kernel-decidable strict endpoint sign flip `p(lo) * p(hi) < 0`. -/",
+            "theorem sign_flip : polyEval coeffs lo * polyEval coeffs hi < 0 := by",
+            "  decide +kernel",
+            "",
+            "/-- Proof-carrying `SturmCert` assembled from kernel-verified checks. -/",
+            f"noncomputable def {cert_name} : SturmCert :=",
+            "  SturmCert.ofVerified coeffs lo hi sturm_verified sign_flip",
+            "",
+            "/-- Semantic unique real root theorem in `ℝ` via general-degree Sturm soundness. -/",
+            "theorem unique_real_root :",
+            "    ∃! x : ℝ, (lo : ℝ) < x ∧ x < (hi : ℝ) ∧",
+            "      Polynomial.eval x ((ofCoeffList coeffs).map (algebraMap ℚ ℝ)) = 0 :=",
+            f"  {cert_name}.unique_real_root",
+            "",
+            f"end {namespace}",
+            "",
+        ]
+    )
+    return "\n".join(lines)
+
+
+def export_farkas_linarith(cert: FarkasCertificate) -> str:
+    """Produce a closed Lean theorem over rational variables and the original rows."""
+    valid, why = cert.verify()
+    if not valid:
+        raise ValueError(why)
+    columns = len(cert.matrix[0])
+    variables = " ".join(f"x{i}" for i in range(columns))
+    lines = ["import Mathlib.Tactic.Linarith", "", f"theorem farkas_infeasible ({variables} : ℚ)"]
+    used = []
+    for i, (row, b, w) in enumerate(zip(cert.matrix, cert.bounds, cert.multipliers, strict=True)):
+        terms = " + ".join(f"({_lean_rat(a)}) * x{j}" for j, a in enumerate(row))
+        lines.append(f"    (h{i} : {terms} ≤ ({_lean_rat(b)}))")
+        if w > 0:
+            used.append(f"h{i}")
+    lines.extend(["    : False := by", "  linarith only [" + ", ".join(used) + "]"])
+    return "\n".join(lines) + "\n"

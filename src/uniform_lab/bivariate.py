@@ -41,7 +41,7 @@ class RationalInterval:
 
     @property
     def midpoint(self) -> Fraction:
-        return (self.lo + self.hi) / 2
+        return (self.lo + self.hi) / Fraction(2)
 
     def __add__(self, other: RationalInterval) -> RationalInterval:
         return RationalInterval(self.lo + other.lo, self.hi + other.hi)

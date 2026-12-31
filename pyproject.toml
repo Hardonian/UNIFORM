@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "uniform-lab"
-version = "1.0.0rc1"
+version = "2.0.0rc4"
 description = "Exact and explicitly scoped experiments for multiplayer quitting and stochastic games"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -48,6 +48,9 @@ uniform = "uniform_lab.cli:main"
 packages = ["src/uniform_lab"]
 
 [tool.hatch.build.targets.wheel.force-include]
+"tools/__init__.py" = "tools/__init__.py"
+"tools/uniform_cert" = "tools/uniform_cert"
+"tools/uniform_interop" = "tools/uniform_interop"
 "schemas" = "uniform_lab/schemas"
 "examples" = "uniform_lab/examples"
 
@@ -62,12 +65,14 @@ include = [
   "/schemas",
   "/src",
   "/tests",
+  "/tools",
+  "/scripts",
 ]
 
 [tool.pytest.ini_options]
 addopts = "-ra"
 testpaths = ["tests", "tools/tests"]
-pythonpath = ["."]
+pythonpath = ["src", "."]
 markers = [
   "lean: compile and axiom-audit generated Lean certificates",
   "proofcheck: run external Carcara and drat-trim semantic proof checks",
@@ -84,6 +89,8 @@ select = ["E", "F", "I", "UP", "B"]
 [tool.mypy]
 python_version = "3.11"
 strict = true
+explicit_package_bases = true
+mypy_path = ["src", "."]
 files = ["src/uniform_lab", "scripts"]
 
 [[tool.mypy.overrides]]

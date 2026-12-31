@@ -46,7 +46,33 @@ pub fn oracle(v: &V) -> Check<V> {
         .iter()
         .map(|row| row.coeffs().iter().map(Q::to_string).collect())
         .collect();
-    Ok(json!({"chain":rows,"variations":[a,b],"count":count}))
+    let mut out = json!({"chain":rows,"variations":[a,b],"count":count});
+    if let Some(raw) = v.get("max_width") {
+        let width = q(raw)?;
+        ensure(
+            width.is_positive() && count == 1,
+            "invalid refinement request",
+        )?;
+        let sign = p.evaluate(&lo).signum();
+        let (mut l, mut h) = (lo, hi);
+        while &h - &l > width {
+            let mid = &(&l + &h) / &Q::from_i64(2);
+            let s = p.evaluate(&mid).signum();
+            if s == 0 {
+                let eps = (&width / &Q::from_i64(2)).min(&(&h - &l) / &Q::from_i64(4));
+                l = &mid - &eps;
+                h = &mid + &eps;
+                break;
+            }
+            if s == sign {
+                l = mid;
+            } else {
+                h = mid;
+            }
+        }
+        out["refined"] = json!([l.to_string(), h.to_string()]);
+    }
+    Ok(out)
 }
 
 struct Strict(V);

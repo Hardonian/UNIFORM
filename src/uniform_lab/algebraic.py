@@ -70,7 +70,7 @@ class RationalPolynomial:
     def monic(self) -> RationalPolynomial:
         if self.is_zero:
             return self
-        return self / self.leading
+        return self / Fraction(self.leading)
 
     def __neg__(self) -> RationalPolynomial:
         return RationalPolynomial(tuple(-value for value in self.coefficients))
@@ -108,7 +108,7 @@ class RationalPolynomial:
         divisor = Fraction(scalar)
         if divisor == 0:
             raise ZeroDivisionError("polynomial division by zero")
-        return RationalPolynomial(tuple(value / divisor for value in self.coefficients))
+        return RationalPolynomial(tuple(value / Fraction(divisor) for value in self.coefficients))
 
     def divmod(self, divisor: RationalPolynomial) -> tuple[RationalPolynomial, RationalPolynomial]:
         if divisor.is_zero:
@@ -119,7 +119,7 @@ class RationalPolynomial:
             divisor.coefficients
         ):
             shift = len(remainder) - len(divisor.coefficients)
-            scale = remainder[-1] / divisor.leading
+            scale = remainder[-1] / Fraction(divisor.leading)
             quotient[shift] = scale
             for index, value in enumerate(divisor.coefficients):
                 remainder[index + shift] -= scale * value
@@ -157,7 +157,7 @@ def _extended_gcd(
         old_s, s = s, old_s - quotient * s
         old_t, t = t, old_t - quotient * t
     scale = old_r.leading
-    return old_r / scale, old_s / scale, old_t / scale
+    return old_r / Fraction(scale), old_s / Fraction(scale), old_t / Fraction(scale)
 
 
 def sturm_sequence(polynomial: RationalPolynomial) -> tuple[RationalPolynomial, ...]:
@@ -225,7 +225,7 @@ def isolate_real_roots(
     if lower is None or upper is None:
         leading = abs(poly.leading)
         max_coeff = max((abs(c) for c in poly.coefficients[:-1]), default=Fraction(0))
-        bound = Fraction(1) + max_coeff / leading
+        bound = Fraction(1) + max_coeff / Fraction(leading)
         # Add buffer to ensure endpoints are not roots
         while poly.evaluate(-bound) == 0:
             bound += 1
@@ -247,16 +247,16 @@ def isolate_real_roots(
         if count == 1:
             intervals.append((a, b))
             continue
-        mid = (a + b) / 2
+        mid = (a + b) / Fraction(2)
         # Ensure midpoint is not a root
-        offset = (b - a) / 8
+        offset = (b - a) / Fraction(8)
         trial = 0
         while poly.evaluate(mid) == 0 and trial < 7:
             trial += 1
             mid = a + (trial * offset)
         if poly.evaluate(mid) == 0:
             # mid is an exact root! Isolate mid with a small delta
-            delta = (b - a) / 16
+            delta = (b - a) / Fraction(16)
             intervals.append((mid - delta, mid + delta))
             stack.append((mid + delta, b))
             stack.append((a, mid - delta))
@@ -264,7 +264,7 @@ def isolate_real_roots(
             stack.append((mid, b))
             stack.append((a, mid))
 
-    intervals.sort(key=lambda item: (item[0] + item[1]) / 2)
+    intervals.sort(key=lambda item: (item[0] + item[1]) / Fraction(2))
     return intervals
 
 
@@ -313,7 +313,7 @@ class AlgebraicField:
                 return 1
             if image[1] < 0:
                 return -1
-            midpoint = (lower + upper) / 2
+            midpoint = (lower + upper) / Fraction(2)
             root_value = self.polynomial.evaluate(midpoint)
             if root_value == 0:
                 return _sign(remainder.evaluate(midpoint))
@@ -330,12 +330,12 @@ class AlgebraicField:
             raise ValueError("max_width must be positive")
         lower, upper = self.lower, self.upper
         while (upper - lower) >= max_width:
-            midpoint = (lower + upper) / 2
+            midpoint = (lower + upper) / Fraction(2)
             if self.polynomial.evaluate(midpoint) == 0:
                 # The generator is exactly this rational midpoint.  Any strictly contained
                 # symmetric interval around it still isolates that single root, so return one
                 # that honours max_width instead of the unrefined neighbour width.
-                half = min((upper - lower) / 4, max_width / 4)
+                half = min((upper - lower) / Fraction(4), max_width / Fraction(4))
                 return midpoint - half, midpoint + half
             if roots_in_open_interval(self.polynomial, lower, midpoint) == 1:
                 upper = midpoint
@@ -416,7 +416,7 @@ class Algebraic:
         return self * self._coerce(other).inverse()
 
     def __rtruediv__(self, other: Algebraic | Q | int) -> Algebraic:
-        return self._coerce(other) / self
+        return self._coerce(other) * self.inverse()
 
     def sign(self) -> int:
         return self.field.sign(self.polynomial)
@@ -444,18 +444,17 @@ class Algebraic:
     def __hash__(self) -> int:
         return hash((self.field, self.polynomial))
 
-    def to_float(self) -> float:
-        """Return a floating-point approximation by interval midpoint evaluation."""
-        midpoint = (self.field.lower + self.field.upper) / 2
-        return float(self.polynomial.evaluate(midpoint))
-
     def to_decimal_approx(self, decimals: int = 15) -> str:
-        """Return a verified decimal approximation string."""
+        """Round the refined midpoint estimate exactly, with ties to even."""
+        if decimals < 0:
+            raise ValueError("decimals must be non-negative")
         max_width = Fraction(1, 10 ** (decimals + 3))
         lower, upper = self.field.refine_interval(max_width)
-        midpoint = (lower + upper) / 2
-        val = float(self.polynomial.evaluate(midpoint))
-        return f"{val:.{decimals}f}"
+        midpoint = (lower + upper) / Fraction(2)
+        scaled = round(self.polynomial.evaluate(midpoint) * 10**decimals)
+        whole, tail = divmod(abs(scaled), 10**decimals)
+        sign = "-" if scaled < 0 else ""
+        return f"{sign}{whole}.{tail:0{decimals}d}" if decimals else f"{sign}{whole}"
 
     def to_dict(self) -> dict[str, Any]:
         return {

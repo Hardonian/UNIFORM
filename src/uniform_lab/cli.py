@@ -4,13 +4,14 @@ import argparse
 import json
 import platform
 import shutil
+import subprocess
 import sys
 from collections.abc import Mapping
 from fractions import Fraction
 from importlib.util import find_spec
 from pathlib import Path
 
-from . import __version__
+from . import __version__, workbench
 from .algebraic import certify_algebraic_profile, load_algebraic_profile
 from .cert_ops import (
     diff_certificates,
@@ -32,7 +33,12 @@ from .io import (
     load_stationary_profile,
     load_stochastic_game,
 )
-from .lean_exporter import export_lean_certificate, resolve_namespace
+from .lean_exporter import (
+    export_farkas_lean,
+    export_lean_certificate,
+    export_sturm_lean,
+    resolve_namespace,
+)
 from .polytopes import iterate_essential_aps
 from .proofs import FarkasCertificate, SmtProofTrace
 from .quitting import (
@@ -69,7 +75,10 @@ def _profile(game_path: str, profile_path: str) -> tuple[QuittingGame, Profile]:
 
 
 def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="uniform", description="Exact UNIFORM Lab research tools")
+    parser = argparse.ArgumentParser(
+        prog="uniform",
+        description="Exact UNIFORM Lab research tools. Append --json or --jsonl to any command.",
+    )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
     validate = sub.add_parser("validate-game", help="strictly validate a quitting-game JSON file")
@@ -113,7 +122,7 @@ def _parser() -> argparse.ArgumentParser:
     solve = sub.add_parser("solve", help="run z3/cvc5 and stamp the result")
     solve.add_argument("smt_file")
     solve.add_argument("--solver", choices=("z3", "cvc5"), required=True)
-    solve.add_argument("--timeout", type=float, default=60.0)
+    solve.add_argument("--timeout", type=float, default=60)
     solve.add_argument("--proof", action="store_true")
     solve.add_argument("--game")
     solve.add_argument("--period", type=int)
@@ -127,7 +136,7 @@ def _parser() -> argparse.ArgumentParser:
     campaign.add_argument("--period", type=int, required=True)
     campaign.add_argument("--epsilon", default="0")
     campaign.add_argument("--solvers", choices=("z3", "cvc5"), nargs="+", default=["z3", "cvc5"])
-    campaign.add_argument("--timeout", type=float, default=60.0)
+    campaign.add_argument("--timeout", type=float, default=60)
     campaign.add_argument("--proof", action="store_true")
     campaign.add_argument("--output-dir", required=True)
 
@@ -155,7 +164,7 @@ def _parser() -> argparse.ArgumentParser:
     stochastic_campaign.add_argument(
         "--solvers", choices=("z3", "cvc5"), nargs="+", default=["z3", "cvc5"]
     )
-    stochastic_campaign.add_argument("--timeout", type=float, default=60.0)
+    stochastic_campaign.add_argument("--timeout", type=float, default=60)
     stochastic_campaign.add_argument("--proof", action="store_true")
     stochastic_campaign.add_argument("--output-dir", required=True)
 
@@ -198,6 +207,12 @@ def _parser() -> argparse.ArgumentParser:
     serve.add_argument("--port", type=int, default=8080)
     serve.add_argument("--open", action="store_true", help="open web browser automatically")
 
+    workbench.register(sub)
+    sub.add_parser(
+        "mcp-serve",
+        help="run the stdio JSON-RPC 2.0 Model Context Protocol (MCP) server",
+    )
+
     doctor_p = sub.add_parser(
         "doctor", help="run comprehensive toolchain and environment diagnostics"
     )
@@ -218,6 +233,7 @@ def _parser() -> argparse.ArgumentParser:
     cert_diff_p.add_argument("--json", action="store_true")
 
     bench_p = sub.add_parser("bench", help="run the repository exact-certificate benchmark suite")
+    bench_p.add_argument("action", nargs="?", choices=["run"])
     bench_p.add_argument("--generate", action="store_true")
     bench_p.add_argument("--markdown", action="store_true")
     bench_p.add_argument("--json", action="store_true")
@@ -242,6 +258,7 @@ def _parser() -> argparse.ArgumentParser:
     repro_p = sub.add_parser(
         "repro", help="run cross-platform UNIFORM verification gates (Windows/Linux/macOS)"
     )
+    repro_p.add_argument("--full", action="store_true", help="Include build and test gates")
     repro_p.add_argument("--skip-lean", action="store_true")
     repro_p.add_argument("--skip-rust", action="store_true")
     repro_p.add_argument("--skip-pytest", action="store_true")
@@ -255,6 +272,28 @@ def _parser() -> argparse.ArgumentParser:
     export_lean.add_argument("--output")
     export_lean.add_argument("--module-name", default=None)
     export_lean.add_argument("--game-name", default=None)
+
+    export_farkas = sub.add_parser(
+        "export-lean-farkas",
+        help="export a semantic Lean 4 infeasibility proof from a Farkas certificate JSON",
+    )
+    export_farkas.add_argument("farkas_json")
+    export_farkas.add_argument("--output")
+    export_farkas.add_argument("--module-name", default="Uniform.Generated.FarkasCert")
+
+    export_sturm = sub.add_parser(
+        "export-lean-sturm",
+        help="export a semantic Lean 4 unique-real-root theorem backed by SturmSoundness",
+    )
+    export_sturm.add_argument(
+        "--coeffs",
+        required=True,
+        help="Comma-separated ascending rational coefficients, e.g. '-1,1,1'",
+    )
+    export_sturm.add_argument("--lo", required=True)
+    export_sturm.add_argument("--hi", required=True)
+    export_sturm.add_argument("--output")
+    export_sturm.add_argument("--module-name", default="Uniform.Generated.SturmRootCert")
 
     proof_check = sub.add_parser(
         "proof-check",
@@ -284,10 +323,16 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _run(argv: list[str] | None = None) -> int:
-    if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+def _run(argv: list[str] | None = None, *, structured: bool = False) -> int:
     args = _parser().parse_args(argv)
+    if structured:
+        args.json = True
+    if args.command == "mcp-serve":
+        from .mcp import serve
+
+        return serve(sys.stdin.buffer, sys.stdout)
+    if hasattr(args, "handler"):
+        return workbench.render(args)
     if args.command == "validate-game":
         game = load_quitting_game(args.game)
         print(
@@ -445,9 +490,7 @@ def _run(argv: list[str] | None = None) -> int:
         output = Path(args.output_dir)
         output.mkdir(parents=True, exist_ok=True)
         query = output / "query.smt2"
-        atomic_write_text(
-            query, export_discounted_stationary_qfnra(stochastic_game, beta, epsilon)
-        )
+        atomic_write_text(query, export_discounted_stationary_qfnra(stochastic_game, beta, epsilon))
         artifacts = [
             build_stochastic_solver_artifact(
                 query,
@@ -592,8 +635,11 @@ def _run(argv: list[str] | None = None) -> int:
         diagnostics = _doctor_diagnostics()
         fixes = doctor_fix_suggestions(diagnostics)
         if args.json:
-            print(dump_json({"diagnostics": diagnostics, "fixes": fixes}), end="")
+            payload = {**workbench.doctor(), "diagnostics": diagnostics, "fixes": fixes}
+            print(dump_json(payload), end="")
             return 0
+        if not args.fix:
+            return workbench.render(args)
         checks = [
             ("Python Runtime", sys.version.split()[0], True),
             ("Platform", platform.platform(), True),
@@ -693,6 +739,8 @@ def _run(argv: list[str] | None = None) -> int:
         print(dump_json(summary), end="")
         return 0
     if args.command == "repro":
+        if not (args.full or args.skip_lean or args.skip_rust or args.skip_pytest):
+            return workbench.render(args)
         report = run_repro(
             skip_lean=args.skip_lean,
             skip_rust=args.skip_rust,
@@ -720,6 +768,37 @@ def _run(argv: list[str] | None = None) -> int:
         code = export_lean_certificate(
             game, cert, module_name=module_name, game_name=derived_game_name
         )
+        if args.output:
+            atomic_write_text(args.output, code)
+        else:
+            print(code, end="")
+        return 0
+    if args.command == "export-lean-farkas":
+        raw_farkas = load_json(args.farkas_json)
+        if not isinstance(raw_farkas, Mapping):
+            raise TypeError("Farkas JSON file must contain an object")
+        cert_f = FarkasCertificate(
+            matrix=tuple(tuple(parse_rational(v) for v in row) for row in raw_farkas["matrix"]),
+            bounds=tuple(parse_rational(v) for v in raw_farkas["bounds"]),
+            multipliers=tuple(parse_rational(v) for v in raw_farkas["multipliers"]),
+        )
+        code = export_farkas_lean(cert_f, module_name=args.module_name)
+        if args.output:
+            atomic_write_text(args.output, code)
+        else:
+            print(code, end="")
+        return 0
+    if args.command == "export-lean-sturm":
+        stripped = args.coeffs.strip()
+        if stripped.startswith("[") and stripped.endswith("]"):
+            stripped = stripped[1:-1]
+        raw_tokens = [tok.strip() for tok in stripped.split(",") if tok.strip()]
+        if not raw_tokens:
+            raise ValueError("--coeffs must provide at least one rational coefficient")
+        coeffs = tuple(parse_rational(tok, field="coeffs") for tok in raw_tokens)
+        lo_q = parse_rational(args.lo, field="lo")
+        hi_q = parse_rational(args.hi, field="hi")
+        code = export_sturm_lean(coeffs, lo_q, hi_q, module_name=args.module_name)
         if args.output:
             atomic_write_text(args.output, code)
         else:
@@ -773,9 +852,26 @@ def _run(argv: list[str] | None = None) -> int:
 def main(argv: list[str] | None = None) -> int:
     """CLI entry point with concise diagnostics for expected user/input failures."""
 
+    args = list(sys.argv[1:] if argv is None else argv)
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+    if [a for a in args if a not in ("--json", "--jsonl")] == ["mcp-serve"]:
+        return _run(["mcp-serve"])
+    if {"--json", "--jsonl"}.intersection(args):
+        return workbench.structured(args, lambda argv: _run(argv, structured=True))
     try:
-        return _run(argv)
-    except (OSError, TypeError, ValueError, KeyError) as exc:
+        return _run(args)
+    except (
+        OSError,
+        TypeError,
+        ValueError,
+        KeyError,
+        IndexError,
+        RuntimeError,
+        ImportError,
+        ArithmeticError,
+        subprocess.SubprocessError,
+    ) as exc:
         print(f"uniform: error: {exc}", file=sys.stderr)
         return 2
 

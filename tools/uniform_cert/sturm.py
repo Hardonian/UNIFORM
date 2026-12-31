@@ -78,7 +78,7 @@ class QPoly:
     def monic(self) -> QPoly:
         if self.is_zero:
             return self
-        return self / self.leading
+        return self / Fraction(self.leading)
 
     def __neg__(self) -> QPoly:
         return QPoly(tuple(-c for c in self.coeffs))
@@ -117,7 +117,7 @@ class QPoly:
         div = Fraction(scalar)
         if div == 0:
             raise ZeroDivisionError("polynomial scalar division by zero")
-        return QPoly(tuple(c / div for c in self.coeffs))
+        return QPoly(tuple(c / Fraction(div) for c in self.coeffs))
 
     def divmod(self, divisor: QPoly) -> tuple[QPoly, QPoly]:
         """Exact Euclidean polynomial division ``self = q * divisor + r`` over ``Q``."""
@@ -131,7 +131,7 @@ class QPoly:
         d_lead = divisor.leading
         while not (len(rem) == 1 and rem[0] == 0) and len(rem) >= d_len:
             shift = len(rem) - d_len
-            factor = rem[-1] / d_lead
+            factor = rem[-1] / Fraction(d_lead)
             quot[shift] = factor
             for idx, coeff in enumerate(divisor.coeffs):
                 rem[idx + shift] -= factor * coeff
@@ -169,7 +169,7 @@ def poly_extended_gcd(left: QPoly, right: QPoly) -> tuple[QPoly, QPoly, QPoly]:
     if old_r.is_zero:
         return old_r, old_s, old_t
     scale = old_r.leading
-    return old_r / scale, old_s / scale, old_t / scale
+    return old_r / Fraction(scale), old_s / Fraction(scale), old_t / Fraction(scale)
 
 
 def is_square_free(poly: QPoly) -> bool:
@@ -253,11 +253,11 @@ def refine_sturm_interval(
     s_lo = _sign(poly.evaluate(lo))
     a, b = lo, hi
     while b - a > max_width:
-        mid = (a + b) / 2
+        mid = (a + b) / Fraction(2)
         val_mid = poly.evaluate(mid)
         if val_mid == 0:
             # Exact rational root found; bracket tightly around it without making endpoints roots
-            eps = min(max_width / 2, (b - a) / 4)
+            eps = min(max_width / Fraction(2), (b - a) / Fraction(4))
             cand_lo, cand_hi = mid - eps, mid + eps
             if poly.evaluate(cand_lo) != 0 and poly.evaluate(cand_hi) != 0:
                 if sturm_root_count(poly, cand_lo, cand_hi) == 1:
@@ -350,7 +350,7 @@ class RealAlgebraicNumber:
                 a, b = self.lo, self.hi
                 s_lo = _sign(self.poly.evaluate(a))
                 for _ in range(16):
-                    mid = (a + b) / 2
+                    mid = (a + b) / Fraction(2)
                     vm = self.poly.evaluate(mid)
                     if vm == 0:
                         return _sign(self.expr.evaluate(mid))
@@ -371,7 +371,7 @@ class RealAlgebraicNumber:
                 return 1
             if ev_hi < 0:
                 return -1
-            mid = (a + b) / 2
+            mid = (a + b) / Fraction(2)
             vm = self.poly.evaluate(mid)
             if vm == 0:
                 return _sign(self.expr.evaluate(mid))
@@ -434,7 +434,7 @@ class RealAlgebraicNumber:
         div = Fraction(other)
         if div == 0:
             raise ZeroDivisionError("division by zero")
-        return RealAlgebraicNumber(self.poly, self.lo, self.hi, self.expr / div)
+        return RealAlgebraicNumber(self.poly, self.lo, self.hi, self.expr / Fraction(div))
 
     def __rtruediv__(self, other: Fraction | int) -> RealAlgebraicNumber:
         return Fraction(other) * self.inverse()
