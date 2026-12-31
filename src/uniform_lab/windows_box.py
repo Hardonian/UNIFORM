@@ -32,16 +32,22 @@ def _stage(command: list[str]) -> tuple[list[str], Path | None]:
                 ),
             )
         source = base / "python.exe"
-        if args[1:3] == ["-m", "uniform_lab.solver_worker"]:
+        if args[1:3] == ["-m", "uniform_lab.lp_worker"]:
+            packages = ["highspy", "highspy.libs", "numpy", "numpy.libs"]
+        elif args[1:3] == ["-m", "uniform_lab.solver_worker"]:
             solver = args[4]
             if solver not in ("z3", "cvc5"):
                 raise ValueError("unexpected binding")
+            packages = [solver, solver + ".libs"]
+        else:
+            packages = []
+        if packages:
             shutil.copytree(
                 Path(__file__).parent,
                 root / "uniform_lab",
                 ignore=shutil.ignore_patterns("__pycache__", "web"),
             )
-            for package in (solver, solver + ".libs"):
+            for package in packages:
                 src = next(
                     (Path(p) / package for p in sys.path if (Path(p) / package).is_dir()), None
                 )
