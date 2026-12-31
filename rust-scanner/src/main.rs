@@ -717,6 +717,15 @@ fn run_audit_game(args: &Args, path: &PathBuf) -> Result<(), Box<dyn std::error:
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
+    if env::args().nth(1).as_deref() == Some("exact") {
+        use std::io::Read;
+        let mut input = String::new();
+        std::io::stdin()
+            .take(1_000_001)
+            .read_to_string(&mut input)?;
+        println!("{}", uniform_scan::solvers::request(&input)?);
+        return Ok(());
+    }
     let args = parse_args()
         .map_err(|message| std::io::Error::new(std::io::ErrorKind::InvalidInput, message))?;
 

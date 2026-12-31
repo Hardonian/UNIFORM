@@ -5,6 +5,7 @@
 
 pub mod cert;
 pub mod exact_rat;
+pub mod solvers;
 pub mod sturm;
 
 mod replay;
