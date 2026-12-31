@@ -190,7 +190,11 @@ jobs:
           lake env lean -DwarningAsError=true -DautoImplicit=false -DrelaxedAutoImplicit=false -Dlinter.style.longLine=true Uniform/Phase9/PathwiseSPEHelpers.lean
           lake env lean -DwarningAsError=true -DautoImplicit=false -DrelaxedAutoImplicit=false -Dlinter.style.longLine=true UniformTest/AntiVacuity.lean
       - name: Expanded axiom gate (public + private across all .lean files)
-        run: uv run python scripts/check_lean_axioms.py --json
+        run: |
+          uv run python scripts/check_lean_axioms.py --json > "$RUNNER_TEMP/audit.json"
+          uv run python scripts/generate_theorems.py --audit "$RUNNER_TEMP/audit.json" --check
+          uv run python scripts/registry.py
+          git diff --exit-code -- certificates/registry.json benchmarks/UNIFORM-Bench-100.json
       - name: Transitive dependency inclusion and exclusion audit
         run: uv run python scripts/check_dep_audit.py --json
       - name: Statement-hash lock verification

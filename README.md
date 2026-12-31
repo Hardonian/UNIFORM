@@ -223,3 +223,5 @@ docker run --rm uniform-release
 `2.0.0rc4` is the API-stabilization release candidate. See [CHANGELOG.md](CHANGELOG.md), [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), [docs/WORKED_EXAMPLES.md](docs/WORKED_EXAMPLES.md), [docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md), and [CITATION.cff](CITATION.cff).
 
 The project is licensed under Apache-2.0.
+
+[Five-minute tutorial](docs/FIVE_MINUTES.md) · [Journal replication](docs/JOURNAL_REPLICATION.md) · [API policy](docs/API_STABILITY.md)
