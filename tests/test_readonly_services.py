@@ -1,9 +1,11 @@
+import io
 import json
 import subprocess
 import sys
 import threading
 from http.client import HTTPConnection
 
+from uniform_lab import mcp as readonly_mcp
 from uniform_lab.server import WorkbenchHTTPServer, WorkbenchRequestHandler
 
 CERT = "certificates/two_player_absorbing_witness.cert.json"
@@ -63,6 +65,48 @@ def test_stdio_contract():
     assert all(row["result"]["isError"] for row in replies[8:12])
     assert replies[12]["error"]["code"] == -32602
     assert replies[13]["error"]["code"] == -32700 and replies[14]["id"] == 14
+
+
+def test_stdio_contract_inprocess():
+    buf = (
+        request(1, "initialize", protocolVersion="2024-11-05")
+        + b'{"jsonrpc":"2.0","method":"notifications/initialized"}\n'
+        + request(2, "tools/list")
+        + request(3, "tools/call", name="verify_certificate", arguments={"certificate": CERT})
+        + request(4, "tools/call", name="list_benchmarks", arguments={})
+        + request(5, "tools/call", name="diff_certificates", arguments={"a": CERT, "b": CERT})
+        + request(
+            6,
+            "tools/call",
+            name="export_farkas_sturm",
+            arguments={"kind": "sturm", "data": {"poly_coeffs": [-2, 0, 1], "interval": [1, 2]}},
+        )
+        + request(7, "tools/call", name="run_float_audit", arguments={})
+        + request(8, "tools/call", name="run_trust_audit", arguments={})
+        + request(9, "tools/call", name="verify_certificate", arguments={"certificate": "../x"})
+        + request(10, "unknown/method")
+        + b'{"jsonrpc":"2.0","id":11,"method":"ping","params":"bad"}\n'
+        + b'{"jsonrpc":"1.0","id":12,"method":"ping"}\n'
+        + b"not-json\n"
+        + request(13, "ping")
+    )
+    out = io.StringIO()
+    assert readonly_mcp.serve(io.BytesIO(buf), out) == 0
+    replies = [json.loads(line) for line in out.getvalue().splitlines()]
+    assert len(replies) == 14
+    assert replies[0]["result"]["protocolVersion"] == "2024-11-05"
+    assert replies[2]["result"]["structuredContent"]["ok"] is True
+    assert len(replies[3]["result"]["structuredContent"]["entries"]) == 11
+    assert replies[4]["result"]["structuredContent"]["changes"] == []
+    assert replies[5]["result"]["structuredContent"]["schema_version"] == "uniform-cert-v1"
+    assert replies[6]["result"]["structuredContent"]["ok"] is True
+    assert replies[7]["result"]["structuredContent"]["benchmarks_passed"] == 11
+    assert replies[8]["result"]["isError"] is True
+    assert replies[9]["error"]["code"] == -32601
+    assert replies[10]["error"]["code"] == -32602
+    assert replies[11]["error"]["code"] == -32600
+    assert replies[12]["error"]["code"] == -32700
+    assert replies[13] == {"id": 13, "jsonrpc": "2.0", "result": {}}
 
 
 def test_http_limits():
