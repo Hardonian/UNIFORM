@@ -15,6 +15,7 @@ public import Uniform.Examples.RubinsteinSanctions
 public import Uniform.Examples.SchellingEscalation
 public import Uniform.Examples.TariffWarMonitoring
 public import Uniform.Phase11.MertensNeymanProof
+public import Uniform.Phase11.AutonomousDevice
 
 /-!
 # Worked Examples Audit: Signature Pins, Mixed-Row Timing Pins, and `#print axioms`
@@ -1060,3 +1061,35 @@ end
 #print axioms Uniform.Phase11.MertensNeymanProof.mertensNeyman1981
 #print axioms Uniform.Phase11.MertensNeymanProof.existsUnique_uniformValue_zeroSum
 #print axioms Uniform.Phase11.MertensNeymanProof.exists_uniformEquilibrium_zeroSum
+
+-- Phase 11 Track B: Solan--Vieille (2002) Correlated Minmax, Components, Grim-Trigger & Gap
+#print axioms Uniform.Phase11.CorrelatedMinmax.exists_uniformCorrelatedEquilibrium_zeroSum
+#print axioms Uniform.Phase11.CorrelatedMinmax.exists_uniformEquilibrium_onePlayer
+#print axioms Uniform.Phase11.CorrelatedMinmax.exists_uniformCorrelatedEquilibrium_onePlayer
+#print axioms Uniform.Phase11.CorrelatedMinmax.existsUnique_correlatedMinmax
+#print axioms Uniform.Phase11.CommunicatingComponents.exists_minimalClosedSet
+#print axioms Uniform.Phase11.CommunicatingComponents.minimalClosedSet_communicates
+#print axioms Uniform.Phase11.CommunicatingComponents.exists_uniformEquilibrium_of_closed_compl
+#print axioms
+  Uniform.Phase11.CommunicatingComponents.exists_uniformCorrelatedEquilibrium_of_closed_compl
+#print axioms Uniform.Phase11.CommunicatingComponents.exists_uniformEquilibrium_of_closed_insert
+#print axioms
+  Uniform.Phase11.CommunicatingComponents.exists_uniformCorrelatedEquilibrium_of_closed_insert
+#print axioms Uniform.Phase11.CommunicatingComponents.exists_uniformEquilibrium_of_acyclicExit
+#print axioms
+  Uniform.Phase11.CommunicatingComponents.exists_uniformCorrelatedEquilibrium_of_acyclicExit
+#print axioms Uniform.Phase11.GrimTriggerCE.grimTrigger_isUniformEquilibriumPayoff
+#print axioms Uniform.Phase11.GrimTriggerCE.grimTrigger_isUniformCorrelatedEquilibriumPayoff
+#print axioms Uniform.Phase11.GrimTriggerCE.grimTrigger_convex_isUniformCorrelatedEquilibriumPayoff
+#print axioms Uniform.Phase11.GrimTriggerCE.canUniformlyPunish_twoPlayer_minmax
+#print axioms
+  Uniform.Phase11.GrimTriggerCE.exists_uniformCorrelatedEquilibrium_twoPlayer_of_irPurePlan
+#print axioms Uniform.Phase11.AutonomousDevice.unnormalizedDiscounted_privateStream
+#print axioms Uniform.Phase11.AutonomousDevice.privateCorrelatedDelivers_average_to_discounted
+#print axioms Uniform.Phase11.AutonomousDevice.isUniformPrivateCorrelatedEquilibriumPayoff_of_public
+#print axioms Uniform.Phase11.AutonomousDevice.stageAutonomous_nPlayer_grimTrigger_folk
+#print axioms
+  Uniform.Phase11.AutonomousDevice.threePlayerMinmaxGapGame_correlatedCoalition_holds_half
+#print axioms Uniform.Phase11.AutonomousDevice.threePlayerMinmaxGapGame_privateDevice_stage0_half
+#print axioms Uniform.Phase11.AutonomousDevice.threePlayerMinmaxGapGame_public_allows_three_quarters
+#print axioms Uniform.Phase11.AutonomousDevice.public_vs_private_correlated_minmax_strict_gap

@@ -44,5 +44,9 @@ public import Uniform.Phase10.SolanVieille2002CE
 public import Uniform.Phase11.MatrixMinmax
 public import Uniform.Phase11.SemialgCurve
 public import Uniform.Phase11.MertensNeymanProof
+public import Uniform.Phase11.CorrelatedMinmax
+public import Uniform.Phase11.CommunicatingComponents
+public import Uniform.Phase11.GrimTriggerCE
+public import Uniform.Phase11.AutonomousDevice
 public import Uniform.ThreePlayerMesh
 public import Uniform.TwoPlayerCycle
