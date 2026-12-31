@@ -20,6 +20,8 @@ def run(command: list[str], *, timeout: float, **kwargs: Any) -> subprocess.Comp
             str(int(timeout) + 1),
             *command,
         ]
+        if sys.platform == "darwin":
+            return _monitored(args, timeout, cwd=directory, env=env, **kwargs)
         if sys.platform != "win32":
             return subprocess.run(args, cwd=directory, env=env, timeout=timeout, **kwargs)
         import uuid
@@ -36,6 +38,52 @@ def run(command: list[str], *, timeout: float, **kwargs: Any) -> subprocess.Comp
             return subprocess.run(args, cwd=directory, env=env, timeout=timeout, **kwargs)
         finally:
             user.DeleteAppContainerProfile(name)
+
+
+def _monitored(args: list[str], timeout: float, **kwargs: Any) -> subprocess.CompletedProcess[str]:
+    """Bound a Darwin process group by sampled resident memory and elapsed time."""
+    import signal
+    import time
+    from contextlib import suppress
+
+    if sys.platform == "win32":
+        raise RuntimeError("requires POSIX process groups")
+    check = kwargs.pop("check", False)
+    data = kwargs.pop("input", None)
+    if data is not None:
+        kwargs["stdin"] = subprocess.PIPE
+    if kwargs.pop("capture_output", False):
+        kwargs.update(stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    end = time.monotonic() + timeout
+    with subprocess.Popen(args, start_new_session=True, **kwargs) as proc:
+        try:
+            while True:
+                remaining = end - time.monotonic()
+                if remaining <= 0:
+                    raise subprocess.TimeoutExpired(args, timeout)
+                try:
+                    out, err = proc.communicate(data, timeout=min(0.1, remaining))
+                    break
+                except subprocess.TimeoutExpired:
+                    data = None
+                    stats = subprocess.check_output(
+                        ["/bin/ps", "-axo", "pgid=,rss="], text=True, timeout=2
+                    )
+                    if _group_kib(stats, proc.pid) > 2 << 20:
+                        raise OSError("solver group exceeded memory limit") from None
+        finally:
+            with suppress(ProcessLookupError):
+                os.killpg(proc.pid, signal.SIGKILL)
+        result = subprocess.CompletedProcess(args, proc.returncode, out, err)
+        if check:
+            result.check_returncode()
+        return result
+
+
+def _group_kib(stats: str, group: int) -> int:
+    return sum(
+        int(kib) for pid, kib in (line.split() for line in stats.splitlines()) if int(pid) == group
+    )
 
 
 def _windows(seconds: int) -> None:
@@ -70,12 +118,16 @@ def _exec(command: list[str], seconds: int) -> None:
     import resource
 
     resource.setrlimit(resource.RLIMIT_CPU, (seconds, seconds))
-    # Darwin rejects address-space limits. Bound its data segment instead.
-    memory_limit = resource.RLIMIT_DATA if sys.platform == "darwin" else resource.RLIMIT_AS
+    # Darwin rejects rlimit changes on hosted runners. The parent also
+    # monitors the group's resident memory there, including descendants.
+    memory_limit = getattr(resource, "RLIMIT_AS", resource.RLIMIT_RSS)
     soft, hard = resource.getrlimit(memory_limit)
-    cap = 256 << 20 if sys.platform == "darwin" else 2 << 30
-    limit = min([cap, *(v for v in (soft, hard) if v != resource.RLIM_INFINITY)])
-    resource.setrlimit(memory_limit, (limit, limit))
+    limit = min([2 << 30, *(v for v in (soft, hard) if v != resource.RLIM_INFINITY)])
+    try:
+        resource.setrlimit(memory_limit, (limit, limit))
+    except (OSError, ValueError):
+        if sys.platform != "darwin":
+            raise
     if sys.platform == "darwin":
         command = [
             "/usr/bin/sandbox-exec",

@@ -43,8 +43,13 @@ For semantic proof checks on Linux x86-64 use a clean checkout.
     docker build -f Dockerfile.proofcheck -t uniform-proof .
     docker run --rm --network none uniform-proof
 
-Windows Job Objects bound memory and descendants but do not deny network access.
-Use a disconnected VM for untrusted jobs. Build the Rust binding inside an
+On 64-bit Windows the launcher bounds memory and descendants with a Job
+Object and stages solver files for an AppContainer without network capabilities.
+Linux uses seccomp. macOS uses sandbox-exec and samples process group
+resident memory every 100 ms while the solver runs. A transient spike can
+escape sampling if Darwin refuses the address-space limit. Run the loopback probe with
+`pytest -q tests/test_confinement.py`. Use the offline container for independent
+proof replay. Build the Rust binding inside an
 activated virtual environment.
 
     cargo build --manifest-path rust-scanner/Cargo.toml --bin uniform_cert_rs
@@ -62,15 +67,22 @@ store editor contents verbatim in the URL fragment. Share only public data.
 
 ## Scope of the analysis helpers
 
-* uniform_lab.analysis_tools.minimize reduces nonzero payoff rows under a
-  failure predicate. It preserves the transition kernel and action menus.
-* uniform_lab.analysis_tools.sweep solves one affine inequality in a rational
-  parameter. Nonlinear thresholds need an independent derivation.
-* uniform_lab.prism imports its canonical explicit-state export. One controller
-  chooses joint actions. Do not interpret that encoding as independent players
-  in a general concurrent model.
+* `uniform_lab.analysis_tools.minimize_game` removes states, actions,
+  transition support and payoff entries while the failure predicate holds.
+  The result is locally minimal under those edits.
+* `polynomial_sweep` in the same module returns rational thresholds and
+  isolating intervals for irrational roots. Use `sweep` for affine inequalities.
+* `uniform_lab.prism.read_model(path)` and `model.write(path)` round-trip
+  a single finite variable, labelled equality guards, rational branches and
+  named transition rewards. An SMG needs one owner per state. Use
+  `import_model` for the annotated joint-action projection from `export_model`.
+  Its single controller chooses the entire joint action.
+* `uniform export-latex benchmarks/certs/p4_two_state_non_absorbing_discounted.cert.json`
+  produces payoff matrices and a TikZ diagram keyed to exact transition rows.
+  Include TikZ in the parent document.
 * uniform interop gambit FILE.nfg --propose requires pygambit. The two-player
   receipt lists exact regrets for each player. It is separate from a v1 witness.
-  EFG export preserves source trees only while their strategic form agrees.
+  For EFG, edit the parsed tree, call `export_efg` and reparse the result.
+  Keep behavioral probabilities with the replay input for `replay_efg`.
 * uniform autopilot GAME.json captures build and audit evidence. Its artifacts
   stay proposed and must pass human review under AGENT_PROOF_CONTRACT.md.
