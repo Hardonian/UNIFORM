@@ -32,7 +32,12 @@ from .io import (
     load_stationary_profile,
     load_stochastic_game,
 )
-from .lean_exporter import export_lean_certificate, resolve_namespace
+from .lean_exporter import (
+    export_farkas_lean,
+    export_lean_certificate,
+    export_sturm_lean,
+    resolve_namespace,
+)
 from .mcp_server import serve_mcp_stdio
 from .polytopes import iterate_essential_aps
 from .proofs import FarkasCertificate, SmtProofTrace
@@ -261,6 +266,28 @@ def _parser() -> argparse.ArgumentParser:
     export_lean.add_argument("--output")
     export_lean.add_argument("--module-name", default=None)
     export_lean.add_argument("--game-name", default=None)
+
+    export_farkas = sub.add_parser(
+        "export-lean-farkas",
+        help="export a semantic Lean 4 infeasibility proof from a Farkas certificate JSON",
+    )
+    export_farkas.add_argument("farkas_json")
+    export_farkas.add_argument("--output")
+    export_farkas.add_argument("--module-name", default="Uniform.Generated.FarkasCert")
+
+    export_sturm = sub.add_parser(
+        "export-lean-sturm",
+        help="export a semantic Lean 4 unique-real-root theorem backed by SturmSoundness",
+    )
+    export_sturm.add_argument(
+        "--coeffs",
+        required=True,
+        help="Comma-separated ascending rational coefficients, e.g. '-1,1,1'",
+    )
+    export_sturm.add_argument("--lo", required=True)
+    export_sturm.add_argument("--hi", required=True)
+    export_sturm.add_argument("--output")
+    export_sturm.add_argument("--module-name", default="Uniform.Generated.SturmRootCert")
 
     proof_check = sub.add_parser(
         "proof-check",
@@ -728,6 +755,37 @@ def _run(argv: list[str] | None = None) -> int:
         code = export_lean_certificate(
             game, cert, module_name=module_name, game_name=derived_game_name
         )
+        if args.output:
+            atomic_write_text(args.output, code)
+        else:
+            print(code, end="")
+        return 0
+    if args.command == "export-lean-farkas":
+        raw_farkas = load_json(args.farkas_json)
+        if not isinstance(raw_farkas, Mapping):
+            raise TypeError("Farkas JSON file must contain an object")
+        cert_f = FarkasCertificate(
+            matrix=tuple(tuple(parse_rational(v) for v in row) for row in raw_farkas["matrix"]),
+            bounds=tuple(parse_rational(v) for v in raw_farkas["bounds"]),
+            multipliers=tuple(parse_rational(v) for v in raw_farkas["multipliers"]),
+        )
+        code = export_farkas_lean(cert_f, module_name=args.module_name)
+        if args.output:
+            atomic_write_text(args.output, code)
+        else:
+            print(code, end="")
+        return 0
+    if args.command == "export-lean-sturm":
+        stripped = args.coeffs.strip()
+        if stripped.startswith("[") and stripped.endswith("]"):
+            stripped = stripped[1:-1]
+        raw_tokens = [tok.strip() for tok in stripped.split(",") if tok.strip()]
+        if not raw_tokens:
+            raise ValueError("--coeffs must provide at least one rational coefficient")
+        coeffs = tuple(parse_rational(tok, field="coeffs") for tok in raw_tokens)
+        lo_q = parse_rational(args.lo, field="lo")
+        hi_q = parse_rational(args.hi, field="hi")
+        code = export_sturm_lean(coeffs, lo_q, hi_q, module_name=args.module_name)
         if args.output:
             atomic_write_text(args.output, code)
         else:
