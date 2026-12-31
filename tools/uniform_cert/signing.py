@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import importlib
 import json
 from collections.abc import Mapping
 from typing import Any
@@ -29,12 +30,11 @@ def payload_sha256(certificate: Mapping[str, Any]) -> str:
 
 def _import_ed25519() -> Any:
     try:
-        from cryptography.hazmat.primitives.asymmetric import ed25519
+        return importlib.import_module("cryptography.hazmat.primitives.asymmetric.ed25519")
     except ImportError as exc:
         raise SignatureError(
             "Ed25519 signing/verification requires optional dependency 'cryptography'"
         ) from exc
-    return ed25519
 
 
 def sign_certificate_ed25519(

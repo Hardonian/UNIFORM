@@ -5,6 +5,9 @@ public import Uniform.Audit.Interface
 public import Uniform.Audit.RationalCertificate
 public import Uniform.CardozoAbsorbing2026
 public import Uniform.CardozoQuittingSPE2026
+public import Uniform.Cert.QuotientField
+public import Uniform.Cert.Sturm
+public import Uniform.Cert.SturmSoundness
 public import Uniform.Certificate
 public import Uniform.Examples.AllianceDeterrence
 public import Uniform.Examples.Blotto3Front
@@ -34,5 +37,16 @@ public import Uniform.Phase7.PeriodicCertificate
 public import Uniform.Phase7.PlayLaw
 public import Uniform.Phase7.TreeIdentification
 public import Uniform.Phase8.SturmCert
+public import Uniform.Phase9.PathwiseSPEHelpers
+public import Uniform.Phase10.MertensNeyman1981
+public import Uniform.Phase10.PathwiseSubgameSPE
+public import Uniform.Phase10.SolanVieille2002CE
+public import Uniform.Phase11.MatrixMinmax
+public import Uniform.Phase11.SemialgCurve
+public import Uniform.Phase11.MertensNeymanProof
+public import Uniform.Phase11.CorrelatedMinmax
+public import Uniform.Phase11.CommunicatingComponents
+public import Uniform.Phase11.GrimTriggerCE
+public import Uniform.Phase11.AutonomousDevice
 public import Uniform.ThreePlayerMesh
 public import Uniform.TwoPlayerCycle

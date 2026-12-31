@@ -913,7 +913,7 @@
       "Uniform.CardozoQuittingSPE2026.open_five_exclusion",
       "Uniform.CardozoQuittingSPE2026.contingent_five"
     ],
-    "uniform_git_commit": "b3598209abd0904e910b562fb8017fdff7978680",
+    "uniform_git_commit": "0ef41fce585003270469e5dc2b84b0ad67b9a219",
     "lean_toolchain": "leanprover/lean4:v4.36.0",
     "source_citation": "M. Cardozo (2026), arXiv:2612.27767v1"
   }

@@ -119,6 +119,24 @@
         "statement": { "type": "string", "minLength": 1 }
       }
     },
+    "p2_bounds": {
+      "description": "Optional explicit P2 pathwise liminf/limsup envelope bounds (liminf_lower <= value <= limsup_upper, width <= 2*epsilon).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["liminf_lower", "limsup_upper"],
+      "properties": {
+        "liminf_lower": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/exact_number" }
+        },
+        "limsup_upper": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/exact_number" }
+        }
+      }
+    },
     "provenance": {
       "$ref": "#/$defs/provenance"
     },

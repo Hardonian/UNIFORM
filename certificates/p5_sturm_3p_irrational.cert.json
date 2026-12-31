@@ -458,7 +458,7 @@
       "Uniform.Phase8.SturmCert.goldenPoly_sturm_certified",
       "Uniform.Phase8.SturmCert.goldenPoly_unique_real_root"
     ],
-    "uniform_git_commit": "b3598209abd0904e910b562fb8017fdff7978680",
+    "uniform_git_commit": "0ef41fce585003270469e5dc2b84b0ad67b9a219",
     "lean_toolchain": "leanprover/lean4:v4.36.0",
     "notes": "Sturm root isolation & unique real root proved in Lean 4.36.0 (Uniform.Phase8.SturmCert); full game regret check verified by exact Python real-algebraic oracle (0 regret)."
   }
