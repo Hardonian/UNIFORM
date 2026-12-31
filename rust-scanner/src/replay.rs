@@ -544,14 +544,23 @@ pub fn verify(v: &V, out: &mut Option<String>) -> Check<()> {
     let mut max = z();
     for player in 0..n {
         let sizes = game.mix.iter().map(|s| s[player].len()).collect::<Vec<_>>();
-        for actions in combos(&sizes)? {
-            let alt = game.eval(Some((player, &actions)))?;
-            for (r, s) in alt.iter().zip(&base) {
-                let diff = sub(&r[player], &s[player]);
-                if f.sign(&sub(&diff, &max))? > 0 {
-                    max = diff;
+        use rayon::prelude::*;
+        let best = combos(&sizes)?
+            .into_par_iter()
+            .map(|actions| -> Check<N> {
+                let mut max = z();
+                let alt = game.eval(Some((player, &actions)))?;
+                for (r, s) in alt.iter().zip(&base) {
+                    let diff = sub(&r[player], &s[player]);
+                    if f.sign(&sub(&diff, &max))? > 0 {
+                        max = diff;
+                    }
                 }
-            }
+                Ok(max)
+            })
+            .try_reduce(z, |a, b| Ok(if f.sign(&sub(&a, &b))? > 0 { a } else { b }))?;
+        if f.sign(&sub(&best, &max))? > 0 {
+            max = best;
         }
     }
     if max.degree() <= 0 {
