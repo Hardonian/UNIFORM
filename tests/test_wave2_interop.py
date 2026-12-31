@@ -67,3 +67,18 @@ def test_provers(tmp_path):
         write(v1, path)
         assert "_sturm" in path.read_text("utf8")
         assert "_interval" in render(cert, ext, witness=v1)
+
+
+def test_policy_iteration_against_enumeration():
+    from tools.uniform_interop.training import _best_response
+
+    pay = {(s, (a,)): (F(3 * s - a),) for s in range(3) for a in range(2)}
+    kernel = {(s, (a,)): tuple(F((s + a) % 3 == j) for j in range(3)) for s, (a,) in pay}
+    game = StochasticGame(3, (2,), pay, kernel)
+    profile = (((F(1, 3), F(2, 3)),),) * 3
+    for lam in [F(1), F(1, 2), F(1, 1000)]:
+        v = game.discounted_values(profile, 1 - lam)
+        best = _best_response(game, profile, lam, 0)
+        assert tuple(
+            (z - v[s][0],) for s, z in enumerate(best)
+        ) == game.discounted_stationary_regret(profile, 1 - lam)

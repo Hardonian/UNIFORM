@@ -55,13 +55,39 @@ def export_policy(
     return result
 
 
+def _best_response(
+    game: StochasticGame, profile: StationaryProfile, lam: Q, player: int
+) -> tuple[Q, ...]:
+    """Exact Howard improvement with conservative tie breaking."""
+    rewards, kernels = game._deviation_kernels(profile, player)
+    policy = [0] * game.states
+    beta = 1 - lam
+    for _ in range(10000):
+        response = game._replace_policy(profile, player, policy)
+        v = game._discounted_player_values(response, beta, player)
+        changed = False
+        for s in range(game.states):
+            scores = [
+                lam * r + beta * sum((w * z for w, z in zip(row, v, strict=True)), Q())
+                for r, row in zip(rewards[s], kernels[s], strict=True)
+            ]
+            best = max(scores)
+            if best > v[s]:
+                policy[s] = scores.index(best)
+                changed = True
+        if not changed:
+            return v
+    raise RuntimeError("policy improvement budget exhausted")
+
+
 def audit(game: StochasticGame, profile: StationaryProfile, lam: Q, epsilon: Q) -> dict[str, Any]:
     lam, epsilon = parse_rational(lam), parse_rational(epsilon)
     if not 0 < lam <= 1 or epsilon < 0:
         raise ValueError("discount or epsilon")
     beta = 1 - lam
     values = game.discounted_values(profile, beta)
-    regret = game.discounted_stationary_regret(profile, beta)
+    best = [_best_response(game, profile, lam, i) for i in range(game.players)]
+    regret = [[best[i][s] - v for i, v in enumerate(row)] for s, row in enumerate(values)]
     residual = game.exact_stationary_bellman_residual(profile, beta)
     guard = Q(max(map(max, residual)), lam)
     peak = max(map(max, regret))
