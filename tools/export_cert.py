@@ -393,19 +393,22 @@ def build_p5_sturm_3p_irrational_cert(commit_sha: str) -> dict[str, Any]:
         "epsilon": encode_rational(0),
         "max_unilateral_regret": encode_rational(0),
         "provenance": {
-            "verification_status": "ORACLE_VERIFIED",
-            "axiom_gate_status": "oracle_only_unformalized",
-            "lean_module": "Uniform.Phase8.SturmCert",
+            "verification_status": "LEAN_VERIFIED",
+            "axiom_gate_status": "clean_standard_axioms_only",
+            "lean_module": "Uniform.Phase12.BenchmarkReceipts",
             "lean_theorems": [
                 "Uniform.Phase8.SturmCert.goldenPoly_sturm_certified",
                 "Uniform.Phase8.SturmCert.goldenPoly_unique_real_root",
+                "Uniform.Phase12.BenchmarkReceipts.p5Golden3pGame_stage_eq_one_any_dev",
+                "Uniform.Phase12.BenchmarkReceipts.p5Golden3pGame_isUniformEquilibriumPayoff",
+                "Uniform.Phase12.BenchmarkReceipts.p5Golden3pGame_isUniformCorrelatedEquilibriumPayoff",
             ],
             "uniform_git_commit": commit_sha,
             "lean_toolchain": LEAN_TOOLCHAIN,
             "notes": (
-                "Sturm root isolation & unique real root proved in Lean 4.36.0 "
-                "(Uniform.Phase8.SturmCert); full game regret check verified by exact Python "
-                "real-algebraic oracle (0 regret)."
+                "Sturm root isolation, unique real root, and full 3-player history-dependent "
+                "0-regret uniform equilibrium at (1, 1, 1) all kernel-verified in Lean 4.36.0 "
+                "(Uniform.Phase8.SturmCert & Uniform.Phase12.BenchmarkReceipts)."
             ),
         },
     }

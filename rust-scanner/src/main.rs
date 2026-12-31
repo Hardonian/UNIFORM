@@ -5,6 +5,7 @@
 //! 2. Arbitrary-period cyclic screening (--audit-game): Rayon multi-core exhaustive grid evaluation
 //!    for arbitrary periods P and denominators D, verifying periodic regret bounds.
 
+#![forbid(unsafe_code)]
 #![allow(clippy::needless_range_loop, clippy::manual_memcpy)]
 
 use rayon::prelude::*;

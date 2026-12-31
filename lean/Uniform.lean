@@ -48,5 +48,7 @@ public import Uniform.Phase11.CorrelatedMinmax
 public import Uniform.Phase11.CommunicatingComponents
 public import Uniform.Phase11.GrimTriggerCE
 public import Uniform.Phase11.AutonomousDevice
+public import Uniform.Phase12.Tactics
+public import Uniform.Phase12.BenchmarkReceipts
 public import Uniform.ThreePlayerMesh
 public import Uniform.TwoPlayerCycle
