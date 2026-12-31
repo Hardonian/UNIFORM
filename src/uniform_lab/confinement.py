@@ -45,6 +45,7 @@ def _monitored(args: list[str], timeout: float, **kwargs: Any) -> subprocess.Com
     import signal
     import time
     from contextlib import suppress
+    from datetime import timedelta
 
     if sys.platform == "win32":
         raise RuntimeError("requires POSIX process groups")
@@ -54,6 +55,7 @@ def _monitored(args: list[str], timeout: float, **kwargs: Any) -> subprocess.Com
         kwargs["stdin"] = subprocess.PIPE
     if kwargs.pop("capture_output", False):
         kwargs.update(stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    interval = timedelta(milliseconds=100).total_seconds()
     end = time.monotonic() + timeout
     with subprocess.Popen(args, start_new_session=True, **kwargs) as proc:
         try:
@@ -62,7 +64,7 @@ def _monitored(args: list[str], timeout: float, **kwargs: Any) -> subprocess.Com
                 if remaining <= 0:
                     raise subprocess.TimeoutExpired(args, timeout)
                 try:
-                    out, err = proc.communicate(data, timeout=min(0.1, remaining))
+                    out, err = proc.communicate(data, timeout=min(interval, remaining))
                     break
                 except subprocess.TimeoutExpired:
                     data = None
