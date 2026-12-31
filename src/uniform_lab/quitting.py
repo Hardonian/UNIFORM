@@ -168,6 +168,7 @@ def _cycle_values_from_terms(
     if cycle_survival == 1:
         return tuple(tuple(terminal) for _ in range(period))
 
+    scale = Fraction(1) / (1 - cycle_survival)
     result: list[tuple[Q, ...]] = []
     for start in range(period):
         prefix = Fraction(1)
@@ -177,7 +178,7 @@ def _cycle_values_from_terms(
             for player in range(players):
                 numerator[player] += prefix * rewards[phase][player]
             prefix *= survival[phase]
-        result.append(tuple(value / (1 - cycle_survival) for value in numerator))
+        result.append(tuple(value * scale for value in numerator))
     return tuple(result)
 
 

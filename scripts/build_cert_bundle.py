@@ -167,7 +167,7 @@ def build_cert_bundle(
     if check_only:
         if not sums_path.is_file():
             raise RuntimeError(f"Missing {sums_path}")
-        existing = sums_path.read_text(encoding="utf-8")
+        existing = sums_path.read_bytes().decode("utf-8").replace("\r\n", "\n")
         if existing != sums_text:
             raise RuntimeError(f"{sums_path.name} is out of date; re-run build_cert_bundle.py")
         if not scorecard_path.is_file():

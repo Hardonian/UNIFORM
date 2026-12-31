@@ -107,7 +107,7 @@ def _parser() -> argparse.ArgumentParser:
     solve = sub.add_parser("solve", help="run z3/cvc5 and stamp the result")
     solve.add_argument("smt_file")
     solve.add_argument("--solver", choices=("z3", "cvc5"), required=True)
-    solve.add_argument("--timeout", type=float, default=60.0)
+    solve.add_argument("--timeout", type=float, default=60)
     solve.add_argument("--proof", action="store_true")
     solve.add_argument("--game")
     solve.add_argument("--period", type=int)
@@ -121,7 +121,7 @@ def _parser() -> argparse.ArgumentParser:
     campaign.add_argument("--period", type=int, required=True)
     campaign.add_argument("--epsilon", default="0")
     campaign.add_argument("--solvers", choices=("z3", "cvc5"), nargs="+", default=["z3", "cvc5"])
-    campaign.add_argument("--timeout", type=float, default=60.0)
+    campaign.add_argument("--timeout", type=float, default=60)
     campaign.add_argument("--proof", action="store_true")
     campaign.add_argument("--output-dir", required=True)
 
@@ -149,7 +149,7 @@ def _parser() -> argparse.ArgumentParser:
     stochastic_campaign.add_argument(
         "--solvers", choices=("z3", "cvc5"), nargs="+", default=["z3", "cvc5"]
     )
-    stochastic_campaign.add_argument("--timeout", type=float, default=60.0)
+    stochastic_campaign.add_argument("--timeout", type=float, default=60)
     stochastic_campaign.add_argument("--proof", action="store_true")
     stochastic_campaign.add_argument("--output-dir", required=True)
 

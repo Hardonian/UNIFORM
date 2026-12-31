@@ -23,6 +23,7 @@ from .numbers import (
     ExactNumber,
     NumberFormatError,
     decode_exact_number,
+    exact_div,
     exact_max,
     exact_prod,
     exact_str,
@@ -31,7 +32,7 @@ from .numbers import (
     reject_floats,
 )
 from .signing import SignatureError, verify_certificate_signature
-from .sturm import SturmCertificateError
+from .strict import unique, validate
 
 VALID_CERT_KINDS = frozenset(
     {"epsilon_equilibrium_witness", "exact_equilibrium_witness", "nonexistence_certificate"}
@@ -114,7 +115,7 @@ ALLOWED_SIGNATURE_KEYS = frozenset(
 
 
 def _check_json_depth(obj: Any, *, max_depth: int = MAX_JSON_DEPTH, depth: int = 0) -> None:
-    if depth > max_depth:
+    if depth >= max_depth and isinstance(obj, (Mapping, list, tuple)):
         raise CertificateError(f"JSON nesting depth exceeds maximum allowed ({max_depth})")
     if isinstance(obj, Mapping):
         for val in obj.values():
@@ -205,7 +206,7 @@ def _solve_linear_exact(
             aug[col], aug[pivot_row] = aug[pivot_row], aug[col]
         pivot = aug[col][col]
         for j in range(col, n + 1):
-            aug[col][j] = aug[col][j] / pivot
+            aug[col][j] = exact_div(aug[col][j], pivot)
         for r in range(n):
             if r == col:
                 continue
@@ -403,7 +404,7 @@ def _quitting_periodic_values(
                 ph = (start + offset) % period
                 cycle_rew = cycle_rew + prefix_surv * stage_rewards[ph][i]
                 prefix_surv = prefix_surv * survivals[ph]
-            row.append(cycle_rew / denom)
+            row.append(exact_div(cycle_rew, denom))
         values.append(row)
     return values
 
@@ -588,7 +589,7 @@ def _verify_absorbing(
                         for m in range(1 << n)
                     ]
                 )
-                out.append(rew / hazard)
+                out.append(exact_div(rew, hazard))
         return out
 
     vals = abs_values(q)
@@ -768,6 +769,12 @@ def _verify_multi_state(
         raise CertificateError(
             "multi_state_non_absorbing witness requires strategy_profile.kind='stationary_markov'"
         )
+    for pl in range(n):
+        count = 1
+        for state in states:
+            count *= action_sizes[state][pl]
+            if count > 65536:
+                raise CertificateError("policy search limit")
     raw_strats = profile.get("state_strategies")
     if not isinstance(raw_strats, Mapping):
         raise CertificateError("stationary_markov requires state_strategies map")
@@ -801,6 +808,10 @@ def _verify_multi_state(
         lam = parse_canonical_rational(
             discount_conv.get("lambda"), field="game_definition.discount_convention.lambda"
         )
+        if "scaling_factor" in discount_conv:
+            scale = parse_canonical_rational(discount_conv["scaling_factor"])
+            if scale != 1 and scale * lam != 1:
+                raise CertificateError("discount scaling mismatch")
         if lam <= Fraction(0) or lam >= Fraction(1):
             raise CertificateError(f"discount lambda must lie in (0, 1), got {lam}")
     else:
@@ -908,7 +919,21 @@ def verify_certificate(
     try:
         _check_json_depth(cert)
         reject_floats(cert)
-    except (CertificateError, NumberFormatError) as exc:
+        validate(cert)
+        game = cert["game_definition"]
+        if game["players"] > 128 or len(game.get("states", [])) > 128:
+            raise CertificateError("game size exceeds verification limit")
+        profile = cert.get("strategy_profile") or {}
+        if len(profile.get("phases", [])) > 16:
+            raise CertificateError("period exceeds verification limit")
+        if cert_kind == "nonexistence_certificate" and "p2_bounds" in cert:
+            raise CertificateError("P2 requires values")
+        if (
+            payoff_semantics != "discounted_normalized"
+            and game.get("discount_convention", {}).get("mode") == "lambda_normalized"
+        ):
+            raise CertificateError("incompatible normalized discount")
+    except (ValueError, TypeError, RecursionError) as exc:
         return VerificationResult(
             ok=False,
             certificate_id=cert_id,
@@ -1112,7 +1137,12 @@ def verify_certificate(
                         ref_vec = computed_values[0]
                     else:
                         ref_vec = computed_values
-                if ref_vec is not None and len(ref_vec) != len(lows):
+                vectors = (
+                    list(computed_values.values())
+                    if isinstance(computed_values, Mapping)
+                    else [ref_vec]
+                )
+                if len(lows) != game_def["players"]:
                     raise CertificateError("p2_bounds length mismatch with player count")
                 two_eps = Fraction(2) * eps
                 for idx, (lo_v, hi_v) in enumerate(zip(lows, highs, strict=True)):
@@ -1122,7 +1152,7 @@ def verify_certificate(
                         raise CertificateError(
                             f"p2_bounds[{idx}]: limsup - liminf exceeds 2*epsilon"
                         )
-                    if ref_vec is not None and (ref_vec[idx] < lo_v or ref_vec[idx] > hi_v):
+                    if any(row[idx] < lo_v or row[idx] > hi_v for row in vectors):
                         raise CertificateError(
                             f"p2_bounds[{idx}]: value outside [liminf_lower, limsup_upper]"
                         )
@@ -1130,6 +1160,8 @@ def verify_certificate(
             # Optional payoff_bound consistency check
             pbound = cert.get("payoff_bound")
             if isinstance(pbound, Mapping):
+                if "scale_factor" in pbound and decode_exact_number(pbound["scale_factor"]) <= 0:
+                    raise CertificateError("payoff_bound.scale_factor must be > 0")
                 extra_pb = _reject_extra_keys(pbound, ALLOWED_PAYOFF_BOUND_KEYS, "payoff_bound")
                 if extra_pb:
                     raise CertificateError(extra_pb[0])
@@ -1147,7 +1179,7 @@ def verify_certificate(
                             f"payoff_bound.rescaled_max_regret mismatch: "
                             f"{exact_str(computed_regret * sf)} != {exact_str(resc)}"
                         )
-    except (CertificateError, NumberFormatError, SturmCertificateError, ZeroDivisionError) as exc:
+    except (ValueError, ArithmeticError, IndexError, KeyError, TypeError, RecursionError) as exc:
         errors.append(str(exc))
 
     return VerificationResult(
@@ -1172,7 +1204,9 @@ def verify_certificate_file(
 ) -> VerificationResult:
     """Load JSON without float coercion and verify a ``uniform-cert-v1`` file."""
     file_path = Path(path)
-    raw_bytes = file_path.read_bytes()
+    max_bytes = min(MAX_CERT_BYTES, max_bytes)
+    with file_path.open("rb") as stream:
+        raw_bytes = stream.read(max_bytes + 1)
     if len(raw_bytes) > max_bytes:
         return VerificationResult(
             ok=False,
@@ -1183,7 +1217,6 @@ def verify_certificate_file(
             game_hash_sha256="",
             errors=(f"certificate payload size {len(raw_bytes)} exceeds max_bytes={max_bytes}",),
         )
-    raw = raw_bytes.decode("utf-8")
 
     def _reject_float_parse(val: str) -> Any:
         raise NumberFormatError(f"IEEE-754 float literal forbidden in certificate JSON: {val!r}")
@@ -1193,11 +1226,12 @@ def verify_certificate_file(
 
     try:
         doc = json.loads(
-            raw,
+            raw_bytes.decode("utf-8"),
+            object_pairs_hook=unique,
             parse_float=_reject_float_parse,
             parse_constant=_reject_constant_parse,
         )
-    except (json.JSONDecodeError, NumberFormatError, RecursionError) as exc:
+    except (ValueError, RecursionError) as exc:
         return VerificationResult(
             ok=False,
             certificate_id=file_path.name,
