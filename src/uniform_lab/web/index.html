@@ -99,7 +99,9 @@
         <div class="topbar-right">
           <button class="btn" id="palette-open" aria-keyshortcuts="Control+k">Commands · Ctrl K</button>
           <dialog id="commands" aria-label="Workspace commands">
-            <button class="btn" id="theme-toggle">Switch light or dark theme</button>
+            <h2>Workspace commands</h2>
+            <button class="btn" id="theme-toggle" aria-pressed="false">Light theme</button>
+            <p>Snapshot links contain your editor contents. Share only public data.</p>
             <button class="btn" id="snapshot">Save editor snapshot in URL</button>
             <form method="dialog"><button class="btn">Close</button></form>
           </dialog>
@@ -539,6 +541,7 @@
                   <label for="edges">Outgoing states by index, as JSON</label>
                   <textarea class="code-editor" id="edges" rows="2">[[0,1],[0,2],[2]]</textarea>
                   <div id="components" aria-live="polite"></div>
+                  <svg id="component-map" role="img" aria-label="Component exits" aria-describedby="components"></svg>
                 </details>
                 <canvas id="canvas-stochastic-graph" width="540" height="320" class="interactive-canvas"></canvas>
               </div>
@@ -717,6 +720,7 @@
               <div class="mt-4">
                 <h4 class="subheading">Verification / LaTeX Output</h4>
                 <button class="btn" id="tamper">Check a copy with a changed game hash</button>
+                <p id="replay-engine" role="status">Exact Python server</p>
                 <pre aria-live="polite" id="cert-verify-output" class="terminal-content">Ready. Paste a uniform-cert-v1 JSON document and click Verify Certificate JSON.</pre>
               </div>
             </div>
