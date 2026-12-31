@@ -195,6 +195,7 @@
     setupScannerAnalytics();
     setupSmtStudio();
     setupLeanStudio();
+    setupCertAndBenchmarks();
     setupCliDiagnostics();
     document.querySelectorAll(".candidate-load").forEach(button => {
       button.addEventListener("click", () => {
@@ -1354,6 +1355,86 @@ end Uniform.SolanVieille2002
         a.download = "SolanVieille2002Certificate.lean";
         a.click();
         URL.revokeObjectURL(url);
+      });
+    }
+  }
+
+  // --- Certificates & Benchmarks ---
+  function setupCertAndBenchmarks() {
+    const input = document.getElementById("cert-json-input");
+    const output = document.getElementById("cert-verify-output");
+    const btnVerify = document.getElementById("btn-verify-cert");
+    const btnLatex = document.getElementById("btn-export-cert-latex");
+    const btnBench = document.getElementById("btn-run-benchmarks");
+    const benchSummary = document.getElementById("benchmarks-summary");
+    const benchBody = document.getElementById("benchmarks-table-body");
+
+    if (btnVerify && input && output) {
+      btnVerify.addEventListener("click", () => {
+        output.textContent = "Verifying via POST /api/cert/verify ...";
+        fetch("/api/cert/verify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: input.value || "{}"
+        })
+          .then(res => res.json())
+          .then(data => {
+            output.textContent = JSON.stringify(data, null, 2);
+          })
+          .catch(err => {
+            output.textContent = "Verification request failed: " + String(err);
+          });
+      });
+    }
+
+    if (btnLatex && input && output) {
+      btnLatex.addEventListener("click", () => {
+        output.textContent = "Exporting LaTeX via POST /api/cert/latex ...";
+        fetch("/api/cert/latex", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: input.value || "{}"
+        })
+          .then(res => res.json())
+          .then(data => {
+            output.textContent = data.latex || JSON.stringify(data, null, 2);
+          })
+          .catch(err => {
+            output.textContent = "LaTeX export failed: " + String(err);
+          });
+      });
+    }
+
+    if (btnBench && benchSummary && benchBody) {
+      btnBench.addEventListener("click", () => {
+        benchSummary.textContent = "Running repository benchmark suite...";
+        fetch("/api/benchmarks")
+          .then(res => {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return res.json();
+          })
+          .then(report => {
+            benchSummary.textContent =
+              `Passed ${report.passed}/${report.total} benchmarks (ok=${report.ok}).`;
+            benchBody.textContent = "";
+            const entries = Array.isArray(report.results) ? report.results : [];
+            entries.forEach(item => {
+              const tr = document.createElement("tr");
+              const tdId = document.createElement("td");
+              tdId.textContent = String(item.id || "");
+              const tdStatus = document.createElement("td");
+              tdStatus.textContent = item.ok ? "PASS" : "FAIL";
+              const tdProv = document.createElement("td");
+              tdProv.textContent = String(item.verification_status || "UNKNOWN");
+              const tdReg = document.createElement("td");
+              tdReg.textContent = String(item.computed_max_regret ?? "N/A");
+              tr.append(tdId, tdStatus, tdProv, tdReg);
+              benchBody.appendChild(tr);
+            });
+          })
+          .catch(err => {
+            benchSummary.textContent = "Failed to load /api/benchmarks: " + String(err);
+          });
       });
     }
   }

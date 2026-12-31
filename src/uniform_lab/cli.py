@@ -33,6 +33,7 @@ from .io import (
     load_stochastic_game,
 )
 from .lean_exporter import export_lean_certificate, resolve_namespace
+from .mcp_server import serve_mcp_stdio
 from .polytopes import iterate_essential_aps
 from .proofs import FarkasCertificate, SmtProofTrace
 from .quitting import (
@@ -197,6 +198,11 @@ def _parser() -> argparse.ArgumentParser:
     serve.add_argument("--host", default="127.0.0.1")
     serve.add_argument("--port", type=int, default=8080)
     serve.add_argument("--open", action="store_true", help="open web browser automatically")
+
+    sub.add_parser(
+        "mcp-serve",
+        help="run the stdio JSON-RPC 2.0 Model Context Protocol (MCP) server",
+    )
 
     doctor_p = sub.add_parser(
         "doctor", help="run comprehensive toolchain and environment diagnostics"
@@ -588,6 +594,8 @@ def _run(argv: list[str] | None = None) -> int:
     if args.command == "serve":
         start_server(host=args.host, port=args.port, open_browser=args.open)
         return 0
+    if args.command == "mcp-serve":
+        return serve_mcp_stdio()
     if args.command == "doctor":
         diagnostics = _doctor_diagnostics()
         fixes = doctor_fix_suggestions(diagnostics)

@@ -255,6 +255,65 @@ def run_benchmark_suite(*, generate: bool = False) -> dict[str, Any]:
     return run_benchmarks()
 
 
+def sturm_isolate_summary(
+    poly_coeffs: Sequence[str | int | Fraction],
+    lo: str | int | Fraction,
+    hi: str | int | Fraction,
+) -> dict[str, Any]:
+    """Run exact zero-float Sturm root-isolation certification over ``Q[x]``."""
+    _ensure_repo_on_path()
+    from tools.uniform_cert.sturm import (
+        QPoly,
+        SturmCertificateError,
+        certify_sturm_interval,
+        is_square_free,
+        sign_variations,
+        sturm_chain,
+        sturm_root_count,
+    )
+
+    from .rational import parse_rational
+
+    if not poly_coeffs:
+        raise ValueError("poly_coeffs must be a non-empty list of exact rationals")
+    coeffs = tuple(parse_rational(c, field="poly_coeffs") for c in poly_coeffs)
+    lo_q = parse_rational(lo, field="lo")
+    hi_q = parse_rational(hi, field="hi")
+    poly = QPoly(coeffs)
+    sq_free = is_square_free(poly)
+    chain = sturm_chain(poly) if poly.degree >= 1 else ()
+    var_lo = sign_variations(chain, lo_q) if chain else 0
+    var_hi = sign_variations(chain, hi_q) if chain else 0
+    val_lo = poly.evaluate(lo_q)
+    val_hi = poly.evaluate(hi_q)
+
+    root_count: int | None = None
+    unique_certified = False
+    error: str | None = None
+    try:
+        root_count = sturm_root_count(poly, lo_q, hi_q)
+        certify_sturm_interval(poly, lo_q, hi_q)
+        unique_certified = True
+    except SturmCertificateError as exc:
+        error = str(exc)
+
+    return {
+        "schema": "uniform.sturm-isolation/v1",
+        "degree": poly.degree,
+        "coeffs": [rational_text(c) for c in poly.coeffs],
+        "interval": [rational_text(lo_q), rational_text(hi_q)],
+        "square_free": sq_free,
+        "chain_length": len(chain),
+        "variations_lo": var_lo,
+        "variations_hi": var_hi,
+        "eval_lo": rational_text(val_lo),
+        "eval_hi": rational_text(val_hi),
+        "root_count": root_count,
+        "unique_root_certified": unique_certified,
+        "error": error,
+    }
+
+
 def parse_gambit_nfg_file(path: str | Path) -> dict[str, Any]:
     """Parse a Gambit ``.nfg`` file into exact UNIFORM IR without float coercion."""
     _ensure_repo_on_path()

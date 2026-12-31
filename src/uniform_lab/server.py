@@ -13,15 +13,34 @@ from importlib.util import find_spec
 from pathlib import Path
 from typing import Any
 
+from .cert_ops import (
+    export_certificate_latex,
+    run_benchmark_suite,
+    sturm_isolate_summary,
+    verify_cert_document,
+)
 from .io import dump_json
+from .lean_exporter import export_lean_certificate
 from .quitting import QuittingGame, normalize_profile, periodic_regret_certificate
 from .rational import parse_rational
 from .resources import example_names, load_example, schema_names
 
 WEB_DIR = Path(__file__).parent / "web"
 MAX_REQUEST_BYTES = 1_048_576
+MAX_JSON_DEPTH = 32
 MAX_GRID_PROFILES = 100_000
 REQUEST_ERRORS = (KeyError, IndexError, TypeError, ValueError, OverflowError)
+
+
+def _check_json_depth(node: Any, depth: int = 0) -> None:
+    if depth > MAX_JSON_DEPTH:
+        raise ValueError(f"JSON nesting exceeds maximum depth of {MAX_JSON_DEPTH}")
+    if isinstance(node, dict):
+        for val in node.values():
+            _check_json_depth(val, depth + 1)
+    elif isinstance(node, list):
+        for item in node:
+            _check_json_depth(item, depth + 1)
 
 
 def _doctor_diagnostics() -> dict[str, Any]:
@@ -86,6 +105,12 @@ class WorkbenchRequestHandler(BaseHTTPRequestHandler):
         if path == "/api/examples":
             found = {Path(name).stem: load_example(name) for name in example_names()}
             self._send_json(found)
+            return
+        if path == "/api/benchmarks":
+            try:
+                self._send_json(run_benchmark_suite(generate=False))
+            except Exception as e:
+                self._send_json({"error": str(e)}, status=500)
             return
         if path.startswith("/api/"):
             self._send_json({"error": "Unknown API endpoint"}, status=404)
@@ -152,6 +177,11 @@ class WorkbenchRequestHandler(BaseHTTPRequestHandler):
             return
         if not isinstance(payload, dict):
             self._send_json({"error": "JSON request body must be an object"}, status=400)
+            return
+        try:
+            _check_json_depth(payload)
+        except ValueError as e:
+            self._send_json({"error": str(e)}, status=400)
             return
 
         path = self.path.split("?")[0]
@@ -237,6 +267,56 @@ class WorkbenchRequestHandler(BaseHTTPRequestHandler):
                     game, domain=domain, max_evaluations=max_evals, min_width=min_w
                 )
                 self._send_json(biv_cert.to_dict())
+            except REQUEST_ERRORS as e:
+                self._send_json({"error": str(e)}, status=400)
+            return
+
+        if path == "/api/cert/verify":
+            try:
+                raw_cert = payload.get("certificate", payload)
+                if not isinstance(raw_cert, dict):
+                    raise ValueError("certificate must be a JSON object")
+                self._send_json(verify_cert_document(raw_cert))
+            except REQUEST_ERRORS as e:
+                self._send_json({"error": str(e)}, status=400)
+            return
+
+        if path == "/api/cert/latex":
+            try:
+                raw_cert = payload.get("certificate", payload)
+                if not isinstance(raw_cert, dict):
+                    raise ValueError("certificate must be a JSON object")
+                self._send_json({"latex": export_certificate_latex(raw_cert)})
+            except REQUEST_ERRORS as e:
+                self._send_json({"error": str(e)}, status=400)
+            return
+
+        if path == "/api/sturm/isolate":
+            try:
+                raw_coeffs = payload.get("poly_coeffs")
+                if not isinstance(raw_coeffs, list):
+                    raise ValueError("poly_coeffs must be a list of exact rationals")
+                self._send_json(
+                    sturm_isolate_summary(raw_coeffs, payload["lo"], payload["hi"])
+                )
+            except REQUEST_ERRORS as e:
+                self._send_json({"error": str(e)}, status=400)
+            return
+
+        if path == "/api/export-lean":
+            try:
+                game = QuittingGame.from_dict(payload["game"])
+                profile = normalize_profile(game, payload["profile"])
+                cert = periodic_regret_certificate(game, profile)
+                module_name = payload.get("module_name")
+                game_name = payload.get("game_name")
+                code = export_lean_certificate(
+                    game,
+                    cert,
+                    module_name=str(module_name) if module_name is not None else None,
+                    game_name=str(game_name) if game_name is not None else "WorkbenchGame",
+                )
+                self._send_json({"lean": code})
             except REQUEST_ERRORS as e:
                 self._send_json({"error": str(e)}, status=400)
             return
