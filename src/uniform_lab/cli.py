@@ -193,6 +193,7 @@ def _parser() -> argparse.ArgumentParser:
     serve.add_argument("--open", action="store_true", help="open web browser automatically")
 
     workbench.register(sub)
+    sub.add_parser("mcp-serve", help="Read-only MCP over stdio")
 
     export_lean = sub.add_parser(
         "export-lean", help="export a Lean 4 exact-arithmetic certificate file"
@@ -233,6 +234,10 @@ def _parser() -> argparse.ArgumentParser:
 
 def _run(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
+    if args.command == "mcp-serve":
+        from .mcp import serve
+
+        return serve(sys.stdin.buffer, sys.stdout)
     if hasattr(args, "handler"):
         return workbench.render(args)
     if args.command == "validate-game":
@@ -604,6 +609,8 @@ def main(argv: list[str] | None = None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+    if [a for a in args if a not in ("--json", "--jsonl")] == ["mcp-serve"]:
+        return _run(["mcp-serve"])
     if {"--json", "--jsonl"}.intersection(args):
         return workbench.structured(args, _run)
     try:

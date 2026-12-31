@@ -12,6 +12,10 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from importlib.util import find_spec
 from pathlib import Path
 from typing import Any
+from urllib.parse import unquote
+
+from tools.uniform_cert.strict import unique
+from tools.uniform_cert.verifier import _check_json_depth
 
 from .io import dump_json
 from .quitting import QuittingGame, normalize_profile, periodic_regret_certificate
@@ -19,7 +23,7 @@ from .rational import parse_rational
 from .resources import example_names, load_example, schema_names
 
 WEB_DIR = Path(__file__).parent / "web"
-MAX_REQUEST_BYTES = 1_048_576
+MAX_REQUEST_BYTES = 2_000_000
 MAX_GRID_PROFILES = 100_000
 REQUEST_ERRORS = (KeyError, IndexError, TypeError, ValueError, OverflowError)
 
@@ -47,6 +51,12 @@ class WorkbenchHTTPServer(ThreadingHTTPServer):
 
 
 class WorkbenchRequestHandler(BaseHTTPRequestHandler):
+    timeout = 10
+
+    def end_headers(self) -> None:
+        self._send_security_headers()
+        super().end_headers()
+
     def log_message(self, format: str, *args: Any) -> None:
         # Keep server quiet unless error
         if args and str(args[0]).startswith(("4", "5")):
@@ -57,7 +67,6 @@ class WorkbenchRequestHandler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
-        self._send_security_headers()
         self.end_headers()
         self.wfile.write(body)
 
@@ -69,13 +78,13 @@ class WorkbenchRequestHandler(BaseHTTPRequestHandler):
         self.send_header(
             "Content-Security-Policy",
             "default-src 'self'; script-src 'self'; style-src 'self'; "
-            "img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'",
+            "img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; "
+            "base-uri 'none'; object-src 'none'; form-action 'none'",
         )
 
     def do_OPTIONS(self) -> None:
         self.send_response(405)
         self.send_header("Allow", "GET, POST")
-        self._send_security_headers()
         self.end_headers()
 
     def do_GET(self) -> None:
@@ -91,26 +100,17 @@ class WorkbenchRequestHandler(BaseHTTPRequestHandler):
             self._send_json({"error": "Unknown API endpoint"}, status=404)
             return
 
-        # Serve static assets from WEB_DIR
         web_root = WEB_DIR.resolve()
-        if path in {"", "/"}:
-            target = (web_root / "index.html").resolve()
-        else:
-            try:
-                requested = Path(path.lstrip("/"))
-                target = (web_root / requested).resolve()
-                if not target.is_relative_to(web_root):
-                    target = (web_root / "index.html").resolve()
-            except (OSError, RuntimeError):
-                target = (web_root / "index.html").resolve()
-
-        if not target.exists() or target.is_dir():
-            target = (web_root / "index.html").resolve()
-
-        if not target.exists():
-            self.send_response(404)
-            self.end_headers()
-            self.wfile.write(b"404 Not Found")
+        resource = unquote(path)
+        if resource not in {"/", "/index.html", "/style.css", "/app.js"}:
+            self._send_json({"error": "Unknown asset"}, 404)
+            return
+        try:
+            target = (web_root / (resource[1:] or "index.html")).resolve(strict=True)
+            if not target.is_relative_to(web_root) or not target.is_file():
+                raise ValueError("outside web root")
+        except (OSError, ValueError, RuntimeError):
+            self._send_json({"error": "Unknown asset"}, 404)
             return
 
         content_type, _ = mimetypes.guess_type(str(target))
@@ -121,16 +121,30 @@ class WorkbenchRequestHandler(BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-Type", f"{content_type}; charset=utf-8")
         self.send_header("Content-Length", str(len(content)))
-        self._send_security_headers()
         self.end_headers()
         self.wfile.write(content)
 
     def do_POST(self) -> None:
+        # POST routes evaluate in memory only. Refuse cross-origin browser submissions.
+        origin = self.headers.get("Origin")
+        if (origin and origin != f"http://{self.headers.get('Host')}") or self.headers.get(
+            "Sec-Fetch-Site"
+        ) == "cross-site":
+            self._send_json({"error": "Cross-origin request"}, 403)
+            return
+        if (
+            self.headers.get_all("Transfer-Encoding")
+            or len(self.headers.get_all("Content-Length", [])) > 1
+        ):
+            self._send_json({"error": "Ambiguous body framing"}, 400)
+            return
         raw_length = self.headers.get("Content-Length")
         if raw_length is None:
             self._send_json({"error": "Content-Length is required"}, status=411)
             return
         try:
+            if not raw_length.isascii() or not raw_length.isdigit():
+                raise ValueError("invalid length")
             content_length = int(raw_length)
         except ValueError:
             self._send_json({"error": "Invalid Content-Length"}, status=400)
@@ -145,9 +159,24 @@ class WorkbenchRequestHandler(BaseHTTPRequestHandler):
             self._send_json({"error": "Content-Type must be application/json"}, status=415)
             return
         try:
-            body = self.rfile.read(content_length).decode("utf-8")
-            payload = json.loads(body) if body else {}
-        except (UnicodeError, json.JSONDecodeError) as e:
+
+            def reject(value: str) -> None:
+                raise ValueError("expected exact integer or fraction string")
+
+            body = self.rfile.read(content_length)
+            if len(body) != content_length:
+                raise ValueError("short body")
+            payload = json.loads(
+                body.decode("utf-8"),
+                object_pairs_hook=unique,
+                parse_constant=reject,
+                parse_float=reject,
+            )
+            _check_json_depth(payload)
+        except TimeoutError:
+            self._send_json({"error": "Request timeout"}, 408)
+            return
+        except (ValueError, RecursionError) as e:
             self._send_json({"error": f"Invalid JSON: {e}"}, status=400)
             return
         if not isinstance(payload, dict):
@@ -156,6 +185,14 @@ class WorkbenchRequestHandler(BaseHTTPRequestHandler):
 
         path = self.path.split("?")[0]
 
+        game_data = payload.get("game", payload)
+        players = game_data.get("players") if isinstance(game_data, dict) else None
+        if type(players) is not int or not 1 <= players <= 10:
+            self._send_json({"error": "Expected 1 to 10 players"}, 400)
+            return
+        if path in {"/api/eliminate", "/api/bivariate-prune"} and players > 4:
+            self._send_json({"error": "Symbolic work limit"}, 400)
+            return
         if path == "/api/validate-game":
             try:
                 game = QuittingGame.from_dict(payload)
@@ -174,6 +211,11 @@ class WorkbenchRequestHandler(BaseHTTPRequestHandler):
         if path == "/api/periodic":
             try:
                 game = QuittingGame.from_dict(payload["game"])
+                if (
+                    not isinstance(payload["profile"], list)
+                    or not 1 <= len(payload["profile"]) <= 8
+                ):
+                    raise ValueError("Expected 1 to 8 phases")
                 profile = normalize_profile(game, payload["profile"])
                 cert = periodic_regret_certificate(game, profile)
                 self._send_json(cert.to_dict())
@@ -232,6 +274,8 @@ class WorkbenchRequestHandler(BaseHTTPRequestHandler):
                 d_hi = parse_rational(payload.get("domain_hi", "99/100"), field="domain_hi")
                 min_w = parse_rational(payload.get("min_width", "1/256"), field="min_width")
                 max_evals = int(payload.get("max_evaluations", 200))
+                if not 1 <= max_evals <= 10000 or min_w <= 0:
+                    raise ValueError("invalid search limits")
                 domain = BivariateBox(RationalInterval(d_lo, d_hi), RationalInterval(d_lo, d_hi))
                 biv_cert = prune_quitting_game(
                     game, domain=domain, max_evaluations=max_evals, min_width=min_w
