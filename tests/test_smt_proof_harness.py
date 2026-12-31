@@ -48,7 +48,7 @@ def test_cvc5_proof_command_requests_standalone_alethe(monkeypatch, tmp_path: Pa
             stderr="",
         )
 
-    monkeypatch.setattr(solver_module.subprocess, "run", fake_run)
+    monkeypatch.setattr(solver_module.confinement, "run", fake_run)
     proof = solver_module._run_command_line_proof("/usr/bin/cvc5", "cvc5", query, 5.0)
 
     command = captured["command"]

@@ -20,7 +20,7 @@ jobs:
         with:
           python-version: "3.13"
       - run: uv sync --frozen --extra dev --extra solvers
-      - run: uv run pytest -v tests/test_confinement.py tests/test_smt.py tests/test_stochastic_smt.py
+      - run: uv run pytest -v tests/test_confinement.py tests/test_smt.py tests/test_stochastic_smt.py tests/test_smt_proof_harness.py
       - if: failure()
         run: |
           uv run python -c 'from uniform_lab.solver import run_solver; print(run_solver("examples/one_player_zero.json","cvc5"))'
