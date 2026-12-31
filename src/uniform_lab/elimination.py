@@ -489,3 +489,118 @@ def eliminate_quitting_game(game: QuittingGame) -> EliminationResult:
             f"{deg_s12} and {deg_s0}; existence is not decided"
         ),
     )
+
+
+def _symbolic(system: tuple[MultivariatePolynomial, ...]) -> tuple[Any, Any, list[Any]]:
+    import importlib
+
+    if (
+        not system
+        or len(system) > 12
+        or system[0].n_vars > 5
+        or any(
+            p.n_vars != system[0].n_vars
+            or len(p.terms) > 128
+            or any(
+                sum(e) > 12 or max(c.numerator.bit_length(), c.denominator.bit_length()) > 512
+                for e, c in p.terms.items()
+            )
+            for p in system
+        )
+    ):
+        raise ValueError("symbolic degree, coefficient or dimension limit")
+    try:
+        s = importlib.import_module("sympy")
+    except ImportError as exc:
+        raise RuntimeError("install sympy for symbolic elimination or use resultant") from exc
+    xs = s.symbols(f"x0:{system[0].n_vars}")
+    return s, xs, [s.Poly.from_dict(dict(p.terms), *xs, domain=s.QQ).as_expr() for p in system]
+
+
+def triangular(
+    system: tuple[MultivariatePolynomial, ...],
+) -> tuple[list[MultivariatePolynomial], list[tuple[Q, ...]]]:
+    """Lex basis and all rational branches of a zero-dimensional ideal over QQ."""
+    s, xs, exprs = _symbolic(system)
+    gb = s.groebner(exprs, *xs, order="lex", domain=s.QQ)
+    basis = [
+        MultivariatePolynomial(len(xs), {e: Fraction(str(q)) for e, q in p.terms()})
+        for p in gb.polys
+    ]
+    if list(gb) == [1]:
+        return basis, []
+    if not gb.is_zero_dimensional:
+        raise ValueError("positive-dimensional system")
+    points: list[tuple[Q, ...]] = []
+
+    def back(i: int, values: dict[int, Q]) -> None:
+        if i < 0:
+            if all(p.evaluate(values).is_zero for p in system):
+                points.append(tuple(values[k] for k in range(len(xs))))
+            return
+        for poly in gb:
+            expr = poly.subs({xs[j]: q for j, q in values.items()})
+            if expr.free_symbols == {xs[i]}:
+                for root in s.Poly(expr, xs[i], domain=s.QQ).ground_roots():
+                    back(i - 1, values | {i: Fraction(str(root))})
+                return
+            if not expr.free_symbols and expr != 0:
+                return
+        raise ValueError("incomplete triangular branch")
+
+    back(len(xs) - 1, {})
+    return basis, sorted(points)
+
+
+def puiseux(curve: MultivariatePolynomial, terms: int = 4) -> dict[str, Any]:
+    """Follow rational Newton polygon branches at lambda=0, returning exact residuals."""
+    if curve.n_vars != 2 or not 1 <= terms <= 12:
+        raise ValueError("expected P(lambda,v) and 1..12 terms")
+    s, xs, exprs = _symbolic((curve,))
+    parameter, v = xs
+    if not exprs[0].has(v):
+        raise ValueError("missing value variable")
+    disc = s.Poly(s.discriminant(exprs[0], v), parameter, domain=s.QQ)
+    branches: list[dict[str, Any]] = []
+
+    def expand(series: dict[Q, Q]) -> None:
+        if len(branches) > 128:
+            raise ValueError("branch limit")
+        # Substitute v = series + z. Group terms by lambda exponent and z power.
+        residual: dict[tuple[Q, int], Q] = {}
+        for (a, b), c in curve.terms.items():
+            powers = {Fraction(a): c}
+            for i in range(b + 1):
+                for e, k in powers.items():
+                    key = e, b - i
+                    residual[key] = residual.get(key, Fraction()) + k * int(s.binomial(b, i))
+                nxt: dict[Q, Q] = {}
+                for e, k in powers.items():
+                    for d, m in series.items():
+                        nxt[e + d] = nxt.get(e + d, Fraction()) + k * m
+                powers = nxt
+        clean = {key: q for key, q in residual.items() if q}
+        error = {str(e): str(c) for (e, i), c in clean.items() if not i}
+        if not error or len(series) == terms:
+            branches.append(
+                {"series": {str(e): str(q) for e, q in series.items()}, "residual": error}
+            )
+        if len(series) == terms:
+            return
+        slopes = {Fraction(b - a, i - j) for a, i in clean for b, j in clean if i > j}
+        for d in sorted(slopes):
+            if d < 0 or (series and d <= max(series)):
+                continue
+            weight = min(e + d * i for e, i in clean)
+            edge = sum(c * v**i for (e, i), c in clean.items() if e + d * i == weight)
+            for root in s.Poly(edge, v, domain=s.QQ).ground_roots():
+                if root:
+                    expand(series | {d: Fraction(str(root))})
+
+    expand({})
+    return {
+        "polynomial": [[a, b, str(c)] for (a, b), c in sorted(curve.terms.items())],
+        "discriminant": [str(x) for x in reversed(disc.all_coeffs())],
+        "branches": branches,
+        "status": "PROPOSED",
+    }

@@ -507,3 +507,62 @@ def export_farkas_linarith(cert: FarkasCertificate) -> str:
             used.append(f"h{i}")
     lines.extend(["    : False := by", "  linarith only [" + ", ".join(used) + "]"])
     return "\n".join(lines) + "\n"
+
+
+def export_semantic(cert: object) -> str:
+    """Bind a reviewed model and its full witness to the corresponding Lean receipt."""
+    import hashlib
+    import json
+
+    digest = hashlib.sha256(
+        json.dumps(cert, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
+    if digest == "74d993ac7db1356468f555df0b9bc4a516ac7ce925163d5433cae0b367edb172":
+        header = """import Uniform.Audit.Interface
+open Uniform.MathEconLib991 Uniform.Phase7 Uniform.Audit.Interface
+namespace Uniform.Generated.Cyclic
+"""
+        game = "(tableToStochasticGame cyclicThreePlayerTable)"
+        target = (
+            "(periodicTargetPayoff cyclicThreePlayerTable "
+            "(by decide : 0 < 3) cyclicThreePlayerProfile)"
+        )
+        profile = "cyclicThreePlayerReceipt.profile"
+        size = 2
+        proof = "(phase7_cyclic_period3_delivers_explicit hε).1 T hT"
+    elif digest == "c34cbf976bc5cd236f3d1d36f1be972e72bc1b21e2075751000549e3e4a93d1c":
+        header = """import Uniform.Cert.QuotientField
+open Uniform.MathEconLib991 Uniform.Phase7 Uniform.MathEconLib991.SolanVieille2002
+open Uniform.Cert.QuotientField Uniform.Cert.Sturm
+namespace Uniform.Generated.Algebraic
+theorem isolated :
+    ∃! z : ℝ, (svQuarticCert.lo : ℝ) < z ∧ z < (svQuarticCert.hi : ℝ) ∧
+      Polynomial.eval z (svQuarticCert.poly.map (algebraMap ℚ ℝ)) = 0 :=
+  svQuarticCert_unique_real_root
+#print axioms isolated
+"""
+        game, target, profile = "solanVieille2002", "svExactTarget", "svExactProfile"
+        size = 8
+        proof = "svExact_delivers_average hε hT"
+    else:
+        raise ValueError("no reviewed semantic mapping for this witness")
+    return (
+        header
+        + f"""-- Canonical JSON SHA256 {digest}
+theorem delivery {{ε : ℝ}} (hε : 0 < ε) {{T : ℕ}}
+    (hT : cesaroHorizonN {size} 0 ε ≤ T) :
+    {game}.Delivers (fun x => average x T)
+      {target} ε {profile} :=
+  {proof}
+theorem equilibrium :
+    {game}.IsUniformEquilibriumPayoff
+      {target} := by
+  rw [← Game.hasUniformPayoffs_iff_joint]
+  intro ε hε
+  exact ⟨{profile}, cesaroHorizonN {size} 0 ε,
+    lt_of_lt_of_le Nat.zero_lt_one (le_max_left _ _), fun _ hn => delivery hε hn⟩
+#print axioms delivery
+#print axioms equilibrium
+end {header.split("namespace ")[1].splitlines()[0]}
+"""
+    )
