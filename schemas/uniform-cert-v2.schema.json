@@ -1,0 +1,195 @@
+{
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "uniform-cert-v2"
+    },
+    "certificate_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "enum": [
+        "PROPOSED",
+        "ORACLE_VERIFIED",
+        "LEAN_VERIFIED"
+      ]
+    },
+    "claims": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "claim": {
+            "type": "string",
+            "minLength": 1
+          },
+          "theorem": {
+            "type": "string",
+            "minLength": 1
+          },
+          "statement_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "required": [
+          "claim",
+          "theorem",
+          "statement_sha256"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "PrivateCorrelationDevice": {
+      "type": "object",
+      "properties": {
+        "signals": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "probabilities": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^-?[0-9]+(/[1-9][0-9]*)?$"
+          }
+        }
+      },
+      "required": [
+        "signals",
+        "probabilities"
+      ],
+      "additionalProperties": false
+    },
+    "communicating_components": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "dag": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "source",
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "grim_trigger": {
+      "type": "object",
+      "properties": {
+        "lag": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "punishment": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "lag",
+        "punishment"
+      ],
+      "additionalProperties": false
+    },
+    "mertens_neyman": {
+      "type": "object",
+      "properties": {
+        "lower": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^-?[0-9]+(/[1-9][0-9]*)?$"
+          }
+        },
+        "upper": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^-?[0-9]+(/[1-9][0-9]*)?$"
+          }
+        }
+      },
+      "required": [
+        "lower",
+        "upper"
+      ],
+      "additionalProperties": false
+    },
+    "history": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "previous": {
+            "enum": [
+              "PROPOSED",
+              "ORACLE_VERIFIED",
+              "LEAN_VERIFIED"
+            ]
+          },
+          "current": {
+            "enum": [
+              "PROPOSED",
+              "ORACLE_VERIFIED",
+              "LEAN_VERIFIED"
+            ]
+          },
+          "evidence": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "previous",
+          "current",
+          "evidence"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "certificate_id",
+    "status",
+    "claims"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

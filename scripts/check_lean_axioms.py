@@ -162,6 +162,7 @@ private def allowedAxiom (n : Name) : Bool :=
 #eval show MetaM Unit from do
   let env ← getEnv
   let mut auditedMods : Nat := 0
+  let mut theoremNames : Array String := #[]
   let mut pubThms : Nat := 0
   let mut privThms : Nat := 0
   let mut privUserThms : Nat := 0
@@ -187,6 +188,7 @@ private def allowedAxiom (n : Name) : Bool :=
               if !(base.startsWith "_proof_") then
                 privUserThms := privUserThms + 1
             else
+              theoremNames := theoremNames.push name.toString
               pubThms := pubThms + 1
             let axs ← collectAxioms name
             let bad := axs.filter (fun a => !allowedAxiom a)
@@ -206,6 +208,7 @@ private def allowedAxiom (n : Name) : Bool :=
           | _ => pure ()
   let summary := Json.mkObj [
     ("modules_audited", auditedMods),
+    ("theorems", Json.arr (theoremNames.map Json.str)),
     ("public_theorem_count", pubThms),
     ("private_theorem_count", privThms),
     ("private_user_theorem_count", privUserThms),
@@ -347,6 +350,7 @@ def run_axiom_audit(lean_dir: Path, *, timeout: float = 300.0) -> dict[str, Any]
         "expected_modules": len(expected_modules),
         "unbuilt_test_modules": unbuilt_test_modules,
         "source_declaration_count": source_decl_count,
+        "theorems": sorted(summary_payload.get("theorems", [])),
         "public_theorem_count": int(summary_payload.get("public_theorem_count", 0)),
         "private_theorem_count": int(summary_payload.get("private_theorem_count", 0)),
         "private_user_theorem_count": int(summary_payload.get("private_user_theorem_count", 0)),
@@ -373,6 +377,19 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     result = run_axiom_audit(args.lean_dir, timeout=args.timeout)
+    if result["ok"] and args.lean_dir.resolve() == DEFAULT_LEAN_DIR.resolve():
+        sys.path.insert(0, str(DEFAULT_LEAN_DIR.parent))
+        from tools.uniform_cert.v2 import check_links
+
+        errors = []
+        for path in sorted(DEFAULT_LEAN_DIR.parent.glob("certificates/*.cert.json")):
+            try:
+                check_links(json.loads(path.read_text("utf8")), result)
+            except ValueError as exc:
+                errors.append(f"{path.name}: {exc}")
+        result["certificate_link_errors"] = errors
+        if errors:
+            result.update(ok=False, error=str(errors))
     if args.json_output:
         printable = {key: value for key, value in result.items() if key not in {"stdout", "stderr"}}
         print(json.dumps(printable, indent=2, sort_keys=True))

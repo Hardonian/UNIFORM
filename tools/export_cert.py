@@ -475,7 +475,7 @@ def build_p5_sturm_sv_exact_cert(commit_sha: str) -> dict[str, Any]:
             "axiom_gate_status": "clean_standard_axioms_only",
             "lean_module": "Uniform.Cert.QuotientField",
             "lean_theorems": [
-                "Uniform.Cert.SturmSoundness.sturmVariationDrop_eq_card_roots",
+                "Uniform.Cert.Sturm.sturmVariationDrop_eq_card_roots",
                 "Uniform.Cert.QuotientField.svExact_delivers_average",
                 "Uniform.Cert.QuotientField.svExact_isUniformEquilibriumPayoff",
                 "Uniform.Cert.QuotientField.svExactScaled_isUniformEquilibriumPayoff",

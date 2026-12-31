@@ -29,6 +29,10 @@ if not (ROOT / "benchmarks/manifest.json").is_file():
 
 
 def register(sub: Any) -> None:
+    offline = sub.add_parser("bundle-offline")
+    offline.add_argument("--output", type=Path, default=Path("uniform-offline.tar"))
+    offline.add_argument("--key", type=Path)
+    offline.set_defaults(handler=dispatch)
     for kind in ("farkas", "sturm"):
         p = sub.add_parser("export-" + kind, help="Export a verified v1 auxiliary proof")
         p.add_argument("file", type=Path)
@@ -223,6 +227,10 @@ def _installed_replay(path: Path) -> dict[str, Any]:
 
 def dispatch(args: argparse.Namespace) -> dict[str, Any]:
     cmd = args.command
+    if cmd == "bundle-offline":
+        from .offline import bundle
+
+        return bundle(ROOT, args.output, args.key)
     if cmd in {"export-farkas", "export-sturm"}:
         from tools.uniform_interop.witnesses import export, farkas
 
@@ -234,7 +242,7 @@ def dispatch(args: argparse.Namespace) -> dict[str, Any]:
         return export(cmd.removeprefix("export-"), data)
     if cmd == "doctor":
         return doctor()
-    if cmd in ("diff","diff-game"):
+    if cmd in ("diff", "diff-game"):
         return diff(*(load_json(p) for p in args.files))
     if cmd == "cert":
         results = [
