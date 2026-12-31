@@ -73,7 +73,8 @@ def _exec(command: list[str], seconds: int) -> None:
     # Darwin rejects address-space limits. Bound its data segment instead.
     memory_limit = resource.RLIMIT_DATA if sys.platform == "darwin" else resource.RLIMIT_AS
     soft, hard = resource.getrlimit(memory_limit)
-    limit = min([2 << 30, *(v for v in (soft, hard) if v != resource.RLIM_INFINITY)])
+    cap = 256 << 20 if sys.platform == "darwin" else 2 << 30
+    limit = min([cap, *(v for v in (soft, hard) if v != resource.RLIM_INFINITY)])
     resource.setrlimit(memory_limit, (limit, limit))
     if sys.platform == "darwin":
         command = [

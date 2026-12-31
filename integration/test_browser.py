@@ -78,6 +78,9 @@ def test_workbench(tmp_path, monkeypatch, wasm):
 
 
 def check_accessibility(page, selectors):
+    # Audit the active panel after its opacity animation finishes.
+    page.evaluate("""() => Promise.all(document.getAnimations()
+        .filter(a => a.animationName === 'fadeIn').map(a => a.finished))""")
     findings = page.evaluate(
         """async include => (await axe.run({include},{
         runOnly:{type:"tag",values:["wcag2a","wcag2aa","wcag21aa"]}
