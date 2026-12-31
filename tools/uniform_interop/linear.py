@@ -6,11 +6,11 @@ import shutil
 import sys
 import tempfile
 from fractions import Fraction as Q
-from math import lcm
 from pathlib import Path
 from typing import Any
 
 from uniform_lab import confinement
+from uniform_lab.elimination import gcd
 from uniform_lab.exact_engine import exact
 from uniform_lab.rational import parse_rational
 
@@ -21,7 +21,9 @@ class UnavailableSolver(RuntimeError):
 
 def _external(name: str, a: list[list[Q]], b: list[Q], c: list[Q], integer: set[int]) -> str:
     def line(r: list[Q], rhs: Q | None = None) -> str:
-        scale = lcm(*(x.denominator for x in r), rhs.denominator if rhs is not None else 1)
+        scale = rhs.denominator if rhs is not None else 1
+        for value in r:
+            scale *= value.denominator // gcd(scale, value.denominator)
         if scale.bit_length() > 4096:
             raise ValueError("row scale limit")
         terms = " ".join(f"{int(x * scale):+d} x{i}" for i, x in enumerate(r))
