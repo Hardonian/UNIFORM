@@ -70,9 +70,11 @@ def _exec(command: list[str], seconds: int) -> None:
     import resource
 
     resource.setrlimit(resource.RLIMIT_CPU, (seconds, seconds))
-    soft, hard = resource.getrlimit(resource.RLIMIT_AS)
+    # Darwin exports different RLIMIT_AS aliases across Python distributions.
+    memory_limit = getattr(resource, "RLIMIT_AS", resource.RLIMIT_RSS)
+    soft, hard = resource.getrlimit(memory_limit)
     limit = 2 << 30 if hard == resource.RLIM_INFINITY else min(2 << 30, hard)
-    resource.setrlimit(resource.RLIMIT_AS, (limit, hard))
+    resource.setrlimit(memory_limit, (limit, hard))
     if sys.platform == "darwin":
         command = [
             "/usr/bin/sandbox-exec",

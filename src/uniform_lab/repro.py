@@ -47,7 +47,7 @@ def _run_step(name: str, command: list[str], *, cwd: Path) -> GateStepResult:
     )
     dt = time.monotonic() - t0
     combined = (proc.stdout + "\n" + proc.stderr).strip()
-    tail = "\n".join(combined.splitlines()[-8:]) if combined else ""
+    tail = "\n".join(combined.splitlines()[-(8 if proc.returncode == 0 else 160) :])
     return GateStepResult(
         name=name,
         command=tuple(command),
