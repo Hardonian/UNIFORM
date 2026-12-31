@@ -172,6 +172,62 @@ def _format_latex_exact(node: Any) -> str:
     return _escape_latex(str(node))
 
 
+def _state_figures(game: Mapping[str, Any]) -> list[str]:
+    states = game.get("states")
+    if not isinstance(states, list) or not game.get("stage_rewards"):
+        return []
+    lines = []
+    ids = {state: f"q{i}" for i, state in enumerate(states)}
+    diagram = [r"\begin{tikzpicture}"]
+    edges: dict[tuple[str, str], int] = {}
+    transitions = [r"\begin{tabular}{lll}Edge & Joint action & Probability \\"]
+    for i, state in enumerate(states):
+        label = _escape_latex(str(state))
+        node = ids[state]
+        diagram.append(rf"\node[draw] ({node}) at ({{360*{i}/{len(states)}}}:3cm) {{{label}}};")
+        menus = game["state_actions"][state]
+        if len(menus) == 2:
+            rows, cols = menus
+            lines.extend(
+                [
+                    r"\par\begin{tabular}{l" + "c" * len(cols) + "}",
+                    label + " & " + " & ".join(_escape_latex(str(c)) for c in cols) + r" \\",
+                ]
+            )
+            for a, action in enumerate(rows):
+                cells = [_escape_latex(str(action))]
+                for b in range(len(cols)):
+                    values = game["stage_rewards"][state][f"{a},{b}"]
+                    cells.append("$(" + ", ".join(map(_format_latex_exact, values)) + ")$")
+                lines.append(" & ".join(cells) + r" \\")
+            lines.append(r"\end{tabular}")
+        for joint, targets in game["transitions"][state].items():
+            for target, value in targets.items():
+                if _try_parse_exact_rat(value) == 0:
+                    continue
+                pair = node, ids[target]
+                if pair not in edges:
+                    edges[pair] = len(edges) + 1
+                    style = "loop above" if state == target else "bend left=20"
+                    diagram.append(
+                        rf"\path[->] ({node}) edge[{style}] node[auto] "
+                        rf"{{{edges[pair]}}} ({ids[target]});"
+                    )
+                prob = _format_latex_exact(value)
+                transitions.append(
+                    rf"{edges[pair]} & {_escape_latex(str(joint))} & $" + prob + r"$ \\"
+                )
+    return [
+        *lines,
+        r"\par",
+        *diagram,
+        r"\end{tikzpicture}",
+        r"\par",
+        *transitions,
+        r"\end{tabular}",
+    ]
+
+
 def export_certificate_latex(cert: Mapping[str, Any]) -> str:
     """Export a ``uniform-cert-v1`` certificate as a publication-ready LaTeX table."""
     title = _escape_latex(str(cert.get("title", cert.get("certificate_id", "Certificate"))))
@@ -246,6 +302,7 @@ def export_certificate_latex(cert: Mapping[str, Any]) -> str:
                 values = ", ".join(_format_latex_exact(v) for v in row)
                 lines.append(rf"{_escape_latex(str(action))} & $({values})$ \\")
         lines.append(r"\end{tabular}")
+    lines.extend(_state_figures(game))
     if absorbing:
         lines.extend([r"\begin{tikzpicture}", r"\node[draw] (s) at (0,0) {Active};"])
         for i, (action, p) in enumerate(absorbing["exit_prob"].items()):
