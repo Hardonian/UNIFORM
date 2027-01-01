@@ -55,3 +55,4 @@ public import Uniform.TwoPlayerCycle
 public import Uniform.Phase11.Witnesses
 public import Uniform.Phase11.Fractional
 public import Uniform.Phase11.ZeroCore
+public import Uniform.Phase11.Bottom
