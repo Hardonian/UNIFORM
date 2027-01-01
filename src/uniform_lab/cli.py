@@ -3,12 +3,10 @@ from __future__ import annotations
 import argparse
 import json
 import platform
-import shutil
 import subprocess
 import sys
 from collections.abc import Mapping
 from fractions import Fraction
-from importlib.util import find_spec
 from pathlib import Path
 from typing import Any
 
@@ -668,6 +666,9 @@ def _run(argv: list[str] | None = None, *, structured: bool = False, events: Any
         )
         return 0
     if args.command == "environment":
+        from .solver import preflight_solver_diagnostics
+
+        solver_diag = preflight_solver_diagnostics(("z3", "cvc5"))
         print(
             json.dumps(
                 {
@@ -676,10 +677,15 @@ def _run(argv: list[str] | None = None, *, structured: bool = False, events: Any
                     "platform": platform.platform(),
                     "solvers": {
                         solver: {
-                            "command_line": shutil.which(solver),
-                            "python_binding": find_spec(solver) is not None,
+                            "command_line": info["executable"],
+                            "python_binding": info["python_binding"],
+                            "backend": info["backend"],
+                            "source": info["source"],
+                            "version": info["version"],
+                            "available": info["available"],
+                            "env_var": info["env_var"],
                         }
-                        for solver in ("z3", "cvc5")
+                        for solver, info in solver_diag.items()
                     },
                 },
                 indent=2,

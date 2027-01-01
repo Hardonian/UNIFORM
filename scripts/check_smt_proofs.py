@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -22,6 +23,32 @@ from typing import Any
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "src"))
 from uniform_lab import confinement  # noqa: E402
+from uniform_lab.solver import TOOL_ENV_VARS, _standard_toolchain_dirs  # noqa: E402
+
+
+def _resolve_checker_binary(tool: str) -> tuple[str | None, str]:
+    """Resolve an external proof checker via env override, PATH, or standard toolchains."""
+    env_var = TOOL_ENV_VARS.get(tool)
+    if env_var is not None:
+        override = os.environ.get(env_var, "").strip()
+        if override:
+            candidate = Path(override).expanduser()
+            if candidate.is_file():
+                return str(candidate.resolve()), f"env:{env_var}"
+            found_override = shutil.which(override)
+            if found_override is not None:
+                return str(Path(found_override).resolve()), f"env:{env_var}"
+            raise FileNotFoundError(
+                f"{env_var}={override!r} does not point to an existing executable for '{tool}'."
+            )
+    on_path = shutil.which(tool)
+    if on_path is not None:
+        return on_path, "path"
+    for directory in _standard_toolchain_dirs():
+        found = shutil.which(str(directory / tool))
+        if found is not None:
+            return found, "toolchain"
+    return None, "none"
 
 
 def _discover_alethe_pairs(search_root: Path) -> list[tuple[Path, Path]]:
@@ -155,18 +182,40 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
-    carcara = shutil.which("carcara")
-    drat_trim = shutil.which("drat-trim")
+    try:
+        carcara, carcara_source = _resolve_checker_binary("carcara")
+        drat_trim, drat_trim_source = _resolve_checker_binary("drat-trim")
+    except FileNotFoundError as exc:
+        if args.json_output:
+            print(
+                json.dumps(
+                    {
+                        "verdict": "CONFIG_ERROR",
+                        "strict": args.strict,
+                        "search_dir": _display_path(args.search_dir),
+                        "message": str(exc),
+                    },
+                    indent=2,
+                    sort_keys=True,
+                )
+            )
+        else:
+            print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
 
     checkers: dict[str, dict[str, Any]] = {
         "carcara": {
             "installed": carcara is not None,
             "path": carcara,
+            "source": carcara_source,
+            "env_var": TOOL_ENV_VARS["carcara"],
             "version": _probe_version(carcara),
         },
         "drat-trim": {
             "installed": drat_trim is not None,
             "path": drat_trim,
+            "source": drat_trim_source,
+            "env_var": TOOL_ENV_VARS["drat-trim"],
             "version": _probe_version(drat_trim),
         },
     }

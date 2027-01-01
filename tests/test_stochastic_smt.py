@@ -1,9 +1,9 @@
 from fractions import Fraction
-from importlib.util import find_spec
 from pathlib import Path
 
 import pytest
 
+from tests._smt_gate import require_smt_solver
 from uniform_lab.io import load_stochastic_game
 from uniform_lab.smt import parse_solver_model
 from uniform_lab.solver import build_stochastic_solver_artifact
@@ -58,8 +58,7 @@ def test_two_state_transition_sensitive_witness() -> None:
 
 @pytest.mark.parametrize("solver", ["z3", "cvc5"])
 def test_stochastic_solver_witness_rechecks_exactly(solver: str, tmp_path: Path) -> None:
-    if find_spec(solver) is None:
-        pytest.skip(f"optional {solver} binding is not installed")
+    require_smt_solver(solver)
     game = load_stochastic_game(ROOT / "examples" / "stochastic" / "one_state_control.json")
     query = tmp_path / "stochastic.smt2"
     query.write_text(

@@ -1,14 +1,13 @@
 from __future__ import annotations
 
 import importlib.util
-import shutil
 import subprocess
-from importlib.util import find_spec
 from pathlib import Path
 
 import pytest
 
 import uniform_lab.solver as solver_module
+from tests._smt_gate import require_proofcheck_tools, require_smt_solver
 from uniform_lab.solver import build_solver_artifact, persist_solver_artifact
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -80,8 +79,7 @@ def _persist_cvc5_unsat_artifact(tmp_path: Path):
 
 
 def test_cvc5_alethe_proof_is_persisted_with_exact_query(tmp_path: Path) -> None:
-    if shutil.which("cvc5") is None:
-        pytest.skip("cvc5 command-line solver is not installed")
+    require_smt_solver("cvc5")
 
     output, query, artifact = _persist_cvc5_unsat_artifact(tmp_path)
 
@@ -98,8 +96,7 @@ def test_cvc5_alethe_proof_is_persisted_with_exact_query(tmp_path: Path) -> None
 
 @pytest.mark.proofcheck
 def test_carcara_accepts_persisted_cvc5_proof(tmp_path: Path, capsys) -> None:
-    if shutil.which("cvc5") is None or shutil.which("carcara") is None:
-        pytest.skip("cvc5 and carcara are required for the semantic Alethe gate")
+    require_proofcheck_tools("cvc5", "carcara")
 
     output, _, _ = _persist_cvc5_unsat_artifact(tmp_path)
 
@@ -112,10 +109,10 @@ def test_carcara_accepts_persisted_cvc5_proof(tmp_path: Path, capsys) -> None:
 
 @pytest.mark.proofcheck
 def test_python_binding_cvc5_proof_is_real_alethe(tmp_path: Path, monkeypatch, capsys) -> None:
-    if find_spec("cvc5") is None or shutil.which("carcara") is None:
-        pytest.skip("cvc5 Python bindings and carcara are required for this Alethe gate")
+    require_proofcheck_tools("carcara", require_cvc5_binding=True)
 
     with monkeypatch.context() as context:
+        context.delenv("CVC5_BIN", raising=False)
         context.setattr(solver_module.shutil, "which", lambda _name: None)
         output, _, artifact = _persist_cvc5_unsat_artifact(tmp_path)
 
@@ -133,8 +130,7 @@ def test_python_binding_cvc5_proof_is_real_alethe(tmp_path: Path, monkeypatch, c
 
 @pytest.mark.proofcheck
 def test_drat_trim_accepts_cadical_proof(tmp_path: Path, capsys) -> None:
-    if shutil.which("cadical") is None or shutil.which("drat-trim") is None:
-        pytest.skip("cadical and drat-trim are required for the semantic DRAT gate")
+    tools = require_proofcheck_tools("cadical", "drat-trim")
 
     cnf = tmp_path / "trivial.cnf"
     proof = tmp_path / "trivial.drat"
@@ -142,7 +138,7 @@ def test_drat_trim_accepts_cadical_proof(tmp_path: Path, capsys) -> None:
     from uniform_lab import confinement
 
     completed = confinement.run(
-        [shutil.which("cadical") or "cadical", "--no-binary", str(cnf), str(proof)],
+        [tools["cadical"], "--no-binary", str(cnf), str(proof)],
         timeout=120,
         check=False,
         capture_output=True,
@@ -165,8 +161,7 @@ def test_alethe_discovery_ignores_proofs_without_a_paired_query(tmp_path: Path) 
 
 @pytest.mark.proofcheck
 def test_carcara_rejects_a_tampered_cvc5_proof(tmp_path: Path, capsys) -> None:
-    if shutil.which("cvc5") is None or shutil.which("carcara") is None:
-        pytest.skip("cvc5 and carcara are required for the semantic Alethe gate")
+    require_proofcheck_tools("cvc5", "carcara")
 
     output, _, _ = _persist_cvc5_unsat_artifact(tmp_path)
     # A syntactically plausible proof that never derives the empty clause.
@@ -197,8 +192,7 @@ def test_carcara_verdict_parser_requires_explicit_valid_line() -> None:
 
 @pytest.mark.proofcheck
 def test_drat_trim_accepts_trivial_unsat_despite_exit_status(tmp_path: Path, capsys) -> None:
-    if shutil.which("drat-trim") is None:
-        pytest.skip("drat-trim is required for the semantic DRAT gate")
+    require_proofcheck_tools("drat-trim")
 
     cnf = tmp_path / "trivial.cnf"
     cnf.write_text("p cnf 1 1\n0\n", encoding="utf-8")
@@ -213,8 +207,7 @@ def test_drat_trim_accepts_trivial_unsat_despite_exit_status(tmp_path: Path, cap
 
 @pytest.mark.proofcheck
 def test_drat_trim_rejects_an_invalid_proof(tmp_path: Path, capsys) -> None:
-    if shutil.which("drat-trim") is None:
-        pytest.skip("drat-trim is required for the semantic DRAT gate")
+    require_proofcheck_tools("drat-trim")
 
     cnf = tmp_path / "satisfiable.cnf"
     cnf.write_text("p cnf 1 1\n1 0\n", encoding="utf-8")
@@ -230,6 +223,8 @@ def test_drat_trim_rejects_an_invalid_proof(tmp_path: Path, capsys) -> None:
 def test_harness_reports_skip_when_no_checker_is_installed(
     monkeypatch, tmp_path: Path, capsys
 ) -> None:
+    monkeypatch.delenv("CARCARA_BIN", raising=False)
+    monkeypatch.delenv("DRAT_TRIM_BIN", raising=False)
     monkeypatch.setattr(proof_harness.shutil, "which", lambda _name: None)
 
     assert proof_harness.main(["--search-dir", str(tmp_path)]) == 0
