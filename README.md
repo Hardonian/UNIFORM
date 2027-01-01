@@ -5,7 +5,7 @@ inspect the deviation class it covers, and follow its provenance to the Lean
 theorem. UNIFORM connects solver experiments on finite stochastic games to
 reproducible rational and real-algebraic checks.
 
-[**v2.0.0-rc4 · audit PASS**](docs/RELEASE_SCORECARD.json) ·
+[**Audit PASS**](docs/RELEASE_SCORECARD.json) ·
 [**149 audited modules · 6,226 kernel theorems · 2,829 definitions**](THEOREMS.md) ·
 **3 standard axioms · 0 custom axioms** ·
 [**7 solver certificates**](certificates/registry.json) ·
@@ -90,6 +90,9 @@ uv run python scripts/check_trust_boundary.py --axiom-json audit.json
 ```
 
 ## Quick links
+
+`2.0.0rc4` is the API-stabilization release candidate.
+[Release Notes (`v2.0.0-rc4`)](docs/PHASE12_RELEASE_NOTES.md) · [Changelog](CHANGELOG.md)
 
 [Five minutes to a certificate](docs/FIVE_MINUTES.md) ·
 [Journal replication](docs/JOURNAL_REPLICATION.md) ·
