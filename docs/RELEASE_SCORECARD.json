@@ -9,10 +9,10 @@
     "definition_count": 2829,
     "forbidden_tokens": 0,
     "modules_audited": 149,
-    "private_theorem_count": 2115,
-    "public_theorem_count": 4111,
+    "private_theorem_count": 2126,
+    "public_theorem_count": 4134,
     "status": "PASS",
-    "theorem_count": 6226
+    "theorem_count": 6260
   },
   "benchmarks": {
     "by_lean_status": {

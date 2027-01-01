@@ -18,6 +18,9 @@ public import Uniform.Phase11.MertensNeymanProof
 public import Uniform.Phase11.AutonomousDevice
 public import Uniform.Phase12.Tactics
 public import Uniform.Phase12.BenchmarkReceipts
+public import Uniform.Phase12.Monitor
+public import Uniform.Phase12.Punishment
+public import Uniform.Phase12.Series
 
 /-!
 # Worked Examples Audit: Signature Pins, Mixed-Row Timing Pins, and `#print axioms`
@@ -1111,3 +1114,30 @@ end
 #print axioms Uniform.Phase12.BenchmarkReceipts.bigMatchGame_hasUniformValue_half
 #print axioms Uniform.Phase12.BenchmarkReceipts.bigMatchGame_no_optimal_stationary
 #print axioms Uniform.Phase12.BenchmarkReceipts.bigMatchGame_no_stationary_guarantees_quarter
+
+-- Wave 3 Continuation: Monitor (#1), Punishment (#2), and Series (#4)
+#print axioms Uniform.Phase12.monitorBudget
+#print axioms Uniform.Phase12.monitorBudgetWithMargin
+#print axioms Uniform.Phase12.productD_expect_coord
+#print axioms Uniform.Phase12.productD_expect_mul_coords
+#print axioms Uniform.Phase12.productEmpiricalMeanVariance
+#print axioms Uniform.Phase12.productMeanMonitoringBudget
+#print axioms Uniform.Phase12.fiberRegretOfScore
+#print axioms Uniform.Phase12.privateDevRegretOfScores
+#print axioms Uniform.Phase12.privateUniformOfFiberScores
+#print axioms Uniform.Phase12.punishment
+#print axioms Uniform.Phase12.superharmonic_of_pure_responses
+#print axioms Uniform.Phase12.punishment_of_pure
+#print axioms Uniform.Phase12.punishment_average
+#print axioms Uniform.Phase12.punishment_discounted
+#print axioms Uniform.Phase12.harmonic_stage
+#print axioms Uniform.Phase12.equilibrium_of_superharmonic_delivery
+#print axioms Uniform.Phase12.equilibrium_of_harmonic_superharmonic
+#print axioms Uniform.Phase12.twoPlayer_equilibrium_of_pure_superharmonic
+#print axioms Uniform.Phase12.rootSeries
+#print axioms Uniform.Phase12.analyticAt_tsum_of_geom_bound
+#print axioms Uniform.Phase12.ramifiedBranch_analyticAt_of_geom_bound
+#print axioms Uniform.Phase12.analyticAt_evalBiv
+#print axioms Uniform.Phase12.hasFDerivAt_evalBiv
+#print axioms Uniform.Phase12.analyticBranch_of_simple_root
+#print axioms Uniform.Phase12.analyticRamifiedBranch_of_simple_root

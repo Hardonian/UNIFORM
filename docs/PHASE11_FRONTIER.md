@@ -46,11 +46,12 @@ context with nonempty actions. They are specifications, outside the Lean build.
 
 ### #4 · Ramification
 
-[rootSeries](../lean/Uniform/Phase12/Series.lean) proves absolute
-convergence for |aₙ| ≤ C Rⁿ and R |t| < 1 with R nonnegative. Substitute
-t = λ^(1/q) for a fractional series. The polynomial branch still has to
-supply the coefficients and identify their sum. For a bounded branch v on
-(0,d) with semialgebraic graph and d > 0 the missing conclusion is
+[Series.lean](../lean/Uniform/Phase12/Series.lean) (`a230cbd`, verified 2027-01-01) proves:
+- `rootSeries`: absolute convergence for `|aₙ| ≤ C Rⁿ` and `R |t| < 1` with `0 ≤ R`.
+- `analyticAt_tsum_of_geom_bound` & `ramifiedBranch_analyticAt_of_geom_bound`: lifts any geometrically bounded ramified power series directly to `AnalyticAt ℝ f 0` satisfying `t ^ q < d ∧ v (t ^ q) = f t` on `(0, r)`.
+- `analyticAt_evalBiv`, `hasFDerivAt_evalBiv`, `analyticBranch_of_simple_root`, and `analyticRamifiedBranch_of_simple_root`: full Real-Analytic Implicit Function Theorem for bivariate polynomials `P ∈ ℝ[λ][Y]` via Mathlib's `OpenPartialHomeomorph.hasFPowerSeriesAt_symm`, proving that any curve `v` satisfying `P(t, v(t^q)) = 0` with `P(0, y₀) = 0` and simple root `∂_Y P(0, y₀) ≠ 0` is identically equal to a real-analytic function `f` at `0` on `(0, r)`.
+
+Remaining for arbitrary singular branches (`∂_Y P(0, y₀) = 0`): Newton–Puiseux polygon blow-up reducing higher multiplicity at `(0, y₀)` to a simple root `∂_Y P'(0, y₀') ≠ 0` in a ramified coordinate `t = λ^(1/q)`. For a general bounded branch `v` on `(0, d)` with semialgebraic graph and `d > 0`, the full open target remains:
 
 ```lean
 ∃ (q : ℕ) (r : ℝ) (f : ℝ → ℝ), 0 < q ∧ 0 < r ∧ AnalyticAt ℝ f 0 ∧
@@ -78,11 +79,12 @@ continuation vC, the target is
 
 ### #2 · Two-player punishment
 
-[punishment](../lean/Uniform/Phase12/Punishment.lean) lifts one-step tests
-on each mixed response to every future stage under arbitrary behavioral
-deviations. The expected reward and next ceiling must each be bounded by
-the current ceiling. Constructing jointly feasible play and punishments
-without these restrictive tests remains open. For I = Fin 2 the target is
+[Punishment.lean](../lean/Uniform/Phase12/Punishment.lean) (`e650c5e`, verified 2027-01-01) proves:
+- `punishment` & `superharmonic_of_pure_responses` & `punishment_of_pure`: reduces mixed-response superharmonic ceilings to pure-action response inequalities `b : A s i` and lifts them to every future stage under arbitrary behavioral deviations `τ` (including non-exiting deviations on cyclic graphs).
+- `punishment_average` & `punishment_discounted`: lifts pure-action superharmonic punishment directly to finite-horizon Cesàro averages (`n ≥ 1`) and normalized `l`-discounted payoffs (`0 < l < 1`).
+- `harmonic_stage`, `equilibrium_of_superharmonic_delivery`, `equilibrium_of_harmonic_superharmonic`, and `twoPlayer_equilibrium_of_pure_superharmonic`: proves `G.IsUniformEquilibriumPayoff v` (both Cesàro and discounted) from behavioral Cesàro delivery plus pure-action superharmonic ceilings on arbitrary finite cyclic state graphs.
+
+Remaining for unrestricted two-player existence (Vieille 2000): constructing jointly feasible play and punishment strategies on arbitrary communicating blocks without one-step superharmonicity. For `I = Fin 2` the full open target remains:
 
 ```lean
 ∃ v : S → Fin 2 → ℝ, G.IsUniformEquilibriumPayoff v
@@ -90,17 +92,28 @@ without these restrictive tests remains open. For I = Fin 2 the target is
 
 ### #1 · Private monitoring
 
-[monitorBudget](../lean/Uniform/Phase12/Monitor.lean) gives a fibre budget
-V B / d² for gain capped by B and nonpositive inside the threshold, with
-unnormalized second moment ≤ V. Applying it under each law still requires
-constructing scores, proving separation and summing the budgets. The exact
-input still needed for privateUniformOfAverage on arbitrary graphs is
+[Monitor.lean](../lean/Uniform/Phase12/Monitor.lean) (`94416b2`, verified 2027-01-01) proves:
+- `monitorBudget` & `monitorBudgetWithMargin`: unnormalized fiber second-moment budget with tolerance margin `η` on the non-alarm event `z m ^ 2 < d ^ 2`.
+- `productD_expect_coord`, `productD_expect_mul_coords`, `productEmpiricalMeanVariance`, and `productMeanMonitoringBudget`: exact `1 / K` variance decay for `K`-sample empirical mean tests over `FinDist.productD` and resulting monitoring budget `η + σ² B / (K d²)`.
+- `fiberRegretOfScore`, `privateDevRegretOfScores`, and `privateUniformOfFiberScores`: connects per-signal second-moment scores with the game's intrinsic `2 * G.payoffBound` cap through `signalRegret` and `privateUniformOfAverage` directly to `IsUniformPrivateCorrelatedEquilibriumPayoff G v`.
+
+Remaining for unrestricted multiplayer private correlated equilibrium existence (Solan–Vieille 2002): constructing the game-specific recurrent-component statistical test scores and private-signal schedules supplying the hypotheses of `privateUniformOfFiberScores`. The full open target remains:
 
 ```lean
 ∃ v : S → I → ℝ, ∀ ε : ℝ, 0 < ε →
   ∃ (D : PrivateCorrelationDevice A) (N : ℕ), 1 ≤ N ∧
     ∀ n ≥ N, PrivateCorrelatedDelivers G (fun x => average x n) v ε D
 ```
+
+### Sprint Continuation Verification Log (2027-01-01)
+
+| Item | Track | Status | Commit | Summary |
+| --- | --- | --- | --- | --- |
+| `#31` | PyO3 / Maturin Bindings | Closed | `5402f35` | Feature-gated `extension-module`/`abi3-py311` in `uniform-rs/Cargo.toml` + `pyproject.toml`, replaced FFI `.unwrap()` with `PyResult`, added Rust unit tests and Python smoke/parity tests. |
+| `#50` | External SMT Solver Deps | Closed | `7798623` | Added deterministic `Z3_BIN`/`CVC5_BIN`/`CARCARA_BIN`/`DRAT_TRIM_BIN`/`CADICAL_BIN` > `PATH` > local toolchain resolution, pre-flight diagnostics, and explicit failure gating without silent skips. |
+| `#1` | Wave 3 Lean 4 (Private Monitoring) | Advanced (Bridge Closed) | `94416b2` | Proved `monitorBudgetWithMargin`, `FinDist.productD` `1/K` empirical-mean variance decay, fiber regret aggregation, and `privateUniformOfFiberScores` (`0 sorry`, standard axioms). |
+| `#2` | Wave 3 Lean 4 (Two-Player Punishment) | Advanced (Bridge Closed) | `e650c5e` | Proved pure-response reduction, Cesàro & discounted punishment lifting, harmonic recursion, and `twoPlayer_equilibrium_of_pure_superharmonic` (`0 sorry`, standard axioms). |
+| `#4` | Wave 3 Lean 4 (Analytic Ramification) | Advanced (Simple-Root IFT Closed) | `a230cbd` | Proved `analyticAt_tsum_of_geom_bound`, `ramifiedBranch_analyticAt_of_geom_bound`, `analyticBranch_of_simple_root`, and `analyticRamifiedBranch_of_simple_root` (`0 sorry`, standard axioms). |
 
 ### Further foundations
 
