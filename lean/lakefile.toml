@@ -20,8 +20,9 @@ name = "Uniform"
 
 [[lean_lib]]
 name = "UniformTest"
-roots = ["UniformTest.ExamplesAudit", "UniformTest.AntiVacuity", "UniformTest.Tooling"]
+roots = ["UniformTest.ExamplesAudit", "UniformTest.AntiVacuity", "UniformTest.Tooling",
+         "UniformTest.Verify", "UniformTest.SignTable"]
 
 [[lean_exe]]
 name = "uniform-verify"
-root = "Verify"
+root = "UniformTest.Verify"

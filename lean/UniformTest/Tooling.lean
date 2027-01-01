@@ -39,8 +39,17 @@ uniform_game switching states 2 actions 2 next (fun _ a => a 0)
 example : 0 ≤ matching.payoffBound := matching.payoffBound_nonneg
 example : 0 ≤ switching.payoffBound := switching.payoffBound_nonneg
 
-#check p4TwoStateGame_isUniformCorrelatedEquilibriumPayoff
-#check public_vs_private_correlated_minmax_strict_gap
+open Uniform.Phase10.MertensNeyman1981
+
+run_cmd do
+  for name in [``p4TwoStateGame_isUniformCorrelatedEquilibriumPayoff,
+      ``public_vs_private_correlated_minmax_strict_gap] do
+    let .thmInfo info ← Lean.getConstInfo name | throwError "expected a theorem"
+    if info.type.isConstOf ``True then throwError "trivial theorem"
+
+example : p4PayoffRat 0 0 (fun _ => 0) ≠ p4PayoffRat 1 0 (fun _ => 0) := by
+  norm_num [p4PayoffRat]
+
 example : Nonempty (CorrelationDevice (I := Fin 2) (S := Fin 2) (fun _ _ => Fin 2)) :=
   ⟨CorrelationDevice.ofProfile (fun _ _ _ => FinDist.pure 0)⟩
 example : (threePlayerMinmaxGapGame.stageGame ()).payoff 0 (fun _ => true) ≠
