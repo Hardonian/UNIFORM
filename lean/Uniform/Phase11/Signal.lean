@@ -1,11 +1,18 @@
+/-
+Copyright (c) 2027 UNIFORM Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: UNIFORM Contributors
+-/
 module
 public import Uniform.Phase11.AutonomousDevice
+
+/-! # Private signal incentive bounds -/
 
 @[expose] public noncomputable section
 set_option autoImplicit false
 open Uniform.MathEconLib991
 namespace Uniform.Phase11.AutonomousDevice
-variable {I S : Type} [Fintype I] [DecidableEq I] [Fintype S] [DecidableEq S]
+variable {I S : Type} [Fintype I] [DecidableEq I] [Fintype S]
 variable {A : S → I → Type} [∀ s i, Fintype (A s i)]
 
 /-- Unnormalized incentive bounds per private signal suffice for arbitrary
@@ -38,6 +45,7 @@ theorem privateUniformOfAverage (G : Game A) (v : S → I → ℝ)
     (h : ∀ ε : ℝ, 0 < ε → ∃ (D : PrivateCorrelationDevice A) (N : ℕ), 1 ≤ N ∧
       ∀ n ≥ N, PrivateCorrelatedDelivers G (fun x => average x n) v ε D) :
     IsUniformPrivateCorrelatedEquilibriumPayoff G v := by
+  classical
   intro ε hε
   obtain ⟨D, N, hn, ha⟩ := h (ε / 2) (half_pos hε)
   have hd := privateCorrelatedDelivers_average_to_discounted G D hn (half_pos hε) ha

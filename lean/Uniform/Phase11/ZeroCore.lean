@@ -1,6 +1,12 @@
+/-
+Copyright (c) 2027 UNIFORM Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: UNIFORM Contributors
+-/
 module
 public import Uniform.Phase11.CommunicatingComponents
 
+/-! # Ranked games with a zero-reward core -/
 
 @[expose] public noncomputable section
 set_option autoImplicit false
@@ -11,7 +17,7 @@ namespace Uniform.Phase11.Frontier
 /-- Arbitrary cycling is allowed in a closed zero-reward region. Outside it, strict
 moves lower a rank. This includes three-player recursive games with ranked exits. -/
 theorem rankedZeroCore {I S : Type} [Fintype I] [DecidableEq I] [Fintype S]
-    [DecidableEq S] {A : S → I → Type} [∀ s i, Fintype (A s i)] [∀ s i, Nonempty (A s i)]
+    {A : S → I → Type} [∀ s i, Fintype (A s i)] [∀ s i, Nonempty (A s i)]
     (G : Game A) (C : Finset S) (h : HasAcyclicExitOver G C)
     (hz : ∀ s ∈ C, ∀ i a, (G.stageGame s).payoff i a = 0) :
     ∃ v, G.IsUniformEquilibriumPayoff v := by

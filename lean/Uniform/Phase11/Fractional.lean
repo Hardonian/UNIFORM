@@ -1,6 +1,13 @@
+/-
+Copyright (c) 2027 UNIFORM Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: UNIFORM Contributors
+-/
 module
 public import Mathlib.Algebra.MvPolynomial.Monad
 public import Uniform.Phase11.SemialgCurve
+
+/-! # Fractional remainder for discounted coordinates -/
 
 @[expose] public noncomputable section
 set_option autoImplicit false
