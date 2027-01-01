@@ -1,0 +1,12 @@
+{
+  "schema_version": "uniform-theorem-receipt-v1",
+  "certificate_id": "phase11-gap",
+  "provenance": {
+    "verification_status": "LEAN_VERIFIED",
+    "lean_module": "Uniform.Phase11.AutonomousDevice",
+    "lean_theorems": [
+      "Uniform.Phase11.AutonomousDevice.public_vs_private_correlated_minmax_strict_gap"
+    ],
+    "lean_toolchain": "leanprover/lean4:v4.36.0"
+  }
+}

@@ -418,7 +418,8 @@ def main(argv: list[str] | None = None) -> int:
         for path in sorted(
             p
             for folder in ("certificates", "benchmarks/certs")
-            for p in (REPO_ROOT / folder).glob("*.cert.json")
+            for pattern in ("*.cert.json", "*.receipt.json")
+            for p in (REPO_ROOT / folder).glob(pattern)
         ):
             try:
                 doc = json.loads(path.read_text("utf8"))

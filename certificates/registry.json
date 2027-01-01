@@ -91,6 +91,33 @@
     ]
   },
   {
+    "path": "certificates/phase11_cycle.receipt.json",
+    "id": "phase11-cycle",
+    "sha256": "1cab56b05fb9ea77078485dbc56fb8dbc7355fdabec44c26d7ff343de0811294",
+    "tier": "LEAN_VERIFIED",
+    "theorems": [
+      "Uniform.Phase11.Frontier.cycleReceipt"
+    ]
+  },
+  {
+    "path": "certificates/phase11_dag.receipt.json",
+    "id": "phase11-dag",
+    "sha256": "92033191fbdf4ed055f81b21d85d3674639947b6d5155e8887390da74c67f5cc",
+    "tier": "LEAN_VERIFIED",
+    "theorems": [
+      "Uniform.Phase11.Frontier.dagReceipt"
+    ]
+  },
+  {
+    "path": "certificates/phase11_gap.receipt.json",
+    "id": "phase11-gap",
+    "sha256": "2caa756f3b68940b086b6c22fb8ac23221bd8f03bd260d467f530e3106a19a39",
+    "tier": "LEAN_VERIFIED",
+    "theorems": [
+      "Uniform.Phase11.AutonomousDevice.public_vs_private_correlated_minmax_strict_gap"
+    ]
+  },
+  {
     "path": "certificates/solan_vieille_4p_quitting.cert.json",
     "id": "solan-vieille-4p-quitting-quarter-raw",
     "sha256": "d7eee8c99d84c1bf5b6497ed9f5344416d6f80de739d949832c4594eea069323",

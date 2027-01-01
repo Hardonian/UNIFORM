@@ -69,6 +69,7 @@ def _bundle_files() -> list[Path]:
     ]
     paths.extend(sorted((REPO_ROOT / "certificates").glob("*.cert.json")))
     paths.extend(sorted((REPO_ROOT / "benchmarks" / "certs").glob("*.cert.json")))
+    paths.extend((REPO_ROOT / "certificates").glob("*.receipt.json"))
     # Deduplicate and sort lexicographically by POSIX relative path
     unique = {p.resolve(): p for p in paths if p.is_file()}
     return sorted(unique.values(), key=lambda p: p.relative_to(REPO_ROOT).as_posix())
@@ -126,6 +127,40 @@ def _load_or_run_axiom_gate(
     }
 
 
+def verify_theorem_receipts(root: Path) -> int:
+    """Pin each Phase 11 claim to its own public theorem, independently of solver replay."""
+    required = {
+        "gap": (
+            "AutonomousDevice",
+            "AutonomousDevice.public_vs_private_correlated_minmax_strict_gap",
+        ),
+        "dag": ("Witnesses", "Frontier.dagReceipt"),
+        "cycle": ("Witnesses", "Frontier.cycleReceipt"),
+    }
+    folder = root / "certificates"
+    if set(folder.glob("*.receipt.json")) != {
+        folder / f"phase11_{key}.receipt.json" for key in required
+    }:
+        raise ValueError("Unexpected or missing Phase 11 receipt")
+    inventory = set((root / "THEOREMS.md").read_text(encoding="utf8").splitlines())
+    for key, (module, theorem) in required.items():
+        path = folder / f"phase11_{key}.receipt.json"
+        doc = json.loads(path.read_bytes())
+        prov = doc["provenance"]
+        name = f"Uniform.Phase11.{theorem}"
+        if (
+            doc["schema_version"] != "uniform-theorem-receipt-v1"
+            or doc["certificate_id"] != f"phase11-{key}"
+            or prov["verification_status"] != "LEAN_VERIFIED"
+            or prov["lean_module"] != f"Uniform.Phase11.{module}"
+            or prov["lean_toolchain"] != LEAN_TOOLCHAIN
+            or prov["lean_theorems"] != [name]
+            or f"- `{name}`" not in inventory
+        ):
+            raise ValueError(f"Invalid theorem receipt: {path.name}")
+    return len(required)
+
+
 def build_cert_bundle(
     *,
     sums_path: Path = DEFAULT_SUMS_PATH,
@@ -148,6 +183,7 @@ def build_cert_bundle(
         st = str(doc["provenance"]["verification_status"])
         cert_status_counts[st] = cert_status_counts.get(st, 0) + 1
 
+    receipts = verify_theorem_receipts(REPO_ROOT)
     bench_report = _run_benchmarks_report(DEFAULT_MANIFEST)
     if not bench_report["ok"]:
         failing = [r["id"] for r in bench_report["entries"] if not r["ok"]]
@@ -187,6 +223,7 @@ def build_cert_bundle(
             else sums_path.name
         ),
         "sha256sums_entries": len(bundle_paths),
+        "theorem_receipts": receipts,
         "certificates": {
             "total": len(cert_files),
             "all_oracle_verified": True,

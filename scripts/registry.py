@@ -8,7 +8,8 @@ from pathlib import Path
 def generate(root: Path) -> None:
     records = []
     for folder in ("benchmarks/certs", "certificates"):
-        for path in sorted((root / folder).glob("*.cert.json")):
+        paths = root / folder
+        for path in sorted([*paths.glob("*.cert.json"), *paths.glob("*.receipt.json")]):
             data = path.read_bytes()
             doc = json.loads(data)
             prov = doc["provenance"]
