@@ -68,8 +68,10 @@ non-exit. For three players with zero rewards outside C and nonnegative
 continuation vC, the target is
 
 ```lean
-∀ (hC : IsClosedSet G C),
+∀ (hC : IsClosedSet G C) (vC : ↥C → Fin 3 → ℝ),
   (∀ s ∉ C, ∀ t ∉ C, Communicates G s t) →
+  (∀ s ∉ C, ∀ i a, (G.stageGame s).payoff i a = 0) →
+  (∀ s i, 0 ≤ vC s i) →
   (restrictGame G C hC).IsUniformEquilibriumPayoff vC →
   ∃ v, G.IsUniformEquilibriumPayoff v ∧ ∀ s : ↥C, v s.val = vC s
 ```
@@ -114,4 +116,3 @@ of a quit row and one convex component at a time. A point in that hull
 mixes the row with one continuation in that component. The Lean operator
 uses this representation, the successor restriction, zero own coordinate,
 nonnegative section and separate feasible quit row. It takes the graph as input.
-
