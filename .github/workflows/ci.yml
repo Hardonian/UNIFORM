@@ -225,7 +225,7 @@ jobs:
           path: |
             lean/.lake/build/lib/lean/Uniform*
             lean/.lake/build/ir/Uniform*
-          key: oleans-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json', 'lean/lakefile.toml', 'lean/Uniform*.lean', 'lean/Uniform/**/*.lean', 'lean/UniformTest/**/*.lean') }}
+          key: oleans-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json', 'lean/lakefile.toml', 'lean/Reviewed.json', 'lean/Uniform*.lean', 'lean/Uniform/**/*.lean', 'lean/UniformTest/**/*.lean') }}
       - uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1
         with:
           lake-package-directory: lean
@@ -275,7 +275,7 @@ jobs:
       - name: Examples and Frontier isolation gate
         run: bash scripts/check_examples_gates.sh
       - name: Compile and axiom-audit freshly exported Lean certificates
-        run: uv run pytest -m lean tests/test_lean_export_compile.py -q
+        run: uv run pytest -m lean tests/test_lean_export_compile.py tests/test_wave3.py -q
 
   lean-kernel-checker:
     name: External multi-kernel verification (leanchecker + paranoid + nanoda)

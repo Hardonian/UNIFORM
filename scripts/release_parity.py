@@ -19,7 +19,20 @@ def main() -> None:
     paths = sorted(ROOT.joinpath("certificates").glob("*.cert.json"))
     if len(paths) != 7:
         raise ValueError("expected seven release certificates")
-    subprocess.run(["lake", "build", "uniform-verify"], cwd=lean, check=True)
+    subprocess.run(["lake", "build", "Uniform", "uniform-verify"], cwd=lean, check=True)
+    subprocess.run(
+        [
+            "cargo",
+            "build",
+            "--locked",
+            "--manifest-path",
+            "rust-scanner/Cargo.toml",
+            "--bin",
+            "uniform_cert_rs",
+        ],
+        cwd=ROOT,
+        check=True,
+    )
     exe = lean.joinpath(".lake", "build", "bin", "uniform-verify")
     names = set()
     with tempfile.TemporaryDirectory() as directory:
