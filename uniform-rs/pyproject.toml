@@ -5,3 +5,9 @@ build-backend = "maturin"
 [project]
 name = "uniform_rs"
 version = "0.1.0"
+description = "Native PyO3/Maturin exact verification and solver bindings for UNIFORM"
+requires-python = ">=3.11"
+
+[tool.maturin]
+features = ["extension-module", "abi3-py311"]
+module-name = "uniform_rs"

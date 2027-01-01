@@ -2,11 +2,18 @@
 name = "uniform_rs"
 version = "0.1.0"
 edition = "2021"
+license = "Apache-2.0"
 
 [lib]
-crate-type = ["cdylib"]
+name = "uniform_rs"
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = []
+extension-module = ["pyo3/extension-module"]
+abi3-py311 = ["pyo3/abi3-py311"]
 
 [dependencies]
-pyo3 = { version = "0.24", features = ["extension-module"] }
+pyo3 = { version = "0.24" }
 serde_json = "1"
 uniform-scan = { path = "../rust-scanner" }
