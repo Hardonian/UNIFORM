@@ -57,3 +57,7 @@ public import Uniform.Phase11.Fractional
 public import Uniform.Phase11.ZeroCore
 public import Uniform.Phase11.Bottom
 public import Uniform.Phase11.Signal
+public import Uniform.Phase12.Series
+public import Uniform.Phase12.Block
+public import Uniform.Phase12.Punishment
+public import Uniform.Phase12.Monitor
