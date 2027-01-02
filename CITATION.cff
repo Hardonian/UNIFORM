@@ -19,7 +19,7 @@ abstract: >-
   real-algebraic Python verifier, exact Gambit (.nfg/.efg) and OpenSpiel/MARL
   adapters with explicit 1/lambda discount normalization guards, a curated
   benchmark suite spanning P0-P5 frontiers, and complete, sorry-free,
-  kernel-verified Lean 4.36.0 formalizations (149 audited modules, 6,340 kernel
+  kernel-verified Lean 4.36.0 formalizations (149 audited modules, 6,443 kernel
   theorems, standard axioms only) covering Cardozo (2026) on uniform equilibrium
   in finite absorbing/quitting games (arXiv:2612.27766v1), subgame-perfect
   equilibria in finite quitting games (arXiv:2612.27767v1) with pathwise subgame

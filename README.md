@@ -6,11 +6,11 @@ theorem. UNIFORM connects solver experiments on finite stochastic games to
 reproducible rational and real-algebraic checks.
 
 [**Audit PASS**](docs/RELEASE_SCORECARD.json) ·
-[**149 audited modules · 6,340 kernel theorems · 2,842 definitions**](THEOREMS.md) ·
+[**149 audited modules · 6,443 kernel theorems · 2,868 definitions**](THEOREMS.md) ·
 **3 standard axioms · 0 custom axioms** ·
 [**7 solver certificates**](certificates/registry.json) ·
 [**3 theorem receipts**](docs/PHASE11_FRONTIER.md) ·
-[**11/11 LEAN_VERIFIED benchmarks**](benchmarks/manifest.json)
+[**15/15 verified benchmarks (12 LEAN_VERIFIED, 3 ORACLE_VERIFIED)**](benchmarks/manifest.json)
 
 ## 60-second onboarding
 
@@ -62,7 +62,7 @@ the Python oracle without Lean.
 Start with the claim attached to the artifact. **PROPOSED** records a candidate.
 **ORACLE_VERIFIED** records successful computational replay. **LEAN_VERIFIED**
 tracks formal provenance. The three theorem receipts identify propositions
-without solver inputs. Only the 11 manifest entries count toward release
+without solver inputs. Only the 15 manifest entries count toward release
 coverage. The larger benchmark inventory includes proposed slots.
 
 * The [statement lock](scripts/check_statement_lock.py) pins 37 theorem and
@@ -72,7 +72,7 @@ coverage. The larger benchmark inventory includes proposed slots.
 * Compare Python, Rust and Lean on shared exact witnesses. Three-way parity
   applies to the checked examples. The [float audit](scripts/check_no_float_in_exact.py)
   checks the exact Python and Rust source boundary, including Python ASTs.
-* Verify the 16 [SHA-256 entries](SHA256SUMS). For signed offline bundles,
+* Verify the 20 [SHA-256 entries](SHA256SUMS). For signed offline bundles,
   check the Ed25519 signature against an independently trusted key.
   The [proof-check container](Dockerfile.proofcheck) supports isolated
   offline proof replay after setup, and the 5-job
