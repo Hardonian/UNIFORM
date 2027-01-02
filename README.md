@@ -6,11 +6,11 @@ theorem. UNIFORM connects solver experiments on finite stochastic games to
 reproducible rational and real-algebraic checks.
 
 [**Audit PASS**](docs/RELEASE_SCORECARD.json) ·
-[**149 audited modules · 6,340 kernel theorems · 2,842 definitions**](THEOREMS.md) ·
+[**149 audited modules · 6,443 kernel theorems · 2,868 definitions**](THEOREMS.md) ·
 **3 standard axioms · 0 custom axioms** ·
 [**7 solver certificates**](certificates/registry.json) ·
 [**3 theorem receipts**](docs/PHASE11_FRONTIER.md) ·
-[**11/11 LEAN_VERIFIED benchmarks**](benchmarks/manifest.json)
+[**15/15 verified benchmarks (12 LEAN_VERIFIED, 3 ORACLE_VERIFIED)**](benchmarks/manifest.json)
 
 ## 60-second onboarding
 
@@ -62,7 +62,7 @@ the Python oracle without Lean.
 Start with the claim attached to the artifact. **PROPOSED** records a candidate.
 **ORACLE_VERIFIED** records successful computational replay. **LEAN_VERIFIED**
 tracks formal provenance. The three theorem receipts identify propositions
-without solver inputs. Only the 11 manifest entries count toward release
+without solver inputs. Only the 15 manifest entries count toward release
 coverage. The larger benchmark inventory includes proposed slots.
 
 * The [statement lock](scripts/check_statement_lock.py) pins 37 theorem and
@@ -72,10 +72,21 @@ coverage. The larger benchmark inventory includes proposed slots.
 * Compare Python, Rust and Lean on shared exact witnesses. Three-way parity
   applies to the checked examples. The [float audit](scripts/check_no_float_in_exact.py)
   checks the exact Python and Rust source boundary, including Python ASTs.
-* Verify the 16 [SHA-256 entries](SHA256SUMS). For signed offline bundles,
+* Verify the 20 [SHA-256 entries](SHA256SUMS). For signed offline bundles,
   check the Ed25519 signature against an independently trusted key.
   The [proof-check container](Dockerfile.proofcheck) supports isolated
-  offline proof replay after setup.
+  offline proof replay after setup, and the 5-job
+  [multi-layer release gate](.github/workflows/uniform-release-gate.yml)
+  enforces Lean 4.36.0 kernel/axiom/lock checks, `uniform-rs` PyO3 wheel builds,
+  real Z3/CVC5 SMT coverage, and three-way parity on every PR.
+
+To build and verify the optional native Rust/PyO3 extension locally:
+
+```sh
+uvx maturin build --release -m uniform-rs/Cargo.toml -o dist-rs
+uv pip install --force-reinstall dist-rs/*.whl
+uv run --no-sync pytest -q tests/test_native_binding.py
+```
 
 After building `Uniform UniformTest` in `lean/`, run these checks from the
 repository root. Save JSON as UTF-8. The last command compares the live audit,
@@ -102,6 +113,11 @@ uv run python scripts/check_trust_boundary.py --axiom-json audit.json
 [Certificate registry](certificates/registry.json) ·
 [Citation](CITATION.cff) · [Apache 2.0](LICENSE)
 
-The general constructions in #1, #2, #4 and #5 remain open. Items #7–#10
-have initial lemmas for filtering, population sensitivity, uniformization and
-self-generating payoff sets. See the frontier notes for the assumptions of each result.
+The unrestricted existence theorems in #1, #2, #4 and #5 remain open; their
+deep Lean 4 structural cores (private-monitoring `K`-block scores, communicating-block
+exit-drift reductions, singular Newton–Puiseux blow-up resolution, and multi-state
+closed-set splicing) plus #7–#10 foundations (Bayesian belief filtering, mean-field
+Lipschitz stability, Poisson-clock uniformization transfer, and Knaster–Tarski
+essential APS fixed points) are formally verified in `lean/Uniform/Phase12/`.
+See [docs/PHASE11_FRONTIER.md](docs/PHASE11_FRONTIER.md) for the exact hypotheses
+and remaining targets of each result.

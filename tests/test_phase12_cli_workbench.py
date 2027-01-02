@@ -62,7 +62,7 @@ def test_cli_bench_and_export_latex(tmp_path: Path, capsys: pytest.CaptureFixtur
     rc_bench = main(["bench", "--markdown"])
     assert rc_bench == 0
     md = capsys.readouterr().out
-    assert "11/11 passed" in md
+    assert "15/15 passed" in md
     assert "p5_sturm_3p_irrational" in md
 
     p5 = REPO_ROOT / "certificates" / "p5_sturm_3p_irrational.cert.json"

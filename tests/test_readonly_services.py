@@ -59,8 +59,8 @@ def test_stdio_contract():
         for x in tools
     )
     results = [row["result"]["structuredContent"] for row in replies[2:8]]
-    assert results[0]["ok"] and len(results[1]["entries"]) == 11 and results[2]["ok"]
-    assert results[3]["benchmarks_passed"] == 11
+    assert results[0]["ok"] and len(results[1]["entries"]) == 15 and results[2]["ok"]
+    assert results[3]["benchmarks_passed"] == 15
     assert results[4]["schema_version"] == "uniform-cert-v1" and not results[5]["changes"]
     assert all(row["result"]["isError"] for row in replies[8:12])
     assert replies[12]["error"]["code"] == -32602
@@ -96,11 +96,11 @@ def test_stdio_contract_inprocess():
     assert len(replies) == 14
     assert replies[0]["result"]["protocolVersion"] == "2024-11-05"
     assert replies[2]["result"]["structuredContent"]["ok"] is True
-    assert len(replies[3]["result"]["structuredContent"]["entries"]) == 11
+    assert len(replies[3]["result"]["structuredContent"]["entries"]) == 15
     assert replies[4]["result"]["structuredContent"]["changes"] == []
     assert replies[5]["result"]["structuredContent"]["schema_version"] == "uniform-cert-v1"
     assert replies[6]["result"]["structuredContent"]["ok"] is True
-    assert replies[7]["result"]["structuredContent"]["benchmarks_passed"] == 11
+    assert replies[7]["result"]["structuredContent"]["benchmarks_passed"] == 15
     assert replies[8]["result"]["isError"] is True
     assert replies[9]["error"]["code"] == -32601
     assert replies[10]["error"]["code"] == -32602

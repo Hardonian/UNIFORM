@@ -1,0 +1,816 @@
+{
+  "schema_version": "uniform-cert-v1",
+  "certificate_id": "three-player-positive-recursive-block",
+  "title": "Three-Player Positive-Recursive Communicating-Block Benchmark (#5 / Solan 1999)",
+  "certificate_kind": "exact_equilibrium_witness",
+  "game_family": "multi_state_non_absorbing",
+  "payoff_semantics": "expected_average",
+  "game_definition": {
+    "family": "multi_state_non_absorbing",
+    "players": 3,
+    "player_names": [
+      "P1",
+      "P2",
+      "P3"
+    ],
+    "states": [
+      "b0",
+      "b1",
+      "c0",
+      "c1"
+    ],
+    "state_actions": {
+      "b0": [
+        [
+          "stay",
+          "exit"
+        ],
+        [
+          "stay",
+          "exit"
+        ],
+        [
+          "stay",
+          "exit"
+        ]
+      ],
+      "b1": [
+        [
+          "stay",
+          "exit"
+        ],
+        [
+          "stay",
+          "exit"
+        ],
+        [
+          "stay",
+          "exit"
+        ]
+      ],
+      "c0": [
+        [
+          "stay"
+        ],
+        [
+          "stay"
+        ],
+        [
+          "stay"
+        ]
+      ],
+      "c1": [
+        [
+          "stay"
+        ],
+        [
+          "stay"
+        ],
+        [
+          "stay"
+        ]
+      ]
+    },
+    "transitions": {
+      "b0": {
+        "0,0,0": {
+          "b1": {
+            "kind": "rational",
+            "num": "1",
+            "den": "1"
+          }
+        },
+        "0,0,1": {
+          "c0": {
+            "kind": "rational",
+            "num": "1",
+            "den": "2"
+          },
+          "b1": {
+            "kind": "rational",
+            "num": "1",
+            "den": "2"
+          }
+        },
+        "0,1,0": {
+          "c0": {
+            "kind": "rational",
+            "num": "1",
+            "den": "2"
+          },
+          "b1": {
+            "kind": "rational",
+            "num": "1",
+            "den": "2"
+          }
+        },
+        "0,1,1": {
+          "c0": {
+            "kind": "rational",
+            "num": "1",
+            "den": "2"
+          },
+          "b1": {
+            "kind": "rational",
+            "num": "1",
+            "den": "2"
+          }
+        },
+        "1,0,0": {
+          "c0": {
+            "kind": "rational",
+            "num": "1",
+            "den": "2"
+          },
+          "b1": {
+            "kind": "rational",
+            "num": "1",
+            "den": "2"
+          }
+        },
+        "1,0,1": {
+          "c0": {
+            "kind": "rational",
+            "num": "1",
+            "den": "2"
+          },
+          "b1": {
+            "kind": "rational",
+            "num": "1",
+            "den": "2"
+          }
+        },
+        "1,1,0": {
+          "c0": {
+            "kind": "rational",
+            "num": "1",
+            "den": "2"
+          },
+          "b1": {
+            "kind": "rational",
+            "num": "1",
+            "den": "2"
+          }
+        },
+        "1,1,1": {
+          "c1": {
+            "kind": "rational",
+            "num": "1",
+            "den": "1"
+          }
+        }
+      },
+      "b1": {
+        "0,0,0": {
+          "b0": {
+            "kind": "rational",
+            "num": "1",
+            "den": "1"
+          }
+        },
+        "0,0,1": {
+          "c0": {
+            "kind": "rational",
+            "num": "1",
+            "den": "2"
+          },
+          "b0": {
+            "kind": "rational",
+            "num": "1",
+            "den": "2"
+          }
+        },
+        "0,1,0": {
+          "c0": {
+            "kind": "rational",
+            "num": "1",
+            "den": "2"
+          },
+          "b0": {
+            "kind": "rational",
+            "num": "1",
+            "den": "2"
+          }
+        },
+        "0,1,1": {
+          "c0": {
+            "kind": "rational",
+            "num": "1",
+            "den": "2"
+          },
+          "b0": {
+            "kind": "rational",
+            "num": "1",
+            "den": "2"
+          }
+        },
+        "1,0,0": {
+          "c0": {
+            "kind": "rational",
+            "num": "1",
+            "den": "2"
+          },
+          "b0": {
+            "kind": "rational",
+            "num": "1",
+            "den": "2"
+          }
+        },
+        "1,0,1": {
+          "c0": {
+            "kind": "rational",
+            "num": "1",
+            "den": "2"
+          },
+          "b0": {
+            "kind": "rational",
+            "num": "1",
+            "den": "2"
+          }
+        },
+        "1,1,0": {
+          "c0": {
+            "kind": "rational",
+            "num": "1",
+            "den": "2"
+          },
+          "b0": {
+            "kind": "rational",
+            "num": "1",
+            "den": "2"
+          }
+        },
+        "1,1,1": {
+          "c1": {
+            "kind": "rational",
+            "num": "1",
+            "den": "1"
+          }
+        }
+      },
+      "c0": {
+        "0,0,0": {
+          "c0": {
+            "kind": "rational",
+            "num": "1",
+            "den": "1"
+          }
+        }
+      },
+      "c1": {
+        "0,0,0": {
+          "c1": {
+            "kind": "rational",
+            "num": "1",
+            "den": "1"
+          }
+        }
+      }
+    },
+    "stage_rewards": {
+      "b0": {
+        "0,0,0": [
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          }
+        ],
+        "0,0,1": [
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          }
+        ],
+        "0,1,0": [
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          }
+        ],
+        "0,1,1": [
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          }
+        ],
+        "1,0,0": [
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          }
+        ],
+        "1,0,1": [
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          }
+        ],
+        "1,1,0": [
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          }
+        ],
+        "1,1,1": [
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          }
+        ]
+      },
+      "b1": {
+        "0,0,0": [
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          }
+        ],
+        "0,0,1": [
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          }
+        ],
+        "0,1,0": [
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          }
+        ],
+        "0,1,1": [
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          }
+        ],
+        "1,0,0": [
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          }
+        ],
+        "1,0,1": [
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          }
+        ],
+        "1,1,0": [
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          }
+        ],
+        "1,1,1": [
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          }
+        ]
+      },
+      "c0": {
+        "0,0,0": [
+          {
+            "kind": "rational",
+            "num": "1",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "1",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "1",
+            "den": "1"
+          }
+        ]
+      },
+      "c1": {
+        "0,0,0": [
+          {
+            "kind": "rational",
+            "num": "2",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "2",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "2",
+            "den": "1"
+          }
+        ]
+      }
+    },
+    "discount_convention": {
+      "mode": "average_undiscounted"
+    },
+    "metadata": {
+      "source_adapter": "uniform_interop.openspiel_adapter",
+      "title": "Three-Player Positive-Recursive Communicating-Block Insertion Benchmark (#5)",
+      "frontier": "P4"
+    }
+  },
+  "game_hash_sha256": "3f1717949ba572f7c6f814108a9a7f58fe6149df74132bfce8b5dc6a6e13e377",
+  "value_vector": {
+    "b0": [
+      {
+        "kind": "rational",
+        "num": "2",
+        "den": "1"
+      },
+      {
+        "kind": "rational",
+        "num": "2",
+        "den": "1"
+      },
+      {
+        "kind": "rational",
+        "num": "2",
+        "den": "1"
+      }
+    ],
+    "b1": [
+      {
+        "kind": "rational",
+        "num": "2",
+        "den": "1"
+      },
+      {
+        "kind": "rational",
+        "num": "2",
+        "den": "1"
+      },
+      {
+        "kind": "rational",
+        "num": "2",
+        "den": "1"
+      }
+    ],
+    "c0": [
+      {
+        "kind": "rational",
+        "num": "1",
+        "den": "1"
+      },
+      {
+        "kind": "rational",
+        "num": "1",
+        "den": "1"
+      },
+      {
+        "kind": "rational",
+        "num": "1",
+        "den": "1"
+      }
+    ],
+    "c1": [
+      {
+        "kind": "rational",
+        "num": "2",
+        "den": "1"
+      },
+      {
+        "kind": "rational",
+        "num": "2",
+        "den": "1"
+      },
+      {
+        "kind": "rational",
+        "num": "2",
+        "den": "1"
+      }
+    ]
+  },
+  "strategy_profile": {
+    "kind": "stationary_markov",
+    "state_strategies": {
+      "b0": [
+        [
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "1",
+            "den": "1"
+          }
+        ],
+        [
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "1",
+            "den": "1"
+          }
+        ],
+        [
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "1",
+            "den": "1"
+          }
+        ]
+      ],
+      "b1": [
+        [
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "1",
+            "den": "1"
+          }
+        ],
+        [
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "1",
+            "den": "1"
+          }
+        ],
+        [
+          {
+            "kind": "rational",
+            "num": "0",
+            "den": "1"
+          },
+          {
+            "kind": "rational",
+            "num": "1",
+            "den": "1"
+          }
+        ]
+      ],
+      "c0": [
+        [
+          {
+            "kind": "rational",
+            "num": "1",
+            "den": "1"
+          }
+        ],
+        [
+          {
+            "kind": "rational",
+            "num": "1",
+            "den": "1"
+          }
+        ],
+        [
+          {
+            "kind": "rational",
+            "num": "1",
+            "den": "1"
+          }
+        ]
+      ],
+      "c1": [
+        [
+          {
+            "kind": "rational",
+            "num": "1",
+            "den": "1"
+          }
+        ],
+        [
+          {
+            "kind": "rational",
+            "num": "1",
+            "den": "1"
+          }
+        ],
+        [
+          {
+            "kind": "rational",
+            "num": "1",
+            "den": "1"
+          }
+        ]
+      ]
+    }
+  },
+  "epsilon": {
+    "kind": "rational",
+    "num": "0",
+    "den": "1"
+  },
+  "max_unilateral_regret": {
+    "kind": "rational",
+    "num": "0",
+    "den": "1"
+  },
+  "provenance": {
+    "verification_status": "ORACLE_VERIFIED",
+    "axiom_gate_status": "oracle_only_unformalized",
+    "lean_module": "Uniform.Phase12.Block",
+    "lean_theorems": [
+      "Uniform.Phase12.collapseClosedSet_equilibrium_of_exitDrift",
+      "Uniform.Phase12.threePlayer_positiveRecursive_blockInsertion_of_exitDrift"
+    ],
+    "uniform_git_commit": "0ef41fc",
+    "lean_toolchain": "leanprover/lean4:v4.36.0",
+    "source_citation": "Solan (1999), Three-Player Absorbing Games, Mathematics of Operations Research 24(3), 669-698; UNIFORM #5 positive-recursive communicating-block benchmark",
+    "notes": "3-player positive-recursive communicating-block benchmark with zero stage rewards on communicating block {b0, b1} above nonnegative closed core {c0, c1}. Exact 0 regret verified by standalone rational Markov oracle; structurally instantiates the #5 exit-drift insertion theorems in Uniform.Phase12.Block (not a verbatim payoff table from Solan 1999)."
+  }
+}

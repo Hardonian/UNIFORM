@@ -46,7 +46,7 @@ context with nonempty actions. They are specifications, outside the Lean build.
 
 ### #4 · Ramification
 
-[Series.lean](../lean/Uniform/Phase12/Series.lean) (`a230cbd`, extended in `c0e1589`, verified 2027-01-01) proves:
+[Series.lean](../lean/Uniform/Phase12/Series.lean) (`a230cbd`, extended in `c0e1589` and `afacb0e`, verified 2027-01-01) proves:
 - `rootSeries`: absolute convergence for `|aₙ| ≤ C Rⁿ` and `R |t| < 1` with `0 ≤ R`.
 - `analyticAt_tsum_of_geom_bound` & `ramifiedBranch_analyticAt_of_geom_bound`: lifts any geometrically bounded ramified power series directly to `AnalyticAt ℝ f 0` satisfying `t ^ q < d ∧ v (t ^ q) = f t` on `(0, r)`.
 - `analyticAt_evalBiv`, `hasFDerivAt_evalBiv`, `analyticBranch_of_simple_root`, and `analyticRamifiedBranch_of_simple_root`: full Real-Analytic Implicit Function Theorem for bivariate polynomials `P ∈ ℝ[λ][Y]` via Mathlib's `OpenPartialHomeomorph.hasFPowerSeriesAt_symm`, proving that any curve `v` satisfying `P(t, v(t^q)) = 0` with `P(0, y₀) = 0` and simple root `∂_Y P(0, y₀) ≠ 0` is identically equal to a real-analytic function `f` at `0` on `(0, r)`.
@@ -54,6 +54,8 @@ context with nonempty actions. They are specifications, outside the Lean build.
   - `bivSupport`, `newtonWeight`, `newtonEdgePoly`, and `exists_newton_lower_edge_slope`: extracts coprime positive slope `(p, q)` and minimal `y`-order `j₀` for any bivariate polynomial `P ∈ ℝ[λ][Y]` with `P(0, 0) = 0`, `P(x, 0) ≠ 0`, and `P(0, Y) ≠ 0`, proving `p * j₀ ≤ q * i + p * j` globally and `natDegree (newtonEdgePoly P p q (p * j₀)) = j₀` with at least two nonzero terms.
   - `strictTransform`, `evalBiv_strictTransform`, `strictTransform_map_evalZero`, `rootMultiplicity_strictTransform_zero`, `multiplicity_drop_of_simple_root`, and `multiplicity_strict_drop_of_simple_root`: formalizes the exact blow-up $x = t^q$, $y = t^p(a + \tilde{y})$ with `evalBiv P (t^q) (t^p (a + u)) = t^N * evalBiv (strictTransform P p q N a) t u`, equates `(strictTransform P p q N a)(0, Y)` to `E(a + Y)`, and proves strict multiplicity drop to `1 < j₀` at any simple edge root `a`.
   - `analyticRamifiedBranch_of_newton_simple_root`: feeds the strict transform directly into `analyticRamifiedBranch_of_simple_root` to produce a convergent real-analytic Puiseux branch `f` at `0` satisfying `t ^ q < d ∧ v (t ^ q) = f t` on `(0, r)`.
+- **Iterated Newton–Puiseux blow-up resolution (`afacb0e`)**:
+  - `rootMultiplicity_strictTransform_le`, `multiplicity_nonincrease_of_edge_root`, `analyticRamifiedBranch_compose`, `BlowupResolution`, and `analyticRamifiedBranch_of_blowupResolution`: proves global multiplicity non-increase across arbitrary edge roots, composes ramified analytic branches along iterated monomial blow-ups `(q, p, a)`, and discharges any finite `BlowupResolution` tree to a convergent real-analytic Puiseux branch at `0`.
 
 Remaining for arbitrary iterated singular branches (higher-multiplicity edge roots `E.rootMultiplicity a ≥ 2`): recursive blow-up termination by induction on `y`-order / discriminant valuation (handling repeated-root binomial edges `c(u - a)^j₀` via coordinate shifts that strictly increase the Newton slope until multiplicity drops, plus extracting the finite nonzero rescaled limit `a = lim_{t → 0⁺} v(t^q) / t^p` from semialgebraic curve regularity). For a general bounded branch `v` on `(0, d)` with semialgebraic graph and `d > 0`, the full open target remains:
 
@@ -64,13 +66,12 @@ Remaining for arbitrary iterated singular branches (higher-multiplicity edge roo
 
 ### #5 · Three-player block insertion
 
-[blockDecay](../lean/Uniform/Phase12/Block.lean) bounds the absolute expected
-stage reward by w(s) rⁿ under every profile and history. For a closed zero
-core take w equal to zero there and a reward bound elsewhere. A uniform
-one-step exit probability ≥ 1 − r suffices even on cycles. Decay requires
-r < 1. General positive recursive insertion must also handle strategic
-non-exit. For three players with zero rewards outside C and nonnegative
-continuation vC, the target is
+[Block.lean](../lean/Uniform/Phase12/Block.lean) (`09790c6`, lint-cleaned in `22745b8`, verified 2027-01-01) proves:
+- `blockDecay`, `blockDecay_sum_le`, `blockDecay_average_le`, and `blockDecay_discounted_le`: geometric stage-reward decay `|G.stage σ i n h s| ≤ w s * r^n` lifted to cumulative `w s / (1 - r)`, Cesàro `O(1 / n)`, and discounted `l * w s / (1 - (1 - l) * r)` bounds for `0 ≤ r < 1`.
+- `collapseClosedSet`, `sum_stage_splice_dev_le_closed`, `abs_sum_stage_splice_sub_le_closed`, `uniformEquilibrium_of_collapsedClosedSet`, and `exists_uniformEquilibrium_extension_of_collapsedClosedSet`: generalizes single-state `collapseToAbsorbing` to arbitrary multi-state cyclic blocks `Cᶜ` above any solved closed set `C`, proving that any uniform equilibrium of `collapseClosedSet G C vC` extending `vC` splices cleanly with `σ_C` to yield `G.IsUniformEquilibriumPayoff v ∧ ∀ s : ↥C, v s.val = vC s`.
+- `extendByConst`, `collapseClosedSet_equilibrium_of_exitDrift`, `threePlayer_positiveRecursive_blockInsertion_of_collapsed`, and `threePlayer_positiveRecursive_blockInsertion_of_exitDrift`: reduces 3-player positive recursive communicating-block insertion directly to Cesàro exit delivery + pure-deviation non-positive block-exit drift on `collapseClosedSet G C vC`.
+
+Remaining for unrestricted 3-player positive recursive insertion (Solan–Vieille): constructing a jointly feasible nonnegative target `c : Fin 3 → ℝ` and behavioral block profile on `collapseClosedSet G C vC` handling strategic non-exit. For three players with zero rewards outside `C` and nonnegative continuation `vC`, the full open target remains:
 
 ```lean
 ∀ (hC : IsClosedSet G C) (vC : ↥C → Fin 3 → ℝ),
@@ -129,17 +130,23 @@ Remaining for unrestricted multiplayer private correlated equilibrium existence 
 | `#2` | Wave 3 Deep Core (Communicating Blocks) | Advanced (Block-Exit Drift Closed) | `24f6613` | Proved `IsCommunicatingBlock`, `blockExitDist`, `blockExitDrift`, `expect_transition_eq_add_blockExitDrift`, `subharmonic_average`, `twoPlayer_equilibrium_of_communicatingBlock_exitDrift`, and `twoPlayer_equilibrium_of_stationary_communicatingBlock` (`0 sorry`, `-DwarningAsError=true`, standard axioms). |
 | `#1` | Wave 3 Deep Core (Recurrent Block Score) | Advanced (`K`-Block Score Closed) | `72d0736` | Proved `blockScore_falseAlarm_and_missedDetection_tradeoff`, `exists_blockCount_for_budget`, `fiberBlockScore_secondMoment_le`, `privateDevRegretOfBlockScores`, `privateUniformOfBlockScores`, and `privateUniformDiscountedRegretOfBlockScores` (`0 sorry`, `-DwarningAsError=true`, standard axioms). |
 | `CI` | Multi-Layer Release Gate | Closed | `b023c14` | Added `.github/workflows/uniform-release-gate.yml` (`lean-kernel-gate`, `rust-maturin-gate`, `python-smt-gate`, `trust-and-parity-gate`, `uniform-release-parity-gate`). |
+| `#5` | Wave 4 Lean 4 (Block Insertion) | Advanced (Closed-Set Splicing Closed) | `09790c6` | Proved `blockDecay_*`, `collapseClosedSet`, `uniformEquilibrium_of_collapsedClosedSet`, `collapseClosedSet_equilibrium_of_exitDrift`, and `threePlayer_positiveRecursive_blockInsertion_of_exitDrift` in `Block.lean`. |
+| `#10` | Wave 4 Lean 4 (Essential APS Core) | Advanced (Knaster–Tarski GFP Closed) | `87a5f0d` | Proved `essentialB_union`, `essentialB_iUnion`, `essentialB_largestSelfGenerating_eq`, `essentialB_halfspace_sound`, `essentialB_convex_same_successor`, and `promisePlan_of_selfGenerating` in `Essential.lean`. |
+| `#7/#8/#9` | Wave 4 Lean 4 (Belief, Population, Clock) | Advanced (Phase 12 Cores Closed) | `16c9264` | Proved `expect_filterDist_eq_predict` & `filterChain` (`Belief.lean`), `meanField_nash_of_lipschitz` (`Population.lean`), and `isPoissonClockDiscountedEquilibriumPayoff_iff_discrete` (`Clock.lean`). |
+| `#4` | Wave 4 Lean 4 (Iterated Blow-Up) | Advanced (`BlowupResolution` Closed) | `afacb0e` | Proved multiplicity non-increase, `analyticRamifiedBranch_compose`, `BlowupResolution`, and `analyticRamifiedBranch_of_blowupResolution` in `Series.lean`. |
+| `QA` | Wave 4 Oracles, Lint & Blueprint CI | Closed | `038acd0`, `22745b8`, `a5821d9` | Added rational exactness property tests + period-3 oracle, eliminated all Wave 4 Lean lint/style warnings, fixed `docs-blueprint.yml` `lean/` project root, and upgraded `actions/cache` / Pages actions to Node 24. |
+| `Bench-100` | First-Batch Promotion (`#12..#15`) | Closed | `bb88c2e` | Promoted `big_match_1968_discounted` (`LEAN_VERIFIED`), `three_player_positive_recursive_block`, `three_player_mesh_period3_worked`, and `two_player_cycle_mixed_exact` (`ORACLE_VERIFIED`) in `benchmarks/manifest.json` and `UNIFORM-Bench-100.json` (15/15 passing; 12 `LEAN_VERIFIED`, 3 `ORACLE_VERIFIED`, 85 `PROPOSED`). |
 
-Updated Lean kernel inventory: **6,340 kernel theorems** (`4,184` public, `2,156` private) and **2,842 definitions** across **149 audited modules**, **0 custom axioms**, **0 forbidden tokens**.
+Updated Lean kernel inventory: **6,443 kernel theorems** (`4,260` public, `2,183` private) and **2,868 definitions** across **149 audited modules**, **0 custom axioms**, **0 forbidden tokens**.
 
 ### Further foundations
 
 | Item | Proved | Remaining |
 | --- | --- | --- |
-| #7 | [filterStep](../lean/Uniform/Phase12/Belief.lean) normalizes predicted mass times likelihood for positive evidence. | Construct observation-dependent strategies and prove filtering agrees with the history law. |
-| #8 | [empiricalInfluence](../lean/Uniform/Phase12/Population.lean) bounds one replacement by 1/N for every test valued in [0,1]. | Prove convergence of population dynamics and equilibrium payoffs. |
-| #9 | [clockBellman](../lean/Uniform/Phase12/Clock.lean) equates fixed-action generator and discrete equations at weight β/(β+q). | Construct the Poisson path law and transfer expected returns and deviations. |
-| #10 | [survivesIteration](../lean/Uniform/Phase12/Essential.lean) proves W ⊆ Bⁿ(U) whenever W ⊆ B(W) and W ⊆ U. | Verify the clipping implementation and realize promises with incentive-compatible strategies in a repeated principal-agent model. |
+| #7 | [Belief.lean](../lean/Uniform/Phase12/Belief.lean): `filterStep`, `predictDist`, `filterDist`, `filterDist_unique`, `obsMarginal`, `expect_filterDist_eq_predict` (Law of Iterated Posterior Expectation), and multi-step `filterChain`. | Construct observation-dependent strategies and connect multi-step filtering to behavioral history laws. |
+| #8 | [Population.lean](../lean/Uniform/Phase12/Population.lean): `empiricalInfluence`, `empiricalInfluence_bounded`, `empiricalInfluence_hamming`, `meanField_nash_of_lipschitz` (`O(L/N)` Nash transfer), and `exists_population_threshold_for_meanField_nash`. | Prove convergence of population dynamics to mean-field equilibria in multistate games. |
+| #9 | [Clock.lean](../lean/Uniform/Phase12/Clock.lean): `clockBellman`, `clockBellman_expect`, `poissonJumpPmf_tsum_one`, `poissonWeight_le_iff`, `isPoissonClockDiscountedEquilibriumPayoff_iff_discrete`, and `isPoissonClockDiscountedEquilibriumPayoff_of_uniform`. | Construct continuous-time measurable Poisson path laws and transfer finite-horizon sample-path averages. |
+| #10 | [Essential.lean](../lean/Uniform/Phase12/Essential.lean): `survivesIteration`, `essentialB_mono`, `essentialB_iter_antitone`, `essentialB_union`, `essentialB_iUnion`, Knaster–Tarski greatest fixed point `essentialB_largestSelfGenerating_eq`, `essentialB_halfspace_sound`, `essentialB_convex_same_successor`, and `promisePlan_of_selfGenerating`. | Verify finite V-polytope vertex enumeration in `polytopes.py` and realize promises with incentive-compatible behavioral strategies. |
 
 For #10, [polytopes.py](../src/uniform_lab/polytopes.py) takes the hull
 of a quit row and one convex component at a time. A point in that hull

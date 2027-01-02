@@ -381,6 +381,332 @@ def _build_p4_two_state_non_absorbing_discounted(commit_sha: str) -> dict[str, A
     }
 
 
+def _build_big_match_1968_discounted(commit_sha: str) -> dict[str, Any]:
+    """Blackwell-Ferguson (1968) Big Match exact discounted saddle point (lambda = 1/2)."""
+    spec = MarkovGameSpec(
+        players=2,
+        states=("play", "win", "lose"),
+        state_actions={
+            "play": (("continue", "absorb"), ("left", "right")),
+            "win": (("stay",), ("stay",)),
+            "lose": (("stay",), ("stay",)),
+        },
+        transitions={
+            "play": {
+                (0, 0): {"play": Fraction(1)},
+                (0, 1): {"play": Fraction(1)},
+                (1, 0): {"lose": Fraction(1)},
+                (1, 1): {"win": Fraction(1)},
+            },
+            "win": {(0, 0): {"win": Fraction(1)}},
+            "lose": {(0, 0): {"lose": Fraction(1)}},
+        },
+        stage_rewards={
+            "play": {
+                (0, 0): (Fraction(1), Fraction(-1)),
+                (0, 1): (Fraction(0), Fraction(0)),
+                (1, 0): (Fraction(0), Fraction(0)),
+                (1, 1): (Fraction(1), Fraction(-1)),
+            },
+            "win": {(0, 0): (Fraction(1), Fraction(-1))},
+            "lose": {(0, 0): (Fraction(0), Fraction(0))},
+        },
+        player_names=("P1", "P2"),
+        discount_mode="lambda_normalized",
+        discount_param=Fraction(1, 2),
+        payoff_semantics="discounted_normalized",
+        title="Blackwell-Ferguson (1968) Big Match Discounted Saddle Point (lambda=1/2)",
+    )
+    game_def, semantics = from_markov_spec(spec)
+    zero = encode_rational(0)
+    one = encode_rational(1)
+    neg_one = encode_rational(-1)
+    half = encode_rational(Fraction(1, 2))
+    neg_half = encode_rational(Fraction(-1, 2))
+    one_third = encode_rational(Fraction(1, 3))
+    two_thirds = encode_rational(Fraction(2, 3))
+    return {
+        "schema_version": "uniform-cert-v1",
+        "certificate_id": "big-match-1968-discounted-half",
+        "title": "Blackwell-Ferguson (1968) Big Match Exact Discounted Equilibrium (lambda=1/2)",
+        "certificate_kind": "exact_equilibrium_witness",
+        "game_family": "multi_state_non_absorbing",
+        "payoff_semantics": semantics,
+        "game_definition": game_def,
+        "game_hash_sha256": canonical_game_hash(game_def),
+        "value_vector": {
+            "play": [half, neg_half],
+            "win": [one, neg_one],
+            "lose": [zero, zero],
+        },
+        "strategy_profile": {
+            "kind": "stationary_markov",
+            "state_strategies": {
+                "play": [[two_thirds, one_third], [half, half]],
+                "win": [[one], [one]],
+                "lose": [[one], [one]],
+            },
+        },
+        "epsilon": zero,
+        "max_unilateral_regret": zero,
+        "provenance": {
+            "verification_status": "LEAN_VERIFIED",
+            "axiom_gate_status": "clean_standard_axioms_only",
+            "lean_module": "Uniform.Phase12.BenchmarkReceipts",
+            "lean_theorems": [
+                "Uniform.Phase12.BenchmarkReceipts.bigMatchGame_isZeroSum",
+                "Uniform.Phase12.BenchmarkReceipts.bigMatchGame_shapleyOp_fixed",
+                "Uniform.Phase12.BenchmarkReceipts.bigMatchGame_vLam_eq",
+                "Uniform.Phase12.BenchmarkReceipts.bigMatchGame_hasUniformValue_half",
+                "Uniform.Phase12.BenchmarkReceipts.bigMatchGame_no_optimal_stationary",
+            ],
+            "uniform_git_commit": commit_sha,
+            "lean_toolchain": LEAN_TOOLCHAIN,
+            "source_citation": (
+                "Blackwell & Ferguson (1968), The Big Match, "
+                "Annals of Mathematical Statistics 39(1), 159-163"
+            ),
+            "notes": (
+                "Canonical 2-player zero-sum Big Match at lambda=1/2: Shapley saddle point "
+                "x(play) = (2/3 continue, 1/3 absorb), y(play) = (1/2, 1/2), value "
+                "(1/2, -1/2), exact 0 regret, and Mertens-Neyman uniform value + stationary "
+                "impossibility separation are kernel-verified in Uniform.Phase12.BenchmarkReceipts."
+            ),
+        },
+    }
+
+
+def _build_three_player_positive_recursive_block(commit_sha: str) -> dict[str, Any]:
+    """3-player positive-recursive communicating-block benchmark over solved closed core (#5)."""
+    transitions: dict[str, dict[tuple[int, ...], dict[str, Fraction]]] = {
+        "b0": {},
+        "b1": {},
+        "c0": {(0, 0, 0): {"c0": Fraction(1)}},
+        "c1": {(0, 0, 0): {"c1": Fraction(1)}},
+    }
+    stage_rewards: dict[str, dict[tuple[int, ...], tuple[Fraction, ...]]] = {
+        "b0": {},
+        "b1": {},
+        "c0": {(0, 0, 0): (Fraction(1), Fraction(1), Fraction(1))},
+        "c1": {(0, 0, 0): (Fraction(2), Fraction(2), Fraction(2))},
+    }
+    for state, other in (("b0", "b1"), ("b1", "b0")):
+        for a0 in (0, 1):
+            for a1 in (0, 1):
+                for a2 in (0, 1):
+                    combo = (a0, a1, a2)
+                    stage_rewards[state][combo] = (Fraction(0), Fraction(0), Fraction(0))
+                    if combo == (0, 0, 0):
+                        transitions[state][combo] = {other: Fraction(1)}
+                    elif combo == (1, 1, 1):
+                        transitions[state][combo] = {"c1": Fraction(1)}
+                    else:
+                        transitions[state][combo] = {
+                            "c0": Fraction(1, 2),
+                            other: Fraction(1, 2),
+                        }
+
+    spec = MarkovGameSpec(
+        players=3,
+        states=("b0", "b1", "c0", "c1"),
+        state_actions={
+            "b0": (("stay", "exit"), ("stay", "exit"), ("stay", "exit")),
+            "b1": (("stay", "exit"), ("stay", "exit"), ("stay", "exit")),
+            "c0": (("stay",), ("stay",), ("stay",)),
+            "c1": (("stay",), ("stay",), ("stay",)),
+        },
+        transitions=transitions,
+        stage_rewards=stage_rewards,
+        player_names=("P1", "P2", "P3"),
+        discount_mode="average_undiscounted",
+        discount_param=None,
+        payoff_semantics="expected_average",
+        title="Three-Player Positive-Recursive Communicating-Block Insertion Benchmark (#5)",
+    )
+    game_def, semantics = from_markov_spec(spec)
+    zero = encode_rational(0)
+    one = encode_rational(1)
+    two = encode_rational(2)
+    return {
+        "schema_version": "uniform-cert-v1",
+        "certificate_id": "three-player-positive-recursive-block",
+        "title": "Three-Player Positive-Recursive Communicating-Block Benchmark (#5 / Solan 1999)",
+        "certificate_kind": "exact_equilibrium_witness",
+        "game_family": "multi_state_non_absorbing",
+        "payoff_semantics": semantics,
+        "game_definition": game_def,
+        "game_hash_sha256": canonical_game_hash(game_def),
+        "value_vector": {
+            "b0": [two, two, two],
+            "b1": [two, two, two],
+            "c0": [one, one, one],
+            "c1": [two, two, two],
+        },
+        "strategy_profile": {
+            "kind": "stationary_markov",
+            "state_strategies": {
+                "b0": [[zero, one], [zero, one], [zero, one]],
+                "b1": [[zero, one], [zero, one], [zero, one]],
+                "c0": [[one], [one], [one]],
+                "c1": [[one], [one], [one]],
+            },
+        },
+        "epsilon": zero,
+        "max_unilateral_regret": zero,
+        "provenance": {
+            "verification_status": "ORACLE_VERIFIED",
+            "axiom_gate_status": "oracle_only_unformalized",
+            "lean_module": "Uniform.Phase12.Block",
+            "lean_theorems": [
+                "Uniform.Phase12.collapseClosedSet_equilibrium_of_exitDrift",
+                "Uniform.Phase12.threePlayer_positiveRecursive_blockInsertion_of_exitDrift",
+            ],
+            "uniform_git_commit": commit_sha,
+            "lean_toolchain": LEAN_TOOLCHAIN,
+            "source_citation": (
+                "Solan (1999), Three-Player Absorbing Games, "
+                "Mathematics of Operations Research 24(3), 669-698; "
+                "UNIFORM #5 positive-recursive communicating-block benchmark"
+            ),
+            "notes": (
+                "3-player positive-recursive communicating-block benchmark with zero stage "
+                "rewards on communicating block {b0, b1} above nonnegative closed core "
+                "{c0, c1}. Exact 0 regret verified by standalone rational Markov oracle; "
+                "structurally instantiates the #5 exit-drift insertion theorems in "
+                "Uniform.Phase12.Block (not a verbatim payoff table from Solan 1999)."
+            ),
+        },
+    }
+
+
+def _build_three_player_mesh_period3_worked(commit_sha: str) -> dict[str, Any]:
+    """Period-3 (k = 3) quitting-game worked example from tests/test_period3_worked_example.py."""
+    payoffs = {
+        "1": [encode_rational(2), encode_rational(-1), encode_rational(0)],
+        "2": [encode_rational(0), encode_rational(2), encode_rational(-1)],
+        "3": [encode_rational(1), encode_rational(1), encode_rational(-2)],
+        "4": [encode_rational(-1), encode_rational(0), encode_rational(2)],
+        "5": [encode_rational(-2), encode_rational(1), encode_rational(1)],
+        "6": [encode_rational(1), encode_rational(-2), encode_rational(1)],
+        "7": [encode_rational(-3), encode_rational(-3), encode_rational(-3)],
+    }
+    game_def: dict[str, Any] = {
+        "family": "quitting",
+        "players": 3,
+        "player_names": ["P1", "P2", "P3"],
+        "continuation": [encode_rational(0), encode_rational(0), encode_rational(0)],
+        "payoffs": payoffs,
+        "metadata": {
+            "source_fixture": "examples/three_player_mesh.json",
+            "worked_example_test": "tests/test_period3_worked_example.py",
+        },
+    }
+    zero = encode_rational(0)
+    one_third = encode_rational(Fraction(1, 3))
+    reg = encode_rational(Fraction(89, 57))
+    v14 = encode_rational(Fraction(14, 19))
+    v3 = encode_rational(Fraction(3, 19))
+    v2 = encode_rational(Fraction(2, 19))
+    return {
+        "schema_version": "uniform-cert-v1",
+        "certificate_id": "three-player-mesh-period3-worked",
+        "title": "Three-Player Mesh Period-3 (k = 3) Worked Example Oracle",
+        "certificate_kind": "epsilon_equilibrium_witness",
+        "game_family": "quitting",
+        "payoff_semantics": "expected_average",
+        "game_definition": game_def,
+        "game_hash_sha256": canonical_game_hash(game_def),
+        "value_vector": {
+            "phase_0": [v14, v3, v2],
+            "phase_1": [v2, v14, v3],
+            "phase_2": [v3, v2, v14],
+        },
+        "strategy_profile": {
+            "kind": "periodic_quitting",
+            "period": 3,
+            "phases": [
+                [one_third, zero, zero],
+                [zero, one_third, zero],
+                [zero, zero, one_third],
+            ],
+        },
+        "epsilon": reg,
+        "max_unilateral_regret": reg,
+        "provenance": {
+            "verification_status": "ORACLE_VERIFIED",
+            "axiom_gate_status": "oracle_only_unformalized",
+            "lean_module": None,
+            "lean_theorems": [],
+            "uniform_git_commit": commit_sha,
+            "lean_toolchain": LEAN_TOOLCHAIN,
+            "notes": (
+                "Period-3 (k = 3) quitting-game worked example over "
+                "examples/three_player_mesh.json from tests/test_period3_worked_example.py. "
+                "Exact phase values and maximum unilateral regret 89/57 over all 2^3 = 8 "
+                "pure period-3 deviations per player verified by independent rational "
+                "Gauss-Jordan oracle and uniform_cert."
+            ),
+        },
+    }
+
+
+def _build_two_player_cycle_mixed_exact(commit_sha: str) -> dict[str, Any]:
+    """2-player cyclic quitting game interior mixed equilibrium (2/3, 2/3) with 0 regret."""
+    payoffs = {
+        "1": [encode_rational(1), encode_rational(-1)],
+        "2": [encode_rational(-1), encode_rational(1)],
+        "3": [encode_rational(-2), encode_rational(-2)],
+    }
+    game_def: dict[str, Any] = {
+        "family": "quitting",
+        "players": 2,
+        "player_names": ["P1", "P2"],
+        "continuation": [encode_rational(0), encode_rational(0)],
+        "payoffs": payoffs,
+        "metadata": {
+            "source_fixture": "examples/two_player_cycle.json",
+            "source_profile": "examples/profiles/two_player_cycle_equilibrium.json",
+        },
+    }
+    zero = encode_rational(0)
+    neg_one = encode_rational(-1)
+    two_thirds = encode_rational(Fraction(2, 3))
+    return {
+        "schema_version": "uniform-cert-v1",
+        "certificate_id": "two-player-cycle-mixed-exact",
+        "title": "Two-Player Cyclic Quitting Game Mixed Equilibrium (2/3, 2/3)",
+        "certificate_kind": "exact_equilibrium_witness",
+        "game_family": "quitting",
+        "payoff_semantics": "expected_average",
+        "game_definition": game_def,
+        "game_hash_sha256": canonical_game_hash(game_def),
+        "value_vector": [neg_one, neg_one],
+        "strategy_profile": {
+            "kind": "periodic_quitting",
+            "period": 1,
+            "phases": [[two_thirds, two_thirds]],
+        },
+        "epsilon": zero,
+        "max_unilateral_regret": zero,
+        "provenance": {
+            "verification_status": "ORACLE_VERIFIED",
+            "axiom_gate_status": "oracle_only_unformalized",
+            "lean_module": "Uniform.TwoPlayerCycle",
+            "lean_theorems": [
+                "Uniform.TwoPlayerCycle.certificate_regret_bound",
+            ],
+            "uniform_git_commit": commit_sha,
+            "lean_toolchain": LEAN_TOOLCHAIN,
+            "notes": (
+                "Exact interior mixed stationary equilibrium (2/3, 2/3) of "
+                "examples/two_player_cycle.json delivering (-1, -1) with 0 unilateral regret. "
+                "Verified by exact rational oracle; arithmetic summary certificate recorded in "
+                "Uniform.TwoPlayerCycle."
+            ),
+        },
+    }
+
+
 def generate_benchmark_fixtures(commit_sha: str = "0ef41fc") -> Path:
     """Write benchmark-specific certificates and ``benchmarks/manifest.json``."""
     certs_dir = BENCHMARKS_DIR / "certs"
@@ -399,6 +725,22 @@ def generate_benchmark_fixtures(commit_sha: str = "0ef41fc") -> Path:
         (
             "p4_two_state_non_absorbing_discounted.cert.json",
             _build_p4_two_state_non_absorbing_discounted(commit_sha),
+        ),
+        (
+            "big_match_1968_discounted.cert.json",
+            _build_big_match_1968_discounted(commit_sha),
+        ),
+        (
+            "three_player_positive_recursive_block.cert.json",
+            _build_three_player_positive_recursive_block(commit_sha),
+        ),
+        (
+            "three_player_mesh_period3_worked.cert.json",
+            _build_three_player_mesh_period3_worked(commit_sha),
+        ),
+        (
+            "two_player_cycle_mixed_exact.cert.json",
+            _build_two_player_cycle_mixed_exact(commit_sha),
         ),
     ]
     for filename, doc in fixtures:
@@ -513,6 +855,47 @@ def generate_benchmark_fixtures(commit_sha: str = "0ef41fc") -> Path:
                 "frontier": "P5 (CLOSED in Phase 10)",
                 "certificate_path": "certificates/p5_sturm_solan_vieille_exact.cert.json",
                 "lean_status": "LEAN_VERIFIED",
+                "oracle_status": "ORACLE_VERIFIED",
+                "expected_regret": "0",
+            },
+            {
+                "id": "big_match_1968_discounted",
+                "title": "Blackwell-Ferguson (1968) Big Match Discounted Saddle Point (lambda=1/2)",
+                "frontier": "Phase 12 / Bench-100 #12 (LEAN_VERIFIED)",
+                "certificate_path": "benchmarks/certs/big_match_1968_discounted.cert.json",
+                "lean_status": "LEAN_VERIFIED",
+                "oracle_status": "ORACLE_VERIFIED",
+                "expected_regret": "0",
+            },
+            {
+                "id": "three_player_positive_recursive_block",
+                "title": (
+                    "Three-Player Positive-Recursive Communicating-Block Benchmark "
+                    "(Solan 1999 / #5)"
+                ),
+                "frontier": "Wave 4 #5 Block.lean / Bench-100 #13 (ORACLE_VERIFIED)",
+                "certificate_path": (
+                    "benchmarks/certs/three_player_positive_recursive_block.cert.json"
+                ),
+                "lean_status": "ORACLE_VERIFIED",
+                "oracle_status": "ORACLE_VERIFIED",
+                "expected_regret": "0",
+            },
+            {
+                "id": "three_player_mesh_period3_worked",
+                "title": "Three-Player Mesh Period-3 (k = 3) Worked Example Oracle",
+                "frontier": "Wave 4 Period-3 Oracle / Bench-100 #14 (ORACLE_VERIFIED)",
+                "certificate_path": "benchmarks/certs/three_player_mesh_period3_worked.cert.json",
+                "lean_status": "ORACLE_VERIFIED",
+                "oracle_status": "ORACLE_VERIFIED",
+                "expected_regret": "89/57",
+            },
+            {
+                "id": "two_player_cycle_mixed_exact",
+                "title": "Two-Player Cyclic Quitting Game Mixed Equilibrium (2/3, 2/3)",
+                "frontier": "Wave 4 Exact Quitting / Bench-100 #15 (ORACLE_VERIFIED)",
+                "certificate_path": "benchmarks/certs/two_player_cycle_mixed_exact.cert.json",
+                "lean_status": "ORACLE_VERIFIED",
                 "oracle_status": "ORACLE_VERIFIED",
                 "expected_regret": "0",
             },

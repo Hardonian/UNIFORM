@@ -100,6 +100,42 @@
       "lean_status": "LEAN_VERIFIED",
       "oracle_status": "ORACLE_VERIFIED",
       "expected_regret": "0"
+    },
+    {
+      "id": "big_match_1968_discounted",
+      "title": "Blackwell-Ferguson (1968) Big Match Discounted Saddle Point (lambda=1/2)",
+      "frontier": "Phase 12 / Bench-100 #12 (LEAN_VERIFIED)",
+      "certificate_path": "benchmarks/certs/big_match_1968_discounted.cert.json",
+      "lean_status": "LEAN_VERIFIED",
+      "oracle_status": "ORACLE_VERIFIED",
+      "expected_regret": "0"
+    },
+    {
+      "id": "three_player_positive_recursive_block",
+      "title": "Three-Player Positive-Recursive Communicating-Block Benchmark (Solan 1999 / #5)",
+      "frontier": "Wave 4 #5 Block.lean / Bench-100 #13 (ORACLE_VERIFIED)",
+      "certificate_path": "benchmarks/certs/three_player_positive_recursive_block.cert.json",
+      "lean_status": "ORACLE_VERIFIED",
+      "oracle_status": "ORACLE_VERIFIED",
+      "expected_regret": "0"
+    },
+    {
+      "id": "three_player_mesh_period3_worked",
+      "title": "Three-Player Mesh Period-3 (k = 3) Worked Example Oracle",
+      "frontier": "Wave 4 Period-3 Oracle / Bench-100 #14 (ORACLE_VERIFIED)",
+      "certificate_path": "benchmarks/certs/three_player_mesh_period3_worked.cert.json",
+      "lean_status": "ORACLE_VERIFIED",
+      "oracle_status": "ORACLE_VERIFIED",
+      "expected_regret": "89/57"
+    },
+    {
+      "id": "two_player_cycle_mixed_exact",
+      "title": "Two-Player Cyclic Quitting Game Mixed Equilibrium (2/3, 2/3)",
+      "frontier": "Wave 4 Exact Quitting / Bench-100 #15 (ORACLE_VERIFIED)",
+      "certificate_path": "benchmarks/certs/two_player_cycle_mixed_exact.cert.json",
+      "lean_status": "ORACLE_VERIFIED",
+      "oracle_status": "ORACLE_VERIFIED",
+      "expected_regret": "0"
     }
   ]
 }

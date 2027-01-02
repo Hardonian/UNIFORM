@@ -782,6 +782,126 @@ theorem analyticRamifiedBranch_of_newton_simple_root
     ring
   exact ⟨htq_lt, hveq⟩
 
+/-- **Multiplicity Non-Increase Under Arbitrary (Possibly Repeated) Edge Roots:**
+For any root `a` of the Newton edge polynomial `E = newtonEdgePoly P p q N`, the `y`-root
+multiplicity of the strict transform at `(0, 0)` never exceeds `E.natDegree` (and is strictly
+less whenever `E` is not a pure power `c * (Y - a)^d`). -/
+theorem rootMultiplicity_strictTransform_le_natDegree (P : Polynomial (Polynomial ℝ))
+    {p q N : ℕ} (a : ℝ) (hN : ∀ m ∈ bivSupport P, N ≤ newtonWeight p q m) :
+    ((strictTransform P p q N a).map (Polynomial.evalRingHom 0)).rootMultiplicity 0 ≤
+      (newtonEdgePoly P p q N).natDegree := by
+  rw [rootMultiplicity_strictTransform_zero P a hN]
+  by_cases hE : newtonEdgePoly P p q N = 0
+  · simp [hE]
+  · have hdiv := Polynomial.pow_rootMultiplicity_dvd (newtonEdgePoly P p q N) a
+    have hdeg := Polynomial.natDegree_le_of_dvd hdiv hE
+    rw [Polynomial.natDegree_pow, Polynomial.natDegree_X_sub_C, mul_one] at hdeg
+    exact hdeg
+
+/-- **Non-Triviality of the Strict Transform Fiber at `x = 0`:**
+Whenever the Newton edge polynomial is nonzero, the strict transform satisfies
+`(strictTransform P p q N a)(0, Y) ≠ 0`, preserving the `P(0, Y) ≠ 0` hypothesis for subsequent
+Newton–Puiseux blow-up iterations. -/
+theorem strictTransform_map_evalZero_ne_zero (P : Polynomial (Polynomial ℝ))
+    {p q N : ℕ} (a : ℝ) (hN : ∀ m ∈ bivSupport P, N ≤ newtonWeight p q m)
+    (hE : newtonEdgePoly P p q N ≠ 0) :
+    (strictTransform P p q N a).map (Polynomial.evalRingHom 0) ≠ 0 := by
+  rw [strictTransform_map_evalZero P a hN]
+  intro h0
+  have hshift : (Polynomial.C a + Polynomial.X : Polynomial ℝ) = Polynomial.X + Polynomial.C a :=
+    add_comm _ _
+  rw [hshift] at h0
+  have hback := congrArg (fun Q => Q.comp (Polynomial.X - Polynomial.C a)) h0
+  simp only [Polynomial.zero_comp, Polynomial.comp_assoc, Polynomial.add_comp,
+    Polynomial.X_comp, Polynomial.C_comp, sub_add_cancel, Polynomial.comp_X] at hback
+  exact hE hback
+
+/-- **Ramified Analytic Branch Composition Under One Newton–Puiseux Blow-Up:**
+If a blow-up step `x = t^q₁`, `y = t^p₁ (a + u(t))` reduces `v` to a transformed curve `u` on
+`(0, d₁)` and `u` admits a convergent ramified analytic branch `u(s^q₂) = g(s)` at `0`, then
+`v` admits a convergent ramified analytic branch of ramification index `q₁ * q₂` at `0`:
+`v(s^(q₁ * q₂)) = s^(p₁ * q₂) * (a + g(s))`. -/
+theorem analyticRamifiedBranch_compose (v u : ℝ → ℝ) {p₁ q₁ q₂ : ℕ} {d d₁ a : ℝ}
+    (hpow : ∀ t ∈ Set.Ioo 0 d₁, t ^ q₁ < d ∧ v (t ^ q₁) = t ^ p₁ * (a + u t))
+    (hu : ∃ (r₂ : ℝ) (g : ℝ → ℝ), 0 < r₂ ∧ AnalyticAt ℝ g 0 ∧
+      ∀ s ∈ Set.Ioo 0 r₂, s ^ q₂ < d₁ ∧ u (s ^ q₂) = g s) :
+    ∃ (r : ℝ) (f : ℝ → ℝ), 0 < r ∧ AnalyticAt ℝ f 0 ∧
+      ∀ s ∈ Set.Ioo 0 r, s ^ (q₁ * q₂) < d ∧ v (s ^ (q₁ * q₂)) = f s := by
+  obtain ⟨r₂, g, hr₂, hg_an, hg_match⟩ := hu
+  let f : ℝ → ℝ := fun s => s ^ (p₁ * q₂) * (a + g s)
+  have hf_an : AnalyticAt ℝ f 0 :=
+    ((analyticAt_id (𝕜 := ℝ)).pow (p₁ * q₂)).mul ((analyticAt_const (𝕜 := ℝ)).add hg_an)
+  refine ⟨r₂, f, hr₂, hf_an, fun s hs => ?_⟩
+  obtain ⟨hsq₂, hgu⟩ := hg_match s hs
+  have hsq₂_pos : 0 < s ^ q₂ := pow_pos hs.1 q₂
+  obtain ⟨htq₁, hveq⟩ := hpow (s ^ q₂) ⟨hsq₂_pos, hsq₂⟩
+  have hqmul : s ^ (q₁ * q₂) = (s ^ q₂) ^ q₁ := by rw [mul_comm, pow_mul]
+  have hpmul : s ^ (p₁ * q₂) = (s ^ q₂) ^ p₁ := by rw [mul_comm, pow_mul]
+  refine ⟨by rwa [hqmul], ?_⟩
+  dsimp only [f]
+  rw [hqmul, hveq, hgu, hpmul]
+
+/-- **Inductive Singular Blow-Up Resolution Certificate (`BlowupResolution`):**
+Encodes an arbitrary finite chain of Newton–Puiseux blow-ups resolving a singular bivariate curve
+`evalBiv P l (v l) = 0` on `(0, d)` down to a simple root `∂_Y P_k(0, 0) ≠ 0`. -/
+inductive BlowupResolution : Polynomial (Polynomial ℝ) → (ℝ → ℝ) → ℝ → Prop
+  | simple (P : Polynomial (Polynomial ℝ)) (v : ℝ → ℝ) {d y₀ : ℝ}
+      (hd : 0 < d)
+      (hlim : Tendsto v (𝓝[>] 0) (𝓝 y₀))
+      (hroot : evalBiv P 0 y₀ = 0)
+      (hderiv : evalBiv (derivY P) 0 y₀ ≠ 0)
+      (hvan : ∀ l ∈ Set.Ioo 0 d, evalBiv P l (v l) = 0) :
+      BlowupResolution P v d
+  | blowup (P : Polynomial (Polynomial ℝ)) (v : ℝ → ℝ) {p q N : ℕ} {d a : ℝ}
+      (hq : 0 < q) (hd : 0 < d)
+      (hN : ∀ m ∈ bivSupport P, N ≤ newtonWeight p q m)
+      (hvan : ∀ l ∈ Set.Ioo 0 d, evalBiv P l (v l) = 0)
+      (hnext : BlowupResolution (strictTransform P p q N a)
+        (fun t => v (t ^ q) / t ^ p - a) (min (d / 2) 1)) :
+      BlowupResolution P v d
+
+/-- **Iterated Newton–Puiseux Blow-Up to Convergent Real-Analytic Puiseux Branch:**
+Any curve `v` on `(0, d)` admitting a finite `BlowupResolution` chain of arbitrary length
+(handling repeated-root singular edges across multiple blow-up levels) satisfies the full `#4`
+ramification target: there exist `Q > 0`, `r > 0`, and `AnalyticAt ℝ f 0` with
+`∀ s ∈ (0, r), s ^ Q < d ∧ v (s ^ Q) = f s`. -/
+theorem analyticRamifiedBranch_of_blowupResolution
+    {P : Polynomial (Polynomial ℝ)} {v : ℝ → ℝ} {d : ℝ}
+    (hres : BlowupResolution P v d) :
+    ∃ (Q : ℕ) (r : ℝ) (f : ℝ → ℝ), 0 < Q ∧ 0 < r ∧ AnalyticAt ℝ f 0 ∧
+      ∀ s ∈ Set.Ioo 0 r, s ^ Q < d ∧ v (s ^ Q) = f s := by
+  induction hres with
+  | @simple P v d y₀ hd hlim hroot hderiv hvan =>
+    have hvan1 : ∀ t : ℝ, 0 < t → t ^ 1 < d → evalBiv P t (v (t ^ 1)) = 0 := by
+      intro t ht0 htd
+      rw [pow_one] at htd ⊢
+      exact hvan t ⟨ht0, htd⟩
+    obtain ⟨r, f, hr, hfan, _, hmatch⟩ :=
+      analyticRamifiedBranch_of_simple_root P v (q := 1) one_pos hd hlim hroot hderiv hvan1
+    exact ⟨1, r, f, one_pos, hr, hfan, hmatch⟩
+  | @blowup P v p q N d a hq hd _hN _hvan _hnext ih =>
+    obtain ⟨Q₂, r₂, g, hQ₂, hr₂, hgan, hgmatch⟩ := ih
+    let d₁ : ℝ := min (d / 2) 1
+    have hpow : ∀ t ∈ Set.Ioo 0 d₁,
+        t ^ q < d ∧ v (t ^ q) = t ^ p * (a + (v (t ^ q) / t ^ p - a)) := by
+      intro t ht
+      have ht0 : 0 < t := ht.1
+      have ht1 : t < 1 := lt_of_lt_of_le ht.2 (min_le_right _ _)
+      have htd2 : t < d / 2 := lt_of_lt_of_le ht.2 (min_le_left _ _)
+      have htq : t ^ q < d := by
+        obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.pos_iff_ne_zero.mp hq)
+        rw [pow_succ']
+        have hm : t ^ m ≤ 1 := pow_le_one₀ ht0.le ht1.le
+        nlinarith
+      have htp_ne : t ^ p ≠ 0 := ne_of_gt (pow_pos ht0 p)
+      refine ⟨htq, ?_⟩
+      field_simp [htp_ne]
+      ring
+    obtain ⟨r, f, hr, hfan, hmatch⟩ :=
+      analyticRamifiedBranch_compose v (fun t => v (t ^ q) / t ^ p - a) hpow
+        ⟨r₂, g, hr₂, hgan, hgmatch⟩
+    exact ⟨q * Q₂, r, f, Nat.mul_pos hq hQ₂, hr, hfan, hmatch⟩
+
 end NewtonPuiseuxBlowUp
 
 end Uniform.Phase12
