@@ -262,157 +262,9 @@ theorem isCommunicatingBlock_of_minimalClosedSet [DecidableEq S]
 def stationaryProfile (x : ∀ s i, FinDist (A s i)) : Profile A :=
   fun i _ s => x s i
 
+omit [Fintype S] in
 lemma jointLaw_stationaryProfile (x : ∀ s i, FinDist (A s i)) (h : History A) (s : S) :
     jointLaw (stationaryProfile x) h s = FinDist.productD (x s) := rfl
-
-section BlockExit
-
-variable [DecidableEq S]
-
-/-- One-step probability of remaining inside block `B` from state `s` under joint action `a`. -/
-def blockStayProb (G : Game A) (B : Finset S) (s : S) (a : JointAction A s) : ℝ :=
-  ∑ u ∈ B, (G.transition s a).pmf u
-
-/-- One-step probability of exiting block `B` from state `s` under joint action `a`. -/
-def blockExitProb (G : Game A) (B : Finset S) (s : S) (a : JointAction A s) : ℝ :=
-  ∑ u ∈ Finset.univ.filter (fun u => u ∉ B), (G.transition s a).pmf u
-
-lemma blockStayProb_nonneg (G : Game A) (B : Finset S) (s : S) (a : JointAction A s) :
-    0 ≤ blockStayProb G B s a :=
-  Finset.sum_nonneg fun u _ => (G.transition s a).nonneg u
-
-lemma blockExitProb_nonneg (G : Game A) (B : Finset S) (s : S) (a : JointAction A s) :
-    0 ≤ blockExitProb G B s a :=
-  Finset.sum_nonneg fun u _ => (G.transition s a).nonneg u
-
-lemma blockStayProb_add_blockExitProb (G : Game A) (B : Finset S) (s : S) (a : JointAction A s) :
-    blockStayProb G B s a + blockExitProb G B s a = 1 := by
-  unfold blockStayProb blockExitProb
-  have hB : (∑ u ∈ B, (G.transition s a).pmf u) =
-      ∑ u ∈ Finset.univ.filter (fun u => u ∈ B), (G.transition s a).pmf u := by
-    congr 1
-    ext u
-    simp
-  rw [hB, Finset.sum_filter_add_sum_filter_not]
-  exact (G.transition s a).sum_one
-
-lemma blockExitProb_eq_zero_of_closed {G : Game A} {B : Finset S} (hB : IsClosedSet G B)
-    {s : S} (hs : s ∈ B) (a : JointAction A s) :
-    blockExitProb G B s a = 0 := by
-  unfold blockExitProb
-  refine Finset.sum_eq_zero fun u hu => ?_
-  exact isClosedSet_pmf_eq_zero hB hs a (Finset.mem_filter.mp hu).2
-
-/-- Unnormalized expected exit continuation payoff `∑_{u ∉ B} q(s, a)(u) * w(u)`. -/
-def blockExitPayoff (G : Game A) (B : Finset S) (w : S → ℝ) (s : S) (a : JointAction A s) : ℝ :=
-  ∑ u ∈ Finset.univ.filter (fun u => u ∉ B), (G.transition s a).pmf u * w u
-
-/-- Normalized conditional block-exit distribution on `S` (supported on `S \ B`) whenever
-`blockExitProb G B s a > 0`. -/
-def blockExitDist (G : Game A) (B : Finset S) (s : S) (a : JointAction A s)
-    (hpos : 0 < blockExitProb G B s a) : FinDist S where
-  pmf u := if u ∉ B then (G.transition s a).pmf u / blockExitProb G B s a else 0
-  nonneg u := by
-    by_cases hu : u ∈ B
-    · simp [hu]
-    · simp only [hu, not_false_eq_true, ↓reduceIte]
-      exact div_nonneg ((G.transition s a).nonneg u) hpos.le
-  sum_one := by
-    have hsum :
-        (∑ u : S, if u ∉ B then (G.transition s a).pmf u / blockExitProb G B s a else 0) =
-          ∑ u ∈ Finset.univ.filter (fun u => u ∉ B),
-            (G.transition s a).pmf u / blockExitProb G B s a := by
-      rw [Finset.sum_filter]
-    rw [hsum, ← Finset.sum_div]
-    exact div_self (ne_of_gt hpos)
-
-lemma blockExitDist_pmf_of_mem (G : Game A) (B : Finset S) (s : S) (a : JointAction A s)
-    (hpos : 0 < blockExitProb G B s a) {u : S} (hu : u ∈ B) :
-    (blockExitDist G B s a hpos).pmf u = 0 := by
-  simp [blockExitDist, hu]
-
-lemma blockExitDist_expect (G : Game A) (B : Finset S) (w : S → ℝ) (s : S) (a : JointAction A s)
-    (hpos : 0 < blockExitProb G B s a) :
-    (blockExitDist G B s a hpos).expect w =
-      blockExitPayoff G B w s a / blockExitProb G B s a := by
-  unfold FinDist.expect blockExitDist blockExitPayoff
-  dsimp only
-  have hterm : ∀ u : S,
-      (if u ∉ B then (G.transition s a).pmf u / blockExitProb G B s a else 0) * w u =
-        if u ∉ B then ((G.transition s a).pmf u * w u) / blockExitProb G B s a else 0 := by
-    intro u
-    by_cases hu : u ∈ B
-    · simp [hu]
-    · simp only [hu, not_false_eq_true, ↓reduceIte]
-      ring
-  simp_rw [hterm]
-  rw [← Finset.sum_filter, ← Finset.sum_div]
-
-/-- One-step block-exit payoff drift relative to block target `c`:
-`∑_{u ∉ B} q(s, a)(u) * (v(u) - c)`. -/
-def blockExitDrift (G : Game A) (B : Finset S) (v : S → ℝ) (c : ℝ)
-    (s : S) (a : JointAction A s) : ℝ :=
-  ∑ u ∈ Finset.univ.filter (fun u => u ∉ B), (G.transition s a).pmf u * (v u - c)
-
-lemma blockExitDrift_eq_sub (G : Game A) (B : Finset S) (v : S → ℝ) (c : ℝ)
-    (s : S) (a : JointAction A s) :
-    blockExitDrift G B v c s a = blockExitPayoff G B v s a - blockExitProb G B s a * c := by
-  unfold blockExitDrift blockExitPayoff blockExitProb
-  simp_rw [mul_sub, Finset.sum_sub_distrib, Finset.sum_mul]
-
-lemma blockExitDrift_eq_prob_mul_expect (G : Game A) (B : Finset S) (v : S → ℝ) (c : ℝ)
-    (s : S) (a : JointAction A s) (hpos : 0 < blockExitProb G B s a) :
-    blockExitDrift G B v c s a =
-      blockExitProb G B s a * ((blockExitDist G B s a hpos).expect v - c) := by
-  rw [blockExitDrift_eq_sub, blockExitDist_expect G B v s a hpos]
-  have hne : blockExitProb G B s a ≠ 0 := ne_of_gt hpos
-  field_simp [hne]
-
-/-- Exact stay/exit decomposition for any payoff vector `v` constant (`= c`) on block `B`:
-`E_{q(s,a)}[v] = c + blockExitDrift G B v c s a`. -/
-theorem expect_transition_eq_add_blockExitDrift (G : Game A) (B : Finset S) (v : S → ℝ) (c : ℝ)
-    (hconst : ∀ u ∈ B, v u = c) (s : S) (a : JointAction A s) :
-    (G.transition s a).expect v = c + blockExitDrift G B v c s a := by
-  unfold FinDist.expect blockExitDrift
-  have hsplit :
-      (∑ u : S, (G.transition s a).pmf u * v u) =
-        (∑ u ∈ B, (G.transition s a).pmf u * v u) +
-          ∑ u ∈ Finset.univ.filter (fun u => u ∉ B), (G.transition s a).pmf u * v u := by
-    have hB : (∑ u ∈ B, (G.transition s a).pmf u * v u) =
-        ∑ u ∈ Finset.univ.filter (fun u => u ∈ B), (G.transition s a).pmf u * v u := by
-      congr 1
-      ext u
-      simp
-    rw [hB]
-    exact (Finset.sum_filter_add_sum_filter_not Finset.univ (fun u => u ∈ B)
-      (fun u => (G.transition s a).pmf u * v u)).symm
-  rw [hsplit]
-  have hstay : (∑ u ∈ B, (G.transition s a).pmf u * v u) = blockStayProb G B s a * c := by
-    unfold blockStayProb
-    rw [Finset.sum_mul]
-    refine Finset.sum_congr rfl fun u hu => by rw [hconst u hu]
-  rw [hstay]
-  have hpart := blockStayProb_add_blockExitProb G B s a
-  have hsub :
-      (∑ u ∈ Finset.univ.filter (fun u => u ∉ B), (G.transition s a).pmf u * (v u - c)) =
-        (∑ u ∈ Finset.univ.filter (fun u => u ∉ B), (G.transition s a).pmf u * v u) -
-          blockExitProb G B s a * c := by
-    unfold blockExitProb
-    simp_rw [mul_sub, Finset.sum_sub_distrib, Finset.sum_mul]
-  rw [hsub]
-  have hstay_eq : blockStayProb G B s a = 1 - blockExitProb G B s a := by linarith
-  rw [hstay_eq]
-  ring
-
-/-- On a block where `v` is constant `c`, expected continuation under any action distribution `μ`
-equals `c + μ.expect (blockExitDrift G B v c s)`. -/
-theorem expect_continuation_eq_add_blockExitDrift (G : Game A) (B : Finset S) (v : S → ℝ) (c : ℝ)
-    (hconst : ∀ u ∈ B, v u = c) (s : S) (μ : FinDist (JointAction A s)) :
-    μ.expect (fun a => (G.transition s a).expect v) =
-      c + μ.expect (blockExitDrift G B v c s) := by
-  simp_rw [expect_transition_eq_add_blockExitDrift G B v c hconst s]
-  unfold FinDist.expect
-  simp_rw [mul_add, Finset.sum_add_distrib, ← Finset.sum_mul, μ.sum_one, one_mul]
 
 /-- Subharmonic lower-bound induction: if every stage gives at least `v s - ε` immediately and
 has expected continuation at least `v s`, then every future stage expectation is at least
@@ -460,6 +312,163 @@ theorem subharmonic_average (G : Game A) (σ : Profile A) (i : I) (v : S → ℝ
         unfold average
         refine div_le_div_of_nonneg_right ?_ (Nat.cast_nonneg n)
         exact Finset.sum_le_sum fun t _ => subharmonic_stage G σ i v ε hsub t [] s
+
+section BlockExit
+
+variable [DecidableEq S]
+
+/-- One-step probability of remaining inside block `B` from state `s` under joint action `a`. -/
+def blockStayProb (G : Game A) (B : Finset S) (s : S) (a : JointAction A s) : ℝ :=
+  ∑ u ∈ B, (G.transition s a).pmf u
+
+/-- One-step probability of exiting block `B` from state `s` under joint action `a`. -/
+def blockExitProb (G : Game A) (B : Finset S) (s : S) (a : JointAction A s) : ℝ :=
+  ∑ u ∈ Finset.univ.filter (fun u => u ∉ B), (G.transition s a).pmf u
+
+omit [Fintype I] [DecidableEq I] [∀ s i, Fintype (A s i)] [DecidableEq S] in
+lemma blockStayProb_nonneg (G : Game A) (B : Finset S) (s : S) (a : JointAction A s) :
+    0 ≤ blockStayProb G B s a :=
+  Finset.sum_nonneg fun u _ => (G.transition s a).nonneg u
+
+omit [Fintype I] [DecidableEq I] [∀ s i, Fintype (A s i)] in
+lemma blockExitProb_nonneg (G : Game A) (B : Finset S) (s : S) (a : JointAction A s) :
+    0 ≤ blockExitProb G B s a :=
+  Finset.sum_nonneg fun u _ => (G.transition s a).nonneg u
+
+omit [Fintype I] [DecidableEq I] [∀ s i, Fintype (A s i)] in
+lemma blockStayProb_add_blockExitProb (G : Game A) (B : Finset S) (s : S) (a : JointAction A s) :
+    blockStayProb G B s a + blockExitProb G B s a = 1 := by
+  unfold blockStayProb blockExitProb
+  have hB : (∑ u ∈ B, (G.transition s a).pmf u) =
+      ∑ u ∈ Finset.univ.filter (fun u => u ∈ B), (G.transition s a).pmf u := by
+    congr 1
+    ext u
+    simp
+  rw [hB, Finset.sum_filter_add_sum_filter_not]
+  exact (G.transition s a).sum_one
+
+lemma blockExitProb_eq_zero_of_closed {G : Game A} {B : Finset S} (hB : IsClosedSet G B)
+    {s : S} (hs : s ∈ B) (a : JointAction A s) :
+    blockExitProb G B s a = 0 := by
+  unfold blockExitProb
+  refine Finset.sum_eq_zero fun u hu => ?_
+  exact isClosedSet_pmf_eq_zero hB hs a (Finset.mem_filter.mp hu).2
+
+/-- Unnormalized expected exit continuation payoff `∑_{u ∉ B} q(s, a)(u) * w(u)`. -/
+def blockExitPayoff (G : Game A) (B : Finset S) (w : S → ℝ) (s : S) (a : JointAction A s) : ℝ :=
+  ∑ u ∈ Finset.univ.filter (fun u => u ∉ B), (G.transition s a).pmf u * w u
+
+/-- Normalized conditional block-exit distribution on `S` (supported on `S \ B`) whenever
+`blockExitProb G B s a > 0`. -/
+def blockExitDist (G : Game A) (B : Finset S) (s : S) (a : JointAction A s)
+    (hpos : 0 < blockExitProb G B s a) : FinDist S where
+  pmf u := if u ∉ B then (G.transition s a).pmf u / blockExitProb G B s a else 0
+  nonneg u := by
+    by_cases hu : u ∈ B
+    · simp [hu]
+    · simp only [hu, not_false_eq_true, ↓reduceIte]
+      exact div_nonneg ((G.transition s a).nonneg u) hpos.le
+  sum_one := by
+    have hsum :
+        (∑ u : S, if u ∉ B then (G.transition s a).pmf u / blockExitProb G B s a else 0) =
+          ∑ u ∈ Finset.univ.filter (fun u => u ∉ B),
+            (G.transition s a).pmf u / blockExitProb G B s a := by
+      rw [Finset.sum_filter]
+    rw [hsum, ← Finset.sum_div]
+    exact div_self (ne_of_gt hpos)
+
+omit [Fintype I] [DecidableEq I] [∀ s i, Fintype (A s i)] in
+lemma blockExitDist_pmf_of_mem (G : Game A) (B : Finset S) (s : S) (a : JointAction A s)
+    (hpos : 0 < blockExitProb G B s a) {u : S} (hu : u ∈ B) :
+    (blockExitDist G B s a hpos).pmf u = 0 := by
+  simp [blockExitDist, hu]
+
+omit [Fintype I] [DecidableEq I] [∀ s i, Fintype (A s i)] in
+lemma blockExitDist_expect (G : Game A) (B : Finset S) (w : S → ℝ) (s : S) (a : JointAction A s)
+    (hpos : 0 < blockExitProb G B s a) :
+    (blockExitDist G B s a hpos).expect w =
+      blockExitPayoff G B w s a / blockExitProb G B s a := by
+  unfold FinDist.expect blockExitDist blockExitPayoff
+  dsimp only
+  have hterm : ∀ u : S,
+      (if u ∉ B then (G.transition s a).pmf u / blockExitProb G B s a else 0) * w u =
+        if u ∉ B then ((G.transition s a).pmf u * w u) / blockExitProb G B s a else 0 := by
+    intro u
+    by_cases hu : u ∈ B
+    · simp [hu]
+    · simp only [hu, not_false_eq_true, ↓reduceIte]
+      ring
+  simp_rw [hterm]
+  rw [← Finset.sum_filter, ← Finset.sum_div]
+
+/-- One-step block-exit payoff drift relative to block target `c`:
+`∑_{u ∉ B} q(s, a)(u) * (v(u) - c)`. -/
+def blockExitDrift (G : Game A) (B : Finset S) (v : S → ℝ) (c : ℝ)
+    (s : S) (a : JointAction A s) : ℝ :=
+  ∑ u ∈ Finset.univ.filter (fun u => u ∉ B), (G.transition s a).pmf u * (v u - c)
+
+omit [Fintype I] [DecidableEq I] [∀ s i, Fintype (A s i)] in
+lemma blockExitDrift_eq_sub (G : Game A) (B : Finset S) (v : S → ℝ) (c : ℝ)
+    (s : S) (a : JointAction A s) :
+    blockExitDrift G B v c s a = blockExitPayoff G B v s a - blockExitProb G B s a * c := by
+  unfold blockExitDrift blockExitPayoff blockExitProb
+  simp_rw [mul_sub, Finset.sum_sub_distrib, Finset.sum_mul]
+
+omit [Fintype I] [DecidableEq I] [∀ s i, Fintype (A s i)] in
+lemma blockExitDrift_eq_prob_mul_expect (G : Game A) (B : Finset S) (v : S → ℝ) (c : ℝ)
+    (s : S) (a : JointAction A s) (hpos : 0 < blockExitProb G B s a) :
+    blockExitDrift G B v c s a =
+      blockExitProb G B s a * ((blockExitDist G B s a hpos).expect v - c) := by
+  rw [blockExitDrift_eq_sub, blockExitDist_expect G B v s a hpos]
+  have hne : blockExitProb G B s a ≠ 0 := ne_of_gt hpos
+  field_simp [hne]
+
+omit [Fintype I] [DecidableEq I] [∀ s i, Fintype (A s i)] in
+/-- Exact stay/exit decomposition for any payoff vector `v` constant (`= c`) on block `B`:
+`E_{q(s,a)}[v] = c + blockExitDrift G B v c s a`. -/
+theorem expect_transition_eq_add_blockExitDrift (G : Game A) (B : Finset S) (v : S → ℝ) (c : ℝ)
+    (hconst : ∀ u ∈ B, v u = c) (s : S) (a : JointAction A s) :
+    (G.transition s a).expect v = c + blockExitDrift G B v c s a := by
+  unfold FinDist.expect blockExitDrift
+  have hsplit :
+      (∑ u : S, (G.transition s a).pmf u * v u) =
+        (∑ u ∈ B, (G.transition s a).pmf u * v u) +
+          ∑ u ∈ Finset.univ.filter (fun u => u ∉ B), (G.transition s a).pmf u * v u := by
+    have hB : (∑ u ∈ B, (G.transition s a).pmf u * v u) =
+        ∑ u ∈ Finset.univ.filter (fun u => u ∈ B), (G.transition s a).pmf u * v u := by
+      congr 1
+      ext u
+      simp
+    rw [hB]
+    exact (Finset.sum_filter_add_sum_filter_not Finset.univ (fun u => u ∈ B)
+      (fun u => (G.transition s a).pmf u * v u)).symm
+  rw [hsplit]
+  have hstay : (∑ u ∈ B, (G.transition s a).pmf u * v u) = blockStayProb G B s a * c := by
+    unfold blockStayProb
+    rw [Finset.sum_mul]
+    refine Finset.sum_congr rfl fun u hu => by rw [hconst u hu]
+  rw [hstay]
+  have hpart := blockStayProb_add_blockExitProb G B s a
+  have hsub :
+      (∑ u ∈ Finset.univ.filter (fun u => u ∉ B), (G.transition s a).pmf u * (v u - c)) =
+        (∑ u ∈ Finset.univ.filter (fun u => u ∉ B), (G.transition s a).pmf u * v u) -
+          blockExitProb G B s a * c := by
+    unfold blockExitProb
+    simp_rw [mul_sub, Finset.sum_sub_distrib, Finset.sum_mul]
+  rw [hsub]
+  have hstay_eq : blockStayProb G B s a = 1 - blockExitProb G B s a := by linarith
+  rw [hstay_eq]
+  ring
+
+/-- On a block where `v` is constant `c`, expected continuation under any action distribution `μ`
+equals `c + μ.expect (blockExitDrift G B v c s)`. -/
+theorem expect_continuation_eq_add_blockExitDrift (G : Game A) (B : Finset S) (v : S → ℝ) (c : ℝ)
+    (hconst : ∀ u ∈ B, v u = c) (s : S) (μ : FinDist (JointAction A s)) :
+    μ.expect (fun a => (G.transition s a).expect v) =
+      c + μ.expect (blockExitDrift G B v c s) := by
+  simp_rw [expect_transition_eq_add_blockExitDrift G B v c hconst s]
+  unfold FinDist.expect
+  simp_rw [mul_add, Finset.sum_add_distrib, ← Finset.sum_mul, μ.sum_one, one_mul]
 
 /-- **Vieille Communicating-Block Reduction (`I = Fin 2`):**
 On a two-player stochastic game with a communicating block `B` where target payoff `v` takes
