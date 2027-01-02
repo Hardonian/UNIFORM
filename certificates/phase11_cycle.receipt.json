@@ -1,0 +1,12 @@
+{
+  "schema_version": "uniform-theorem-receipt-v1",
+  "certificate_id": "phase11-cycle",
+  "provenance": {
+    "verification_status": "LEAN_VERIFIED",
+    "lean_module": "Uniform.Phase11.Witnesses",
+    "lean_theorems": [
+      "Uniform.Phase11.Frontier.cycleReceipt"
+    ],
+    "lean_toolchain": "leanprover/lean4:v4.36.0"
+  }
+}

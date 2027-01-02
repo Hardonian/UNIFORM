@@ -125,7 +125,7 @@ def test_json_verified_and_failed_proofs(
             return subprocess.CompletedProcess(cmd, 0, stdout=ver, stderr="")
         return subprocess.CompletedProcess(cmd, 0, stdout="valid\n", stderr="")
 
-    monkeypatch.setattr(mod.subprocess, "run", _fake_run)
+    monkeypatch.setattr(mod.confinement, "run", _fake_run)
 
     rc = mod.main(["--search-dir", str(tmp_path), "--strict", "--json"])
     captured = capsys.readouterr()
@@ -148,7 +148,7 @@ def test_json_verified_and_failed_proofs(
             return subprocess.CompletedProcess(cmd, 0, stdout=ver, stderr="")
         return subprocess.CompletedProcess(cmd, 1, stdout="", stderr="invalid proof step")
 
-    monkeypatch.setattr(mod.subprocess, "run", _fake_run_fail)
+    monkeypatch.setattr(mod.confinement, "run", _fake_run_fail)
 
     rc_fail = mod.main(["--search-dir", str(tmp_path), "--json"])
     captured_fail = capsys.readouterr()
@@ -157,3 +157,31 @@ def test_json_verified_and_failed_proofs(
     assert payload_fail["verdict"] == "FAILED"
     assert payload_fail["failures"] == 1
     assert payload_fail["proofs"][0]["verdict"] == "FAILED"
+
+
+def test_checker_env_override_and_invalid_env_error(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    tmp_path: Path,
+) -> None:
+    mod = _load_script_module()
+    fake_carcara = tmp_path / "carcara-bin"
+    fake_carcara.write_text("#!/bin/sh\n", encoding="utf-8")
+    monkeypatch.setenv("CARCARA_BIN", str(fake_carcara))
+    monkeypatch.delenv("DRAT_TRIM_BIN", raising=False)
+    monkeypatch.setattr(mod.shutil, "which", lambda _name: None)
+    monkeypatch.setattr(mod, "_probe_version", lambda path: "carcara 1.2.0" if path else None)
+
+    rc = mod.main(["--search-dir", str(tmp_path), "--json"])
+    payload = json.loads(capsys.readouterr().out)
+    assert rc == 0
+    assert payload["checkers"]["carcara"]["installed"] is True
+    assert payload["checkers"]["carcara"]["source"] == "env:CARCARA_BIN"
+    assert payload["checkers"]["carcara"]["path"] == str(fake_carcara.resolve())
+
+    monkeypatch.setenv("CARCARA_BIN", str(tmp_path / "does-not-exist"))
+    rc_bad = mod.main(["--search-dir", str(tmp_path), "--json"])
+    bad_payload = json.loads(capsys.readouterr().out)
+    assert rc_bad == 1
+    assert bad_payload["verdict"] == "CONFIG_ERROR"
+    assert "CARCARA_BIN" in bad_payload["message"]

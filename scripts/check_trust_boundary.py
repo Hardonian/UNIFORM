@@ -83,6 +83,7 @@ def audit(axiom_json: Path | None = None) -> dict[str, Any]:
     check("all_oracle_verified", score["certificates"]["all_oracle_verified"], passed)
     for status, count in score["certificates"]["by_provenance"].items():
         check("certificates." + status, count, counts[status])
+    check("theorem_receipts", score.get("theorem_receipts"), bundle.verify_theorem_receipts(ROOT))
     files = bundle._bundle_files()
     check("sha256sums_entries", score["sha256sums_entries"], len(files))
     current = set(read("SHA256SUMS").splitlines())

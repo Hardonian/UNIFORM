@@ -325,7 +325,7 @@
       "Uniform.Phase10.PathwiseSubgameSPE.quitting_pathwise_eq_expected",
       "Uniform.Phase10.PathwiseSubgameSPE.pathwise_subgame_liminf_limsup_of_isUndiscountedSPE",
       "Uniform.Phase10.PathwiseSubgameSPE.at_most_four_pathwise_subgame_liminf_limsup",
-      "Uniform.Phase7.PeriodicCertificate.cyclicThreePlayer_delivers_explicit"
+      "Uniform.Phase7.cyclicThreePlayer_delivers_explicit"
     ],
     "uniform_git_commit": "0ef41fc",
     "lean_toolchain": "leanprover/lean4:v4.36.0",

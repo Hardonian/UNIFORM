@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Any
 
 from tools.uniform_cert import parse_canonical_rational, verify_certificate_file
-from tools.uniform_interop import MarkovGameSpec, from_markov_spec, parse_efg_minimal, parse_nfg
+from tools.uniform_interop import MarkovGameSpec, from_markov_spec, parse_nfg
 
 from .io import load_json
 from .rational import parse_rational
@@ -29,6 +29,10 @@ if not (ROOT / "benchmarks/manifest.json").is_file():
 
 
 def register(sub: Any) -> None:
+    offline = sub.add_parser("bundle-offline")
+    offline.add_argument("--output", type=Path, default=Path("uniform-offline.tar"))
+    offline.add_argument("--key", type=Path)
+    offline.set_defaults(handler=dispatch)
     for kind in ("farkas", "sturm"):
         p = sub.add_parser("export-" + kind, help="Export a verified v1 auxiliary proof")
         p.add_argument("file", type=Path)
@@ -53,6 +57,8 @@ def register(sub: Any) -> None:
                 )
             if group == "interop":
                 p.add_argument("file", type=Path)
+                if action == "gambit":
+                    p.add_argument("--propose", action="store_true")
                 if action == "openspiel":
                     p.add_argument("--convert-gamma", action="store_true")
             if group == "lean":
@@ -63,7 +69,7 @@ def register(sub: Any) -> None:
                 )
             if group == "bundle":
                 p.add_argument("--output-dir", type=Path, default=Path("dist/cert-bundle"))
-    p = sub.add_parser("diff", help="Exact numeric deltas B minus A")
+    p = sub.add_parser("diff", aliases=["diff-game"], help="Exact numeric deltas B minus A")
     p.add_argument("files", type=Path, nargs=2)
     p.set_defaults(handler=dispatch)
 
@@ -188,6 +194,12 @@ def openspiel(data: dict[str, Any], convert: bool) -> dict[str, Any]:
 
 
 def rust_replay(path: Path) -> dict[str, Any]:
+    from .native import verify
+
+    return verify(path)
+
+
+def _installed_replay(path: Path) -> dict[str, Any]:
     binary = shutil.which("uniform_cert_rs")
     if not binary:
         name = "uniform_cert_rs.exe" if os.name == "nt" else "uniform_cert_rs"
@@ -217,6 +229,10 @@ def rust_replay(path: Path) -> dict[str, Any]:
 
 def dispatch(args: argparse.Namespace) -> dict[str, Any]:
     cmd = args.command
+    if cmd == "bundle-offline":
+        from .offline import bundle
+
+        return bundle(ROOT, args.output, args.key)
     if cmd in {"export-farkas", "export-sturm"}:
         from tools.uniform_interop.witnesses import export, farkas
 
@@ -228,7 +244,7 @@ def dispatch(args: argparse.Namespace) -> dict[str, Any]:
         return export(cmd.removeprefix("export-"), data)
     if cmd == "doctor":
         return doctor()
-    if cmd == "diff":
+    if cmd in ("diff", "diff-game"):
         return diff(*(load_json(p) for p in args.files))
     if cmd == "cert":
         results = [
@@ -246,7 +262,12 @@ def dispatch(args: argparse.Namespace) -> dict[str, Any]:
         if args.action == "openspiel":
             return openspiel(load_json(args.file), args.convert_gamma)
         text = args.file.read_text(encoding="utf-8")
-        parse = parse_efg_minimal if text.lstrip().startswith("EFG") else parse_nfg
+        from tools.uniform_interop.gambit_adapter import parse_efg, propose_nash
+
+        if args.propose:
+            return propose_nash(text)
+
+        parse = parse_efg if text.lstrip().startswith("EFG") else parse_nfg
         return {"game_definition": parse(text)}
     if not (ROOT / "scripts/run_benchmarks.py").is_file():
         raise FileNotFoundError("Run this command from a UNIFORM source checkout")

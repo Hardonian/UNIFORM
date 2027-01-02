@@ -66,8 +66,12 @@ def parse_canonical_rational(obj: Any, *, field: str = "rational") -> Fraction:
         )
     if num_s == "-0":
         raise NumberFormatError(f"{field}.num must not be '-0'")
+    if max(len(num_s.lstrip("-")), len(den_s)) > 1234:
+        raise NumberFormatError("integer exceeds 4096-bit limit")
     num = int(num_s)
     den = int(den_s)
+    if max(num.bit_length(), den.bit_length()) > 4096:
+        raise NumberFormatError("integer exceeds 4096-bit limit")
     if Fraction(num, den).denominator != den:
         raise NumberFormatError(f"{field}: non-canonical fraction {num}/{den}")
     return Fraction(num, den)
@@ -119,6 +123,9 @@ def _decode_algebraic_sturm(obj: Mapping[str, Any], *, field: str) -> RealAlgebr
         raise SturmCertificateError(
             f"{field}: sign_changes must be integer 1, got {obj.get('sign_changes')!r}"
         )
+    for key in ("poly_coeffs", "expr_coeffs"):
+        if isinstance(obj.get(key), list) and len(obj[key]) > 65:
+            raise NumberFormatError("degree limit 64")
     raw_coeffs = obj.get("poly_coeffs")
     if not isinstance(raw_coeffs, list) or len(raw_coeffs) < 2:
         raise SturmCertificateError(f"{field}.poly_coeffs must be a list of >= 2 rationals")

@@ -47,7 +47,7 @@ def _run_step(name: str, command: list[str], *, cwd: Path) -> GateStepResult:
     )
     dt = time.monotonic() - t0
     combined = (proc.stdout + "\n" + proc.stderr).strip()
-    tail = "\n".join(combined.splitlines()[-8:]) if combined else ""
+    tail = "\n".join(combined.splitlines()[-(8 if proc.returncode == 0 else 160) :])
     return GateStepResult(
         name=name,
         command=tuple(command),
@@ -100,8 +100,8 @@ def run_repro(
                 GateStepResult(
                     "rust_cargo_test",
                     (),
-                    True,
-                    0,
+                    False,
+                    127,
                     0,
                     skipped=True,
                     detail="cargo or manifest unavailable",
@@ -132,26 +132,28 @@ def run_repro(
                 steps.append(_run_step("statement_lock", [py, str(lock_script)], cwd=root))
             axiom_script = root / "scripts" / "check_lean_axioms.py"
             if axiom_script.exists():
-                steps.append(
-                    _run_step("lean_axioms", [py, str(axiom_script), "--json"], cwd=root)
-                )
+                steps.append(_run_step("lean_axioms", [py, str(axiom_script), "--json"], cwd=root))
         else:
             steps.append(
                 GateStepResult(
                     "lean_build",
                     (),
-                    True,
-                    0,
+                    False,
+                    127,
                     0,
                     skipped=True,
                     detail="lake or lean/ unavailable",
                 )
             )
     else:
-        steps.append(
-            GateStepResult("lean_build", (), True, 0, 0, skipped=True, detail="skipped")
-        )
+        steps.append(GateStepResult("lean_build", (), True, 0, 0, skipped=True, detail="skipped"))
 
+    for script in ("check_hygiene", "check_no_float_in_exact", "check_trust_boundary"):
+        steps.append(_run_step(script, [py, f"scripts/{script}.py"], cwd=root))
+    if not skip_rust and cargo and manifest.exists():
+        steps.append(
+            _run_step("clippy", [cargo, "clippy", "--", "-D", "warnings"], cwd=manifest.parent)
+        )
     all_ok = all(s.ok for s in steps)
     return {
         "schema": "uniform.repro-report/v1",

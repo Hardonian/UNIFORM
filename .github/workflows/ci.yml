@@ -12,6 +12,57 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  solver-smoke:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+        with:
+          python-version: "3.13"
+      - run: uv sync --frozen --extra dev --extra solvers
+      - run: uv run pytest -v tests/test_confinement.py tests/test_smt.py tests/test_stochastic_smt.py tests/test_smt_proof_harness.py
+      - if: failure()
+        run: |
+          uv run python -c 'from uniform_lab.solver import run_solver; print(run_solver("examples/one_player_zero.json","cvc5"))'
+
+  release-gate:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+        with:
+          python-version: "3.13"
+      - uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c
+        with:
+          lake-package-directory: lean
+          # Run the explicit regression check below against the frozen proof sources.
+          lint: false
+      - run: uv sync --frozen --extra dev --extra solvers
+      - run: uv run uniform repro --full --json > repro.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: repro-${{ matrix.os }}
+          path: repro.json
+          if-no-files-found: error
+
+  required:
+    name: UNIFORM release gate
+    if: always()
+    needs: [solver-smoke, release-gate, python, proofcheck, proof-container, browser, package, rust, lean, lean-kernel-checker]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require all matrix entries and independent checks
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: jq -e 'all(.[]; .result == "success")' <<< "$RESULTS"
+
   python:
     name: Python ${{ matrix.python-version }}
     runs-on: ubuntu-latest
@@ -50,6 +101,35 @@ jobs:
           uv run uniform solve-campaign examples/one_player_zero.json
           --period 1 --epsilon 0 --solvers z3 cvc5 --timeout 30
           --output-dir solver-output/ci
+
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+        with:
+          python-version: "3.13"
+      - run: |
+          rustup target add wasm32-unknown-unknown
+          cargo build --locked --manifest-path rust-scanner/Cargo.toml --target wasm32-unknown-unknown --lib --features wasm
+          tool=wasm-bindgen-0.2.126-x86_64-unknown-linux-musl
+          curl -fsSL "https://github.com/wasm-bindgen/wasm-bindgen/releases/download/0.2.126/$tool.tar.gz" -o tool.tar.gz
+          echo "064948d58e2d6c0a745216477a639ba696216d6309aaa902939d1b865b1d869d  tool.tar.gz" | sha256sum -c -
+          tar xzf tool.tar.gz "$tool/wasm-bindgen"
+          "$tool/wasm-bindgen" --target web --out-dir pkg rust-scanner/target/wasm32-unknown-unknown/debug/uniform_scan.wasm
+          uv sync --frozen --extra dev
+          uv pip install playwright==1.66.1
+          .venv/bin/playwright install --with-deps chromium
+          curl -fsSL https://registry.npmjs.org/axe-core/-/axe-core-4.10.3.tgz | tar xz package/axe.min.js
+          echo "880970c081707360e64f34cea25ff91892f5bc95675b0776925b9709dd8a68bb  package/axe.min.js" | sha256sum -c -
+          .venv/bin/python -m pytest integration/test_browser.py -q
+
+  proof-container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - run: docker build -t uniform-proof -f Dockerfile.proofcheck .
+      - run: docker run --rm --network none uniform-proof
 
   proofcheck:
     name: Semantic proof checkers
@@ -128,6 +208,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
           components: rustfmt, clippy
+      - run: cargo bench --manifest-path rust-scanner/Cargo.toml --no-run
       - run: cargo fmt --manifest-path rust-scanner/Cargo.toml -- --check
       - run: cargo clippy --manifest-path rust-scanner/Cargo.toml --all-targets -- -D warnings
       - run: cargo test --manifest-path rust-scanner/Cargo.toml --release
@@ -138,9 +219,18 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Restore or save exact Lean build products
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: |
+            lean/.lake/build/lib/lean/Uniform*
+            lean/.lake/build/ir/Uniform*
+          key: oleans-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json', 'lean/lakefile.toml', 'lean/Reviewed.json', 'lean/Uniform*.lean', 'lean/Uniform/**/*.lean', 'lean/UniformTest/**/*.lean') }}
       - uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1
         with:
           lake-package-directory: lean
+          # Run the explicit regression check below against the frozen proof sources.
+          lint: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.13"
@@ -154,6 +244,7 @@ jobs:
       - name: Build Lean library and test/anti-vacuity modules
         working-directory: lean
         run: lake build Uniform UniformTest
+      - run: uv run python scripts/check_lint_delta.py
       - name: Strict zero-warning compiler/linter hygiene on new & audit modules
         working-directory: lean
         run: |
@@ -170,7 +261,11 @@ jobs:
           lake env lean -DwarningAsError=true -DautoImplicit=false -DrelaxedAutoImplicit=false -Dlinter.style.longLine=true Uniform/Phase9/PathwiseSPEHelpers.lean
           lake env lean -DwarningAsError=true -DautoImplicit=false -DrelaxedAutoImplicit=false -Dlinter.style.longLine=true UniformTest/AntiVacuity.lean
       - name: Expanded axiom gate (public + private across all .lean files)
-        run: uv run python scripts/check_lean_axioms.py --json
+        run: |
+          uv run python scripts/check_lean_axioms.py --json > "$RUNNER_TEMP/audit.json"
+          uv run python scripts/generate_theorems.py --audit "$RUNNER_TEMP/audit.json" --check
+          uv run python scripts/registry.py
+          git diff --exit-code -- certificates/registry.json benchmarks/UNIFORM-Bench-100.json
       - name: Transitive dependency inclusion and exclusion audit
         run: uv run python scripts/check_dep_audit.py --json
       - name: Statement-hash lock verification
@@ -180,7 +275,7 @@ jobs:
       - name: Examples and Frontier isolation gate
         run: bash scripts/check_examples_gates.sh
       - name: Compile and axiom-audit freshly exported Lean certificates
-        run: uv run pytest -m lean tests/test_lean_export_compile.py -q
+        run: uv run pytest -m lean tests/test_lean_export_compile.py tests/test_wave3.py -q
 
   lean-kernel-checker:
     name: External multi-kernel verification (leanchecker + paranoid + nanoda)
@@ -191,6 +286,8 @@ jobs:
       - uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1
         with:
           lake-package-directory: lean
+          # Run the explicit regression check below against the frozen proof sources.
+          lint: false
       - name: Build target modules
         working-directory: lean
         run: lake build Uniform UniformTest
@@ -204,39 +301,32 @@ jobs:
           "$TC_BIN/leanexport" --version
           NANODA_HELP="$("$TC_BIN/nanoda_bin" -h)"
           printf '%s\n' "$NANODA_HELP" | sed -n '1p'
-      - name: Replay compiled oleans through built-in leanchecker
+      - name: Replay each module in a separate checker process
         working-directory: lean
-        run: >-
-          lake env leanchecker -v
-          Uniform.Audit.Interface
-          Uniform.Audit.RationalCertificate
-          Uniform.CardozoAbsorbing2026
-          Uniform.CardozoQuittingSPE2026
-          Uniform.Phase7.TreeIdentification
-          Uniform.Phase7.Draws
-          Uniform.Phase7.PathwisePunishment
-          Uniform.Phase7.PathwiseSafePlay
-          Uniform.Phase7.PlayLaw
-          Uniform.Phase8.SturmCert
-          Uniform.Cert.Sturm
-          Uniform.Phase9.PathwiseSPEHelpers
-          UniformTest.AntiVacuity
-      - name: Replay compiled oleans through independent leanchecker-paranoid
-        working-directory: lean
-        run: >-
-          lake env leanchecker-paranoid -v
-          Uniform.Audit.Interface
-          Uniform.Audit.RationalCertificate
-          Uniform.CardozoAbsorbing2026
-          Uniform.CardozoQuittingSPE2026
-          Uniform.Phase7.TreeIdentification
-          Uniform.Phase7.Draws
-          Uniform.Phase7.PathwisePunishment
-          Uniform.Phase7.PathwiseSafePlay
-          Uniform.Phase7.PlayLaw
-          Uniform.Phase8.SturmCert
-          Uniform.Cert.Sturm
-          Uniform.Phase9.PathwiseSPEHelpers
-          UniformTest.AntiVacuity
+        run: |
+          set -euo pipefail
+          ulimit -s 262144
+          export LEAN_NUM_THREADS=1
+          modules=(
+            Uniform.Audit.Interface
+            Uniform.Audit.RationalCertificate
+            Uniform.CardozoAbsorbing2026
+            Uniform.CardozoQuittingSPE2026
+            Uniform.Phase7.TreeIdentification
+            Uniform.Phase7.Draws
+            Uniform.Phase7.PathwisePunishment
+            Uniform.Phase7.PathwiseSafePlay
+            Uniform.Phase7.PlayLaw
+            Uniform.Phase8.SturmCert
+            Uniform.Cert.Sturm
+            Uniform.Phase9.PathwiseSPEHelpers
+            UniformTest.AntiVacuity
+          )
+          for checker in leanchecker leanchecker-paranoid; do
+            for module in "${modules[@]}"; do
+              echo "Checking $module with $checker"
+              lake env "$checker" -v "$module"
+            done
+          done
       - name: Multi-kernel replay (leanexport + nanoda_bin with negative control) & dep audit
         run: python3 scripts/check_dep_audit.py --check-kernels --skip-leanchecker --json

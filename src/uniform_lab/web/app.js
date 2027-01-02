@@ -186,6 +186,97 @@
   // --- Initializer ---
   function init() {
     setupNavigation();
+    const byId = id => document.getElementById(id);
+    const palette = byId("commands");
+    byId("palette-open").onclick = () => palette.showModal();
+    document.addEventListener("keydown", event => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        palette.open ? palette.close() : palette.showModal();
+      }
+    });
+    document.querySelectorAll(".nav-item").forEach(item => {
+      const button = document.createElement("button");
+      button.className = "btn";
+      button.textContent = item.textContent.trim();
+      button.onclick = () => { palette.close(); item.click(); };
+      palette.append(button);
+    });
+    byId("theme-toggle").onclick = () => {
+      document.body.classList.toggle("theme-light");
+      document.body.classList.toggle("theme-dark");
+      byId("theme-toggle").setAttribute("aria-pressed", document.body.classList.contains("theme-light"));
+    };
+    const editors = ["game-json-editor","cert-json-input","edges"];
+    byId("snapshot").onclick = () => {
+      const data = [...editors.map(id => byId(id).value), state.activeView,
+        document.body.classList.contains("theme-light")];
+      location.hash = "workspace=" + encodeURIComponent(JSON.stringify(data));
+      palette.close();
+    };
+    function components() {
+      const output = byId("components");
+      output.replaceChildren();
+      const svg = byId("component-map");
+      svg.replaceChildren();
+      try {
+        const edges = JSON.parse(byId("edges").value);
+        if (!Array.isArray(edges) || !edges.length || edges.length > 64 ||
+            edges.some(row => !Array.isArray(row) || row.length > 64 ||
+              row.some(i => !Number.isInteger(i) || i < 0 || i >= edges.length))) throw Error();
+        const reach = edges.map((row,i) => new Set([...row,i]));
+        for (const visited of reach) for (const v of visited)
+          for (const w of edges[v]) visited.add(w);
+        const group = reach.map((row,i) => Math.min(...[...row].filter(j => reach[j].has(i))));
+        const groups = [...new Set(group)];
+        const y = g => 24 + groups.indexOf(g) * 52;
+        svg.setAttribute("viewBox", "0 0 480 " + groups.length * 52);
+        const shape = (tag, attrs, parent = svg) => {
+          const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+          for (const [k,v] of Object.entries(attrs)) el.setAttribute(k, v);
+          parent.append(el);
+          return el;
+        };
+        const marker = shape("marker", {id:"arrowhead", markerWidth:8, markerHeight:8,
+          refX:7, refY:4, orient:"auto"},shape("defs",{}));
+        shape("path",{d:"M0 0L8 4L0 8Z",fill:"currentColor"},marker);
+        for (const g of groups) {
+          const members = group.map((_,i) => i).filter(i => group[i] === g);
+          const exits = new Set(members.flatMap(i => edges[i]).map(j => group[j]));
+          exits.delete(g);
+          const node = document.createElement("span");
+          node.textContent = "C" + g + " {" + members.join(", ") + "} " +
+            (exits.size ? "→ " + [...exits].map(j => "C"+j).join(", ") :
+              members.length === 1 ? "absorbing" : "closed");
+          output.append(node);
+          shape("rect",{x:6,y:y(g)-17,width:180,height:34,rx:9,fill:"none",
+            stroke:"currentColor","stroke-width":exits.size ? 1 : 3});
+          shape("text",{x:17,y:y(g)+5,fill:"currentColor"}).textContent =
+            "C"+g+" · "+(exits.size ? members.length+" states" : members.length===1 ? "absorbing" : "closed");
+          for (const target of exits) {
+            const bend=240+Math.abs(y(target)-y(g))*210/(52*groups.length);
+            shape("path",{d:"M186 "+y(g)+" C"+bend+" "+y(g)+" "+bend+" "+y(target)+" 188 "+y(target),
+              stroke:"currentColor",fill:"none","marker-end":"url(#arrowhead)"});
+          }
+        }
+      } catch { output.textContent = "Enter 1–64 lists of valid state indices."; }
+    }
+    byId("edges").oninput = components;
+    queueMicrotask(() => {
+      if (location.hash.startsWith("#workspace=")) {
+        try {
+          const data = JSON.parse(decodeURIComponent(location.hash.slice(11)));
+          if (Array.isArray(data) && [3,5].includes(data.length) &&
+              data.slice(0,3).every(v => typeof v === "string" && v.length <= 2000000)) {
+            editors.forEach((id,i) => { byId(id).value = data[i]; });
+            if (data[4] === true) byId("theme-toggle").click();
+            const view = [...document.querySelectorAll(".nav-item")].find(n => n.dataset.target === data[3]);
+            if (view) view.click();
+          }
+        } catch { byId("edges").value = ""; }
+      }
+      components();
+    });
     renderMilestones();
     setupQuittingStudio();
     setupStrategyExplorer();
@@ -1370,21 +1461,47 @@ end Uniform.SolanVieille2002
     const benchBody = document.getElementById("benchmarks-table-body");
 
     if (btnVerify && input && output) {
-      btnVerify.addEventListener("click", () => {
+      let wasm;
+      import("./uniform_scan.js").then(async mod => {
+        await mod.default();
+        wasm = mod.verify;
+        document.getElementById("replay-engine").textContent = "Local Rust WASM";
+      }).catch(() => { /* Optional local module. Server replay stays available. */ });
+      const verify = raw => {
+        const token = ++generation;
+        if (wasm) {
+          try {
+            output.textContent = JSON.stringify(JSON.parse(wasm(raw)), null, 2);
+            return;
+          } catch { /* retry on exact server */ }
+        }
         output.textContent = "Verifying via POST /api/cert/verify ...";
         fetch("/api/cert/verify", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: input.value || "{}"
+          body: raw
         })
           .then(res => res.json())
           .then(data => {
-            output.textContent = JSON.stringify(data, null, 2);
+            if (token === generation) output.textContent = JSON.stringify(data, null, 2);
           })
           .catch(err => {
-            output.textContent = "Verification request failed: " + String(err);
+            if (token === generation) output.textContent = "Verification request failed: " + String(err);
           });
+      };
+      let generation = 0;
+      input.addEventListener("input", () => {
+        generation++;
+        output.textContent = "Edited. Verify the current certificate.";
       });
+      btnVerify.onclick = () => verify(input.value || "{}");
+      document.getElementById("tamper").onclick = () => {
+        try {
+          const copy = JSON.parse(input.value);
+          copy.game_hash_sha256 = "0".repeat(64);
+          verify(JSON.stringify(copy));
+        } catch { output.textContent = "Invalid certificate JSON"; }
+      };
     }
 
     if (btnLatex && input && output) {

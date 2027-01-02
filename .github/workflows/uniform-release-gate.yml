@@ -1,0 +1,235 @@
+name: UNIFORM Multi-Layer Release Gate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: uniform-release-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lean-kernel-gate:
+    name: Lean 4.36.0 Kernel, Axiom & Lock Gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Restore or save Lean oleans cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: |
+            lean/.lake/build/lib/lean/Uniform*
+            lean/.lake/build/ir/Uniform*
+          key: release-gate-oleans-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json', 'lean/lakefile.toml', 'lean/Reviewed.json', 'lean/Uniform*.lean', 'lean/Uniform/**/*.lean', 'lean/UniformTest/**/*.lean') }}
+
+      - name: Setup Lean 4.36.0 (elan)
+        uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1
+        with:
+          lake-package-directory: lean
+          lint: false
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.13"
+          enable-cache: true
+
+      - name: Sync Python dev environment
+        run: uv sync --frozen --extra dev
+
+      - name: Build Lean library and anti-vacuity test suite
+        working-directory: lean
+        run: lake build Uniform UniformTest
+
+      - name: Run full Lean axiom audit
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          uv run python scripts/check_lean_axioms.py --json > "$RUNNER_TEMP/axiom-audit.json"
+
+      - name: Upload axiom audit report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: axiom-audit-json
+          path: ${{ runner.temp }}/axiom-audit.json
+          if-no-files-found: error
+
+      - name: Verify statement-hash lock
+        run: uv run python scripts/check_statement_lock.py
+
+      - name: Verify zero new Lean linter findings
+        run: uv run python scripts/check_lint_delta.py
+
+  rust-maturin-gate:
+    name: Rust & Maturin PyO3 Wheel Gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          components: clippy, rustfmt
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.13"
+          enable-cache: true
+
+      - name: Configure PyO3 for Python 3.13
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          uv python install 3.13
+          PY313="$(uv python find 3.13)"
+          PY313_LIBDIR="$("$PY313" -c 'import pathlib, sys; p = pathlib.Path(sys.base_prefix) / "lib"; print(p if p.is_dir() else "")')"
+          echo "PYO3_PYTHON=$PY313" >> "$GITHUB_ENV"
+          if [ -n "$PY313_LIBDIR" ]; then
+            echo "LD_LIBRARY_PATH=${PY313_LIBDIR}${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" >> "$GITHUB_ENV"
+          fi
+          "$PY313" --version
+          ls -la "$PY313_LIBDIR"/libpython* || true
+
+      - name: Run rust-scanner tests
+        run: cargo test --manifest-path rust-scanner/Cargo.toml
+
+      - name: Run uniform-rs tests
+        run: cargo test --manifest-path uniform-rs/Cargo.toml
+
+      - name: Run uniform-rs clippy with warnings denied
+        run: cargo clippy --manifest-path uniform-rs/Cargo.toml --all-targets -- -D warnings
+
+      - name: Build uniform-rs release wheel via Maturin
+        run: uvx maturin build --release -m uniform-rs/Cargo.toml -i "$PYO3_PYTHON" -o dist-rs
+
+      - name: Upload built uniform-rs wheel
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: uniform-rs-wheel
+          path: dist-rs/*.whl
+          if-no-files-found: error
+
+  python-smt-gate:
+    name: Python, Real SMT (Z3/CVC5) & PyO3 Integration Gate
+    needs: [rust-maturin-gate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.13"
+          enable-cache: true
+
+      - name: Install real Z3 and CVC5 binaries
+        env:
+          CVC5_VERSION: "1.4.2"
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends z3
+          mkdir -p "$HOME/.local/bin"
+          curl -fsSL -o "$RUNNER_TEMP/cvc5.zip" \
+            "https://github.com/cvc5/cvc5/releases/download/cvc5-${CVC5_VERSION}/cvc5-Linux-x86_64-static.zip"
+          unzip -q "$RUNNER_TEMP/cvc5.zip" -d "$RUNNER_TEMP/cvc5"
+          install "$RUNNER_TEMP/cvc5/cvc5-Linux-x86_64-static/bin/cvc5" "$HOME/.local/bin/cvc5"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          z3 --version
+          "$HOME/.local/bin/cvc5" --version | sed -n '1p'
+
+      - name: Sync Python dev and solver extras
+        run: uv sync --frozen --extra dev --extra solvers
+
+      - name: Download built uniform-rs wheel
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: uniform-rs-wheel
+          path: dist-rs
+
+      - name: Install uniform-rs wheel into venv
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          uv pip install --python .venv/bin/python --force-reinstall dist-rs/*.whl
+          uv run --no-sync python -c "import uniform_rs; print('uniform_rs loaded:', uniform_rs.__file__)"
+
+      - name: Static analysis, zero-float audit, and secret scan
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          uv run --no-sync ruff check .
+          uv run --no-sync mypy
+          uv run --no-sync python scripts/check_no_float_in_exact.py
+          uv run --no-sync python scripts/check_secrets.py
+
+      - name: Build uniform_cert_rs CLI binary for native parity check
+        run: cargo build --locked --manifest-path rust-scanner/Cargo.toml --bin uniform_cert_rs
+
+      - name: Run Python and SMT test suite
+        run: uv run --no-sync pytest -q -m "not proofcheck and not lean"
+
+  trust-and-parity-gate:
+    name: Trust Boundary & Release Parity Gate
+    needs: [lean-kernel-gate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Restore Lean oleans cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: |
+            lean/.lake/build/lib/lean/Uniform*
+            lean/.lake/build/ir/Uniform*
+          key: release-gate-oleans-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json', 'lean/lakefile.toml', 'lean/Reviewed.json', 'lean/Uniform*.lean', 'lean/Uniform/**/*.lean', 'lean/UniformTest/**/*.lean') }}
+
+      - name: Setup Lean 4.36.0 (elan)
+        uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1
+        with:
+          lake-package-directory: lean
+          lint: false
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.13"
+          enable-cache: true
+
+      - name: Sync Python dev environment
+        run: uv sync --frozen --extra dev
+
+      - name: Download axiom audit report
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: axiom-audit-json
+          path: ${{ runner.temp }}
+
+      - name: Verify trust boundary against live kernel axiom audit
+        run: uv run python scripts/check_trust_boundary.py --axiom-json "${{ runner.temp }}/axiom-audit.json"
+
+      - name: Verify Python, Rust, and Lean certificate release parity
+        run: uv run python scripts/release_parity.py
+
+  uniform-release-parity-gate:
+    name: UNIFORM Final Release Parity Gate
+    if: always()
+    needs: [lean-kernel-gate, rust-maturin-gate, python-smt-gate, trust-and-parity-gate]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enforce all release gate layers succeeded
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        shell: bash
+        run: jq -e 'all(.[]; .result == "success")' <<< "$RESULTS"

@@ -582,7 +582,7 @@ mod tests {
         for dir in [root.join("certificates"), root.join("benchmarks/certs")] {
             for entry in fs::read_dir(&dir).unwrap() {
                 let p = entry.unwrap().path();
-                if p.extension().is_some_and(|e| e == "json") {
+                if p.to_string_lossy().ends_with(".cert.json") {
                     let res = verify_certificate_file(&p);
                     assert!(
                         res.ok,

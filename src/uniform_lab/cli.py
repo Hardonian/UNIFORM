@@ -3,13 +3,12 @@ from __future__ import annotations
 import argparse
 import json
 import platform
-import shutil
 import subprocess
 import sys
 from collections.abc import Mapping
 from fractions import Fraction
-from importlib.util import find_spec
 from pathlib import Path
+from typing import Any
 
 from . import __version__, workbench
 from .algebraic import certify_algebraic_profile, load_algebraic_profile
@@ -74,6 +73,12 @@ def _profile(game_path: str, profile_path: str) -> tuple[QuittingGame, Profile]:
     return game, normalize_profile(game, raw)
 
 
+def _bounded_int(text: str) -> int:
+    if len(text) > 21 or abs(int(text)).bit_length() > 64:
+        raise ValueError("integer limit")
+    return int(text)
+
+
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="uniform",
@@ -98,24 +103,24 @@ def _parser() -> argparse.ArgumentParser:
 
     grid = sub.add_parser("grid", help="exhaustively search an exact rational profile grid")
     grid.add_argument("game")
-    grid.add_argument("--denominator", type=int, required=True)
-    grid.add_argument("--period", type=int, required=True)
-    grid.add_argument("--keep", type=int, default=10)
-    grid.add_argument("--max-profiles", type=int)
-    grid.add_argument("--shard-index", type=int, default=0)
-    grid.add_argument("--shard-count", type=int, default=1)
+    grid.add_argument("--denominator", type=_bounded_int, required=True)
+    grid.add_argument("--period", type=_bounded_int, required=True)
+    grid.add_argument("--keep", type=_bounded_int, default=10)
+    grid.add_argument("--max-profiles", type=_bounded_int)
+    grid.add_argument("--shard-index", type=_bounded_int, default=0)
+    grid.add_argument("--shard-count", type=_bounded_int, default=1)
     grid.add_argument("--output")
     grid.add_argument("--csv")
 
     horizon = sub.add_parser("horizon", help="compute an exact finite-horizon certificate")
     horizon.add_argument("game")
     horizon.add_argument("profile")
-    horizon.add_argument("horizon", type=int)
-    horizon.add_argument("--start-phase", type=int, default=0)
+    horizon.add_argument("horizon", type=_bounded_int)
+    horizon.add_argument("--start-phase", type=_bounded_int, default=0)
 
     smt = sub.add_parser("smt", help="export bounded-period QF_NRA")
     smt.add_argument("game")
-    smt.add_argument("--period", type=int, required=True)
+    smt.add_argument("--period", type=_bounded_int, required=True)
     smt.add_argument("--epsilon", default="0")
     smt.add_argument("--output", required=True)
 
@@ -125,7 +130,7 @@ def _parser() -> argparse.ArgumentParser:
     solve.add_argument("--timeout", type=float, default=60)
     solve.add_argument("--proof", action="store_true")
     solve.add_argument("--game")
-    solve.add_argument("--period", type=int)
+    solve.add_argument("--period", type=_bounded_int)
     solve.add_argument("--epsilon", default="0")
     solve.add_argument("--output-dir")
 
@@ -133,17 +138,18 @@ def _parser() -> argparse.ArgumentParser:
         "solve-campaign", help="export, run, stamp, and cross-check a bounded solver campaign"
     )
     campaign.add_argument("game")
-    campaign.add_argument("--period", type=int, required=True)
+    campaign.add_argument("--period", type=_bounded_int, required=True)
     campaign.add_argument("--epsilon", default="0")
     campaign.add_argument("--solvers", choices=("z3", "cvc5"), nargs="+", default=["z3", "cvc5"])
     campaign.add_argument("--timeout", type=float, default=60)
     campaign.add_argument("--proof", action="store_true")
     campaign.add_argument("--output-dir", required=True)
+    campaign.add_argument("--resume", action="store_true")
 
     check = sub.add_parser("check-model", help="independently check a rational SAT model")
     check.add_argument("game")
     check.add_argument("model")
-    check.add_argument("--period", type=int, required=True)
+    check.add_argument("--period", type=_bounded_int, required=True)
     check.add_argument("--epsilon", default="0")
 
     stochastic_smt = sub.add_parser(
@@ -167,6 +173,7 @@ def _parser() -> argparse.ArgumentParser:
     stochastic_campaign.add_argument("--timeout", type=float, default=60)
     stochastic_campaign.add_argument("--proof", action="store_true")
     stochastic_campaign.add_argument("--output-dir", required=True)
+    stochastic_campaign.add_argument("--resume", action="store_true")
 
     stochastic_check = sub.add_parser(
         "stochastic-check-model", help="independently check a rational stochastic SAT model"
@@ -189,7 +196,7 @@ def _parser() -> argparse.ArgumentParser:
     )
     aps.add_argument("game")
     aps.add_argument("sets")
-    aps.add_argument("--steps", type=int, default=1)
+    aps.add_argument("--steps", type=_bounded_int, default=1)
     aps.add_argument("--output")
 
     stochastic = sub.add_parser(
@@ -198,13 +205,13 @@ def _parser() -> argparse.ArgumentParser:
     stochastic.add_argument("game")
     stochastic.add_argument("profile")
     stochastic.add_argument("--beta", default="9/10")
-    stochastic.add_argument("--horizon", type=int, default=10)
+    stochastic.add_argument("--horizon", type=_bounded_int, default=10)
 
     sub.add_parser("environment", help="print reproducibility-relevant runtime metadata")
 
     serve = sub.add_parser("serve", help="launch the local interactive research workbench")
     serve.add_argument("--host", default="127.0.0.1")
-    serve.add_argument("--port", type=int, default=8080)
+    serve.add_argument("--port", type=_bounded_int, default=8080)
     serve.add_argument("--open", action="store_true", help="open web browser automatically")
 
     workbench.register(sub)
@@ -253,7 +260,7 @@ def _parser() -> argparse.ArgumentParser:
     init_p = sub.add_parser("init", help="scaffold a starter UNIFORM quitting-game project")
     init_p.add_argument("directory")
     init_p.add_argument("--name", default="MyQuittingGame")
-    init_p.add_argument("--players", type=int, default=3)
+    init_p.add_argument("--players", type=_bounded_int, default=3)
 
     repro_p = sub.add_parser(
         "repro", help="run cross-platform UNIFORM verification gates (Windows/Linux/macOS)"
@@ -314,16 +321,23 @@ def _parser() -> argparse.ArgumentParser:
     bivariate.add_argument("game")
     bivariate.add_argument("--domain-lo", default="1/100")
     bivariate.add_argument("--domain-hi", default="99/100")
-    bivariate.add_argument("--max-evaluations", type=int, default=500)
+    bivariate.add_argument("--max-evaluations", type=_bounded_int, default=500)
     bivariate.add_argument("--min-width", default="1/256")
     bivariate.add_argument("--output")
 
     proof_check.add_argument("--type", choices=("smt", "farkas"), default="smt")
     proof_check.add_argument("--output")
+    sub.add_parser("autopilot").add_argument("game", type=Path)
+    sub.add_parser("shell", help="Textual grid monitor").add_argument("game", nargs="?", type=Path)
+    completion = sub.add_parser("completion")
+    completion.add_argument("shell", choices=["bash", "zsh", "fish", "powershell"])
+    pipeline = sub.add_parser("verify-pipeline")
+    pipeline.add_argument("game", type=Path)
+    completion.set_defaults(words=" ".join(sorted(sub.choices)))
     return parser
 
 
-def _run(argv: list[str] | None = None, *, structured: bool = False) -> int:
+def _run(argv: list[str] | None = None, *, structured: bool = False, events: Any = None) -> int:
     args = _parser().parse_args(argv)
     if structured:
         args.json = True
@@ -331,6 +345,36 @@ def _run(argv: list[str] | None = None, *, structured: bool = False) -> int:
         from .mcp import serve
 
         return serve(sys.stdin.buffer, sys.stdout)
+    if args.command == "shell":
+        from .terminal import dashboard
+
+        try:
+            dashboard(args.game).run()
+        except (RuntimeError, ValueError, OSError) as exc:
+            print(exc, file=sys.stderr)
+            return 2
+        return 0
+    if args.command == "completion":
+        words = args.words
+        print(
+            {
+                "bash": f"complete -W '{words}' uniform",
+                "zsh": f"#compdef uniform\\n_arguments '1:command:({words})'".replace("\\n", "\n"),
+                "fish": f"complete -c uniform -f -a '{words}'",
+                "powershell": "Register-ArgumentCompleter -Native -CommandName uniform "
+                + "{ param($wordToComplete) '"
+                + words
+                + "' -split ' ' | "
+                + 'Where-Object { $_ -like "$wordToComplete*" } }',
+            }[args.shell]
+        )
+        return 0
+    if args.command in ("verify-pipeline", "autopilot"):
+        from .pipeline import autopilot, pipeline
+
+        result = (autopilot if args.command == "autopilot" else pipeline)(args.game)
+        print(dump_json(result))
+        return 0 if result["ok"] else 1
     if hasattr(args, "handler"):
         return workbench.render(args)
     if args.command == "validate-game":
@@ -435,20 +479,26 @@ def _run(argv: list[str] | None = None, *, structured: bool = False) -> int:
         output.mkdir(parents=True, exist_ok=True)
         query = output / "query.smt2"
         atomic_write_text(query, export_periodic_qfnra(game, args.period, epsilon))
-        artifacts = [
-            build_solver_artifact(
+        artifacts = []
+        for solver in dict.fromkeys(args.solvers):
+            artifact = build_solver_artifact(
                 query,
                 solver,
                 timeout=args.timeout,
+                resume=args.resume,
                 produce_proof=args.proof,
                 game=game,
                 period=args.period,
                 epsilon=epsilon,
             )
-            for solver in dict.fromkeys(args.solvers)
-        ]
-        for artifact in artifacts:
+            artifacts.append(artifact)
             persist_solver_artifact(artifact, output)
+            if events is not None:
+                print(
+                    json.dumps({"event": "solver", "result": artifact.to_dict(include_raw=False)}),
+                    file=events,
+                    flush=True,
+                )
         summary = campaign_summary(artifacts)
         summary_path = output / "campaign.json"
         dump_json(summary, summary_path)
@@ -491,20 +541,26 @@ def _run(argv: list[str] | None = None, *, structured: bool = False) -> int:
         output.mkdir(parents=True, exist_ok=True)
         query = output / "query.smt2"
         atomic_write_text(query, export_discounted_stationary_qfnra(stochastic_game, beta, epsilon))
-        artifacts = [
-            build_stochastic_solver_artifact(
+        artifacts = []
+        for solver in dict.fromkeys(args.solvers):
+            artifact = build_stochastic_solver_artifact(
                 query,
                 solver,
                 game=stochastic_game,
                 beta=beta,
                 epsilon=epsilon,
                 timeout=args.timeout,
+                resume=args.resume,
                 produce_proof=args.proof,
             )
-            for solver in dict.fromkeys(args.solvers)
-        ]
-        for artifact in artifacts:
+            artifacts.append(artifact)
             persist_solver_artifact(artifact, output)
+            if events is not None:
+                print(
+                    json.dumps({"event": "solver", "result": artifact.to_dict(include_raw=False)}),
+                    file=events,
+                    flush=True,
+                )
         summary = campaign_summary(artifacts)
         dump_json(summary, output / "campaign.json")
         print(dump_json(summary), end="")
@@ -610,6 +666,9 @@ def _run(argv: list[str] | None = None, *, structured: bool = False) -> int:
         )
         return 0
     if args.command == "environment":
+        from .solver import preflight_solver_diagnostics
+
+        solver_diag = preflight_solver_diagnostics(("z3", "cvc5"))
         print(
             json.dumps(
                 {
@@ -618,10 +677,15 @@ def _run(argv: list[str] | None = None, *, structured: bool = False) -> int:
                     "platform": platform.platform(),
                     "solvers": {
                         solver: {
-                            "command_line": shutil.which(solver),
-                            "python_binding": find_spec(solver) is not None,
+                            "command_line": info["executable"],
+                            "python_binding": info["python_binding"],
+                            "backend": info["backend"],
+                            "source": info["source"],
+                            "version": info["version"],
+                            "available": info["available"],
+                            "env_var": info["env_var"],
                         }
-                        for solver in ("z3", "cvc5")
+                        for solver, info in solver_diag.items()
                     },
                 },
                 indent=2,
@@ -672,6 +736,11 @@ def _run(argv: list[str] | None = None, *, structured: bool = False) -> int:
         for name, detail, ok in checks:
             status = "[OK] " if ok else "[WARN]"
             print(f"{status} {name:<26} : {detail}")
+        health = workbench.doctor()
+        print("Lean pin", health["lean"])
+        for tool, info in health["tools"].items():
+            if not info["available"]:
+                print(tool, info["hint"])
         if args.fix and fixes:
             print("--- Suggested Remediation Commands ---")
             for item in fixes:
@@ -795,6 +864,8 @@ def _run(argv: list[str] | None = None, *, structured: bool = False) -> int:
         raw_tokens = [tok.strip() for tok in stripped.split(",") if tok.strip()]
         if not raw_tokens:
             raise ValueError("--coeffs must provide at least one rational coefficient")
+        if len(raw_tokens) > 65:
+            raise ValueError("degree limit 64")
         coeffs = tuple(parse_rational(tok, field="coeffs") for tok in raw_tokens)
         lo_q = parse_rational(args.lo, field="lo")
         hi_q = parse_rational(args.hi, field="hi")
@@ -858,7 +929,8 @@ def main(argv: list[str] | None = None) -> int:
     if [a for a in args if a not in ("--json", "--jsonl")] == ["mcp-serve"]:
         return _run(["mcp-serve"])
     if {"--json", "--jsonl"}.intersection(args):
-        return workbench.structured(args, lambda argv: _run(argv, structured=True))
+        events = sys.stdout if "--jsonl" in args else None
+        return workbench.structured(args, lambda argv: _run(argv, structured=True, events=events))
     try:
         return _run(args)
     except (

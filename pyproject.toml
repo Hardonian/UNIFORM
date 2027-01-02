@@ -32,6 +32,7 @@ Issues = "https://github.com/Hardonian/UNIFORM/issues"
 [project.optional-dependencies]
 dev = [
   "build>=1.2",
+  "hypothesis>=6",
   "jsonschema>=4.23",
   "mypy>=1.13",
   "pytest>=8.3",
@@ -45,6 +46,7 @@ solvers = ["z3-solver>=4.13", "cvc5>=1.4.2,<1.5"]
 uniform = "uniform_lab.cli:main"
 
 [tool.hatch.build.targets.wheel]
+dev-mode-dirs = ["src", "."]
 packages = ["src/uniform_lab"]
 
 [tool.hatch.build.targets.wheel.force-include]

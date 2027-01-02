@@ -20,6 +20,27 @@ pub struct BigInt {
 }
 
 impl BigInt {
+    fn small(&self) -> Option<i128> {
+        self.limbs.iter().rev().try_fold(0_i128, |v, &digit| {
+            let d = i128::from(digit);
+            v.checked_mul(i128::from(BASE))?
+                .checked_add(if self.neg { -d } else { d })
+        })
+    }
+
+    fn expanded(value: i128) -> Self {
+        let mut mag = value.unsigned_abs();
+        let mut limbs = Vec::new();
+        while mag > 0 {
+            limbs.push((mag % u128::from(BASE)) as u32);
+            mag /= u128::from(BASE);
+        }
+        Self {
+            neg: value < 0,
+            limbs,
+        }
+    }
+
     pub fn zero() -> Self {
         Self {
             neg: false,
@@ -273,6 +294,15 @@ impl BigInt {
     }
 
     pub fn gcd(a: &Self, b: &Self) -> Self {
+        if let (Some(x), Some(y)) = (a.small(), b.small()) {
+            let (mut m, mut n) = (x.unsigned_abs(), y.unsigned_abs());
+            while n != 0 {
+                (m, n) = (n, m % n);
+            }
+            if let Ok(g) = i128::try_from(m) {
+                return Self::expanded(g);
+            }
+        }
         let mut x = a.abs();
         let mut y = b.abs();
         while !y.is_zero() {
@@ -328,6 +358,9 @@ impl Neg for BigInt {
 impl Add for &BigInt {
     type Output = BigInt;
     fn add(self, rhs: &BigInt) -> BigInt {
+        if let Some(v) = self.small().and_then(|x| x.checked_add(rhs.small()?)) {
+            return BigInt::expanded(v);
+        }
         if self.neg == rhs.neg {
             let mut out = BigInt {
                 neg: self.neg,
@@ -370,6 +403,9 @@ impl Sub for &BigInt {
 impl Mul for &BigInt {
     type Output = BigInt;
     fn mul(self, rhs: &BigInt) -> BigInt {
+        if let Some(v) = self.small().and_then(|x| x.checked_mul(rhs.small()?)) {
+            return BigInt::expanded(v);
+        }
         let mut out = BigInt {
             neg: self.neg != rhs.neg,
             limbs: BigInt::mul_abs(&self.limbs, &rhs.limbs),
@@ -646,4 +682,18 @@ mod tests {
         assert_eq!((&r1 + &r3).to_string(), "5/4");
         assert_eq!((&r1 / &r3).to_string(), "3/2");
     }
+}
+
+#[test]
+fn promotion_is_exact() {
+    let a = BigInt::expanded(i128::MAX);
+    let b = BigInt::expanded(i128::MIN);
+    assert_eq!(
+        (&a + &BigInt::one()).to_string(),
+        i128::MIN.unsigned_abs().to_string()
+    );
+    assert_eq!(
+        (&b * &b).to_string(),
+        "28948022309329048855892746252171976963317496166410141009864396001978282409984"
+    );
 }

@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING, Any
 from .rational import rational_text
 
 if TYPE_CHECKING:
+    from .elimination import MultivariatePolynomial
     from .quitting import QuittingGame
 
 
@@ -254,3 +255,103 @@ def prune_quitting_game(
         )
     p1, p2 = extract_bivariate_resultants(game)
     return branch_and_prune_2d(p1, p2, domain, max_evaluations=max_evaluations, min_width=min_width)
+
+
+Box = tuple[RationalInterval, ...]
+
+
+def _interval(p: MultivariatePolynomial, box: Box, axis: int = -1) -> RationalInterval:
+    total = RationalInterval(Fraction(), Fraction())
+    for powers, q in p.terms.items():
+        if axis >= 0 and powers[axis] == 0:
+            continue
+        coef = q if axis < 0 else q * powers[axis]
+        term = RationalInterval(coef, coef)
+        for i, e in enumerate(powers):
+            term = term * box[i].pow(e - int(i == axis))
+        total = total + term
+    return total
+
+
+def krawczyk(system: tuple[MultivariatePolynomial, ...], box: Box) -> Box | None:
+    """Intersect X with m-CF(m)+(I-CJ(X))(X-m), retaining singular boxes."""
+    from .stochastic import solve_linear
+
+    n = len(box)
+    if not 1 <= n <= 12 or len(system) != n or any(p.n_vars != n for p in system):
+        raise ValueError("expected a square system in 1..12 variables")
+    if any(not _interval(p, box).contains_zero() for p in system):
+        return None
+    mid = tuple(RationalInterval(x.midpoint, x.midpoint) for x in box)
+    jac = [[_interval(p, box, j) for j in range(n)] for p in system]
+    jt = [[_interval(p, mid, j).lo for p in system] for j in range(n)]
+    values = [_interval(p, mid).lo for p in system]
+    result = []
+    for i, x in enumerate(box):
+        try:
+            c = solve_linear(jt, [Fraction(i == k) for k in range(n)])
+        except ValueError:
+            return box
+        center = x.midpoint - sum(c[k] * values[k] for k in range(n))
+        image = RationalInterval(center, center)
+        for j, y in enumerate(box):
+            delta = Fraction(i == j)
+            factor = RationalInterval(delta, delta)
+            for k in range(n):
+                factor = factor - jac[k][j].scale(c[k])
+            image = image + factor * (y - mid[j])
+        lo, hi = max(x.lo, image.lo), min(x.hi, image.hi)
+        if lo > hi:
+            return None
+        result.append(RationalInterval(lo, hi))
+    return tuple(result)
+
+
+def prune_nd(
+    system: tuple[MultivariatePolynomial, ...], box: Box, depth: int = 8
+) -> dict[str, Any]:
+    """Deterministic replay tree. Exhaustion or a surviving point is UNKNOWN."""
+    if not 0 <= depth <= 16:
+        raise ValueError("depth limit")
+
+    def encode(xs: Box) -> list[list[str]]:
+        return [[str(x.lo), str(x.hi)] for x in xs]
+
+    def visit(xs: Box, left: int) -> dict[str, Any]:
+        node: dict[str, Any] = {"box": encode(xs)}
+        reduced = krawczyk(system, xs)
+        if reduced is None:
+            return node | {"status": "UNSAT", "rule": "interval/krawczyk"}
+        node["contracted"] = encode(reduced)
+        i = max(range(len(xs)), key=lambda j: reduced[j].width)
+        x = reduced[i]
+        if not left or not x.width:
+            return node | {"status": "UNKNOWN"}
+        children = [
+            visit((*reduced[:i], part, *reduced[i + 1 :]), left - 1)
+            for part in (RationalInterval(x.lo, x.midpoint), RationalInterval(x.midpoint, x.hi))
+        ]
+        return node | {
+            "axis": i,
+            "children": children,
+            "status": "UNSAT" if all(c["status"] == "UNSAT" for c in children) else "UNKNOWN",
+        }
+
+    return {
+        "schema": "uniform.box-tree/v1",
+        "depth": depth,
+        "equations": [[[*e, str(c)] for e, c in sorted(p.terms.items())] for p in system],
+        **visit(box, depth),
+    }
+
+
+def verify_exclusion(
+    system: tuple[MultivariatePolynomial, ...], box: Box, tree: Mapping[str, Any]
+) -> bool:
+    depth = tree.get("depth")
+    return (
+        type(depth) is int
+        and 0 <= depth <= 16
+        and tree.get("status") == "UNSAT"
+        and tree == prune_nd(system, box, depth)
+    )

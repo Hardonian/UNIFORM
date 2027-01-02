@@ -32,7 +32,10 @@ jobs:
       - uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1
         with:
           lake-package-directory: lean
+          # Run the explicit regression check below against the frozen proof sources.
+          lint: false
 
+      - run: python3 scripts/check_lint_delta.py
       - name: Build Lean library
         working-directory: lean
         run: lake build Uniform UniformTest.AntiVacuity

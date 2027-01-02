@@ -3,18 +3,22 @@
 from __future__ import annotations
 
 import hashlib
+import importlib.metadata
+import importlib.util
 import json
+import os
 import re
 import shutil
 import subprocess
 import sys
 import time
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Literal
 
+from . import confinement
 from .io import atomic_write_bytes, atomic_write_text
 from .quitting import QuittingGame
 from .rational import Q, rational_text
@@ -23,6 +27,203 @@ from .stochastic import StochasticGame
 from .stochastic_smt import independently_check_stochastic_model
 
 SolverStatus = Literal["sat", "unsat", "unknown", "timeout", "error", "missing"]
+
+SOLVER_ENV_VARS: dict[str, str] = {
+    "z3": "Z3_BIN",
+    "cvc5": "CVC5_BIN",
+}
+
+TOOL_ENV_VARS: dict[str, str] = {
+    **SOLVER_ENV_VARS,
+    "carcara": "CARCARA_BIN",
+    "drat-trim": "DRAT_TRIM_BIN",
+    "cadical": "CADICAL_BIN",
+}
+
+_BINDING_DISTRIBUTIONS: dict[str, str] = {
+    "z3": "z3-solver",
+    "cvc5": "cvc5",
+}
+
+
+def _standard_toolchain_dirs() -> tuple[Path, ...]:
+    """Return standard local toolchain bin directories for deterministic discovery."""
+    home = Path.home()
+    dirs: list[Path] = [
+        home / ".local" / "bin",
+        home / ".cargo" / "bin",
+    ]
+    if sys.platform == "win32":
+        dirs.extend(
+            [
+                home / "scoop" / "shims",
+                Path(r"C:\ProgramData\chocolatey\bin"),
+            ]
+        )
+    else:
+        dirs.extend(
+            [
+                Path("/opt/homebrew/bin"),
+                Path("/usr/local/bin"),
+                Path("/usr/bin"),
+            ]
+        )
+    return tuple(dirs)
+
+
+def resolve_solver_binary(
+    tool: str,
+    *,
+    env: Mapping[str, str] | None = None,
+    extra_dirs: Sequence[Path] | None = None,
+) -> tuple[str | None, str]:
+    """Resolve an external SMT solver or proof checker binary deterministically.
+
+    Resolution order:
+    1. Explicit environment override (e.g. ``Z3_BIN``, ``CVC5_BIN``, ``CARCARA_BIN``).
+       Raises ``FileNotFoundError`` if the override is set but does not point to an
+       existing executable, avoiding silent fallback.
+    2. ``PATH`` via ``shutil.which(tool)``.
+    3. Standard local toolchain directories (``~/.local/bin``, ``~/.cargo/bin``, etc.).
+    """
+    active_env = os.environ if env is None else env
+    env_var = TOOL_ENV_VARS.get(tool)
+    if env_var is not None:
+        override = active_env.get(env_var, "").strip()
+        if override:
+            candidate = Path(override).expanduser()
+            if candidate.is_file():
+                return str(candidate.resolve()), f"env:{env_var}"
+            found_override = shutil.which(override)
+            if found_override is not None:
+                return str(Path(found_override).resolve()), f"env:{env_var}"
+            raise FileNotFoundError(
+                f"{env_var}={override!r} does not point to an existing executable for '{tool}'. "
+                f"Fix or unset {env_var} before running SMT checks."
+            )
+
+    on_path = shutil.which(tool)
+    if on_path is not None:
+        return on_path, "path"
+
+    search_dirs = _standard_toolchain_dirs() if extra_dirs is None else tuple(extra_dirs)
+    for directory in search_dirs:
+        candidate = directory / tool
+        found = shutil.which(str(candidate))
+        if found is not None:
+            return found, "toolchain"
+
+    return None, "none"
+
+
+def _probe_binary_version(executable: str) -> str:
+    try:
+        completed = confinement.run(
+            [executable, "--version"],
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+    except subprocess.TimeoutExpired:
+        return "version-query-timeout"
+    except OSError as exc:
+        return f"version-query-error: {exc}"
+    combined = (completed.stdout + "\n" + completed.stderr).strip()
+    return combined.splitlines()[0].strip() if combined else "unknown"
+
+
+def _probe_python_binding(solver: str) -> tuple[bool, str | None]:
+    if solver not in _BINDING_DISTRIBUTIONS:
+        return False, None
+    if importlib.util.find_spec(solver) is None:
+        return False, None
+    dist = _BINDING_DISTRIBUTIONS[solver]
+    try:
+        return True, importlib.metadata.version(dist)
+    except importlib.metadata.PackageNotFoundError:
+        return True, "installed"
+
+
+def _solver_install_hint(tool: str) -> str:
+    env_var = TOOL_ENV_VARS.get(tool)
+    env_clause = f" or set {env_var}=/path/to/{tool}" if env_var else ""
+    if tool in _BINDING_DISTRIBUTIONS:
+        return (
+            f"Install Python bindings via `uv sync --extra solvers` "
+            f"(or `pip install {_BINDING_DISTRIBUTIONS[tool]}`), "
+            f"install the `{tool}` CLI on PATH{env_clause}."
+        )
+    return f"Install `{tool}` on PATH{env_clause}."
+
+
+def preflight_solver_diagnostics(
+    solvers: Sequence[str] = ("z3", "cvc5"),
+    *,
+    env: Mapping[str, str] | None = None,
+    extra_dirs: Sequence[Path] | None = None,
+) -> dict[str, dict[str, Any]]:
+    """Inspect resolved binary paths, Python bindings, and versions for SMT tools."""
+    report: dict[str, dict[str, Any]] = {}
+    for tool in solvers:
+        env_var = TOOL_ENV_VARS.get(tool)
+        env_error: str | None = None
+        executable: str | None = None
+        source = "none"
+        try:
+            executable, source = resolve_solver_binary(tool, env=env, extra_dirs=extra_dirs)
+        except FileNotFoundError as exc:
+            env_error = str(exc)
+
+        binding_available, binding_version = _probe_python_binding(tool)
+        if executable is not None:
+            backend = "command-line"
+            version = _probe_binary_version(executable)
+            available = True
+        elif env_error is not None:
+            backend = "invalid-env-override"
+            version = None
+            available = False
+        elif binding_available:
+            backend = "python-binding-subprocess"
+            version = binding_version
+            available = True
+        else:
+            backend = "missing"
+            version = None
+            available = False
+
+        report[tool] = {
+            "tool": tool,
+            "available": available,
+            "backend": backend,
+            "executable": executable,
+            "source": source,
+            "version": version,
+            "python_binding": binding_available,
+            "python_binding_version": binding_version,
+            "env_var": env_var,
+            "error": env_error,
+            "install_hint": None if available else _solver_install_hint(tool),
+        }
+    return report
+
+
+def format_solver_diagnostics(diagnostics: Mapping[str, Mapping[str, Any]]) -> str:
+    """Format pre-flight solver diagnostics as a deterministic human-readable report."""
+    lines: list[str] = ["SMT solver pre-flight diagnostics:"]
+    for tool, info in diagnostics.items():
+        if info.get("available"):
+            location = info.get("executable") or f"python:{tool}"
+            version = info.get("version") or "unknown"
+            lines.append(
+                f"  - {tool}: OK ({info['backend']}, source={info['source']}, "
+                f"path={location}, version={version})"
+            )
+        else:
+            reason = info.get("error") or info.get("install_hint") or "not found"
+            lines.append(f"  - {tool}: MISSING ({info.get('backend', 'missing')}): {reason}")
+    return "\n".join(lines)
 
 
 def _status(stdout: str, *, timed_out: bool, returncode: int) -> SolverStatus:
@@ -86,23 +287,18 @@ def run_solver(
         raise ValueError("solver must be z3 or cvc5")
     if timeout <= 0:
         raise ValueError("timeout must be positive")
-    query = Path(path)
-    executable = shutil.which(solver)
+    query = Path(path).resolve()
+    executable, _ = resolve_solver_binary(solver)
     if executable is None:
         return _run_python_binding(query, solver, timeout, produce_proof=produce_proof)
-    try:
-        version = subprocess.run(
-            [executable, "--version"], check=False, capture_output=True, text=True, timeout=10
-        ).stdout.strip()
-    except subprocess.TimeoutExpired:
-        version = "version-query-timeout"
+    version = _probe_binary_version(executable)
     command = [executable]
     if solver == "cvc5":
         command.append("--lang=smt2")
     command.append(str(query))
     started = time.monotonic()
     try:
-        completed = subprocess.run(
+        completed = confinement.run(
             command, check=False, capture_output=True, text=True, timeout=timeout
         )
         elapsed = time.monotonic() - started
@@ -172,7 +368,7 @@ def _run_command_line_proof(
         input_text = input_text.replace("(get-model)", "")
         command.extend(["--lang=smt2", "--dump-proofs", "--proof-format-mode=alethe"])
     try:
-        completed = subprocess.run(
+        completed = confinement.run(
             command,
             input=input_text,
             check=False,
@@ -204,7 +400,7 @@ def _run_python_binding(
         "1" if produce_proof else "0",
     ]
     try:
-        completed = subprocess.run(
+        completed = confinement.run(
             command,
             check=False,
             capture_output=True,
@@ -416,6 +612,7 @@ def build_solver_artifact(
     *,
     timeout: float = 60.0,
     produce_proof: bool = False,
+    resume: bool = False,
     game: QuittingGame | None = None,
     period: int | None = None,
     epsilon: Q | None = None,
@@ -432,6 +629,7 @@ def build_solver_artifact(
         solver,
         timeout=timeout,
         produce_proof=produce_proof,
+        resume=resume,
         period=period,
         epsilon=epsilon,
         parameters={
@@ -454,12 +652,14 @@ def build_stochastic_solver_artifact(
     epsilon: Q,
     timeout: float = 60.0,
     produce_proof: bool = False,
+    resume: bool = False,
 ) -> SolverArtifact:
     return _build_solver_artifact(
         path,
         solver,
         timeout=timeout,
         produce_proof=produce_proof,
+        resume=resume,
         period=None,
         epsilon=epsilon,
         parameters={
@@ -479,6 +679,7 @@ def _build_solver_artifact(
     *,
     timeout: float,
     produce_proof: bool,
+    resume: bool,
     period: int | None,
     epsilon: Q | None,
     parameters: Mapping[str, str],
@@ -488,7 +689,22 @@ def _build_solver_artifact(
 ) -> SolverArtifact:
     query_path = Path(path)
     query = query_path.read_bytes()
-    run = run_solver(query_path, solver, timeout=timeout, produce_proof=produce_proof)
+    # Only a rational SAT proposal can be resumed. Never cache a verdict.
+    cache = Path(".uniform-cache").joinpath(
+        hashlib.sha256(solver.encode() + b"\0" + query).hexdigest()
+    )
+    if resume and not produce_proof and cache.is_file():
+        run = SolverRun(
+            solver, "cache", "proposal", 0, cache.read_text("utf8"), "", backend="cached-model"
+        )
+        try:
+            valid_cache = run.status == "sat" and checker is not None and checker(run.stdout)
+        except (ArithmeticError, KeyError, TypeError, ValueError):
+            valid_cache = False
+        if not valid_cache:
+            run = run_solver(query_path, solver, timeout=timeout, produce_proof=produce_proof)
+    else:
+        run = run_solver(query_path, solver, timeout=timeout, produce_proof=produce_proof)
     parsed = parse_solver_model(run.stdout)
     verification: Literal["passed", "failed", "unverified-algebraic", "not-applicable"]
     note: str
@@ -512,6 +728,9 @@ def _build_solver_artifact(
             else:
                 verification = "failed"
             note = f"independent checker rejected model: {type(exc).__name__}: {exc}"
+    if resume and verification == "passed" and not produce_proof:
+        cache.parent.mkdir(exist_ok=True)
+        atomic_write_text(cache, run.stdout)
     scope_match = re.search(r"(?m)^; SCOPE:\s*(.+)$", query.decode("utf-8"))
     scope = scope_match.group(1).strip() if scope_match else "unspecified bounded SMT query"
     game_hash = None

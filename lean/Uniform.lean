@@ -52,3 +52,16 @@ public import Uniform.Phase12.Tactics
 public import Uniform.Phase12.BenchmarkReceipts
 public import Uniform.ThreePlayerMesh
 public import Uniform.TwoPlayerCycle
+public import Uniform.Phase11.Witnesses
+public import Uniform.Phase11.Fractional
+public import Uniform.Phase11.ZeroCore
+public import Uniform.Phase11.Bottom
+public import Uniform.Phase11.Signal
+public import Uniform.Phase12.Series
+public import Uniform.Phase12.Block
+public import Uniform.Phase12.Punishment
+public import Uniform.Phase12.Monitor
+public import Uniform.Phase12.Belief
+public import Uniform.Phase12.Population
+public import Uniform.Phase12.Clock
+public import Uniform.Phase12.Essential

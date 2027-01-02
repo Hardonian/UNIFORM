@@ -70,6 +70,13 @@ class StochasticGame:
     def players(self) -> int:
         return len(self.action_counts)
 
+    def _repr_html_(self) -> str:
+        import html
+        import json
+
+        data = html.escape(json.dumps(self.to_dict(), indent=2, default=str))
+        return f"<details open><summary>{type(self).__name__}</summary><pre>{data}</pre></details>"
+
     def to_dict(self) -> dict[str, Any]:
         def key(state: int, joint: JointAction) -> str:
             return f"{state}|{','.join(str(action) for action in joint)}"

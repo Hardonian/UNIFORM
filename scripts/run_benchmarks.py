@@ -184,7 +184,7 @@ def _build_p2_pathwise_spe_benchmark(commit_sha: str) -> dict[str, Any]:
                 "Uniform.Phase10.PathwiseSubgameSPE.quitting_pathwise_eq_expected",
                 "Uniform.Phase10.PathwiseSubgameSPE.pathwise_subgame_liminf_limsup_of_isUndiscountedSPE",
                 "Uniform.Phase10.PathwiseSubgameSPE.at_most_four_pathwise_subgame_liminf_limsup",
-                "Uniform.Phase7.PeriodicCertificate.cyclicThreePlayer_delivers_explicit",
+                "Uniform.Phase7.cyclicThreePlayer_delivers_explicit",
             ],
             "uniform_git_commit": commit_sha,
             "lean_toolchain": LEAN_TOOLCHAIN,

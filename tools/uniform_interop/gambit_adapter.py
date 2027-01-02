@@ -272,7 +272,12 @@ class _EfgDecision:
     children: list[_EfgTerminal | _EfgDecision]
 
 
-def parse_efg_minimal(text: str) -> dict[str, Any]:
+def parse_efg_minimal(
+    text: str,
+    *,
+    extended: bool = False,
+    behavior: Mapping[tuple[int, int], list[Fraction]] | None = None,
+) -> dict[str, Any]:
     """Parse a documented minimal Gambit ``EFG 2 R`` subset into reduced normal-form UNIFORM IR.
 
     Supported subset:
@@ -301,6 +306,9 @@ def parse_efg_minimal(text: str) -> dict[str, Any]:
     if pos < len(tokens) and tokens[pos].startswith('"'):
         pos += 1
 
+    chance: dict[int, list[Fraction]] = {}
+    chance_ids: dict[int, int] = {}
+    chance_menus: dict[int, tuple[list[str], list[Fraction]]] = {}
     seen_infosets: set[tuple[int, int]] = set()
     player_infosets: list[list[tuple[int, list[str]]]] = [[] for _ in range(n_players)]
 
@@ -309,6 +317,26 @@ def parse_efg_minimal(text: str) -> dict[str, Any]:
             raise GambitParseError("unexpected EOF while parsing EFG tree")
         kind = tokens[idx]
         idx += 1
+        if kind == "c" and extended:
+            chance_id = int(tokens[idx + 1])
+            labels, idx = _read_brace_list(tokens, idx + 3)
+            if len(labels) % 2 or tokens[idx] != "0":
+                raise GambitParseError("expected chance pairs and zero outcome")
+            weights = [_parse_exact_payoff_token(x) for x in labels[1::2]]
+            if sum(weights) != 1 or min(weights) < 0:
+                raise GambitParseError("invalid chance simplex")
+            key = len(chance)
+            labels_only = [_unquote(x) for x in labels[::2]]
+            if chance_menus.setdefault(chance_id, (labels_only, weights)) != (labels_only, weights):
+                raise GambitParseError("inconsistent chance information set")
+            chance_ids[key] = chance_id
+            chance[key] = weights
+            idx += 1
+            branches: list[_EfgTerminal | _EfgDecision] = []
+            for _ in weights:
+                branch, idx = parse_node(idx)
+                branches.append(branch)
+            return _EfgDecision(-1, key, [_unquote(x) for x in labels[::2]], branches), idx
         if kind == "c":
             raise UnsupportedGambitFeatureError(
                 "EFG chance nodes ('c') are outside the minimal perfect-information EFG subset"
@@ -344,7 +372,7 @@ def parse_efg_minimal(text: str) -> dict[str, Any]:
             player_0 = player_num - 1
             infoset_id = int(tokens[idx])
             idx += 1
-            if (player_0, infoset_id) in seen_infosets:
+            if not extended and (player_0, infoset_id) in seen_infosets:
                 raise UnsupportedGambitFeatureError(
                     f"imperfect information (reused infoset ({player_num}, {infoset_id})) "
                     "is outside the minimal perfect-information EFG subset"
@@ -364,7 +392,11 @@ def parse_efg_minimal(text: str) -> dict[str, Any]:
                     "non-zero intermediate node outcomes are outside the minimal EFG subset"
                 )
             idx += 1
-            player_infosets[player_0].append((infoset_id, act_labels))
+            menu = dict(player_infosets[player_0]).get(infoset_id)
+            if menu is None:
+                player_infosets[player_0].append((infoset_id, act_labels))
+            elif menu != act_labels:
+                raise GambitParseError("inconsistent information set")
             children: list[_EfgTerminal | _EfgDecision] = []
             for _ in act_labels:
                 child, idx = parse_node(idx)
@@ -377,6 +409,12 @@ def parse_efg_minimal(text: str) -> dict[str, Any]:
         raise GambitParseError(f"unexpected trailing EFG tokens starting at {tokens[end_pos]!r}")
 
     # Convert perfect-information tree to exact strategic/normal form
+    count = 1
+    for menus in player_infosets:
+        for _, menu in menus:
+            count *= len(menu)
+            if count > 100000:
+                raise GambitParseError("strategic expansion limit")
     pure_plans: list[list[dict[int, int]]] = []
     actions_str: list[list[str]] = []
     for p in range(n_players):
@@ -403,6 +441,23 @@ def parse_efg_minimal(text: str) -> dict[str, Any]:
     ) -> list[Fraction]:
         if isinstance(node, _EfgTerminal):
             return node.payoffs
+        if node.player == -1 or (behavior is not None and not plans):
+            if node.player == -1:
+                probs = chance[node.infoset_id]
+            else:
+                assert behavior is not None
+                probs = behavior[node.player, node.infoset_id]
+            if (
+                len(probs) != len(node.children)
+                or any(not isinstance(p, Fraction) or p < 0 for p in probs)
+                or sum(probs) != 1
+            ):
+                raise GambitParseError("invalid behavioral simplex")
+            values = [eval_tree(child, plans) for child in node.children]
+            return [
+                sum((p * v[i] for p, v in zip(probs, values, strict=True)), Fraction())
+                for i in range(n_players)
+            ]
         act_idx = plans[node.player][node.infoset_id]
         return eval_tree(node.children[act_idx], plans)
 
@@ -426,4 +481,140 @@ def parse_efg_minimal(text: str) -> dict[str, Any]:
             ),
         },
     }
+    if extended:
+
+        def encode_tree(node: _EfgTerminal | _EfgDecision) -> dict[str, Any]:
+            if isinstance(node, _EfgTerminal):
+                return {"payoffs": list(map(str, node.payoffs))}
+            item: dict[str, Any] = {
+                "actions": node.action_labels,
+                "children": [encode_tree(c) for c in node.children],
+            }
+            if node.player == -1:
+                item.update(
+                    chance=list(map(str, chance[node.infoset_id])),
+                    infoset=chance_ids[node.infoset_id],
+                )
+            else:
+                item.update(player=node.player, infoset=node.infoset_id)
+            return item
+
+        game_def["tree"] = encode_tree(root)
+        game_def["metadata"].update(source_format="gambit_efg_v2_R", efg=text)
+        if behavior is not None:
+            if set(behavior) != seen_infosets:
+                raise GambitParseError("behavior must cover exactly the player information sets")
+            game_def["behavior"] = {
+                f"{p},{i}": list(map(str, weights)) for (p, i), weights in behavior.items()
+            }
+            game_def["behavioral_values"] = [encode_rational(v) for v in eval_tree(root, ())]
     return game_def
+
+
+def parse_efg(
+    text: str, behavior: Mapping[tuple[int, int], list[Fraction]] | None = None
+) -> dict[str, Any]:
+    return parse_efg_minimal(text, extended=True, behavior=behavior)
+
+
+def export_efg(game: Mapping[str, Any]) -> str:
+    """Write the explicit tree. A strategic payoff tensor cannot determine a tree."""
+    import json
+
+    def quote(label: str) -> str:
+        if not isinstance(label, str) or any(ord(ch) < 32 for ch in label):
+            raise GambitParseError("invalid label")
+        return json.dumps(label, ensure_ascii=False)
+
+    metadata = game.get("metadata", {})
+    players = game["player_names"]
+    source = metadata.get("efg")
+    if source:
+        original = parse_efg(source)
+        if original["tree"] == game["tree"]:
+            if any(original[k] != game[k] for k in ("actions", "payoff_tensor", "players")):
+                raise GambitParseError("edit the tree, not its strategic projection")
+            if (
+                original["player_names"] == players
+                and original["metadata"]["title"] == metadata["title"]
+            ):
+                return str(source)
+    title = quote(metadata.get("title", "Game"))
+    lines = [f"EFG 2 R {title} {{ {' '.join(map(quote, players))} }}"]
+    outcomes = itertools.count(1)
+
+    def exact(x: Any) -> str:
+        if not isinstance(x, (str, Fraction, int)) or isinstance(x, bool):
+            raise GambitParseError("expected exact payoff or probability")
+        return str(_parse_exact_payoff_token(str(x)))
+
+    def write(node: Mapping[str, Any]) -> None:
+        if "payoffs" in node:
+            vector = ", ".join(map(exact, node["payoffs"]))
+            lines.append(f't "" {next(outcomes)} "" {{ {vector} }}')
+            return
+        menu = list(map(quote, node["actions"]))
+        info = node["infoset"]
+        if type(info) is not int or info < 1 or len(menu) != len(node["children"]):
+            raise GambitParseError("invalid information set or tree arity")
+        if "chance" in node:
+            tag = "c"
+            menu = [a + " " + exact(q) for a, q in zip(menu, node["chance"], strict=True)]
+        else:
+            if type(node["player"]) is not int or not 0 <= node["player"] < len(players):
+                raise GambitParseError("invalid player")
+            tag = f'p "" {node["player"] + 1}'
+        if tag == "c":
+            tag = 'c ""'
+        lines.append(f'{tag} {info} "" {{ {" ".join(menu)} }} 0')
+        for child in node["children"]:
+            write(child)
+
+    write(game["tree"])
+    text = "\n".join(lines) + "\n"
+    parse_efg(text)
+    return text
+
+
+def replay_efg(game: Mapping[str, Any]) -> dict[str, Any]:
+    """Recompute strategic form and optional behavioral payoffs after a tree edit."""
+    behavior = None
+    if "behavior" in game:
+        behavior = {}
+        for key, weights in game["behavior"].items():
+            p, i = map(int, key.split(","))
+            behavior[p, i] = [_parse_exact_payoff_token(q) for q in weights]
+    return parse_efg(export_efg(game), behavior)
+
+
+def propose_nash(text: str) -> dict[str, Any]:
+    """Request rational mixed equilibria, then recompute every pure deviation."""
+    import importlib
+
+    gambit = importlib.import_module("pygambit")
+    ir = parse_nfg(text)
+    from io import BytesIO
+
+    game = gambit.read_nfg(BytesIO(text.encode()))
+    for proposal in gambit.nash.enummixed_solve(game, rational=True).equilibria:
+        rows = [[Fraction(str(proposal[s])) for s in p.strategies] for p in game.players]
+        if len(rows) != 2 or any(min(row) < 0 or sum(row) != 1 for row in rows):
+            continue
+        regrets = []
+        for i, row in enumerate(rows):
+            values = []
+            for a in range(len(row)):
+                value = Fraction()
+                for b, prob in enumerate(rows[1 - i]):
+                    key = f"{a},{b}" if i == 0 else f"{b},{a}"
+                    value += prob * parse_canonical_rational(ir["payoff_tensor"][key][i])
+                values.append(value)
+            regrets.append(max(values) - sum(p * v for p, v in zip(row, values, strict=True)))
+        if not any(regrets):
+            return {
+                "status": "ORACLE_VERIFIED",
+                "game": ir,
+                "profile": [list(map(str, row)) for row in rows],
+                "regrets": list(map(str, regrets)),
+            }
+    raise ValueError("no exact two-player equilibrium verified")

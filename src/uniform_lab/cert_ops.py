@@ -104,17 +104,11 @@ def diff_certificates(path_a: str | Path, path_b: str | Path) -> dict[str, Any]:
     sturm_a = _collect_sturm_entries(doc_a)
     sturm_b = _collect_sturm_entries(doc_b)
     sturm_changes = [
-        k
-        for k in sorted(set(sturm_a) | set(sturm_b))
-        if sturm_a.get(k) != sturm_b.get(k)
+        k for k in sorted(set(sturm_a) | set(sturm_b)) if sturm_a.get(k) != sturm_b.get(k)
     ]
 
     same_game = doc_a.get("game_hash_sha256") == doc_b.get("game_hash_sha256")
-    changed_top_keys = sorted(
-        k
-        for k in (set(doc_a) | set(doc_b))
-        if doc_a.get(k) != doc_b.get(k)
-    )
+    changed_top_keys = sorted(k for k in (set(doc_a) | set(doc_b)) if doc_a.get(k) != doc_b.get(k))
     return {
         "schema": "uniform.cert-diff/v1",
         "left_path": str(path_a),
@@ -176,6 +170,62 @@ def _format_latex_exact(node: Any) -> str:
             return rf"\alpha \in \left[{lo_tex}, {hi_tex}\right]"
         return r"\alpha"
     return _escape_latex(str(node))
+
+
+def _state_figures(game: Mapping[str, Any]) -> list[str]:
+    states = game.get("states")
+    if not isinstance(states, list) or not game.get("stage_rewards"):
+        return []
+    lines = []
+    ids = {state: f"q{i}" for i, state in enumerate(states)}
+    diagram = [r"\begin{tikzpicture}"]
+    edges: dict[tuple[str, str], int] = {}
+    transitions = [r"\begin{tabular}{lll}Edge & Joint action & Probability \\"]
+    for i, state in enumerate(states):
+        label = _escape_latex(str(state))
+        node = ids[state]
+        diagram.append(rf"\node[draw] ({node}) at ({{360*{i}/{len(states)}}}:3cm) {{{label}}};")
+        menus = game["state_actions"][state]
+        if len(menus) == 2:
+            rows, cols = menus
+            lines.extend(
+                [
+                    r"\par\begin{tabular}{l" + "c" * len(cols) + "}",
+                    label + " & " + " & ".join(_escape_latex(str(c)) for c in cols) + r" \\",
+                ]
+            )
+            for a, action in enumerate(rows):
+                cells = [_escape_latex(str(action))]
+                for b in range(len(cols)):
+                    values = game["stage_rewards"][state][f"{a},{b}"]
+                    cells.append("$(" + ", ".join(map(_format_latex_exact, values)) + ")$")
+                lines.append(" & ".join(cells) + r" \\")
+            lines.append(r"\end{tabular}")
+        for joint, targets in game["transitions"][state].items():
+            for target, value in targets.items():
+                if _try_parse_exact_rat(value) == 0:
+                    continue
+                pair = node, ids[target]
+                if pair not in edges:
+                    edges[pair] = len(edges) + 1
+                    style = "loop above" if state == target else "bend left=20"
+                    diagram.append(
+                        rf"\path[->] ({node}) edge[{style}] node[auto] "
+                        rf"{{{edges[pair]}}} ({ids[target]});"
+                    )
+                prob = _format_latex_exact(value)
+                transitions.append(
+                    rf"{edges[pair]} & {_escape_latex(str(joint))} & $" + prob + r"$ \\"
+                )
+    return [
+        *lines,
+        r"\par",
+        *diagram,
+        r"\end{tikzpicture}",
+        r"\par",
+        *transitions,
+        r"\end{tabular}",
+    ]
 
 
 def export_certificate_latex(cert: Mapping[str, Any]) -> str:
@@ -242,6 +292,29 @@ def export_certificate_latex(cert: Mapping[str, Any]) -> str:
             "",
         ]
     )
+    game = cert.get("game_definition", {})
+    absorbing = game.get("absorbing_table", {})
+    rows = game.get("payoffs", absorbing.get("exit_payoff", {}))
+    if isinstance(rows, Mapping) and rows:
+        lines.append(r"\begin{tabular}{ll}Action & Payoff vector \\")
+        for action, row in rows.items():
+            if isinstance(row, list):
+                values = ", ".join(_format_latex_exact(v) for v in row)
+                lines.append(rf"{_escape_latex(str(action))} & $({values})$ \\")
+        lines.append(r"\end{tabular}")
+    lines.extend(_state_figures(game))
+    if absorbing:
+        lines.extend([r"\begin{tikzpicture}", r"\node[draw] (s) at (0,0) {Active};"])
+        for i, (action, p) in enumerate(absorbing["exit_prob"].items()):
+            if _try_parse_exact_rat(p):
+                label = _escape_latex(str(action))
+                lines.append(rf"\node[draw] (t{i}) at (5,{-i}) {{Exit {label}}};")
+                lines.append(
+                    rf"\draw[->] (s) -- node[above] {{$ {_format_latex_exact(p)} $}} (t{i});"
+                )
+        lines.append(r"\end{tikzpicture}")
+    for theorem in lean_theorems:
+        lines.append(r"\fbox{\texttt{" + _escape_latex(str(theorem)) + r"}}")
     return "\n".join(lines)
 
 
@@ -397,6 +470,7 @@ def scaffold_project(
     test_path = out_dir.joinpath(f"test_{clean_slug.lower()}.py")
     lean_path = out_dir.joinpath(f"{pascal}Receipt.lean")
 
+    atomic_write_text(out_dir / "uniform.toml", "[grid]\nperiod = 1\ndenominator = 2\n")
     atomic_write_text(game_path, dump_json(game_doc))
     atomic_write_text(profile_path, dump_json(profile_doc))
     atomic_write_text(

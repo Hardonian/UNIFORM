@@ -248,21 +248,15 @@ def isolate_real_roots(
             intervals.append((a, b))
             continue
         mid = (a + b) / Fraction(2)
-        # Ensure midpoint is not a root
-        offset = (b - a) / Fraction(8)
-        trial = 0
-        while poly.evaluate(mid) == 0 and trial < 7:
-            trial += 1
-            mid = a + (trial * offset)
+        # A degree-d polynomial has at most d distinct roots. Try d+1
+        # distinct interior splits, never assume a neighborhood contains one root.
         if poly.evaluate(mid) == 0:
-            # mid is an exact root! Isolate mid with a small delta
-            delta = (b - a) / Fraction(16)
-            intervals.append((mid - delta, mid + delta))
-            stack.append((mid + delta, b))
-            stack.append((a, mid - delta))
-        else:
-            stack.append((mid, b))
-            stack.append((a, mid))
+            mid = next(
+                t
+                for i in range(1, poly.degree + 2)
+                if poly.evaluate(t := a + Fraction(i, poly.degree + 2) * (b - a)) != 0
+            )
+        stack.extend(((mid, b), (a, mid)))
 
     intervals.sort(key=lambda item: (item[0] + item[1]) / Fraction(2))
     return intervals

@@ -35,6 +35,10 @@
           <svg class="nav-icon" viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
           <span>Executive Dashboard</span>
         </button>
+        <button type="button" class="nav-item" id="nav-btn-studio" data-target="view-studio">
+          <svg class="nav-icon" viewBox="0 0 24 24"><path d="M2 20V3h2v14l6-8 5 3 6-9 2 1-7 11-5-3-5 6h16v2z"/></svg>
+          <span>Policy laboratory</span>
+        </button>
         <button type="button" class="nav-item" id="nav-btn-quitting" data-target="view-quitting">
           <svg class="nav-icon" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
           <span>Quitting Game Studio</span>
@@ -97,6 +101,14 @@
           <span class="page-subtitle" id="page-subtitle-text">Exact arithmetic research for finite multiplayer quitting and stochastic games</span>
         </div>
         <div class="topbar-right">
+          <button class="btn" id="palette-open" aria-keyshortcuts="Control+k">Commands · Ctrl K</button>
+          <dialog id="commands" aria-label="Workspace commands">
+            <h2>Workspace commands</h2>
+            <button class="btn" id="theme-toggle" aria-pressed="false">Light theme</button>
+            <p>Snapshot links contain your editor contents. Share only public data.</p>
+            <button class="btn" id="snapshot">Save editor snapshot in URL</button>
+            <form method="dialog"><button class="btn">Close</button></form>
+          </dialog>
           <div class="reproducibility-badge" id="reproducibility-pill" title="All calculations verified with exact fractions or algebraic fields">
             <span class="badge-icon">🛡️</span>
             <span>EXACT PROOF BOUNDARY</span>
@@ -111,6 +123,49 @@
       <!-- View Containers -->
       <div id="views-wrapper" class="views-wrapper">
 
+        <section id="view-studio" class="workbench-view" aria-labelledby="studio-title">
+          <p class="studio-label">EXPERIMENTS / TWO STATES</p>
+          <h2 id="studio-title">Policy laboratory</h2>
+          <p>Choose one joint action in each state. Edit its two rewards and the probability of switching states. Use integers or fractions.</p>
+          <div class="studio-grid">
+            <article>
+              <h3>01 &nbsp; Transition graph</h3>
+              <svg id="policy-graph" viewBox="0 0 420 150" role="img" aria-label="Two draggable states with switching probabilities"></svg>
+              <div class="studio-row"><button id="layout-reset">Reset layout</button>
+                <label>Edit state <select id="state-edit"><option>A</option><option>B</option></select></label></div>
+              <table id="policy-table"><caption>Joint actions · P1, P2, switch</caption>
+                <thead><tr><th>Action</th><th>Left</th><th>Right</th></tr></thead><tbody></tbody></table>
+              <button id="solve-curve">Evaluate policy</button>
+              <progress id="job-progress" aria-label="Discount sweep" max="41" value="0"></progress>
+              <p id="job-output" role="status">Ready for 41 discount points</p>
+            </article>
+            <article>
+              <h3>02 &nbsp; Discounted payoff</h3>
+              <div class="studio-row"><label>Player <select id="plot-player"><option>1</option><option>2</option></select></label>
+                <label>Start in <select id="plot-state"><option>A</option><option>B</option></select></label></div>
+              <svg role="img" aria-label="Normalized payoff by discount with limiting value" viewBox="0 0 420 260" id="curve-plot"></svg>
+              <label>Discount λ <input id="plot-step" type="range" min="0" max="40" value="10"></label>
+              <output id="plot-value"></output>
+              <p>Solid curve · policy value &nbsp; / &nbsp; Dashed line · limit at zero</p>
+            </article>
+            <article>
+              <h3>03 &nbsp; Exact geometry</h3>
+              <label>View <select id="geometry-mode"><option>Box tree · 2D</option><option>APS section · 3D</option></select></label>
+              <svg role="img" aria-label="Interval boxes or projected APS vertices" id="geometry-plot" viewBox="0 0 420 245"></svg>
+              <label>Parameter k <input type="range" id="geometry-k" min="1" max="9" value="4"></label>
+              <label>Rotation <input type="range" id="geometry-angle" min="0" max="360" value="30"></label>
+              <output id="geometry-text"></output>
+            </article>
+            <article>
+              <h3>04 &nbsp; Worked examples</h3>
+              <label>Model <select id="gallery-choice"></select></label>
+              <p id="gallery-caption"></p>
+              <svg role="img" aria-label="Example response over the parameter range" id="gallery-plot" viewBox="0 0 420 200"></svg>
+              <label>Parameter <input id="gallery-param" type="range" min="1" max="19" value="4"></label>
+              <output id="gallery-answer"></output>
+            </article>
+          </div>
+        </section>
         <!-- 1. Executive Dashboard View -->
         <section id="view-dashboard" class="workbench-view active" aria-labelledby="heading-dashboard">
           <h2 id="heading-dashboard" class="visually-hidden">Executive Dashboard</h2>
@@ -528,6 +583,13 @@
             <div class="card-panel">
               <h3 class="panel-title">State Transition & Action Graph</h3>
               <div class="canvas-wrapper">
+                <details open>
+                  <summary>Communicating components and exits</summary>
+                  <label for="edges">Outgoing states by index, as JSON</label>
+                  <textarea class="code-editor" id="edges" rows="2">[[0,1],[0,2],[2]]</textarea>
+                  <div id="components" aria-live="polite"></div>
+                  <svg id="component-map" role="img" aria-label="Component exits" aria-describedby="components"></svg>
+                </details>
                 <canvas id="canvas-stochastic-graph" width="540" height="320" class="interactive-canvas"></canvas>
               </div>
             </div>
@@ -704,7 +766,9 @@
               <textarea id="cert-json-input" class="code-editor" rows="16" aria-label="Certificate JSON Input" spellcheck="false" placeholder='{"schema_version": "uniform-cert-v1", ...}'></textarea>
               <div class="mt-4">
                 <h4 class="subheading">Verification / LaTeX Output</h4>
-                <pre id="cert-verify-output" class="terminal-content">Ready. Paste a uniform-cert-v1 JSON document and click Verify Certificate JSON.</pre>
+                <button class="btn" id="tamper">Check a copy with a changed game hash</button>
+                <p id="replay-engine" role="status">Exact Python server</p>
+                <pre aria-live="polite" id="cert-verify-output" class="terminal-content">Ready. Paste a uniform-cert-v1 JSON document and click Verify Certificate JSON.</pre>
               </div>
             </div>
 
@@ -761,5 +825,6 @@ All enterprise research systems operational.
   </div>
 
   <script src="app.js"></script>
+  <script src="studio.js"></script>
 </body>
 </html>

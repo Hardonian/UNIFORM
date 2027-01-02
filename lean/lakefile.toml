@@ -8,7 +8,7 @@ lintDriverArgs = ["Uniform"]
 relaxedAutoImplicit = false
 autoImplicit = false
 weak.linter.mathlibStandardSet = true
-linter.style.longLine = true
+weak.linter.style.longLine = true
 
 [[require]]
 name = "mathlib"
@@ -20,4 +20,9 @@ name = "Uniform"
 
 [[lean_lib]]
 name = "UniformTest"
-roots = ["UniformTest.ExamplesAudit", "UniformTest.AntiVacuity"]
+roots = ["UniformTest.ExamplesAudit", "UniformTest.AntiVacuity", "UniformTest.Tooling",
+         "UniformTest.Verify", "UniformTest.SignTable"]
+
+[[lean_exe]]
+name = "uniform-verify"
+root = "UniformTest.Verify"

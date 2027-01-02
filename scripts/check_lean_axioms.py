@@ -162,6 +162,7 @@ private def allowedAxiom (n : Name) : Bool :=
 #eval show MetaM Unit from do
   let env ← getEnv
   let mut auditedMods : Nat := 0
+  let mut theoremNames : Array String := #[]
   let mut pubThms : Nat := 0
   let mut privThms : Nat := 0
   let mut privUserThms : Nat := 0
@@ -187,6 +188,7 @@ private def allowedAxiom (n : Name) : Bool :=
               if !(base.startsWith "_proof_") then
                 privUserThms := privUserThms + 1
             else
+              theoremNames := theoremNames.push name.toString
               pubThms := pubThms + 1
             let axs ← collectAxioms name
             let bad := axs.filter (fun a => !allowedAxiom a)
@@ -206,6 +208,7 @@ private def allowedAxiom (n : Name) : Bool :=
           | _ => pure ()
   let summary := Json.mkObj [
     ("modules_audited", auditedMods),
+    ("theorems", Json.arr (theoremNames.map Json.str)),
     ("public_theorem_count", pubThms),
     ("private_theorem_count", privThms),
     ("private_user_theorem_count", privUserThms),
@@ -347,6 +350,7 @@ def run_axiom_audit(lean_dir: Path, *, timeout: float = 300.0) -> dict[str, Any]
         "expected_modules": len(expected_modules),
         "unbuilt_test_modules": unbuilt_test_modules,
         "source_declaration_count": source_decl_count,
+        "theorems": sorted(summary_payload.get("theorems", [])),
         "public_theorem_count": int(summary_payload.get("public_theorem_count", 0)),
         "private_theorem_count": int(summary_payload.get("private_theorem_count", 0)),
         "private_user_theorem_count": int(summary_payload.get("private_user_theorem_count", 0)),
@@ -365,6 +369,39 @@ def run_axiom_audit(lean_dir: Path, *, timeout: float = 300.0) -> dict[str, Any]
 LEAN_DIR = DEFAULT_LEAN_DIR
 
 
+def _check_claims(doc: dict[str, Any], audit: dict[str, Any]) -> None:
+    """Render only names already confirmed by the kernel, with lock-compatible options."""
+    from scripts.check_statement_lock import _MARKER, _build_extractor_lean, _sha256_text
+    from tools.uniform_cert.v2 import check_statements
+
+    names = tuple(sorted({c["theorem"] for c in doc["claims"]}))
+    if not names or any(
+        name not in audit["theorems"]
+        or not re.fullmatch(r"Uniform(?:\.[A-Za-z_][A-Za-z_0-9']*)+", name)
+        for name in names
+    ):
+        raise ValueError("invalid or unknown claim name")
+    proc = subprocess.run(
+        ["lake", "env", "lean", "--stdin"],
+        cwd=DEFAULT_LEAN_DIR,
+        input=_build_extractor_lean(names, ()),
+        capture_output=True,
+        text=True,
+        encoding="utf8",
+        timeout=300,
+        check=True,
+    )
+    hashes = {}
+    for line in proc.stdout.splitlines():
+        if line.startswith(_MARKER):
+            row = json.loads(line[len(_MARKER) :])
+            if not row.get("missing"):
+                hashes[row["name"]] = _sha256_text(
+                    json.dumps([row["level_params"], row["canonical_type"]])
+                )
+    check_statements(doc, hashes)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--lean-dir", type=Path, default=DEFAULT_LEAN_DIR)
@@ -373,6 +410,30 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     result = run_axiom_audit(args.lean_dir, timeout=args.timeout)
+    if result["ok"] and args.lean_dir.resolve() == DEFAULT_LEAN_DIR.resolve():
+        sys.path.insert(0, str(DEFAULT_LEAN_DIR.parent))
+        from tools.uniform_cert.v2 import check_links
+
+        errors = []
+        for path in sorted(
+            p
+            for folder in ("certificates", "benchmarks/certs")
+            for pattern in ("*.cert.json", "*.receipt.json")
+            for p in (REPO_ROOT / folder).glob(pattern)
+        ):
+            try:
+                doc = json.loads(path.read_text("utf8"))
+                check_links(doc, result)
+                if (
+                    doc.get("schema_version") == "uniform-cert-v2"
+                    and doc.get("status") == "LEAN_VERIFIED"
+                ):
+                    _check_claims(doc, result)
+            except ValueError as exc:
+                errors.append(f"{path.name}: {exc}")
+        result["certificate_link_errors"] = errors
+        if errors:
+            result.update(ok=False, error=str(errors))
     if args.json_output:
         printable = {key: value for key, value in result.items() if key not in {"stdout", "stderr"}}
         print(json.dumps(printable, indent=2, sort_keys=True))

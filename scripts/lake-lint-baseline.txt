@@ -1,0 +1,290 @@
+defsWithUnderscore Uniform.Phase11.AutonomousDevice.gapPrivateM_fintype The definition `Uniform.Phase11.AutonomousDevice.gapPrivateM_fintype` contains an underscore. This almost surely violates mathlib's naming convention; use lowerCamelCase or UpperCamelCase instead.
+defsWithUnderscore Uniform.Phase11.CorrelatedMinmax.coalitionGameAct_fintype The definition `Uniform.Phase11.CorrelatedMinmax.coalitionGameAct_fintype` contains an underscore. This almost surely violates mathlib's naming convention; use lowerCamelCase or UpperCamelCase instead.
+defsWithUnderscore Uniform.Phase11.CorrelatedMinmax.onePlayerAct_fintype The definition `Uniform.Phase11.CorrelatedMinmax.onePlayerAct_fintype` contains an underscore. This almost surely violates mathlib's naming convention; use lowerCamelCase or UpperCamelCase instead.
+defsWithUnderscore Uniform.Phase11.MatrixMinmax.swapAct_fintype The definition `Uniform.Phase11.MatrixMinmax.swapAct_fintype` contains an underscore. This almost surely violates mathlib's naming convention; use lowerCamelCase or UpperCamelCase instead.
+defsWithUnderscore Uniform.Phase12.Tactics.tacticDecide_sturm_root The definition `Uniform.Phase12.Tactics.tacticDecide_sturm_root` contains an underscore. This almost surely violates mathlib's naming convention; use lowerCamelCase or UpperCamelCase instead.
+defsWithUnderscore Uniform.Phase12.Tactics.tacticUniform_simplex_bool The definition `Uniform.Phase12.Tactics.tacticUniform_simplex_bool` contains an underscore. This almost surely violates mathlib's naming convention; use lowerCamelCase or UpperCamelCase instead.
+docBlame Uniform.Cardozo.lotProb0 definition missing documentation string
+docBlame Uniform.Cardozo.lotProb1 definition missing documentation string
+docBlame Uniform.Cardozo.lotProbInt definition missing documentation string
+docBlame Uniform.Cardozo.samplePts definition missing documentation string
+docBlame Uniform.Cardozo.threshList definition missing documentation string
+docBlame Uniform.Cardozo.treeCost definition missing documentation string
+docBlame Uniform.Cardozo.treePenalty definition missing documentation string
+docBlame Uniform.Cardozo.treePrice definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Admissible definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Balance inductive missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Counterexample.Circuit inductive missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.Covers definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.Good definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.High definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.Ledger inductive missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.Mark definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.Small definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.Track definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.Zone definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.adjusted definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.bank definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.bill definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.d definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.debit definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.expense definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.fee definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.m definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.n definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.offset definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.others definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.p definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.potential definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.q definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.reserve definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.room definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.row definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.u definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Counterexample.Circuit.v definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Counterexample.Player definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Counterexample.Vector definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Counterexample.bits definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Counterexample.circuitOf definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Counterexample.columns definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Counterexample.exitMass definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Counterexample.forecast definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Counterexample.quitPay definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Counterexample.waitAll definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Counterexample.waitPay definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Descent.F definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Descent.G definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Descent.Good definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Descent.L definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Descent.P definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Descent.a definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Descent.d definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Descent.deg definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Descent.level definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Descent.m definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Descent.q definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Descent.region definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Drops definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.HarmfulLists definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Passes definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.QuitRow definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.RowsConverge definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Sample inductive missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Signs inductive missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Space definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.UniformTail definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.Weights inductive missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.advance definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.available definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.bary definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.best definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.box definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.clipRate definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.cycleProfile definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.errorFactor definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.excess definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.fiber definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.fieldMap definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.gain definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.hurt definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.index definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.linearGain definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.liveRow definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.margin definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.mass definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.nextValue definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.nextWait definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.output definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.passPay definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.pathRows definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.project definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.quitRate definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.received definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.response definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.rivalRate definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.rowOf definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.scaled definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.score definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.segmentValue definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.soloValue definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.stopPay definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.tailAverage definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.terminal definition missing documentation string
+docBlame Uniform.CardozoQuittingSPE2026.waitPath definition missing documentation string
+docBlame Uniform.Cert.QuotientField.svHi definition missing documentation string
+docBlame Uniform.Phase11.AutonomousDevice.gapPrivateDevice definition missing documentation string
+docBlame Uniform.Phase11.AutonomousDevice.gapSignalTuple definition missing documentation string
+docBlame Uniform.Phase11.GrimTriggerCE.fromCoalitionHist definition missing documentation string
+docBlame Uniform.Phase7.AbsGame.Policy.terminal definition missing documentation string
+simpNF Uniform.Audit.RationalCertificate.PeriodTwoReceipt.mk.injEq /- simp can prove this:
+simpNF Uniform.Audit.RationalCertificate.StationaryAbsorbingReceipt.mk.injEq /- simp can prove this:
+simpNF Uniform.Phase11.MatrixMinmax.swapIdx_one Left-hand side does not simplify, when using the simp lemma on itself.
+simpNF Uniform.Phase11.MatrixMinmax.swapIdx_zero Left-hand side does not simplify, when using the simp lemma on itself.
+simpNF Uniform.Phase12.Tactics.boolDist_expect simp can prove this:
+simpNF Uniform.Phase7.PeriodicReceipt.mk.injEq /- simp can prove this:
+unusedArguments Uniform.Audit.Interface.absorbingExitPayoff 1 unused argument:
+unusedArguments Uniform.Audit.Interface.absorbingExitProb 2 unused arguments:
+unusedArguments Uniform.Audit.Interface.absorbingLivePayoff 1 unused argument:
+unusedArguments Uniform.Cardozo.abs_cumStage_le 2 unused arguments:
+unusedArguments Uniform.Cardozo.abs_productD_expect_sub_le 3 unused arguments:
+unusedArguments Uniform.Cardozo.abs_rareSwitch_pmf_sub_le 4 unused arguments:
+unusedArguments Uniform.Cardozo.ambBall_subset_ambClosedBall 5 unused arguments:
+unusedArguments Uniform.Cardozo.branchRow_append_singleton 3 unused arguments:
+unusedArguments Uniform.Cardozo.branchRow_nil 3 unused arguments:
+unusedArguments Uniform.Cardozo.condJointLaw_update_liveRowProfile 1 unused argument:
+unusedArguments Uniform.Cardozo.continuous_prodWeight_sum✝ 3 unused arguments:
+unusedArguments Uniform.Cardozo.continuous_productD_expect 3 unused arguments:
+unusedArguments Uniform.Cardozo.continuous_rowProj_pmf 4 unused arguments:
+unusedArguments Uniform.Cardozo.continuous_soloProdWeight_sum✝ 3 unused arguments:
+unusedArguments Uniform.Cardozo.continuous_soloRow_pmf 4 unused arguments:
+unusedArguments Uniform.Cardozo.continuous_wfSum 1 unused argument:
+unusedArguments Uniform.Cardozo.expect_liveTestVal 2 unused arguments:
+unusedArguments Uniform.Cardozo.expect_opponent_perturbation 3 unused arguments:
+unusedArguments Uniform.Cardozo.expect_productD_coord 3 unused arguments:
+unusedArguments Uniform.Cardozo.expect_quittingMixedRow_coord 2 unused arguments:
+unusedArguments Uniform.Cardozo.expect_rareSwitch 3 unused arguments:
+unusedArguments Uniform.Cardozo.firstAlarm_cons_of_some 1 unused argument:
+unusedArguments Uniform.Cardozo.firstAlarm_eq_none_iff_pred 1 unused argument:
+unusedArguments Uniform.Cardozo.isClosed_ambClosedBall 5 unused arguments:
+unusedArguments Uniform.Cardozo.isOpen_ambBall 4 unused arguments:
+unusedArguments Uniform.Cardozo.isOpen_priceDescentAt 2 unused arguments:
+unusedArguments Uniform.Cardozo.isScoreRoot_max_eq_expect 4 unused arguments:
+unusedArguments Uniform.Cardozo.jointLaw_liveRowProfile 1 unused argument:
+unusedArguments Uniform.Cardozo.liveDriftSum_cons_self 4 unused arguments:
+unusedArguments Uniform.Cardozo.liveDriftSum_nil 4 unused arguments:
+unusedArguments Uniform.Cardozo.lotNext_hit_of_both 5 unused arguments:
+unusedArguments Uniform.Cardozo.lotNext_mem_Icc 5 unused arguments:
+unusedArguments Uniform.Cardozo.lotNext_one 5 unused arguments:
+unusedArguments Uniform.Cardozo.lotNext_zero 5 unused arguments:
+unusedArguments Uniform.Cardozo.manyPenalty_nonneg 1 unused argument:
+unusedArguments Uniform.Cardozo.mem_ambBall_self 5 unused arguments:
+unusedArguments Uniform.Cardozo.mem_finiteBigOpenBox_of_Icc 1 unused argument:
+unusedArguments Uniform.Cardozo.menuCond_sum_one 1 unused argument:
+unusedArguments Uniform.Cardozo.menuMass_le_one 1 unused argument:
+unusedArguments Uniform.Cardozo.mixSub_insert 4 unused arguments:
+unusedArguments Uniform.Cardozo.monDriftSum_cons_self 1 unused argument:
+unusedArguments Uniform.Cardozo.monDriftSum_nil 1 unused argument:
+unusedArguments Uniform.Cardozo.motionStepScale_lt_half 2 unused arguments:
+unusedArguments Uniform.Cardozo.motionStepScale_pos 2 unused arguments:
+unusedArguments Uniform.Cardozo.productD_pure_expect 3 unused arguments:
+unusedArguments Uniform.Cardozo.productD_soloRow_pmf_eq✝ 3 unused arguments:
+unusedArguments Uniform.Cardozo.productD_solo_mul_solo 3 unused arguments:
+unusedArguments Uniform.Cardozo.replaceSub_empty 4 unused arguments:
+unusedArguments Uniform.Cardozo.replaceSub_insert 4 unused arguments:
+unusedArguments Uniform.Cardozo.replaceSub_singleton 4 unused arguments:
+unusedArguments Uniform.Cardozo.rowProj_rowToAmb 4 unused arguments:
+unusedArguments Uniform.Cardozo.rowToAmb_injective 5 unused arguments:
+unusedArguments Uniform.Cardozo.rowToAmb_mem_Icc 5 unused arguments:
+unusedArguments Uniform.Cardozo.safeLeaf_eq_prependRow 5 unused arguments:
+unusedArguments Uniform.Cardozo.soloRow_mixSub_erase 4 unused arguments:
+unusedArguments Uniform.Cardozo.soloRow_mixSub_of_notMem 4 unused arguments:
+unusedArguments Uniform.Cardozo.soloRow_pureQuittingRow 1 unused argument:
+unusedArguments Uniform.Cardozo.soloRow_rareSwitch 4 unused arguments:
+unusedArguments Uniform.Cardozo.soloRow_uniquePureRow 4 unused arguments:
+unusedArguments Uniform.Cardozo.sublevel_ball_subset_component 1 unused argument:
+unusedArguments Uniform.Cardozo.switchPolynomial_continuous 3 unused arguments:
+unusedArguments Uniform.Cardozo.switchPolynomial_zero 3 unused arguments:
+unusedArguments Uniform.Cardozo.tendsto_productD_expect_of_pmf 3 unused arguments:
+unusedArguments Uniform.Cardozo.tendsto_soloRow_pmf_of_pmf 4 unused arguments:
+unusedArguments Uniform.Cardozo.treePunProfile 1 unused argument:
+unusedArguments Uniform.Cardozo.unflaggedTree_append 5 unused arguments:
+unusedArguments Uniform.Cardozo.unique_safe_reply 1 unused argument:
+unusedArguments Uniform.Cardozo.wfSum_antitone 1 unused argument:
+unusedArguments Uniform.CardozoAbsorbing2026.IsAbsorbingState 3 unused arguments:
+unusedArguments Uniform.Phase10.MertensNeyman1981.isZeroSum_scale 1 unused argument:
+unusedArguments Uniform.Phase10.MertensNeyman1981.twoPlayerProfile_eta 1 unused argument:
+unusedArguments Uniform.Phase10.MertensNeyman1981.twoPlayerProfile_one 1 unused argument:
+unusedArguments Uniform.Phase10.MertensNeyman1981.twoPlayerProfile_zero 1 unused argument:
+unusedArguments Uniform.Phase10.MertensNeyman1981.update_twoPlayerProfile_one 1 unused argument:
+unusedArguments Uniform.Phase10.MertensNeyman1981.update_twoPlayerProfile_zero 1 unused argument:
+unusedArguments Uniform.Phase10.MertensNeyman1981.zeroSumPayoffVec_one 1 unused argument:
+unusedArguments Uniform.Phase10.MertensNeyman1981.zeroSumPayoffVec_zero 1 unused argument:
+unusedArguments Uniform.Phase10.PathwiseSubgameSPE.abs_playPayoff_le_budget 1 unused argument:
+unusedArguments Uniform.Phase10.PathwiseSubgameSPE.planOfQuittingProfile_update 1 unused argument:
+unusedArguments Uniform.Phase10.PathwiseSubgameSPE.playAverage_integrable_subgame 1 unused argument:
+unusedArguments Uniform.Phase10.PathwiseSubgameSPE.playAverage_measurable_all 1 unused argument:
+unusedArguments Uniform.Phase10.PathwiseSubgameSPE.shiftPlan_update 1 unused argument:
+unusedArguments Uniform.Phase10.PathwiseSubgameSPE.unique_subgame_law 1 unused argument:
+unusedArguments Uniform.Phase11.AutonomousDevice.abs_privateDevStream_le_payoffBound 1 unused argument:
+unusedArguments Uniform.Phase11.AutonomousDevice.abs_privateStream_le_payoffBound 1 unused argument:
+unusedArguments Uniform.Phase11.AutonomousDevice.average_privateDevStream 1 unused argument:
+unusedArguments Uniform.Phase11.AutonomousDevice.average_privateStream 1 unused argument:
+unusedArguments Uniform.Phase11.AutonomousDevice.discounted_privateDevStream 1 unused argument:
+unusedArguments Uniform.Phase11.AutonomousDevice.discounted_privateStream 1 unused argument:
+unusedArguments Uniform.Phase11.AutonomousDevice.fromCoalHistN_toCoalHistN 5 unused arguments:
+unusedArguments Uniform.Phase11.AutonomousDevice.privateDevStream_ofPublic 1 unused argument:
+unusedArguments Uniform.Phase11.AutonomousDevice.privateStream_ofPublic 1 unused argument:
+unusedArguments Uniform.Phase11.AutonomousDevice.toCoalHistN_fromCoalHistN 5 unused arguments:
+unusedArguments Uniform.Phase11.CommunicatingComponents.cPrefix_cons_mem 4 unused arguments:
+unusedArguments Uniform.Phase11.CommunicatingComponents.cPrefix_cons_not_mem 4 unused arguments:
+unusedArguments Uniform.Phase11.CommunicatingComponents.cPrefix_nil 4 unused arguments:
+unusedArguments Uniform.Phase11.CommunicatingComponents.canReach_of_canStep 4 unused arguments:
+unusedArguments Uniform.Phase11.CommunicatingComponents.canReach_refl 4 unused arguments:
+unusedArguments Uniform.Phase11.CommunicatingComponents.canReach_trans 4 unused arguments:
+unusedArguments Uniform.Phase11.CommunicatingComponents.collapseToAbsorbing_isAbsorbingGame 1 unused argument:
+unusedArguments Uniform.Phase11.CommunicatingComponents.communicates_symm 4 unused arguments:
+unusedArguments Uniform.Phase11.CommunicatingComponents.exists_minimalClosedSet_subset 3 unused arguments:
+unusedArguments Uniform.Phase11.CommunicatingComponents.glueClosedProfile_tailProfile_left 1 unused argument:
+unusedArguments Uniform.Phase11.CommunicatingComponents.glueClosedProfile_tailProfile_right 1 unused argument:
+unusedArguments Uniform.Phase11.CommunicatingComponents.isClosedSet_inter 3 unused arguments:
+unusedArguments Uniform.Phase11.CommunicatingComponents.isClosedSet_pmf_eq_zero 4 unused arguments:
+unusedArguments Uniform.Phase11.CommunicatingComponents.isClosedSet_union 3 unused arguments:
+unusedArguments Uniform.Phase11.CommunicatingComponents.isClosedSet_univ 4 unused arguments:
+unusedArguments Uniform.Phase11.CommunicatingComponents.liftHist_cons 5 unused arguments:
+unusedArguments Uniform.Phase11.CommunicatingComponents.liftHist_nil 5 unused arguments:
+unusedArguments Uniform.Phase11.CommunicatingComponents.spliceProfile_tailProfile 1 unused argument:
+unusedArguments Uniform.Phase11.CommunicatingComponents.sum_range_succ_stage 2 unused arguments:
+unusedArguments Uniform.Phase11.CommunicatingComponents.update_tailProfile 4 unused arguments:
+unusedArguments Uniform.Phase11.CorrelatedMinmax.coalitionGame_isZeroSum 4 unused arguments:
+unusedArguments Uniform.Phase11.CorrelatedMinmax.expect_jointLaw_onePlayer 3 unused arguments:
+unusedArguments Uniform.Phase11.CorrelatedMinmax.fromOnePlayerHist_toOnePlayerHist 6 unused arguments:
+unusedArguments Uniform.Phase11.CorrelatedMinmax.onePlayerToZeroSum_isZeroSum 5 unused arguments:
+unusedArguments Uniform.Phase11.CorrelatedMinmax.toOnePlayerHist_fromOnePlayerHist 6 unused arguments:
+unusedArguments Uniform.Phase11.GrimTriggerCE.expect_jointLaw_update_pure 3 unused arguments:
+unusedArguments Uniform.Phase11.GrimTriggerCE.firstDeviator_append_some 4 unused arguments:
+unusedArguments Uniform.Phase11.GrimTriggerCE.firstDeviator_nil 4 unused arguments:
+unusedArguments Uniform.Phase11.GrimTriggerCE.fromCoalitionHist_toCoalitionHist 4 unused arguments:
+unusedArguments Uniform.Phase11.GrimTriggerCE.jointLaw_pureProfile 3 unused arguments:
+unusedArguments Uniform.Phase11.GrimTriggerCE.punishSuffix_nil 4 unused arguments:
+unusedArguments Uniform.Phase11.GrimTriggerCE.singleDeviator_self 4 unused arguments:
+unusedArguments Uniform.Phase11.GrimTriggerCE.singleDeviator_update_ne 4 unused arguments:
+unusedArguments Uniform.Phase11.GrimTriggerCE.toCoalitionHist_fromCoalitionHist 4 unused arguments:
+unusedArguments Uniform.Phase11.MatrixMinmax.abs_shapleyOp_le 1 unused argument:
+unusedArguments Uniform.Phase11.MatrixMinmax.dist_shapleyOp_le 1 unused argument:
+unusedArguments Uniform.Phase11.MatrixMinmax.swapGame_isZeroSum 3 unused arguments:
+unusedArguments Uniform.Phase11.MatrixMinmax.twoAct_eta 4 unused arguments:
+unusedArguments Uniform.Phase11.MatrixMinmax.twoAct_one 4 unused arguments:
+unusedArguments Uniform.Phase11.MatrixMinmax.twoAct_zero 4 unused arguments:
+unusedArguments Uniform.Phase11.MatrixMinmax.unswapJoint_swapJoint 4 unused arguments:
+unusedArguments Uniform.Phase11.MatrixMinmax.unswapJoint_twoAct 4 unused arguments:
+unusedArguments Uniform.Phase11.MertensNeymanProof.expectAt_zero 1 unused argument:
+unusedArguments Uniform.Phase7.AbsGame.allowance_one 1 unused argument:
+unusedArguments Uniform.Phase7.AbsGame.compare_products✝ 1 unused argument:
+unusedArguments Uniform.Phase7.AbsGame.continuous_finset_prod_pi✝ 4 unused arguments:
+unusedArguments Uniform.Phase7.AbsGame.continuous_finset_sum_pi✝ 4 unused arguments:
+unusedArguments Uniform.Phase7.AbsGame.hitCylinder_bound✝ 2 unused arguments:
+unusedArguments Uniform.Phase7.AbsGame.hitCylinder_continue✝ 2 unused arguments:
+unusedArguments Uniform.Phase7.AbsGame.hitCylinder_measurable✝ 2 unused arguments:
+unusedArguments Uniform.Phase7.AbsGame.hitCylinder_stop✝ 2 unused arguments:
+unusedArguments Uniform.Phase7.AbsGame.nextProfile_liftAbs 1 unused argument:
+unusedArguments Uniform.Phase7.AbsGame.projAbs_liftAbs 1 unused argument:
+unusedArguments Uniform.Phase7.AbsGame.projAbs_nextProfile 1 unused argument:
+unusedArguments Uniform.Phase7.AbsGame.read_next 1 unused argument:
+unusedArguments Uniform.Phase7.AbsGame.rootRow_eq_absRow 1 unused argument:
+unusedArguments Uniform.Phase7.AbsGame.rootRow_liftAbs 1 unused argument:
+unusedArguments Uniform.Phase7.AbsGame.safePlay_of_not_vanishingTreeError 1 unused argument:
+unusedArguments Uniform.Phase7.AbsGame.soloMove_expect_eq_soloLinear✝ 2 unused arguments:
+unusedArguments Uniform.Phase7.AbsGame.startPlay_measurable 2 unused arguments:
+unusedArguments Uniform.Phase7.AbsGame.startPlay_mem_survives 2 unused arguments:
+unusedArguments Uniform.Phase7.AbsGame.survives_measurable 2 unused arguments:
+unusedArguments Uniform.Phase7.AbsGame.survives_tail 2 unused arguments:
+unusedArguments Uniform.Phase7.AbsGame.unflagged_start 1 unused argument:
+unusedArguments Uniform.Phase7.Detection.miss_eq 1 unused argument:
+unusedArguments Uniform.Phase7.Tree.nextProfile_prependLive 3 unused arguments:
+unusedArguments Uniform.Phase7.Tree.nextProfile_update 3 unused arguments:
+unusedArguments Uniform.Phase7.Tree.pair_step_pmf 2 unused arguments:
+unusedArguments Uniform.Phase7.Tree.rootRow_prependLive 3 unused arguments:
+unusedArguments Uniform.Phase7.Tree.rootRow_update_congr 3 unused arguments:
+unusedArguments Uniform.Phase7.Tree.shallower 2 unused arguments:
+unusedArguments Uniform.Phase7.Tree.sum_ends_leaf 2 unused arguments:
+unusedArguments Uniform.Phase7.Tree.sum_ends_node 2 unused arguments:
