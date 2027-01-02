@@ -177,21 +177,25 @@ def collapseClosedSet (G : Game A) (C : Finset S)
   stageGame s :=
     if hs : s ∈ C then ⟨fun i _ => vC ⟨s, hs⟩ i⟩ else G.stageGame s
 
+omit [Fintype I] [DecidableEq I] [∀ s i, Fintype (A s i)] [∀ s i, Nonempty (A s i)] in
 lemma collapseClosedSet_stageGame_of_not_mem (G : Game A) (C : Finset S)
     (vC : {s : S // s ∈ C} → I → ℝ) {s : S} (hs : s ∉ C) :
     (collapseClosedSet G C vC).stageGame s = G.stageGame s := by
   simp [collapseClosedSet, hs]
 
+omit [Fintype I] [DecidableEq I] [∀ s i, Fintype (A s i)] [∀ s i, Nonempty (A s i)] in
 lemma collapseClosedSet_transition_of_not_mem (G : Game A) (C : Finset S)
     (vC : {s : S // s ∈ C} → I → ℝ) {s : S} (hs : s ∉ C) (a : JointAction A s) :
     (collapseClosedSet G C vC).transition s a = G.transition s a := by
   simp [collapseClosedSet, hs]
 
+omit [Fintype I] [DecidableEq I] [∀ s i, Fintype (A s i)] [∀ s i, Nonempty (A s i)] in
 lemma collapseClosedSet_transition_of_mem (G : Game A) (C : Finset S)
     (vC : {s : S // s ∈ C} → I → ℝ) {s : S} (hs : s ∈ C) (a : JointAction A s) :
     (collapseClosedSet G C vC).transition s a = FinDist.pure s := by
   simp [collapseClosedSet, hs]
 
+omit [∀ s i, Nonempty (A s i)] in
 /-- Every state inside `C` is absorbing with constant stage payoff `vC ⟨s, hs⟩ i` in
 `collapseClosedSet G C vC` under any profile and history. -/
 lemma collapseClosedSet_stage_of_mem (G : Game A) (C : Finset S)
@@ -634,22 +638,26 @@ set_option linter.unusedDecidableInType false
 def extendByConst (C : Finset S) (vC : {s : S // s ∈ C} → I → ℝ) (c : I → ℝ) : S → I → ℝ :=
   fun s i => if hs : s ∈ C then vC ⟨s, hs⟩ i else c i
 
+omit [Fintype I] [DecidableEq I] [Fintype S] in
 lemma extendByConst_of_mem (C : Finset S) (vC : {s : S // s ∈ C} → I → ℝ) (c : I → ℝ)
     (s : {s : S // s ∈ C}) :
     extendByConst C vC c s.val = vC s := by
   funext i
   simp [extendByConst, s.2]
 
+omit [Fintype I] [DecidableEq I] [Fintype S] in
 lemma extendByConst_of_not_mem (C : Finset S) (vC : {s : S // s ∈ C} → I → ℝ) (c : I → ℝ)
     {s : S} (hs : s ∉ C) (i : I) :
     extendByConst C vC c s i = c i := by
   simp [extendByConst, hs]
 
+omit [∀ s i, Nonempty (A s i)] in
 /-- **Collapsed Positive Recursive Block Equilibrium Criterion:**
 On a game with zero stage rewards outside `C`, nonnegative continuation `vC ≥ 0` on `C`, and
 nonnegative block target `c ≥ 0` on `Cᶜ`: any `ε`-family of behavioral profiles on
 `collapseClosedSet G C vC` delivering Cesàro average `c` from states outside `C` and keeping
-pure-deviation block-exit drift `≤ 0` on `Cᶜ` proves `(collapseClosedSet G C vC).IsUniformEquilibriumPayoff (extendByConst C vC c)`. -/
+pure-deviation block-exit drift `≤ 0` on `Cᶜ` proves
+`(collapseClosedSet G C vC).IsUniformEquilibriumPayoff (extendByConst C vC c)`. -/
 theorem collapseClosedSet_equilibrium_of_exitDrift [∀ s i, DecidableEq (A s i)]
     (G : Game A) (C : Finset S) (vC : {s : S // s ∈ C} → I → ℝ)
     (hz : ∀ s ∉ C, ∀ i a, (G.stageGame s).payoff i a = 0)
@@ -687,7 +695,8 @@ theorem collapseClosedSet_equilibrium_of_exitDrift [∀ s i, DecidableEq (A s i)
       · change μ.expect (((collapseClosedSet G C vC).stageGame s).payoff i) ≤ v s i + ε
         rw [hpay_eq, FinDist.expect_const]
         simp [v, extendByConst, hs, hε.le]
-      · change μ.expect (fun a => ((collapseClosedSet G C vC).transition s a).expect (fun u => v u i)) ≤ v s i
+      · change μ.expect
+          (fun a => ((collapseClosedSet G C vC).transition s a).expect (fun u => v u i)) ≤ v s i
         simp_rw [htr_eq]
         rw [FinDist.expect_const]
         simp [v, extendByConst, hs]
@@ -704,7 +713,8 @@ theorem collapseClosedSet_equilibrium_of_exitDrift [∀ s i, DecidableEq (A s i)
         rw [hpay0, FinDist.expect_const]
         simp only [v, extendByConst, hs, ↓reduceDIte]
         linarith [hc i]
-      · change μ.expect (fun a => ((collapseClosedSet G C vC).transition s a).expect (fun u => v u i)) ≤ v s i
+      · change μ.expect
+          (fun a => ((collapseClosedSet G C vC).transition s a).expect (fun u => v u i)) ≤ v s i
         simp_rw [htr_eq]
         rw [expect_continuation_eq_add_blockExitDrift G Cᶜ (fun u => v u i) (c i) hconstC s μ]
         have hvs : v s i = c i := extendByConst_of_not_mem C vC c hs i

@@ -882,7 +882,8 @@ theorem analyticRamifiedBranch_of_blowupResolution
   | @blowup P v p q N d a hq hd _hN _hvan _hnext ih =>
     obtain ⟨Q₂, r₂, g, hQ₂, hr₂, hgan, hgmatch⟩ := ih
     let d₁ : ℝ := min (d / 2) 1
-    have hpow : ∀ t ∈ Set.Ioo 0 d₁, t ^ q < d ∧ v (t ^ q) = t ^ p * (a + (v (t ^ q) / t ^ p - a)) := by
+    have hpow : ∀ t ∈ Set.Ioo 0 d₁,
+        t ^ q < d ∧ v (t ^ q) = t ^ p * (a + (v (t ^ q) / t ^ p - a)) := by
       intro t ht
       have ht0 : 0 < t := ht.1
       have ht1 : t < 1 := lt_of_lt_of_le ht.2 (min_le_right _ _)

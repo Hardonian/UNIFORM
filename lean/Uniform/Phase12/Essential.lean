@@ -75,7 +75,8 @@ theorem essentialB_iter_antitone {edge : I → I → Prop} {quit : I → I → �
   induction k generalizing i with
   | zero => simp
   | succ k ih =>
-    have hstep : ∀ j, (essentialB edge quit)^[n + k + 1] U j ⊆ (essentialB edge quit)^[n + k] U j := by
+    have hstep : ∀ j,
+        (essentialB edge quit)^[n + k + 1] U j ⊆ (essentialB edge quit)^[n + k] U j := by
       intro j
       rw [Function.iterate_succ_apply]
       exact essentialB_iter_mono hshrink (n + k) j

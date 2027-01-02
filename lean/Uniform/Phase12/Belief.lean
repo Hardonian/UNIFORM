@@ -115,7 +115,7 @@ def obsMarginal {Y : Type} [Fintype Y] (G : Game A) (b : FinDist S)
 Averaging the posterior expectation `(filterDist ...).expect f` against the observation marginal
 `obsMarginal` (over all positive-probability observations `y : Y`) equals the prior predicted
 expectation `(predictDist G b a).expect f` identically. -/
-theorem expect_filterDist_eq_predict {Y : Type} [Fintype Y] [DecidableEq Y]
+theorem expect_filterDist_eq_predict {Y : Type} [Fintype Y]
     (G : Game A) (b : FinDist S) (a : ∀ s, JointAction A s)
     (O : S → FinDist Y) (f : S → ℝ) :
     (∑ y : Y,
