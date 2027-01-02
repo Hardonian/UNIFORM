@@ -139,7 +139,7 @@ def test_mcp_protocol_and_all_seven_tools() -> None:
     )
     assert r5 is not None and r5["result"]["isError"] is False
     assert r5["result"]["structuredContent"]["ok"] is True
-    assert r5["result"]["structuredContent"]["passed"] == 11
+    assert r5["result"]["structuredContent"]["passed"] == 15
 
     # 6. export_latex
     r6 = handle_mcp_message(
@@ -206,7 +206,7 @@ def test_web_workbench_new_api_endpoints_and_depth_guard() -> None:
         status, headers, data = _http_request(f"{base}/api/benchmarks")
         assert status == 200
         assert data["ok"] is True
-        assert data["passed"] == 11
+        assert data["passed"] == 15
         assert headers.get("X-Content-Type-Options") == "nosniff"
         assert "default-src 'self'" in (headers.get("Content-Security-Policy") or "")
 

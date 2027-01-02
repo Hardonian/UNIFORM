@@ -1,0 +1,289 @@
+{
+  "schema_version": "uniform-cert-v1",
+  "certificate_id": "three-player-mesh-period3-worked",
+  "title": "Three-Player Mesh Period-3 (k = 3) Worked Example Oracle",
+  "certificate_kind": "epsilon_equilibrium_witness",
+  "game_family": "quitting",
+  "payoff_semantics": "expected_average",
+  "game_definition": {
+    "family": "quitting",
+    "players": 3,
+    "player_names": [
+      "P1",
+      "P2",
+      "P3"
+    ],
+    "continuation": [
+      {
+        "kind": "rational",
+        "num": "0",
+        "den": "1"
+      },
+      {
+        "kind": "rational",
+        "num": "0",
+        "den": "1"
+      },
+      {
+        "kind": "rational",
+        "num": "0",
+        "den": "1"
+      }
+    ],
+    "payoffs": {
+      "1": [
+        {
+          "kind": "rational",
+          "num": "2",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "-1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        }
+      ],
+      "2": [
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "2",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "-1",
+          "den": "1"
+        }
+      ],
+      "3": [
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "-2",
+          "den": "1"
+        }
+      ],
+      "4": [
+        {
+          "kind": "rational",
+          "num": "-1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "2",
+          "den": "1"
+        }
+      ],
+      "5": [
+        {
+          "kind": "rational",
+          "num": "-2",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        }
+      ],
+      "6": [
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "-2",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        }
+      ],
+      "7": [
+        {
+          "kind": "rational",
+          "num": "-3",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "-3",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "-3",
+          "den": "1"
+        }
+      ]
+    },
+    "metadata": {
+      "source_fixture": "examples/three_player_mesh.json",
+      "worked_example_test": "tests/test_period3_worked_example.py"
+    }
+  },
+  "game_hash_sha256": "51a130a74b90972ec9bac7f97f32175834d8605daa722db89f8bb6fc035dba20",
+  "value_vector": {
+    "phase_0": [
+      {
+        "kind": "rational",
+        "num": "14",
+        "den": "19"
+      },
+      {
+        "kind": "rational",
+        "num": "3",
+        "den": "19"
+      },
+      {
+        "kind": "rational",
+        "num": "2",
+        "den": "19"
+      }
+    ],
+    "phase_1": [
+      {
+        "kind": "rational",
+        "num": "2",
+        "den": "19"
+      },
+      {
+        "kind": "rational",
+        "num": "14",
+        "den": "19"
+      },
+      {
+        "kind": "rational",
+        "num": "3",
+        "den": "19"
+      }
+    ],
+    "phase_2": [
+      {
+        "kind": "rational",
+        "num": "3",
+        "den": "19"
+      },
+      {
+        "kind": "rational",
+        "num": "2",
+        "den": "19"
+      },
+      {
+        "kind": "rational",
+        "num": "14",
+        "den": "19"
+      }
+    ]
+  },
+  "strategy_profile": {
+    "kind": "periodic_quitting",
+    "period": 3,
+    "phases": [
+      [
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "3"
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        }
+      ],
+      [
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "3"
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        }
+      ],
+      [
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "0",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "3"
+        }
+      ]
+    ]
+  },
+  "epsilon": {
+    "kind": "rational",
+    "num": "89",
+    "den": "57"
+  },
+  "max_unilateral_regret": {
+    "kind": "rational",
+    "num": "89",
+    "den": "57"
+  },
+  "provenance": {
+    "verification_status": "ORACLE_VERIFIED",
+    "axiom_gate_status": "oracle_only_unformalized",
+    "lean_module": null,
+    "lean_theorems": [],
+    "uniform_git_commit": "0ef41fc",
+    "lean_toolchain": "leanprover/lean4:v4.36.0",
+    "notes": "Period-3 (k = 3) quitting-game worked example over examples/three_player_mesh.json from tests/test_period3_worked_example.py. Exact phase values and maximum unilateral regret 89/57 over all 2^3 = 8 pure period-3 deviations per player verified by independent rational Gauss-Jordan oracle and uniform_cert."
+  }
+}

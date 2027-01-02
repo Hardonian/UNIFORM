@@ -55,24 +55,24 @@
     "difficulty": "reference"
   },
   {
-    "id": "proposed-012",
-    "tier": "PROPOSED",
-    "difficulty": "advanced"
+    "id": "big_match_1968_discounted",
+    "tier": "LEAN_VERIFIED",
+    "difficulty": "reference"
   },
   {
-    "id": "proposed-013",
-    "tier": "PROPOSED",
-    "difficulty": "introductory"
+    "id": "three_player_positive_recursive_block",
+    "tier": "ORACLE_VERIFIED",
+    "difficulty": "reference"
   },
   {
-    "id": "proposed-014",
-    "tier": "PROPOSED",
-    "difficulty": "intermediate"
+    "id": "three_player_mesh_period3_worked",
+    "tier": "ORACLE_VERIFIED",
+    "difficulty": "reference"
   },
   {
-    "id": "proposed-015",
-    "tier": "PROPOSED",
-    "difficulty": "advanced"
+    "id": "two_player_cycle_mixed_exact",
+    "tier": "ORACLE_VERIFIED",
+    "difficulty": "reference"
   },
   {
     "id": "proposed-016",

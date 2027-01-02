@@ -16,18 +16,18 @@
   },
   "benchmarks": {
     "by_lean_status": {
-      "LEAN_VERIFIED": 11,
-      "ORACLE_VERIFIED": 0,
+      "LEAN_VERIFIED": 12,
+      "ORACLE_VERIFIED": 3,
       "PROPOSED": 0
     },
     "by_oracle_status": {
       "LEAN_VERIFIED": 0,
-      "ORACLE_VERIFIED": 11,
+      "ORACLE_VERIFIED": 15,
       "PROPOSED": 0
     },
     "failed": 0,
-    "passed": 11,
-    "total": 11
+    "passed": 15,
+    "total": 15
   },
   "certificates": {
     "all_oracle_verified": true,
@@ -42,7 +42,7 @@
   "lean_toolchain": "leanprover/lean4:v4.36.0",
   "release_version": "2.0.0-rc4",
   "schema": "uniform.release_scorecard.v1",
-  "sha256sums_entries": 16,
+  "sha256sums_entries": 20,
   "sha256sums_file": "SHA256SUMS",
   "theorem_receipts": 3
 }

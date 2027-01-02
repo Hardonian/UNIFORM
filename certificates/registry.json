@@ -1,5 +1,18 @@
 [
   {
+    "path": "benchmarks/certs/big_match_1968_discounted.cert.json",
+    "id": "big-match-1968-discounted-half",
+    "sha256": "83f797fd2aed3ab7ea16137a66a6d59e01dd9683480e8d4a4fca506c6ad6bb1f",
+    "tier": "LEAN_VERIFIED",
+    "theorems": [
+      "Uniform.Phase12.BenchmarkReceipts.bigMatchGame_isZeroSum",
+      "Uniform.Phase12.BenchmarkReceipts.bigMatchGame_shapleyOp_fixed",
+      "Uniform.Phase12.BenchmarkReceipts.bigMatchGame_vLam_eq",
+      "Uniform.Phase12.BenchmarkReceipts.bigMatchGame_hasUniformValue_half",
+      "Uniform.Phase12.BenchmarkReceipts.bigMatchGame_no_optimal_stationary"
+    ]
+  },
+  {
     "path": "benchmarks/certs/p2_pathwise_spe_at_most_four.cert.json",
     "id": "p2-pathwise-liminf-limsup-spe-3p-target",
     "sha256": "baef1d7dcc54e5ab43f984ad566ffe23de43edbb9dc067b23ecc3b28caa9d74e",
@@ -42,6 +55,32 @@
     "theorems": [
       "Uniform.Phase12.BenchmarkReceipts.threePlayerAbsorbingGame_isUniformEquilibriumPayoff",
       "Uniform.Phase12.BenchmarkReceipts.threePlayerAbsorbingGame_isUniformCorrelatedEquilibriumPayoff"
+    ]
+  },
+  {
+    "path": "benchmarks/certs/three_player_mesh_period3_worked.cert.json",
+    "id": "three-player-mesh-period3-worked",
+    "sha256": "16ee90b3343a76c91d272a8470f0dfb516a063c9ea363c2f7d2ac766db5321df",
+    "tier": "ORACLE_VERIFIED",
+    "theorems": []
+  },
+  {
+    "path": "benchmarks/certs/three_player_positive_recursive_block.cert.json",
+    "id": "three-player-positive-recursive-block",
+    "sha256": "b4fd7643f419d63cf583d66e1436c66a5c636f3e3f6876217555c7c243e56dbc",
+    "tier": "ORACLE_VERIFIED",
+    "theorems": [
+      "Uniform.Phase12.collapseClosedSet_equilibrium_of_exitDrift",
+      "Uniform.Phase12.threePlayer_positiveRecursive_blockInsertion_of_exitDrift"
+    ]
+  },
+  {
+    "path": "benchmarks/certs/two_player_cycle_mixed_exact.cert.json",
+    "id": "two-player-cycle-mixed-exact",
+    "sha256": "49876005400c16ee8a44530ae3eb6c6f29168c4760c793d3a318aeaaaa47d86a",
+    "tier": "ORACLE_VERIFIED",
+    "theorems": [
+      "Uniform.TwoPlayerCycle.certificate_regret_bound"
     ]
   },
   {

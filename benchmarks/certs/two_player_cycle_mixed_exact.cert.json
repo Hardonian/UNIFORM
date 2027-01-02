@@ -1,0 +1,122 @@
+{
+  "schema_version": "uniform-cert-v1",
+  "certificate_id": "two-player-cycle-mixed-exact",
+  "title": "Two-Player Cyclic Quitting Game Mixed Equilibrium (2/3, 2/3)",
+  "certificate_kind": "exact_equilibrium_witness",
+  "game_family": "quitting",
+  "payoff_semantics": "expected_average",
+  "game_definition": {
+    "family": "quitting",
+    "players": 2,
+    "player_names": [
+      "P1",
+      "P2"
+    ],
+    "continuation": [
+      {
+        "kind": "rational",
+        "num": "0",
+        "den": "1"
+      },
+      {
+        "kind": "rational",
+        "num": "0",
+        "den": "1"
+      }
+    ],
+    "payoffs": {
+      "1": [
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "-1",
+          "den": "1"
+        }
+      ],
+      "2": [
+        {
+          "kind": "rational",
+          "num": "-1",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "1",
+          "den": "1"
+        }
+      ],
+      "3": [
+        {
+          "kind": "rational",
+          "num": "-2",
+          "den": "1"
+        },
+        {
+          "kind": "rational",
+          "num": "-2",
+          "den": "1"
+        }
+      ]
+    },
+    "metadata": {
+      "source_fixture": "examples/two_player_cycle.json",
+      "source_profile": "examples/profiles/two_player_cycle_equilibrium.json"
+    }
+  },
+  "game_hash_sha256": "eda958afee1b484263b3aca8493ccf13e8cb54b681874676425bff4f8a4c6500",
+  "value_vector": [
+    {
+      "kind": "rational",
+      "num": "-1",
+      "den": "1"
+    },
+    {
+      "kind": "rational",
+      "num": "-1",
+      "den": "1"
+    }
+  ],
+  "strategy_profile": {
+    "kind": "periodic_quitting",
+    "period": 1,
+    "phases": [
+      [
+        {
+          "kind": "rational",
+          "num": "2",
+          "den": "3"
+        },
+        {
+          "kind": "rational",
+          "num": "2",
+          "den": "3"
+        }
+      ]
+    ]
+  },
+  "epsilon": {
+    "kind": "rational",
+    "num": "0",
+    "den": "1"
+  },
+  "max_unilateral_regret": {
+    "kind": "rational",
+    "num": "0",
+    "den": "1"
+  },
+  "provenance": {
+    "verification_status": "ORACLE_VERIFIED",
+    "axiom_gate_status": "oracle_only_unformalized",
+    "lean_module": "Uniform.TwoPlayerCycle",
+    "lean_theorems": [
+      "Uniform.TwoPlayerCycle.certificate_regret_bound"
+    ],
+    "uniform_git_commit": "0ef41fc",
+    "lean_toolchain": "leanprover/lean4:v4.36.0",
+    "notes": "Exact interior mixed stationary equilibrium (2/3, 2/3) of examples/two_player_cycle.json delivering (-1, -1) with 0 unilateral regret. Verified by exact rational oracle; arithmetic summary certificate recorded in Uniform.TwoPlayerCycle."
+  }
+}

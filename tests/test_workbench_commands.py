@@ -34,7 +34,7 @@ def test_actions(args, capsys):
     result = invoke(capsys, args)
     assert result.get("ok", result.get("valid"))
     if args[0] == "repro":
-        assert result["benchmarks"]["passed"] == 11 and result["certificates"]
+        assert result["benchmarks"]["passed"] == 15 and result["certificates"]
     if args[0] == "lean":
         assert result["scope"] == "source only"
 
