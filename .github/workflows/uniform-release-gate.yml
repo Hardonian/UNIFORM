@@ -171,6 +171,9 @@ jobs:
           uv run --no-sync python scripts/check_no_float_in_exact.py
           uv run --no-sync python scripts/check_secrets.py
 
+      - name: Build uniform_cert_rs CLI binary for native parity check
+        run: cargo build --locked --manifest-path rust-scanner/Cargo.toml --bin uniform_cert_rs
+
       - name: Run Python and SMT test suite
         run: uv run --no-sync pytest -q -m "not proofcheck and not lean"
 
