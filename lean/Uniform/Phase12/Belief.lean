@@ -196,4 +196,313 @@ lemma filterChain_cons_of_pos (G : Game A) (b₀ : FinDist S)
 
 end BeliefFiltering
 
+/-! ## Section 2: Observation-Dependent Strategies & Multi-Step Behavioral History Laws (`#7`) -/
+
+section ObservationStrategies
+
+variable {Y : Type} [Fintype Y] [DecidableEq Y]
+
+/-- An observation-dependent control strategy choosing a state-indexed joint action from the
+finite sequence of past observations `List Y`. -/
+abbrev ObsControl (A : S → I → Type) (Y : Type) :=
+  List Y → ∀ s, JointAction A s
+
+/-- A belief-dependent control policy mapping a posterior belief `FinDist S` to a state-indexed
+joint action. -/
+abbrev BeliefControl (S : Type) [Fintype S] (A : S → I → Type) :=
+  FinDist S → ∀ s, JointAction A s
+
+/-- Recursive Bayesian belief state induced by an observation-dependent control `π` and
+observation kernel `O : S → FinDist Y` along a chronological observation history `List Y`. -/
+def beliefAlongObs (G : Game A) (b₀ : FinDist S) (π : ObsControl A Y)
+    (O : S → FinDist Y) : List Y → FinDist S
+  | [] => b₀
+  | y :: rest =>
+      let bprev := beliefAlongObs G b₀ π O rest
+      filterUpdate G bprev (π rest) (fun u => (O u).pmf y) (fun u => (O u).nonneg y)
+
+/-- Recursive posterior belief induced by a belief-based policy `β : BeliefControl S A`
+along a newest-first observation history `List Y`. -/
+def beliefOfBeliefControl (G : Game A) (b₀ : FinDist S) (O : S → FinDist Y)
+    (β : BeliefControl S A) : List Y → FinDist S
+  | [] => b₀
+  | y :: rest =>
+      let bprev := beliefOfBeliefControl G b₀ O β rest
+      filterUpdate G bprev (β bprev) (fun u => (O u).pmf y) (fun u => (O u).nonneg y)
+
+/-- Compile a belief-based policy `β : BeliefControl S A` into an observation-dependent control
+strategy via recursive Bayesian filtering (newest-first observation history). -/
+def obsControlOfBelief (G : Game A) (b₀ : FinDist S) (O : S → FinDist Y)
+    (β : BeliefControl S A) : ObsControl A Y :=
+  fun hist => β (beliefOfBeliefControl G b₀ O β hist)
+
+/-- Convert an observation-path function `y : Fin n → Y` into a newest-first `List Y` history. -/
+def obsVecToList : ∀ {n : ℕ}, (Fin n → Y) → List Y
+  | 0, _ => []
+  | n + 1, y => y (Fin.last n) :: obsVecToList (Fin.init y)
+
+omit [Fintype Y] [DecidableEq Y] in
+lemma obsVecToList_snoc {n : ℕ} (y : Fin n → Y) (y' : Y) :
+    obsVecToList (Fin.snoc y y') = y' :: obsVecToList y := by
+  simp [obsVecToList]
+
+/-- Posterior belief after observing the `n`-step path `y : Fin n → Y` under observation-dependent
+control `π` and observation kernel `O`. -/
+def obsFilterPosterior (G : Game A) (b₀ : FinDist S) (π : ObsControl A Y)
+    (O : S → FinDist Y) (n : ℕ) (y : Fin n → Y) : FinDist S :=
+  beliefAlongObs G b₀ π O (obsVecToList y)
+
+omit [DecidableEq Y] in
+lemma obsFilterPosterior_zero (G : Game A) (b₀ : FinDist S) (π : ObsControl A Y)
+    (O : S → FinDist Y) (y : Fin 0 → Y) :
+    obsFilterPosterior G b₀ π O 0 y = b₀ := rfl
+
+omit [DecidableEq Y] in
+lemma obsFilterPosterior_snoc (G : Game A) (b₀ : FinDist S) (π : ObsControl A Y)
+    (O : S → FinDist Y) {n : ℕ} (y : Fin n → Y) (y' : Y) :
+    obsFilterPosterior G b₀ π O (n + 1) (Fin.snoc y y') =
+      filterUpdate G (obsFilterPosterior G b₀ π O n y) (π (obsVecToList y))
+        (fun u => (O u).pmf y') (fun u => (O u).nonneg y') := by
+  simp [obsFilterPosterior, obsVecToList_snoc, beliefAlongObs]
+
+/-- One-step joint state-observation transition kernel `(s, y_hist) ↦ (s', snoc y_hist y')`
+induced by observation-dependent control `π` and observation kernel `O`. -/
+def obsStepKernel (G : Game A) (π : ObsControl A Y) (O : S → FinDist Y) {n : ℕ}
+    (p : S × (Fin n → Y)) : FinDist (S × (Fin (n + 1) → Y)) where
+  pmf q :=
+    if Fin.init q.2 = p.2 then
+      (G.transition p.1 (π (obsVecToList p.2) p.1)).pmf q.1 * (O q.1).pmf (q.2 (Fin.last n))
+    else 0
+  nonneg q := by
+    split_ifs
+    · exact mul_nonneg ((G.transition p.1 _).nonneg q.1) ((O q.1).nonneg _)
+    · exact le_rfl
+  sum_one := by
+    let e : S × Y ≃ {q : S × (Fin (n + 1) → Y) // Fin.init q.2 = p.2} :=
+      { toFun := fun sy => ⟨(sy.1, Fin.snoc p.2 sy.2), by simp⟩
+        invFun := fun q => (q.1.1, q.1.2 (Fin.last n))
+        left_inv := fun ⟨s, y⟩ => by simp
+        right_inv := fun ⟨⟨s, y⟩, hy⟩ => by
+          apply Subtype.ext
+          refine Prod.ext rfl ?_
+          simpa [hy] using Fin.snoc_init_self y }
+    rw [← Finset.sum_filter]
+    have hbij :
+        (∑ q ∈ Finset.univ.filter (fun q : S × (Fin (n + 1) → Y) => Fin.init q.2 = p.2),
+          (G.transition p.1 (π (obsVecToList p.2) p.1)).pmf q.1 * (O q.1).pmf (q.2 (Fin.last n))) =
+        ∑ sy : S × Y,
+          (G.transition p.1 (π (obsVecToList p.2) p.1)).pmf sy.1 * (O sy.1).pmf sy.2 := by
+      refine (Finset.sum_bij (fun sy _ => (e sy).val)
+        (fun sy _ => Finset.mem_filter.mpr ⟨Finset.mem_univ _, (e sy).property⟩)
+        (fun sy₁ _ sy₂ _ h => e.injective (Subtype.ext h))
+        (fun q hq => ⟨e.symm ⟨q, (Finset.mem_filter.mp hq).2⟩, Finset.mem_univ _, by
+          simp⟩)
+        (fun sy _ => by simp [e])).symm
+    rw [hbij, Fintype.sum_prod_type]
+    have hinner : ∀ s : S,
+        (∑ y : Y, (G.transition p.1 (π (obsVecToList p.2) p.1)).pmf s * (O s).pmf y) =
+          (G.transition p.1 (π (obsVecToList p.2) p.1)).pmf s := fun s => by
+      rw [← Finset.mul_sum, (O s).sum_one, mul_one]
+    simp_rw [hinner]
+    exact (G.transition p.1 _).sum_one
+
+/-- **Multi-Step Behavioral State-Observation History Law:**
+Exact joint `FinDist (S × (Fin n → Y))` over terminal states and `n`-step private observation
+histories generated by prior `b₀`, observation-dependent strategy `π`, and kernel `O`. -/
+def obsHistoryLaw (G : Game A) (b₀ : FinDist S) (π : ObsControl A Y)
+    (O : S → FinDist Y) : (n : ℕ) → FinDist (S × (Fin n → Y))
+  | 0 =>
+      { pmf := fun p => b₀.pmf p.1
+        nonneg := fun p => b₀.nonneg p.1
+        sum_one := by
+          rw [Fintype.sum_prod_type]
+          have hcard : ∀ s : S, (∑ _y : Fin 0 → Y, b₀.pmf s) = b₀.pmf s := fun s => by
+            simp
+          simp_rw [hcard]
+          exact b₀.sum_one }
+  | n + 1 => (obsHistoryLaw G b₀ π O n).bind (obsStepKernel G π O)
+
+/-- Marginal probability law over `n`-step observation paths `y : Fin n → Y`. -/
+def obsPathMarginal (G : Game A) (b₀ : FinDist S) (π : ObsControl A Y)
+    (O : S → FinDist Y) (n : ℕ) : FinDist (Fin n → Y) where
+  pmf y := ∑ s : S, (obsHistoryLaw G b₀ π O n).pmf (s, y)
+  nonneg y := Finset.sum_nonneg fun s _ => (obsHistoryLaw G b₀ π O n).nonneg (s, y)
+  sum_one := by
+    rw [Finset.sum_comm, ← Fintype.sum_prod_type]
+    exact (obsHistoryLaw G b₀ π O n).sum_one
+
+private lemma obsHistoryLaw_succ_pmf (G : Game A) (b₀ : FinDist S) (π : ObsControl A Y)
+    (O : S → FinDist Y) (n : ℕ) (s' : S) (y : Fin (n + 1) → Y) :
+    (obsHistoryLaw G b₀ π O (n + 1)).pmf (s', y) =
+      (∑ s : S, (obsHistoryLaw G b₀ π O n).pmf (s, Fin.init y) *
+        (G.transition s (π (obsVecToList (Fin.init y)) s)).pmf s') *
+        (O s').pmf (y (Fin.last n)) := by
+  have hdef :
+      (obsHistoryLaw G b₀ π O (n + 1)).pmf (s', y) =
+        ∑ p : S × (Fin n → Y),
+          (obsHistoryLaw G b₀ π O n).pmf p *
+            (if Fin.init y = p.2 then
+              (G.transition p.1 (π (obsVecToList p.2) p.1)).pmf s' * (O s').pmf (y (Fin.last n))
+            else 0) := rfl
+  rw [hdef, Fintype.sum_prod_type, Finset.sum_mul]
+  refine Finset.sum_congr rfl fun s _ => ?_
+  rw [Finset.sum_eq_single (Fin.init y)]
+  · rw [ite_eq_left rfl, mul_assoc]
+  · intro y₀ _ hne
+    rw [ite_eq_right (Ne.symm hne), mul_zero]
+  · intro hnot
+    exact absurd (Finset.mem_univ (Fin.init y)) hnot
+
+/-- **Exact Multi-Step Filtering–History Law Factorization (`#7` Core Theorem):**
+For EVERY horizon `n : ℕ`, EVERY observation path `y : Fin n → Y`, and EVERY terminal state `s`,
+the joint behavioral history law factors identically as
+`P(S_n = s, Y_{0:n} = y) = P(Y_{0:n} = y) * (obsFilterPosterior G b₀ π O n y).pmf s`. -/
+theorem obsHistoryLaw_pmf_eq_marginal_mul_posterior (G : Game A) (b₀ : FinDist S)
+    (π : ObsControl A Y) (O : S → FinDist Y) :
+    ∀ (n : ℕ) (s : S) (y : Fin n → Y),
+      (obsHistoryLaw G b₀ π O n).pmf (s, y) =
+        (obsPathMarginal G b₀ π O n).pmf y * (obsFilterPosterior G b₀ π O n y).pmf s
+  | 0, s, y => by
+    have hmarg : (obsPathMarginal G b₀ π O 0).pmf y = 1 := by
+      unfold obsPathMarginal obsHistoryLaw
+      exact b₀.sum_one
+    rw [hmarg, one_mul]
+    rfl
+  | n + 1, s', y => by
+    let yprev : Fin n → Y := Fin.init y
+    let ylast : Y := y (Fin.last n)
+    have hsnoc : Fin.snoc yprev ylast = y := Fin.snoc_init_self y
+    have hpost_eq :
+        obsFilterPosterior G b₀ π O (n + 1) y =
+          filterUpdate G (obsFilterPosterior G b₀ π O n yprev) (π (obsVecToList yprev))
+            (fun u => (O u).pmf ylast) (fun u => (O u).nonneg ylast) := by
+      rw [← hsnoc]
+      exact obsFilterPosterior_snoc G b₀ π O yprev ylast
+    let bprev : FinDist S := obsFilterPosterior G b₀ π O n yprev
+    let pprev : ℝ := (obsPathMarginal G b₀ π O n).pmf yprev
+    have hstep : ∀ u : S,
+        (obsHistoryLaw G b₀ π O (n + 1)).pmf (u, y) =
+          pprev * evidence G bprev (π (obsVecToList yprev)) (fun t => (O t).pmf ylast) u := by
+      intro u
+      rw [obsHistoryLaw_succ_pmf]
+      have hih : ∀ s : S,
+          (obsHistoryLaw G b₀ π O n).pmf (s, Fin.init y) = pprev * bprev.pmf s := fun s =>
+        obsHistoryLaw_pmf_eq_marginal_mul_posterior G b₀ π O n s yprev
+      simp_rw [hih]
+      unfold evidence FinDist.expect
+      have hpull :
+          (∑ s : S, pprev * bprev.pmf s * (G.transition s (π (obsVecToList yprev) s)).pmf u) =
+            pprev * ∑ s : S, bprev.pmf s * (G.transition s (π (obsVecToList yprev) s)).pmf u := by
+        rw [Finset.mul_sum]
+        refine Finset.sum_congr rfl fun s _ => by ring
+      change (∑ s : S, pprev * bprev.pmf s * (G.transition s (π (obsVecToList yprev) s)).pmf u) *
+          (O u).pmf ylast =
+        pprev * ((∑ s : S, bprev.pmf s * (G.transition s (π (obsVecToList yprev) s)).pmf u) *
+          (O u).pmf ylast)
+      rw [hpull]
+      ring
+    have hmarg_succ : (obsPathMarginal G b₀ π O (n + 1)).pmf y =
+        pprev * marginalEvidence G bprev (π (obsVecToList yprev)) (fun t => (O t).pmf ylast) := by
+      unfold obsPathMarginal marginalEvidence
+      simp_rw [hstep]
+      rw [← Finset.mul_sum]
+    rw [hstep s', hmarg_succ, hpost_eq]
+    unfold filterUpdate
+    by_cases hz : 0 < marginalEvidence G bprev (π (obsVecToList yprev)) (fun t => (O t).pmf ylast)
+    · rw [dite_eq_left hz]
+      have hbayes := filterDist_bayes G bprev (π (obsVecToList yprev))
+        (fun t => (O t).pmf ylast) (fun t => (O t).nonneg ylast) hz s'
+      have hev :
+          (predictDist G bprev (π (obsVecToList yprev))).pmf s' * (O s').pmf ylast =
+            evidence G bprev (π (obsVecToList yprev)) (fun t => (O t).pmf ylast) s' :=
+        (evidence_eq_predict_mul G bprev (π (obsVecToList yprev))
+          (fun t => (O t).pmf ylast) s').symm
+      rw [hev] at hbayes
+      calc pprev * evidence G bprev (π (obsVecToList yprev)) (fun t => (O t).pmf ylast) s'
+          = pprev * ((filterDist G bprev (π (obsVecToList yprev)) (fun t => (O t).pmf ylast)
+              (fun t => (O t).nonneg ylast) hz).pmf s' *
+              marginalEvidence G bprev (π (obsVecToList yprev)) (fun t => (O t).pmf ylast)) := by
+            rw [hbayes]
+        _ = pprev * marginalEvidence G bprev (π (obsVecToList yprev)) (fun t => (O t).pmf ylast) *
+              (filterDist G bprev (π (obsVecToList yprev)) (fun t => (O t).pmf ylast)
+                (fun t => (O t).nonneg ylast) hz).pmf s' := by ring
+    · rw [dite_eq_right hz]
+      have h0 : marginalEvidence G bprev (π (obsVecToList yprev))
+          (fun t => (O t).pmf ylast) = 0 :=
+        le_antisymm (not_lt.mp hz)
+          (marginalEvidence_nonneg G bprev _ _ (fun t => (O t).nonneg ylast))
+      have hev0 : evidence G bprev (π (obsVecToList yprev)) (fun t => (O t).pmf ylast) s' = 0 := by
+        have hle := Finset.single_le_sum
+          (f := fun t => evidence G bprev (π (obsVecToList yprev)) (fun u => (O u).pmf ylast) t)
+          (fun t _ => evidence_nonneg G bprev _ _ (fun u => (O u).nonneg ylast) t)
+          (Finset.mem_univ s')
+        have hge := evidence_nonneg G bprev (π (obsVecToList yprev)) (fun u => (O u).pmf ylast)
+          (fun u => (O u).nonneg ylast) s'
+        unfold marginalEvidence at h0
+        linarith
+      rw [h0, hev0]
+      ring
+
+/-- **Multi-Step Law of Iterated Posterior Expectation for Observation-Dependent Strategies:**
+For every horizon `n : ℕ` and state observable `f : S → ℝ`, the expected terminal observable
+under the `n`-step behavioral history law equals the marginal expectation over observation paths
+of the recursive Bayesian posterior expectation `(obsFilterPosterior G b₀ π O n y).expect f`. -/
+theorem expect_obsHistoryLaw_eq_expect_posterior (G : Game A) (b₀ : FinDist S)
+    (π : ObsControl A Y) (O : S → FinDist Y) (n : ℕ) (f : S → ℝ) :
+    (obsHistoryLaw G b₀ π O n).expect (fun p => f p.1) =
+      (obsPathMarginal G b₀ π O n).expect
+        (fun y => (obsFilterPosterior G b₀ π O n y).expect f) := by
+  unfold FinDist.expect
+  rw [Fintype.sum_prod_type_right]
+  refine Finset.sum_congr rfl fun y _ => ?_
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun s _ => ?_
+  rw [obsHistoryLaw_pmf_eq_marginal_mul_posterior G b₀ π O n s y, mul_assoc]
+
+omit [DecidableEq Y] in
+/-- Compiling a belief-dependent policy `β` into an observation-dependent strategy
+`π = obsControlOfBelief G b₀ O β` selects exactly `β (beliefAlongObs G b₀ π O hist)` at every
+observation history `hist : List Y`. -/
+theorem obsControlOfBelief_eq_apply_posterior (G : Game A) (b₀ : FinDist S)
+    (O : S → FinDist Y) (β : BeliefControl S A) (hist : List Y) :
+    obsControlOfBelief G b₀ O β hist =
+      β (beliefAlongObs G b₀ (obsControlOfBelief G b₀ O β) O hist) := by
+  suffices h :
+      beliefOfBeliefControl G b₀ O β hist =
+        beliefAlongObs G b₀ (obsControlOfBelief G b₀ O β) O hist by
+    change β (beliefOfBeliefControl G b₀ O β hist) = _
+    rw [h]
+  induction hist with
+  | nil => rfl
+  | cons y rest ih =>
+    simp only [beliefOfBeliefControl, beliefAlongObs]
+    have hact :
+        obsControlOfBelief G b₀ O β rest = β (beliefOfBeliefControl G b₀ O β rest) := rfl
+    rw [hact, ih]
+
+/-- **Multi-Step Stage Payoff Sufficiency of Belief-Based Strategies:**
+Under a belief-based control policy `β`, the expected stage-`n` payoff of player `i` under the
+full behavioral history law equals the marginal expectation over `n`-step observation paths of
+the posterior expected stage payoff under `β (obsFilterPosterior ...)`. -/
+theorem expect_stagePayoff_of_beliefControl (G : Game A) (b₀ : FinDist S)
+    (O : S → FinDist Y) (β : BeliefControl S A) (n : ℕ) (i : I) :
+    let π := obsControlOfBelief G b₀ O β
+    (obsHistoryLaw G b₀ π O n).expect
+        (fun p => (G.stageGame p.1).payoff i (π (obsVecToList p.2) p.1)) =
+      (obsPathMarginal G b₀ π O n).expect (fun y =>
+        let b := obsFilterPosterior G b₀ π O n y
+        b.expect (fun s => (G.stageGame s).payoff i (β b s))) := by
+  intro π
+  unfold FinDist.expect
+  rw [Fintype.sum_prod_type_right]
+  refine Finset.sum_congr rfl fun y _ => ?_
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun s _ => ?_
+  dsimp only
+  have hact : π (obsVecToList y) = β (obsFilterPosterior G b₀ π O n y) :=
+    obsControlOfBelief_eq_apply_posterior G b₀ O β (obsVecToList y)
+  rw [obsHistoryLaw_pmf_eq_marginal_mul_posterior G b₀ π O n s y, hact, mul_assoc]
+
+end ObservationStrategies
+
 end Uniform.Phase12
