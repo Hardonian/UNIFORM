@@ -1162,6 +1162,470 @@ theorem positiveRecursive_blockInsertion_of_uniform_exit [∀ s i, DecidableEq (
   intro s hs
   exact (FinDist.expect_mono _ (hstay s hs)).trans_eq (FinDist.expect_const _ r)
 
+/-! ### Strategic Non-Exit Control: Zero-Target, Multi-Step On-Path Exit & Behavioral Hitting -/
+
+omit [∀ s i, Nonempty (A s i)] in
+private lemma collapseClosedSet_stage_eq_zero_of_v_eq_zero
+    (G : Game A) (C : Finset S) (vC : {s : S // s ∈ C} → I → ℝ)
+    (hz : ∀ s ∉ C, ∀ i a, (G.stageGame s).payoff i a = 0)
+    (v : S → I → ℝ) (xstar : ∀ s i, FinDist (A s i))
+    (hext : ∀ s : {s : S // s ∈ C}, v s.val = vC s)
+    (hv_nn : ∀ s i, 0 ≤ v s i)
+    (hharm : ∀ s i,
+      (FinDist.productD (xstar s)).expect
+        (fun a => ((collapseClosedSet G C vC).transition s a).expect (fun u => v u i)) = v s i)
+    (i : I) (t : ℕ) (h : History A) (s : S) (hv0 : v s i = 0) :
+    (collapseClosedSet G C vC).stage (stationaryProfile xstar) i t h s = 0 := by
+  induction t generalizing h s with
+  | zero =>
+    by_cases hs : s ∈ C
+    · rw [collapseClosedSet_stage_of_mem G C vC _ i 0 h hs,
+        ← congrFun (hext ⟨s, hs⟩) i, hv0]
+    · have hpay : ((collapseClosedSet G C vC).stageGame s).payoff i = fun _ => 0 := by
+        funext a
+        rw [collapseClosedSet_stageGame_of_not_mem G C vC hs]
+        exact hz s hs i a
+      rw [Game.stage, hpay, FinDist.expect_const]
+  | succ t ih =>
+    rw [Game.stage, jointLaw_stationaryProfile]
+    have hzero : (FinDist.productD (xstar s)).expect
+        (fun a => ((collapseClosedSet G C vC).transition s a).expect (fun u => v u i)) = 0 := by
+      rw [hharm s i, hv0]
+    unfold FinDist.expect at hzero ⊢
+    refine Finset.sum_eq_zero fun a _ => ?_
+    rcases ((FinDist.productD (xstar s)).nonneg a).eq_or_lt with hpa0 | hpa_pos
+    · rw [← hpa0, zero_mul]
+    · have hinner_nn : ∀ a', 0 ≤ (FinDist.productD (xstar s)).pmf a' *
+          ∑ u : S, ((collapseClosedSet G C vC).transition s a').pmf u * v u i := fun a' =>
+        mul_nonneg ((FinDist.productD (xstar s)).nonneg a')
+          (Finset.sum_nonneg fun u _ =>
+            mul_nonneg (((collapseClosedSet G C vC).transition s a').nonneg u) (hv_nn u i))
+      have hterm0 : (FinDist.productD (xstar s)).pmf a *
+          ∑ u : S, ((collapseClosedSet G C vC).transition s a).pmf u * v u i = 0 := by
+        have hle := Finset.single_le_sum (fun a' _ => hinner_nn a') (Finset.mem_univ a)
+        linarith [hinner_nn a]
+      have hsumu0 : ∑ u : S, ((collapseClosedSet G C vC).transition s a).pmf u * v u i = 0 :=
+        (mul_eq_zero.mp hterm0).resolve_left (ne_of_gt hpa_pos)
+      have hnext0 : ∑ u : S, ((collapseClosedSet G C vC).transition s a).pmf u *
+          (collapseClosedSet G C vC).stage (stationaryProfile xstar) i t (⟨s, a⟩ :: h) u = 0 := by
+        refine Finset.sum_eq_zero fun u _ => ?_
+        rcases (((collapseClosedSet G C vC).transition s a).nonneg u).eq_or_lt with hpu0 | hpu_pos
+        · rw [← hpu0, zero_mul]
+        · have hu_nn : ∀ u', 0 ≤ ((collapseClosedSet G C vC).transition s a).pmf u' * v u' i :=
+            fun u' => mul_nonneg (((collapseClosedSet G C vC).transition s a).nonneg u')
+              (hv_nn u' i)
+          have htu0 : ((collapseClosedSet G C vC).transition s a).pmf u * v u i = 0 := by
+            have hle := Finset.single_le_sum (fun u' _ => hu_nn u') (Finset.mem_univ u)
+            linarith [hu_nn u]
+          have hvu0 : v u i = 0 := (mul_eq_zero.mp htu0).resolve_left (ne_of_gt hpu_pos)
+          rw [ih (⟨s, a⟩ :: h) u hvu0, mul_zero]
+      dsimp only
+      rw [hnext0, mul_zero]
+
+omit [∀ s i, Nonempty (A s i)] in
+/-- **Zero-Target Strategic Non-Exit Equilibrium on `collapseClosedSet`:**
+When a nonnegative harmonic/superharmonic target `(v, xstar)` satisfies `v s i = 0` for every
+state `s ∉ C` and every player `i`, `stationaryProfile xstar` is an exact zero-regret uniform
+equilibrium of `collapseClosedSet G C vC` even when `xstar` and deviating strategies remain
+inside `Cᶜ` with probability `1` forever. -/
+theorem collapseClosedSet_equilibrium_of_zeroTarget [∀ s i, DecidableEq (A s i)]
+    (G : Game A) (C : Finset S) (vC : {s : S // s ∈ C} → I → ℝ)
+    (hz : ∀ s ∉ C, ∀ i a, (G.stageGame s).payoff i a = 0)
+    (v : S → I → ℝ) (xstar : ∀ s i, FinDist (A s i))
+    (hext : ∀ s : {s : S // s ∈ C}, v s.val = vC s)
+    (hv_nn : ∀ s i, 0 ≤ v s i)
+    (hharm : ∀ s i,
+      (FinDist.productD (xstar s)).expect
+        (fun a => ((collapseClosedSet G C vC).transition s a).expect (fun u => v u i)) = v s i)
+    (hsup : ∀ s i (b : A s i),
+      let μ := FinDist.productD (Function.update (xstar s) i (FinDist.pure b))
+      μ.expect (fun a => ((collapseClosedSet G C vC).transition s a).expect (fun u => v u i)) ≤
+        v s i)
+    (hzero : ∀ s ∉ C, ∀ i, v s i = 0) :
+    (collapseClosedSet G C vC).IsUniformEquilibriumPayoff v := by
+  refine equilibrium_of_superharmonic_delivery (collapseClosedSet G C vC) v fun ε hε => ?_
+  refine ⟨stationaryProfile xstar, 1, le_rfl, ?_, ?_⟩
+  · intro n hn s i
+    by_cases hs : s ∈ C
+    · have hst : (collapseClosedSet G C vC).stream s (stationaryProfile xstar) i =
+          fun _ => v s i := funext fun t => by
+        rw [Game.stream, collapseClosedSet_stage_of_mem G C vC _ i t [] hs,
+          congrFun (hext ⟨s, hs⟩) i]
+      rw [hst, average_const (v s i) hn, sub_self, abs_zero]
+      exact hε.le
+    · have hst : (collapseClosedSet G C vC).stream s (stationaryProfile xstar) i =
+          fun _ => 0 := funext fun t =>
+        collapseClosedSet_stage_eq_zero_of_v_eq_zero G C vC hz v xstar hext hv_nn hharm i t [] s
+          (hzero s hs i)
+      rw [hst, average_const 0 hn, hzero s hs i, sub_self, abs_zero]
+      exact hε.le
+  · intro i _ s b
+    let μ := FinDist.productD (Function.update (xstar s) i (FinDist.pure b))
+    refine ⟨?_, hsup s i b⟩
+    by_cases hs : s ∈ C
+    · have hpay : ((collapseClosedSet G C vC).stageGame s).payoff i = fun _ => vC ⟨s, hs⟩ i := by
+        funext a; simp [collapseClosedSet, hs]
+      have hvs : v s i = vC ⟨s, hs⟩ i := congrFun (hext ⟨s, hs⟩) i
+      change μ.expect (((collapseClosedSet G C vC).stageGame s).payoff i) ≤ v s i + ε
+      rw [hpay, FinDist.expect_const, hvs]
+      linarith
+    · have hpay : ((collapseClosedSet G C vC).stageGame s).payoff i = fun _ => 0 := by
+        funext a
+        rw [collapseClosedSet_stageGame_of_not_mem G C vC hs]
+        exact hz s hs i a
+      change μ.expect (((collapseClosedSet G C vC).stageGame s).payoff i) ≤ v s i + ε
+      rw [hpay, FinDist.expect_const]
+      linarith [hv_nn s i]
+
+/-- **Multi-step stay probability inside a block `B` under stationary profile `x`:**
+exact probability that the Markov chain generated by `x` stays inside `B` for `k` transitions. -/
+def kStepStayProb (G : Game A) (B : Finset S) (x : ∀ s i, FinDist (A s i)) : ℕ → S → ℝ
+  | 0, s => if s ∈ B then 1 else 0
+  | k + 1, s =>
+      if s ∈ B then
+        (FinDist.productD (x s)).expect fun a => (G.transition s a).expect (kStepStayProb G B x k)
+      else 0
+
+omit [∀ s i, Nonempty (A s i)] in
+lemma kStepStayProb_nonneg (G : Game A) (B : Finset S) (x : ∀ s i, FinDist (A s i)) :
+    ∀ k s, 0 ≤ kStepStayProb G B x k s
+  | 0, s => by unfold kStepStayProb; split_ifs <;> norm_num
+  | k + 1, s => by
+    unfold kStepStayProb
+    split_ifs
+    · exact Finset.sum_nonneg fun a _ =>
+        mul_nonneg ((FinDist.productD (x s)).nonneg a)
+          (Finset.sum_nonneg fun u _ =>
+            mul_nonneg ((G.transition s a).nonneg u) (kStepStayProb_nonneg G B x k u))
+    · exact le_rfl
+
+omit [∀ s i, Nonempty (A s i)] in
+lemma kStepStayProb_le_one (G : Game A) (B : Finset S) (x : ∀ s i, FinDist (A s i)) :
+    ∀ k s, kStepStayProb G B x k s ≤ 1
+  | 0, s => by unfold kStepStayProb; split_ifs <;> norm_num
+  | k + 1, s => by
+    unfold kStepStayProb
+    split_ifs
+    · calc (FinDist.productD (x s)).expect
+              (fun a => (G.transition s a).expect (kStepStayProb G B x k))
+          ≤ (FinDist.productD (x s)).expect (fun _ => (1 : ℝ)) :=
+            FinDist.expect_mono _ fun a =>
+              le_trans (FinDist.expect_mono _ fun u => kStepStayProb_le_one G B x k u)
+                (by rw [FinDist.expect_const])
+        _ = 1 := FinDist.expect_const _ _
+    · norm_num
+
+omit [∀ s i, Nonempty (A s i)] in
+lemma kStepStayProb_add_le (G : Game A) (B : Finset S) (x : ∀ s i, FinDist (A s i))
+    {k : ℕ} {r : ℝ} (hr0 : 0 ≤ r)
+    (hk : ∀ s ∈ B, kStepStayProb G B x k s ≤ r) :
+    ∀ m s, kStepStayProb G B x (k + m) s ≤ r * (Finset.univ.sup' ⟨s, Finset.mem_univ s⟩
+      fun u => kStepStayProb G B x m u) := by
+  intro m s₀
+  let M : ℝ := Finset.univ.sup' ⟨s₀, Finset.mem_univ s₀⟩ fun u => kStepStayProb G B x m u
+  have hM : ∀ u, kStepStayProb G B x m u ≤ M := fun u =>
+    Finset.le_sup' (f := fun u => kStepStayProb G B x m u) (Finset.mem_univ u)
+  have hM0 : 0 ≤ M := le_trans (kStepStayProb_nonneg G B x m s₀) (hM s₀)
+  have hgen : ∀ j s, kStepStayProb G B x (j + m) s ≤ kStepStayProb G B x j s * M := by
+    intro j
+    induction j with
+    | zero =>
+      intro s
+      rw [zero_add]
+      by_cases hs : s ∈ B
+      · have h0 : kStepStayProb G B x 0 s = 1 := by simp [kStepStayProb, hs]
+        rw [h0, one_mul]
+        exact hM s
+      · have h0 : kStepStayProb G B x 0 s = 0 := by simp [kStepStayProb, hs]
+        rw [h0, zero_mul]
+        cases m with
+        | zero => simp [kStepStayProb, hs]
+        | succ m' => simp [kStepStayProb, hs]
+    | succ j ih =>
+      intro s
+      rw [Nat.succ_add]
+      by_cases hs : s ∈ B
+      · have h1 : kStepStayProb G B x (j + m + 1) s =
+            (FinDist.productD (x s)).expect
+              (fun a => (G.transition s a).expect (kStepStayProb G B x (j + m))) := by
+          simp [kStepStayProb, hs]
+        have h2 : kStepStayProb G B x (j + 1) s =
+            (FinDist.productD (x s)).expect
+              (fun a => (G.transition s a).expect (kStepStayProb G B x j)) := by
+          simp [kStepStayProb, hs]
+        rw [h1, h2]
+        calc (FinDist.productD (x s)).expect
+                (fun a => (G.transition s a).expect (kStepStayProb G B x (j + m)))
+            ≤ (FinDist.productD (x s)).expect
+                (fun a => (G.transition s a).expect (fun u => kStepStayProb G B x j u * M)) :=
+              FinDist.expect_mono _ fun a => FinDist.expect_mono _ fun u => ih u
+          _ = ((FinDist.productD (x s)).expect
+                (fun a => (G.transition s a).expect (kStepStayProb G B x j))) * M := by
+              unfold FinDist.expect
+              rw [Finset.sum_mul]
+              refine Finset.sum_congr rfl fun a _ => ?_
+              dsimp only
+              rw [mul_assoc]
+              congr 1
+              rw [Finset.sum_mul]
+              refine Finset.sum_congr rfl fun u _ => by ring
+      · have h1 : kStepStayProb G B x (j + m + 1) s = 0 := by simp [kStepStayProb, hs]
+        have h2 : kStepStayProb G B x (j + 1) s = 0 := by simp [kStepStayProb, hs]
+        rw [h1, h2, zero_mul]
+  by_cases hs : s₀ ∈ B
+  · exact le_trans (hgen k s₀) (mul_le_mul_of_nonneg_right (hk s₀ hs) hM0)
+  · have hzero : kStepStayProb G B x (k + m) s₀ = 0 := by
+      cases hkm : k + m with
+      | zero => simp [kStepStayProb, hs]
+      | succ n => simp [kStepStayProb, hs]
+    rw [hzero]
+    exact mul_nonneg hr0 hM0
+
+omit [∀ s i, Nonempty (A s i)] in
+lemma kStepStayProb_le_pow_div (G : Game A) (B : Finset S) (x : ∀ s i, FinDist (A s i))
+    {k : ℕ} {r : ℝ} (hr0 : 0 ≤ r)
+    (hk : ∀ s ∈ B, kStepStayProb G B x k s ≤ r) :
+    ∀ m j s, kStepStayProb G B x (m * k + j) s ≤ r ^ m := by
+  intro m
+  induction m with
+  | zero =>
+    intro j s
+    rw [zero_mul, zero_add, pow_zero]
+    exact kStepStayProb_le_one G B x j s
+  | succ m ih =>
+    intro j s
+    have hidx : (m + 1) * k + j = k + (m * k + j) := by ring
+    rw [hidx, pow_succ']
+    have hstep := kStepStayProb_add_le G B x hr0 hk (m * k + j) s
+    have hsup_le : Finset.univ.sup' ⟨s, Finset.mem_univ s⟩
+        (fun u => kStepStayProb G B x (m * k + j) u) ≤ r ^ m :=
+      Finset.sup'_le _ _ fun u _ => ih j u
+    exact le_trans hstep (mul_le_mul_of_nonneg_left hsup_le hr0)
+
+omit [∀ s i, Nonempty (A s i)] in
+private lemma collapseClosedSet_stage_sub_harmonic_le_kStepStayProb
+    (G : Game A) (C : Finset S) (vC : {s : S // s ∈ C} → I → ℝ)
+    (hz : ∀ s ∉ C, ∀ i a, (G.stageGame s).payoff i a = 0)
+    (v : S → I → ℝ) (xstar : ∀ s i, FinDist (A s i))
+    (hext : ∀ s : {s : S // s ∈ C}, v s.val = vC s)
+    (hharm : ∀ s i,
+      (FinDist.productD (xstar s)).expect
+        (fun a => ((collapseClosedSet G C vC).transition s a).expect (fun u => v u i)) = v s i)
+    {M : ℝ} (hM : ∀ s i, |v s i| ≤ M)
+    (i : I) (t : ℕ) (h : History A) (s : S) :
+    |(collapseClosedSet G C vC).stage (stationaryProfile xstar) i t h s - v s i| ≤
+      M * kStepStayProb G Cᶜ xstar t s := by
+  induction t generalizing h s with
+  | zero =>
+    by_cases hs : s ∈ C
+    · have hst := collapseClosedSet_stage_of_mem G C vC (stationaryProfile xstar) i 0 h hs
+      have hvs : v s i = vC ⟨s, hs⟩ i := congrFun (hext ⟨s, hs⟩) i
+      rw [hst, hvs, sub_self, abs_zero]
+      simp [kStepStayProb, hs]
+    · have hpay : ((collapseClosedSet G C vC).stageGame s).payoff i = fun _ => 0 := by
+        funext a
+        rw [collapseClosedSet_stageGame_of_not_mem G C vC hs]
+        exact hz s hs i a
+      rw [Game.stage, hpay, FinDist.expect_const, zero_sub, abs_neg]
+      simp [kStepStayProb, hs, hM s i]
+  | succ t ih =>
+    by_cases hs : s ∈ C
+    · have hst := collapseClosedSet_stage_of_mem G C vC (stationaryProfile xstar) i (t + 1) h hs
+      have hvs : v s i = vC ⟨s, hs⟩ i := congrFun (hext ⟨s, hs⟩) i
+      rw [hst, hvs, sub_self, abs_zero]
+      simp [kStepStayProb, hs]
+    · have hstage :
+          (collapseClosedSet G C vC).stage (stationaryProfile xstar) i (t + 1) h s - v s i =
+            (FinDist.productD (xstar s)).expect (fun a =>
+              (G.transition s a).expect (fun u =>
+                (collapseClosedSet G C vC).stage (stationaryProfile xstar) i t (⟨s, a⟩ :: h) u -
+                  v u i)) := by
+        rw [Game.stage, jointLaw_stationaryProfile]
+        conv_lhs => rw [← hharm s i]
+        simp_rw [collapseClosedSet_transition_of_not_mem G C vC hs]
+        unfold FinDist.expect
+        rw [← Finset.sum_sub_distrib]
+        refine Finset.sum_congr rfl fun a _ => ?_
+        rw [← mul_sub, ← Finset.sum_sub_distrib]
+        congr 1
+        refine Finset.sum_congr rfl fun u _ => by ring
+      rw [hstage]
+      have hstay_succ : kStepStayProb G Cᶜ xstar (t + 1) s =
+          (FinDist.productD (xstar s)).expect (fun a =>
+            (G.transition s a).expect (kStepStayProb G Cᶜ xstar t)) := by
+        simp [kStepStayProb, hs]
+      rw [hstay_succ]
+      calc |(FinDist.productD (xstar s)).expect (fun a =>
+              (G.transition s a).expect (fun u =>
+                (collapseClosedSet G C vC).stage (stationaryProfile xstar) i t (⟨s, a⟩ :: h) u -
+                  v u i))|
+          ≤ (FinDist.productD (xstar s)).expect (fun a =>
+              (G.transition s a).expect (fun u => M * kStepStayProb G Cᶜ xstar t u)) := by
+            unfold FinDist.expect
+            refine le_trans (Finset.abs_sum_le_sum_abs _ _) (Finset.sum_le_sum fun a _ => ?_)
+            rw [abs_mul, abs_of_nonneg ((FinDist.productD (xstar s)).nonneg a)]
+            refine mul_le_mul_of_nonneg_left ?_ ((FinDist.productD (xstar s)).nonneg a)
+            refine le_trans (Finset.abs_sum_le_sum_abs _ _) (Finset.sum_le_sum fun u _ => ?_)
+            rw [abs_mul, abs_of_nonneg ((G.transition s a).nonneg u)]
+            exact mul_le_mul_of_nonneg_left (ih (⟨s, a⟩ :: h) u) ((G.transition s a).nonneg u)
+        _ = M * (FinDist.productD (xstar s)).expect (fun a =>
+              (G.transition s a).expect (kStepStayProb G Cᶜ xstar t)) := by
+            unfold FinDist.expect
+            rw [Finset.mul_sum]
+            refine Finset.sum_congr rfl fun a _ => ?_
+            dsimp only
+            rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
+            refine Finset.sum_congr rfl fun u _ => by ring
+
+omit [∀ s i, Nonempty (A s i)] in
+/-- **Multi-Step On-Path Exit Equilibrium with Unrestricted Strategic Non-Exit for Deviations:**
+Generalizes `collapseClosedSet_equilibrium_of_positiveExit` from 1-step exit to arbitrary
+`k`-step on-path exit (`kStepStayProb G Cᶜ xstar k s ≤ r < 1`) while allowing deviating players
+to stay inside `Cᶜ` indefinitely (deviations are controlled unconditionally by `hsup` + `hv_nn`). -/
+theorem collapseClosedSet_equilibrium_of_kStepExit [∀ s i, DecidableEq (A s i)]
+    (G : Game A) (C : Finset S) (vC : {s : S // s ∈ C} → I → ℝ)
+    (hz : ∀ s ∉ C, ∀ i a, (G.stageGame s).payoff i a = 0)
+    (v : S → I → ℝ) (xstar : ∀ s i, FinDist (A s i))
+    (hext : ∀ s : {s : S // s ∈ C}, v s.val = vC s)
+    (hv_nn : ∀ s i, 0 ≤ v s i)
+    (hharm : ∀ s i,
+      (FinDist.productD (xstar s)).expect
+        (fun a => ((collapseClosedSet G C vC).transition s a).expect (fun u => v u i)) = v s i)
+    (hsup : ∀ s i (b : A s i),
+      let μ := FinDist.productD (Function.update (xstar s) i (FinDist.pure b))
+      μ.expect (fun a => ((collapseClosedSet G C vC).transition s a).expect (fun u => v u i)) ≤
+        v s i)
+    {k : ℕ} (hkpos : 0 < k) {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1)
+    (hstay : ∀ s ∉ C, kStepStayProb G Cᶜ xstar k s ≤ r) :
+    (collapseClosedSet G C vC).IsUniformEquilibriumPayoff v := by
+  let M : ℝ := ∑ s : S, ∑ i : I, |v s i|
+  have hM : ∀ s i, |v s i| ≤ M := fun s i =>
+    le_trans (Finset.single_le_sum (fun j _ => abs_nonneg (v s j)) (Finset.mem_univ i))
+      (Finset.single_le_sum (fun u _ => Finset.sum_nonneg fun j _ => abs_nonneg (v u j))
+        (Finset.mem_univ s))
+  have hM0 : 0 ≤ M :=
+    Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => abs_nonneg _
+  have hstayB : ∀ s ∈ Cᶜ, kStepStayProb G Cᶜ xstar k s ≤ r := fun s hs =>
+    hstay s (Finset.mem_compl.mp hs)
+  refine equilibrium_of_superharmonic_delivery (collapseClosedSet G C vC) v fun ε hε => ?_
+  obtain ⟨N₀, hN₀⟩ := exists_nat_gt (M * (k : ℝ) / ((1 - r) * ε))
+  let N : ℕ := max N₀ 1
+  have hN1 : 1 ≤ N := le_max_right N₀ 1
+  refine ⟨stationaryProfile xstar, N, hN1, ?_, ?_⟩
+  · intro n hn s i
+    have hn_pos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast (le_trans hN1 hn)
+    have hdiff_eq : average ((collapseClosedSet G C vC).stream s (stationaryProfile xstar) i) n -
+        v s i =
+        (∑ t ∈ Finset.range n,
+          ((collapseClosedSet G C vC).stage (stationaryProfile xstar) i t [] s - v s i)) /
+          (n : ℝ) := by
+      unfold average Game.stream
+      rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_range, nsmul_eq_mul,
+        sub_div, mul_div_cancel_left₀ _ (ne_of_gt hn_pos)]
+    rw [hdiff_eq, abs_div, abs_of_pos hn_pos]
+    have hsum_stay : ∑ t ∈ Finset.range n, kStepStayProb G Cᶜ xstar t s ≤
+        (k : ℝ) / (1 - r) := by
+      let q : ℕ := n / k + 1
+      have hsub : Finset.range n ⊆ Finset.range (q * k) := by
+        refine Finset.range_mono ?_
+        have hlt : n < (n / k + 1) * k := by
+          have := Nat.lt_div_mul_add hkpos (a := n)
+          nlinarith
+        exact hlt.le
+      calc ∑ t ∈ Finset.range n, kStepStayProb G Cᶜ xstar t s
+          ≤ ∑ t ∈ Finset.range (q * k), kStepStayProb G Cᶜ xstar t s :=
+            Finset.sum_le_sum_of_subset_of_nonneg hsub
+              (fun t _ _ => kStepStayProb_nonneg G Cᶜ xstar t s)
+        _ = ∑ m ∈ Finset.range q, ∑ j ∈ Finset.range k,
+              kStepStayProb G Cᶜ xstar (m * k + j) s := by
+            clear hsub
+            induction q with
+            | zero => simp
+            | succ q' ih =>
+              rw [Nat.succ_mul, Finset.sum_range_add, Finset.sum_range_succ, ih]
+        _ ≤ ∑ m ∈ Finset.range q, ∑ _j ∈ Finset.range k, r ^ m :=
+            Finset.sum_le_sum fun m _ => Finset.sum_le_sum fun j _ =>
+              kStepStayProb_le_pow_div G Cᶜ xstar hr0 hstayB m j s
+        _ = (k : ℝ) * ∑ m ∈ Finset.range q, r ^ m := by
+            simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul, ← Finset.mul_sum]
+        _ ≤ (k : ℝ) * (1 / (1 - r)) :=
+            mul_le_mul_of_nonneg_left (geom_sum_le_inv_one_sub hr0 hr1 q) (Nat.cast_nonneg k)
+        _ = (k : ℝ) / (1 - r) := by ring
+    have hsum_le : |∑ t ∈ Finset.range n,
+        ((collapseClosedSet G C vC).stage (stationaryProfile xstar) i t [] s - v s i)| ≤
+        M * (k : ℝ) / (1 - r) := by
+      calc |∑ t ∈ Finset.range n,
+            ((collapseClosedSet G C vC).stage (stationaryProfile xstar) i t [] s - v s i)|
+          ≤ ∑ t ∈ Finset.range n,
+              |(collapseClosedSet G C vC).stage (stationaryProfile xstar) i t [] s - v s i| :=
+            Finset.abs_sum_le_sum_abs _ _
+        _ ≤ ∑ t ∈ Finset.range n, M * kStepStayProb G Cᶜ xstar t s :=
+            Finset.sum_le_sum fun t _ =>
+              collapseClosedSet_stage_sub_harmonic_le_kStepStayProb G C vC hz v xstar hext hharm
+                hM i t [] s
+        _ = M * ∑ t ∈ Finset.range n, kStepStayProb G Cᶜ xstar t s := by rw [Finset.mul_sum]
+        _ ≤ M * ((k : ℝ) / (1 - r)) := mul_le_mul_of_nonneg_left hsum_stay hM0
+        _ = M * (k : ℝ) / (1 - r) := by ring
+    have h1r : 0 < 1 - r := sub_pos.mpr hr1
+    have hlt : M * (k : ℝ) / ((1 - r) * ε) < (n : ℝ) :=
+      lt_of_lt_of_le hN₀ (by exact_mod_cast (le_trans (le_max_left N₀ 1) hn))
+    have hmul : M * (k : ℝ) < (n : ℝ) * ((1 - r) * ε) := (div_lt_iff₀ (mul_pos h1r hε)).mp hlt
+    have hdiv : M * (k : ℝ) / (1 - r) / (n : ℝ) ≤ ε := by
+      rw [div_div, div_le_iff₀ (mul_pos h1r hn_pos)]
+      linarith
+    exact le_trans (div_le_div_of_nonneg_right hsum_le hn_pos.le) hdiv
+  · intro i _ s b
+    let μ := FinDist.productD (Function.update (xstar s) i (FinDist.pure b))
+    refine ⟨?_, hsup s i b⟩
+    by_cases hs : s ∈ C
+    · have hpay : ((collapseClosedSet G C vC).stageGame s).payoff i = fun _ => vC ⟨s, hs⟩ i := by
+        funext a; simp [collapseClosedSet, hs]
+      have hvs : v s i = vC ⟨s, hs⟩ i := congrFun (hext ⟨s, hs⟩) i
+      change μ.expect (((collapseClosedSet G C vC).stageGame s).payoff i) ≤ v s i + ε
+      rw [hpay, FinDist.expect_const, hvs]
+      linarith
+    · have hpay : ((collapseClosedSet G C vC).stageGame s).payoff i = fun _ => 0 := by
+        funext a
+        rw [collapseClosedSet_stageGame_of_not_mem G C vC hs]
+        exact hz s hs i a
+      change μ.expect (((collapseClosedSet G C vC).stageGame s).payoff i) ≤ v s i + ε
+      rw [hpay, FinDist.expect_const]
+      linarith [hv_nn s i]
+
+/-- **#5 Positive-Recursive Block Insertion with Multi-Step On-Path Exit OR Zero-Target Non-Exit:**
+Combines `exists_collapseClosedSet_nonneg_target`, `collapseClosedSet_equilibrium_of_zeroTarget`,
+and `collapseClosedSet_equilibrium_of_kStepExit`: if the selected nonnegative harmonic/superharmonic
+target `(v, xstar)` either has `v = 0` on `Cᶜ` (even with 100% strategic non-exit!) OR exits `Cᶜ`
+with positive probability in `k ≥ 1` steps on-path (with NO exit assumption on unilateral
+deviations, which may stay inside `Cᶜ` indefinitely), then `v` extends `vC` to a uniform
+equilibrium payoff of `G`. -/
+theorem positiveRecursive_blockInsertion_of_zeroTarget_or_kStepExit [∀ s i, DecidableEq (A s i)]
+    (G : Game A) (C : Finset S) (hC : IsClosedSet G C) (vC : ↥C → I → ℝ)
+    (hz : ∀ s ∉ C, ∀ i a, (G.stageGame s).payoff i a = 0)
+    (hvC_nn : ∀ s i, 0 ≤ vC s i)
+    (hvC : (restrictGame G C hC).IsUniformEquilibriumPayoff vC)
+    (hbranch : ∀ (v : S → I → ℝ) (xstar : ∀ s i, FinDist (A s i)),
+      (∀ s : ↥C, v s.val = vC s) → (∀ s i, 0 ≤ v s i) →
+      (∀ s i, (FinDist.productD (xstar s)).expect
+        (fun a => ((collapseClosedSet G C vC).transition s a).expect (fun u => v u i)) = v s i) →
+      (∀ s i (b : A s i),
+        let μ := FinDist.productD (Function.update (xstar s) i (FinDist.pure b))
+        μ.expect (fun a => ((collapseClosedSet G C vC).transition s a).expect (fun u => v u i)) ≤
+          v s i) →
+      (∀ s ∉ C, ∀ i, v s i = 0) ∨
+        ∃ (k : ℕ) (r : ℝ), 0 < k ∧ 0 ≤ r ∧ r < 1 ∧
+          ∀ s ∉ C, kStepStayProb G Cᶜ xstar k s ≤ r) :
+    ∃ v, G.IsUniformEquilibriumPayoff v ∧ ∀ s : ↥C, v s.val = vC s := by
+  obtain ⟨v, xstar, hext, hv, hharm, hsup⟩ :=
+    exists_collapseClosedSet_nonneg_target G C vC hz hvC_nn
+  rcases hbranch v xstar hext hv hharm hsup with hzero | ⟨k, r, hkpos, hr0, hr1, hstay⟩
+  · exact exists_uniformEquilibrium_extension_of_collapsedClosedSet G C hC vC hvC
+      ⟨v, collapseClosedSet_equilibrium_of_zeroTarget G C vC hz v xstar hext hv hharm hsup hzero,
+        hext⟩
+  · exact exists_uniformEquilibrium_extension_of_collapsedClosedSet G C hC vC hvC
+      ⟨v, collapseClosedSet_equilibrium_of_kStepExit G C vC hz v xstar hext hv hharm hsup
+        hkpos hr0 hr1 hstay, hext⟩
+
 end PositiveRecursiveBlockInsertion
 
 end Uniform.Phase12
