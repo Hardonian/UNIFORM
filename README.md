@@ -6,7 +6,7 @@ theorem. UNIFORM connects solver experiments on finite stochastic games to
 reproducible rational and real-algebraic checks.
 
 [**Audit PASS**](docs/RELEASE_SCORECARD.json) ·
-[**149 audited modules · 6,260 kernel theorems · 2,829 definitions**](THEOREMS.md) ·
+[**149 audited modules · 6,340 kernel theorems · 2,842 definitions**](THEOREMS.md) ·
 **3 standard axioms · 0 custom axioms** ·
 [**7 solver certificates**](certificates/registry.json) ·
 [**3 theorem receipts**](docs/PHASE11_FRONTIER.md) ·
