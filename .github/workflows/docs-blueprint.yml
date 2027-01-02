@@ -47,7 +47,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            graphviz libgraphviz-dev pkg-config \
+            graphviz libgraphviz-dev pkg-config latexmk \
             texlive-latex-base texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended
           python3 -m pip install --user leanblueprint
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
@@ -55,6 +55,11 @@ jobs:
       - name: Build leanblueprint HTML and PDF
         working-directory: lean
         run: |
+          set -Eeuo pipefail
+          # leanblueprint resolves its project root via git.Repo(".", search_parent_directories=True).
+          # Isolate lean/ as a temporary git root so it finds lean/lakefile.toml and lean/blueprint/.
+          git init -q
+          trap 'rm -rf .git' EXIT
           leanblueprint web
           leanblueprint pdf
 
@@ -92,7 +97,7 @@ jobs:
           fi
 
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: _site
 
@@ -107,4 +112,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
