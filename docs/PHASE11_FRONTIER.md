@@ -64,13 +64,12 @@ Remaining for arbitrary iterated singular branches (higher-multiplicity edge roo
 
 ### #5 · Three-player block insertion
 
-[blockDecay](../lean/Uniform/Phase12/Block.lean) bounds the absolute expected
-stage reward by w(s) rⁿ under every profile and history. For a closed zero
-core take w equal to zero there and a reward bound elsewhere. A uniform
-one-step exit probability ≥ 1 − r suffices even on cycles. Decay requires
-r < 1. General positive recursive insertion must also handle strategic
-non-exit. For three players with zero rewards outside C and nonnegative
-continuation vC, the target is
+[Block.lean](../lean/Uniform/Phase12/Block.lean) (`8590dbb`, verified 2027-01-01) proves:
+- `blockDecay`, `blockDecay_sum_le`, `blockDecay_average_le`, and `blockDecay_discounted_le`: geometric stage-reward decay `|G.stage σ i n h s| ≤ w s * r^n` lifted to cumulative `w s / (1 - r)`, Cesàro `O(1 / n)`, and discounted `l * w s / (1 - (1 - l) * r)` bounds for `0 ≤ r < 1`.
+- `collapseClosedSet`, `sum_stage_splice_dev_le_closed`, `abs_sum_stage_splice_sub_le_closed`, `uniformEquilibrium_of_collapsedClosedSet`, and `exists_uniformEquilibrium_extension_of_collapsedClosedSet`: generalizes single-state `collapseToAbsorbing` to arbitrary multi-state cyclic blocks `Cᶜ` above any solved closed set `C`, proving that any uniform equilibrium of `collapseClosedSet G C vC` extending `vC` splices cleanly with `σ_C` to yield `G.IsUniformEquilibriumPayoff v ∧ ∀ s : ↥C, v s.val = vC s`.
+- `extendByConst`, `collapseClosedSet_equilibrium_of_exitDrift`, `threePlayer_positiveRecursive_blockInsertion_of_collapsed`, and `threePlayer_positiveRecursive_blockInsertion_of_exitDrift`: reduces 3-player positive recursive communicating-block insertion directly to Cesàro exit delivery + pure-deviation non-positive block-exit drift on `collapseClosedSet G C vC`.
+
+Remaining for unrestricted 3-player positive recursive insertion (Solan–Vieille): constructing a jointly feasible nonnegative target `c : Fin 3 → ℝ` and behavioral block profile on `collapseClosedSet G C vC` handling strategic non-exit. For three players with zero rewards outside `C` and nonnegative continuation `vC`, the full open target remains:
 
 ```lean
 ∀ (hC : IsClosedSet G C) (vC : ↥C → Fin 3 → ℝ),
@@ -136,10 +135,10 @@ Updated Lean kernel inventory: **6,340 kernel theorems** (`4,184` public, `2,156
 
 | Item | Proved | Remaining |
 | --- | --- | --- |
-| #7 | [filterStep](../lean/Uniform/Phase12/Belief.lean) normalizes predicted mass times likelihood for positive evidence. | Construct observation-dependent strategies and prove filtering agrees with the history law. |
-| #8 | [empiricalInfluence](../lean/Uniform/Phase12/Population.lean) bounds one replacement by 1/N for every test valued in [0,1]. | Prove convergence of population dynamics and equilibrium payoffs. |
-| #9 | [clockBellman](../lean/Uniform/Phase12/Clock.lean) equates fixed-action generator and discrete equations at weight β/(β+q). | Construct the Poisson path law and transfer expected returns and deviations. |
-| #10 | [survivesIteration](../lean/Uniform/Phase12/Essential.lean) proves W ⊆ Bⁿ(U) whenever W ⊆ B(W) and W ⊆ U. | Verify the clipping implementation and realize promises with incentive-compatible strategies in a repeated principal-agent model. |
+| #7 | [Belief.lean](../lean/Uniform/Phase12/Belief.lean): `filterStep`, `predictDist`, `filterDist`, `filterDist_unique`, `obsMarginal`, `expect_filterDist_eq_predict` (Law of Iterated Posterior Expectation), and multi-step `filterChain`. | Construct observation-dependent strategies and connect multi-step filtering to behavioral history laws. |
+| #8 | [Population.lean](../lean/Uniform/Phase12/Population.lean): `empiricalInfluence`, `empiricalInfluence_bounded`, `empiricalInfluence_hamming`, `meanField_nash_of_lipschitz` (`O(L/N)` Nash transfer), and `exists_population_threshold_for_meanField_nash`. | Prove convergence of population dynamics to mean-field equilibria in multistate games. |
+| #9 | [Clock.lean](../lean/Uniform/Phase12/Clock.lean): `clockBellman`, `clockBellman_expect`, `poissonJumpPmf_tsum_one`, `poissonWeight_le_iff`, `isPoissonClockDiscountedEquilibriumPayoff_iff_discrete`, and `isPoissonClockDiscountedEquilibriumPayoff_of_uniform`. | Construct continuous-time measurable Poisson path laws and transfer finite-horizon sample-path averages. |
+| #10 | [Essential.lean](../lean/Uniform/Phase12/Essential.lean): `survivesIteration`, `essentialB_mono`, `essentialB_iter_antitone`, `essentialB_union`, `essentialB_iUnion`, Knaster–Tarski greatest fixed point `essentialB_largestSelfGenerating_eq`, `essentialB_halfspace_sound`, `essentialB_convex_same_successor`, and `promisePlan_of_selfGenerating`. | Verify finite V-polytope vertex enumeration in `polytopes.py` and realize promises with incentive-compatible behavioral strategies. |
 
 For #10, [polytopes.py](../src/uniform_lab/polytopes.py) takes the hull
 of a quit row and one convex component at a time. A point in that hull

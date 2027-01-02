@@ -75,7 +75,18 @@ coverage. The larger benchmark inventory includes proposed slots.
 * Verify the 16 [SHA-256 entries](SHA256SUMS). For signed offline bundles,
   check the Ed25519 signature against an independently trusted key.
   The [proof-check container](Dockerfile.proofcheck) supports isolated
-  offline proof replay after setup.
+  offline proof replay after setup, and the 5-job
+  [multi-layer release gate](.github/workflows/uniform-release-gate.yml)
+  enforces Lean 4.36.0 kernel/axiom/lock checks, `uniform-rs` PyO3 wheel builds,
+  real Z3/CVC5 SMT coverage, and three-way parity on every PR.
+
+To build and verify the optional native Rust/PyO3 extension locally:
+
+```sh
+uvx maturin build --release -m uniform-rs/Cargo.toml -o dist-rs
+uv pip install --force-reinstall dist-rs/*.whl
+uv run --no-sync pytest -q tests/test_native_binding.py
+```
 
 After building `Uniform UniformTest` in `lean/`, run these checks from the
 repository root. Save JSON as UTF-8. The last command compares the live audit,
@@ -102,6 +113,11 @@ uv run python scripts/check_trust_boundary.py --axiom-json audit.json
 [Certificate registry](certificates/registry.json) ·
 [Citation](CITATION.cff) · [Apache 2.0](LICENSE)
 
-The general constructions in #1, #2, #4 and #5 remain open. Items #7–#10
-have initial lemmas for filtering, population sensitivity, uniformization and
-self-generating payoff sets. See the frontier notes for the assumptions of each result.
+The unrestricted existence theorems in #1, #2, #4 and #5 remain open; their
+deep Lean 4 structural cores (private-monitoring `K`-block scores, communicating-block
+exit-drift reductions, singular Newton–Puiseux blow-up resolution, and multi-state
+closed-set splicing) plus #7–#10 foundations (Bayesian belief filtering, mean-field
+Lipschitz stability, Poisson-clock uniformization transfer, and Knaster–Tarski
+essential APS fixed points) are formally verified in `lean/Uniform/Phase12/`.
+See [docs/PHASE11_FRONTIER.md](docs/PHASE11_FRONTIER.md) for the exact hypotheses
+and remaining targets of each result.
