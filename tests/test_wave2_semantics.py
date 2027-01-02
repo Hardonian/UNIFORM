@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 
+from scripts.release_parity import find_lake
 from uniform_lab.lean_exporter import export_semantic
 
 
@@ -22,7 +23,7 @@ def test_semantics():
         x.split("\n", 1)[1] for x in codes
     )
     result = subprocess.run(
-        ["lake", "env", "lean", "-DwarningAsError=true", "-DautoImplicit=false", "--stdin"],
+        [find_lake(), "env", "lean", "-DwarningAsError=true", "-DautoImplicit=false", "--stdin"],
         cwd="lean",
         input=code,
         encoding="utf8",

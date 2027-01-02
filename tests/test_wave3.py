@@ -34,8 +34,9 @@ def test_rup():
 def test_kernel():
     if not Path("lean/.lake/build/lib/lean/Uniform.olean").exists():
         pytest.skip("build Uniform first")
-    from scripts.release_parity import main
+    from scripts.release_parity import find_lake, main
 
+    lake = find_lake()
     main()
     for path in [
         "benchmarks/certs/p4_two_state_non_absorbing_discounted.cert.json",
@@ -43,7 +44,7 @@ def test_kernel():
     ]:
         source = export_semantic(json.loads(Path(path).read_text("utf8")))
         run = subprocess.run(
-            ["lake", "env", "lean", "-DwarningAsError=true", "--stdin"],
+            [lake, "env", "lean", "-DwarningAsError=true", "--stdin"],
             cwd="lean",
             input=source,
             encoding="utf8",
@@ -59,5 +60,5 @@ def test_kernel():
             }
     source = reconstruct("p cnf 2 3\n1 2 0\n-1 0\n-2 0", "4 2 0 2 1 0\n5 0 4 3 0")
     subprocess.run(
-        ["lake", "env", "lean", "--stdin"], cwd="lean", input=source, encoding="utf8", check=True
+        [lake, "env", "lean", "--stdin"], cwd="lean", input=source, encoding="utf8", check=True
     )

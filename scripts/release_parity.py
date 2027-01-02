@@ -1,7 +1,9 @@
 """Check reviewed receipts in Python, Rust and Lean, then audit their theorem links."""
 
 import json
+import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -14,12 +16,26 @@ from tools.uniform_cert import verify_certificate_file  # noqa: E402
 from uniform_lab.native import verify  # noqa: E402
 
 
+def find_lake() -> str:
+    """Resolve the ``lake`` executable from ``PATH`` or ``$ELAN_HOME/bin``."""
+    direct = shutil.which("lake")
+    if direct:
+        return direct
+    elan_home = Path(os.environ.get("ELAN_HOME", Path.home() / ".elan"))
+    for name in ("lake.exe", "lake"):
+        candidate = elan_home / "bin" / name
+        if candidate.is_file():
+            return str(candidate)
+    return "lake"
+
+
 def main() -> None:
     lean = ROOT.joinpath("lean")
+    lake = find_lake()
     paths = sorted(ROOT.joinpath("certificates").glob("*.cert.json"))
     if len(paths) != 7:
         raise ValueError("expected seven release certificates")
-    subprocess.run(["lake", "build", "Uniform", "uniform-verify"], cwd=lean, check=True)
+    subprocess.run([lake, "build", "Uniform", "uniform-verify"], cwd=lean, check=True)
     subprocess.run(
         [
             "cargo",
@@ -33,7 +49,9 @@ def main() -> None:
         cwd=ROOT,
         check=True,
     )
-    exe = lean.joinpath(".lake", "build", "bin", "uniform-verify")
+    exe = lean.joinpath(
+        ".lake", "build", "bin", "uniform-verify.exe" if os.name == "nt" else "uniform-verify"
+    )
     names = set()
     with tempfile.TemporaryDirectory() as directory:
         bad = Path(directory).joinpath("tampered.json")
@@ -56,7 +74,7 @@ def main() -> None:
         raise ValueError("invalid theorem names")
     source = "import Uniform\n" + "".join(f"#print axioms {x}\n" for x in sorted(names))
     run = subprocess.run(
-        ["lake", "env", "lean", "--stdin"],
+        [lake, "env", "lean", "--stdin"],
         cwd=lean,
         input=source,
         encoding="utf8",
