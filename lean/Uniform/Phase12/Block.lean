@@ -933,7 +933,8 @@ private lemma collapseClosedSet_stage_sub_harmonic_le
         unfold FinDist.expect
         rw [← Finset.sum_sub_distrib]
         refine Finset.sum_congr rfl fun a _ => ?_
-        exact congrArg (_ * ·) (hinner a)
+        rw [← mul_sub]
+        exact congrArg ((FinDist.productD (xstar s)).pmf a * ·) (hinner a)
       rw [hstage]
       calc |(FinDist.productD (xstar s)).expect (fun a =>
               ((collapseClosedSet G C vC).transition s a).expect (fun u =>
