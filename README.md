@@ -6,7 +6,7 @@ theorem. UNIFORM connects solver experiments on finite stochastic games to
 reproducible rational and real-algebraic checks.
 
 [**Audit PASS**](docs/RELEASE_SCORECARD.json) ·
-[**149 audited modules · 6,443 kernel theorems · 2,868 definitions**](THEOREMS.md) ·
+[**149 audited modules · 6,579 kernel theorems · 2,875 definitions**](THEOREMS.md) ·
 **3 standard axioms · 0 custom axioms** ·
 [**7 solver certificates**](certificates/registry.json) ·
 [**3 theorem receipts**](docs/PHASE11_FRONTIER.md) ·
@@ -113,10 +113,11 @@ uv run python scripts/check_trust_boundary.py --axiom-json audit.json
 [Certificate registry](certificates/registry.json) ·
 [Citation](CITATION.cff) · [Apache 2.0](LICENSE)
 
-The unrestricted existence theorems in #1, #2, #4 and #5 remain open; their
-deep Lean 4 structural cores (private-monitoring `K`-block scores, communicating-block
-exit-drift reductions, singular Newton–Puiseux blow-up resolution, and multi-state
-closed-set splicing) plus #7–#10 foundations (Bayesian belief filtering, mean-field
+The full bounded semialgebraic ramification theorem in #4 is proved in
+`Uniform.Phase12.semialg_branch_analyticRamified`. The unrestricted existence theorems
+in #1, #2 and #5 remain open. Their Lean 4 results include private-monitoring
+`K`-block scores, communicating-block exit-drift reductions, and multi-state
+closed-set splicing. The #7–#10 foundations (Bayesian belief filtering, mean-field
 Lipschitz stability, Poisson-clock uniformization transfer, and Knaster–Tarski
 essential APS fixed points) are formally verified in `lean/Uniform/Phase12/`.
 See [docs/PHASE11_FRONTIER.md](docs/PHASE11_FRONTIER.md) for the exact hypotheses

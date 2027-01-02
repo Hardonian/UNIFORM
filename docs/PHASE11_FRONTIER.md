@@ -14,11 +14,6 @@ solver inputs and are counted separately from the seven oracle certificates.
 
 ## Remaining bridge lemmas
 
-* **#4**. `discountedRemainder` bounds the centered coordinate by
-  `C λ^(1/k)`. To construct a convergent expansion, prove that for each bounded
-  semialgebraic branch there are a positive integer q, radius r and a real
-  analytic function f at zero such that `v(t^q) = f(t)` for all `0 < t < r`.
-  The bound alone does not identify a leading nonzero coefficient.
 * **#5**. `rankedZeroCore` allows arbitrary dynamics in a zero-reward closed
   core. For general positive recursive games, replace the single-state
   insertion step by a theorem for a communicating block with exits into a
@@ -40,9 +35,8 @@ solver inputs and are counted separately from the seven oracle certificates.
 
 ## Phase 12 results and open targets
 
-All eight items are **Advanced (exact lemmas)**. Each link points to the proof.
-The displayed targets below are open propositions in the usual finite game
-context with nonempty actions. They are specifications, outside the Lean build.
+The ramification target in #4 is proved. The other displayed targets are open
+propositions in the usual finite game context with nonempty actions.
 
 ### #4 · Ramification
 
@@ -57,7 +51,11 @@ context with nonempty actions. They are specifications, outside the Lean build.
 - **Iterated Newton–Puiseux blow-up resolution (`afacb0e`)**:
   - `rootMultiplicity_strictTransform_le`, `multiplicity_nonincrease_of_edge_root`, `analyticRamifiedBranch_compose`, `BlowupResolution`, and `analyticRamifiedBranch_of_blowupResolution`: proves global multiplicity non-increase across arbitrary edge roots, composes ramified analytic branches along iterated monomial blow-ups `(q, p, a)`, and discharges any finite `BlowupResolution` tree to a convergent real-analytic Puiseux branch at `0`.
 
-Remaining for arbitrary iterated singular branches (higher-multiplicity edge roots `E.rootMultiplicity a ≥ 2`): recursive blow-up termination by induction on `y`-order / discriminant valuation (handling repeated-root binomial edges `c(u - a)^j₀` via coordinate shifts that strictly increase the Newton slope until multiplicity drops, plus extracting the finite nonzero rescaled limit `a = lim_{t → 0⁺} v(t^q) / t^p` from semialgebraic curve regularity). For a general bounded branch `v` on `(0, d)` with semialgebraic graph and `d > 0`, the full open target remains:
+- `exists_newton_rescaled_limit` gives a finite edge root by bounding the quotient and using semialgebraic convergence. `exists_newton_rescaled_limit_ne_zero` proves nonvanishing when the edge meets the horizontal axis. An intermediate edge can have a zero root.
+- `exists_analyticRamifiedBranch_of_bezout` uses lexicographic induction on the root multiplicity and the order of the nonzero Bézout polynomial `R`. When multiplicity `j₀ ≥ 2` persists, the binomial edge forces `q = 1` and the order of `R` drops by `p * j₀ - p > 0`.
+- `semialg_branch_leading_term` gives eventual constancy or a finite nonzero limit of `(v(t^q) - c) / t^p` with `p, q > 0` and `c = lim v`. `vLamReal_joint_analyticRamified` gives one common ramification index and radius for all states of a finite two-player zero-sum game.
+
+For a bounded branch `v` on `(0, d)` with semialgebraic graph and `d > 0`, `semialg_branch_analyticRamified` proves
 
 ```lean
 ∃ (q : ℕ) (r : ℝ) (f : ℝ → ℝ), 0 < q ∧ 0 < r ∧ AnalyticAt ℝ f 0 ∧
@@ -71,7 +69,9 @@ Remaining for arbitrary iterated singular branches (higher-multiplicity edge roo
 - `collapseClosedSet`, `sum_stage_splice_dev_le_closed`, `abs_sum_stage_splice_sub_le_closed`, `uniformEquilibrium_of_collapsedClosedSet`, and `exists_uniformEquilibrium_extension_of_collapsedClosedSet`: generalizes single-state `collapseToAbsorbing` to arbitrary multi-state cyclic blocks `Cᶜ` above any solved closed set `C`, proving that any uniform equilibrium of `collapseClosedSet G C vC` extending `vC` splices cleanly with `σ_C` to yield `G.IsUniformEquilibriumPayoff v ∧ ∀ s : ↥C, v s.val = vC s`.
 - `extendByConst`, `collapseClosedSet_equilibrium_of_exitDrift`, `threePlayer_positiveRecursive_blockInsertion_of_collapsed`, and `threePlayer_positiveRecursive_blockInsertion_of_exitDrift`: reduces 3-player positive recursive communicating-block insertion directly to Cesàro exit delivery + pure-deviation non-positive block-exit drift on `collapseClosedSet G C vC`.
 
-Remaining for unrestricted 3-player positive recursive insertion (Solan–Vieille): constructing a jointly feasible nonnegative target `c : Fin 3 → ℝ` and behavioral block profile on `collapseClosedSet G C vC` handling strategic non-exit. For three players with zero rewards outside `C` and nonnegative continuation `vC`, the full open target remains:
+- `exists_collapseClosedSet_nonneg_target` selects a nonnegative statewise Bellman limit extending `vC` and a stationary profile with pure-deviation continuation ceilings. `positiveRecursive_blockInsertion_of_uniform_exit` proves uniform equilibrium extension when every joint action outside `C` has a uniformly positive exit probability.
+
+The unrestricted three-player case still requires delivery and deviation control when players can stay indefinitely. For zero rewards outside `C` and nonnegative continuation `vC`, the open target is
 
 ```lean
 ∀ (hC : IsClosedSet G C) (vC : ↥C → Fin 3 → ℝ),
@@ -93,7 +93,10 @@ Remaining for unrestricted 3-player positive recursive insertion (Solan–Vieill
   - `subharmonic_stage` & `subharmonic_average`: lifts non-negative on-path exit-payoff drift to finite-horizon Cesàro lower bounds.
   - `twoPlayer_equilibrium_of_communicatingBlock_exitDrift` & `twoPlayer_equilibrium_of_stationary_communicatingBlock`: proves that any behavioral or nearly-stationary communicating-block profile with non-negative on-path exit-payoff drift and non-positive pure-deviation exit-payoff drift induces the Cesàro delivery and pure-response superharmonic hypotheses of `twoPlayer_equilibrium_of_pure_superharmonic`, yielding `G.IsUniformEquilibriumPayoff v`.
 
-Remaining for unrestricted two-player existence (Vieille 2000): constructing a jointly feasible communicating-block exit/punishment profile (via discounted value limits, minmax punishment schedules, and block-exit lottery selection when a block has no single-stage stationary saddle point). For `I = Fin 2` the full open target remains:
+- `exists_discountedStationaryEq` and `exists_vanishingDiscount_stationary` construct stationary equilibria and a sequence with discounts tending to zero. `vanishingDiscount_blockExit_selection` identifies conditional exit lotteries when the limiting payoff is constant on the block and the relevant exit probability is positive.
+- `exists_twoPlayer_puiseux_minmax_punishment` identifies the analytic endpoints with the two uniform punishment levels, accounting for the sign of player 1's auxiliary game.
+
+The unrestricted case still requires a jointly feasible behavioral profile with delivery and punishment guarantees, including blocks where the limit has zero exit probability. For `I = Fin 2` the open target is
 
 ```lean
 ∃ v : S → Fin 2 → ℝ, G.IsUniformEquilibriumPayoff v
@@ -137,7 +140,7 @@ Remaining for unrestricted multiplayer private correlated equilibrium existence 
 | `QA` | Wave 4 Oracles, Lint & Blueprint CI | Closed | `038acd0`, `22745b8`, `a5821d9` | Added rational exactness property tests + period-3 oracle, eliminated all Wave 4 Lean lint/style warnings, fixed `docs-blueprint.yml` `lean/` project root, and upgraded `actions/cache` / Pages actions to Node 24. |
 | `Bench-100` | First-Batch Promotion (`#12..#15`) | Closed | `bb88c2e` | Promoted `big_match_1968_discounted` (`LEAN_VERIFIED`), `three_player_positive_recursive_block`, `three_player_mesh_period3_worked`, and `two_player_cycle_mixed_exact` (`ORACLE_VERIFIED`) in `benchmarks/manifest.json` and `UNIFORM-Bench-100.json` (15/15 passing; 12 `LEAN_VERIFIED`, 3 `ORACLE_VERIFIED`, 85 `PROPOSED`). |
 
-Updated Lean kernel inventory: **6,443 kernel theorems** (`4,260` public, `2,183` private) and **2,868 definitions** across **149 audited modules**, **0 custom axioms**, **0 forbidden tokens**.
+Updated Lean kernel inventory across **149 audited modules** with **6,579 kernel theorems** (`4,303` public, `2,276` private), **2,875 definitions**, **0 custom axioms** and **0 forbidden tokens**.
 
 ### Further foundations
 
