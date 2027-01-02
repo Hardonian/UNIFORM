@@ -618,6 +618,290 @@ theorem privateUniformDiscountedRegretOfBlockScores (G : Game A) (v : S → I �
   obtain ⟨D, _, l₀, _, hl0, hl1, _, hdisc⟩ := hunif ε hε
   exact ⟨D, l₀, hl0, hl1, fun l hlp hll s i => hdisc l hlp hll s i⟩
 
+/-! ## Section 4: Autonomous `K`-Block Product Private Device & Exact Fiber Factorization -/
+
+section AutonomousBlockDevice
+
+/-- Canonical transposition equivalence between `K` joint block signal profiles and per-player
+`K`-block private signal sequences. -/
+def transposeBlockEquiv {I : Type} (K : ℕ) (β : I → Type) :
+    (Fin K → ∀ j, β j) ≃ (∀ j, Fin K → β j) where
+  toFun ω j k := ω k j
+  invFun m k j := m j k
+  left_inv _ := rfl
+  right_inv _ := rfl
+
+/-- Marginal probability of player `i` observing block signal `x : β i` under a single-block
+correlated joint signal distribution `ρ : FinDist (∀ j, β j)`. -/
+def blockMarginal {I : Type} [Fintype I] [DecidableEq I] {β : I → Type} [∀ j, Fintype (β j)]
+    (ρ : FinDist (∀ j, β j)) (i : I) [DecidableEq (β i)] (x : β i) : ℝ :=
+  ∑ a ∈ Finset.univ.filter (fun a : ∀ j, β j => a i = x), ρ.pmf a
+
+lemma blockMarginal_nonneg {I : Type} [Fintype I] [DecidableEq I]
+    {β : I → Type} [∀ j, Fintype (β j)]
+    (ρ : FinDist (∀ j, β j)) (i : I) [DecidableEq (β i)] (x : β i) :
+    0 ≤ blockMarginal ρ i x :=
+  Finset.sum_nonneg fun a _ => ρ.nonneg a
+
+/-- Conditional single-block joint signal distribution given player `i`'s private signal `x : β i`
+(defaulting to `ρ` on zero-probability signals so the law is always total). -/
+def blockCondDist {I : Type} [Fintype I] [DecidableEq I] {β : I → Type} [∀ j, Fintype (β j)]
+    (ρ : FinDist (∀ j, β j)) (i : I) [DecidableEq (β i)] (x : β i) : FinDist (∀ j, β j) :=
+  if hpos : 0 < blockMarginal ρ i x then
+    { pmf := fun a => if a i = x then ρ.pmf a / blockMarginal ρ i x else 0
+      nonneg := fun a => by
+        by_cases h : a i = x
+        · simp only [h, ↓reduceIte]
+          exact div_nonneg (ρ.nonneg a) hpos.le
+        · simp [h]
+      sum_one := by
+        rw [← Finset.sum_filter, ← Finset.sum_div]
+        exact div_self (ne_of_gt hpos) }
+  else ρ
+
+/-- Exact Bayes factorization on a single block:
+`(if a i = x then ρ.pmf a else 0) = blockMarginal ρ i x * (blockCondDist ρ i x).pmf a`. -/
+lemma blockCondDist_mul_marginal {I : Type} [Fintype I] [DecidableEq I]
+    {β : I → Type} [∀ j, Fintype (β j)]
+    (ρ : FinDist (∀ j, β j)) (i : I) [DecidableEq (β i)] (x : β i) (a : ∀ j, β j) :
+    (if a i = x then ρ.pmf a else 0) = blockMarginal ρ i x * (blockCondDist ρ i x).pmf a := by
+  unfold blockCondDist
+  by_cases hpos : 0 < blockMarginal ρ i x
+  · simp only [hpos, ↓reduceDIte]
+    by_cases h : a i = x
+    · simp only [h, ↓reduceIte]
+      exact (mul_div_cancel₀ _ (ne_of_gt hpos)).symm
+    · simp [h]
+  · simp only [hpos, ↓reduceDIte]
+    have h0 : blockMarginal ρ i x = 0 :=
+      le_antisymm (not_lt.mp hpos) (blockMarginal_nonneg ρ i x)
+    rw [h0, zero_mul]
+    by_cases h : a i = x
+    · simp only [h, ↓reduceIte]
+      have hmem : a ∈ Finset.univ.filter (fun b : ∀ j, β j => b i = x) :=
+        Finset.mem_filter.mpr ⟨Finset.mem_univ a, h⟩
+      have hle := Finset.single_le_sum (f := fun b => ρ.pmf b) (fun b _ => ρ.nonneg b) hmem
+      unfold blockMarginal at h0
+      linarith [ρ.nonneg a]
+    · simp [h]
+
+/-- **Concrete Autonomous `K`-Block Product Private Correlation Device (Solan–Vieille):**
+Draws `K` independent correlated block signal profiles `ω k ~ ρ k` (`k : Fin K`), privately
+delivers the sequence `k ↦ ω k j` to each player `j`, and maps player `j`'s private signal
+sequence to a behavioral strategy via `rec j`. -/
+def blockProductDevice (K : ℕ) {β : I → Type} [∀ j, Fintype (β j)]
+    (ρ : Fin K → FinDist (∀ j, β j))
+    (rec : ∀ j, (Fin K → β j) → Strategy A j) : PrivateCorrelationDevice A where
+  M j := Fin K → β j
+  fintypeM _ := inferInstance
+  law := (FinDist.productD ρ).map (transposeBlockEquiv K β)
+  recommend := rec
+
+omit [Fintype S] in
+lemma blockProductDevice_law_pmf (K : ℕ) {β : I → Type} [∀ j, Fintype (β j)]
+    (ρ : Fin K → FinDist (∀ j, β j))
+    (rec : ∀ j, (Fin K → β j) → Strategy A j)
+    (m : ∀ j, Fin K → β j) :
+    (blockProductDevice (A := A) K ρ rec).law.pmf m =
+      ∏ k : Fin K, (ρ k).pmf (fun j => m j k) := by
+  classical
+  unfold blockProductDevice FinDist.map FinDist.bind FinDist.pure
+  dsimp only
+  let ω₀ : Fin K → ∀ j, β j := (transposeBlockEquiv K β).symm m
+  rw [Finset.sum_eq_single ω₀]
+  · simp [FinDist.productD, ω₀, transposeBlockEquiv]
+  · intro ω _ hne
+    have hneq : transposeBlockEquiv K β ω ≠ m := by
+      intro heq
+      apply hne
+      apply (transposeBlockEquiv K β).injective
+      simpa [ω₀] using heq
+    simp [hneq]
+  · intro hnot
+    exact absurd (Finset.mem_univ ω₀) hnot
+
+omit [Fintype S] in
+/-- Exact fiber mass of `blockProductDevice` given player `i`'s `K`-block private signal sequence
+`x : Fin K → β i`: equals the product of per-block marginals `∏ k, blockMarginal (ρ k) i (x k)`. -/
+theorem blockProductDevice_fiber_mass (K : ℕ) {β : I → Type} [∀ j, Fintype (β j)]
+    (ρ : Fin K → FinDist (∀ j, β j))
+    (rec : ∀ j, (Fin K → β j) → Strategy A j)
+    (i : I) [DecidableEq (β i)] (x : Fin K → β i) :
+    (∑ m : {m : ∀ j, Fin K → β j // m i = x},
+        (blockProductDevice (A := A) K ρ rec).law.pmf m.val) =
+      ∏ k : Fin K, blockMarginal (ρ k) i (x k) := by
+  let f : (∀ j, Fin K → β j) → ℝ := fun m => (blockProductDevice (A := A) K ρ rec).law.pmf m
+  have h1 :
+      (∑ m : {m : ∀ j, Fin K → β j // m i = x}, f m.val) =
+        ∑ m : ∀ j, Fin K → β j, if m i = x then f m else 0 := by
+    rw [← Finset.sum_filter]
+    refine Finset.sum_bij (fun m _ => m.val)
+      (fun m _ => Finset.mem_filter.mpr ⟨Finset.mem_univ _, m.property⟩)
+      (fun m₁ _ m₂ _ h => Subtype.ext h)
+      (fun m hm => ⟨⟨m, (Finset.mem_filter.mp hm).2⟩, Finset.mem_univ _, rfl⟩)
+      (fun _ _ => rfl)
+  change (∑ m : {m : ∀ j, Fin K → β j // m i = x}, f m.val) = _
+  rw [h1]
+  have h2 :
+      (∑ m : ∀ j, Fin K → β j, if m i = x then f m else 0) =
+        ∑ ω : Fin K → ∀ j, β j,
+          ∏ k : Fin K, (if ω k i = x k then (ρ k).pmf (ω k) else 0) := by
+    rw [← Equiv.sum_comp (transposeBlockEquiv K β)]
+    refine Finset.sum_congr rfl fun ω _ => ?_
+    have hpmf : f (transposeBlockEquiv K β ω) = ∏ k : Fin K, (ρ k).pmf (ω k) :=
+      blockProductDevice_law_pmf K ρ rec (transposeBlockEquiv K β ω)
+    rw [hpmf]
+    by_cases hx : (transposeBlockEquiv K β ω) i = x
+    · have hk : ∀ k : Fin K, ω k i = x k := fun k => congrFun hx k
+      simp only [hx, ↓reduceIte]
+      refine Finset.prod_congr rfl fun k _ => by simp [hk k]
+    · simp only [hx, ↓reduceIte]
+      have hex : ∃ k : Fin K, ω k i ≠ x k := by
+        by_contra hall
+        push Not at hall
+        exact hx (funext hall)
+      obtain ⟨k₀, hk₀⟩ := hex
+      exact (Finset.prod_eq_zero (Finset.mem_univ k₀) (by simp [hk₀])).symm
+  rw [h2, ← Fintype.prod_sum (fun k a => if a i = x k then (ρ k).pmf a else 0)]
+  refine Finset.prod_congr rfl fun k _ => ?_
+  unfold blockMarginal
+  rw [Finset.sum_filter]
+
+omit [Fintype S] in
+/-- **Exact Product-Law Fiber Factorization for `blockProductDevice`:**
+On EVERY private-signal fiber `{m // m i = x}` of `blockProductDevice K ρ rec`, the pushforward
+under the canonical block observation map `obs m k j := m.val j k` factors **identically** as
+`(fiber mass) * (FinDist.productD (fun k => blockCondDist (ρ k) i (x k))).pmf ω`, discharging
+the product-law dominance hypothesis of `fiberBlockScore_secondMoment_le` and
+`privateUniformOfBlockScores` with exact equality. -/
+theorem blockProductDevice_fiber_exact_factorization (K : ℕ) {β : I → Type} [∀ j, Fintype (β j)]
+    (ρ : Fin K → FinDist (∀ j, β j))
+    (rec : ∀ j, (Fin K → β j) → Strategy A j)
+    (i : I) [∀ j, DecidableEq (β j)]
+    (x : Fin K → β i) (ω : Fin K → ∀ j, β j) :
+    (∑ m ∈ Finset.univ.filter
+        (fun m : {m : ∀ j, Fin K → β j // m i = x} => (fun k j => m.val j k) = ω),
+        (blockProductDevice (A := A) K ρ rec).law.pmf m.val) =
+      (∑ m : {m : ∀ j, Fin K → β j // m i = x},
+          (blockProductDevice (A := A) K ρ rec).law.pmf m.val) *
+        (FinDist.productD (fun k => blockCondDist (ρ k) i (x k))).pmf ω := by
+  rw [blockProductDevice_fiber_mass K ρ rec i x]
+  change (∑ m ∈ Finset.univ.filter
+      (fun m : {m : ∀ j, Fin K → β j // m i = x} => (fun k j => m.val j k) = ω),
+      (blockProductDevice (A := A) K ρ rec).law.pmf m.val) =
+    (∏ k : Fin K, blockMarginal (ρ k) i (x k)) *
+      (∏ k : Fin K, (blockCondDist (ρ k) i (x k)).pmf (ω k))
+  rw [← Finset.prod_mul_distrib]
+  have hprod :
+      (∏ k : Fin K, blockMarginal (ρ k) i (x k) * (blockCondDist (ρ k) i (x k)).pmf (ω k)) =
+        ∏ k : Fin K, if ω k i = x k then (ρ k).pmf (ω k) else 0 :=
+    Finset.prod_congr rfl fun k _ => (blockCondDist_mul_marginal (ρ k) i (x k) (ω k)).symm
+  rw [hprod]
+  by_cases hmatch : ∀ k : Fin K, ω k i = x k
+  · let m₀ : {m : ∀ j, Fin K → β j // m i = x} :=
+      ⟨transposeBlockEquiv K β ω, funext hmatch⟩
+    have hfilt :
+        Finset.univ.filter
+          (fun m : {m : ∀ j, Fin K → β j // m i = x} => (fun k j => m.val j k) = ω) = {m₀} := by
+      ext m
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton, m₀]
+      constructor
+      · intro h
+        apply Subtype.ext
+        funext j k
+        exact congrFun (congrFun h k) j
+      · intro h
+        rw [h]
+        rfl
+    rw [hfilt, Finset.sum_singleton, blockProductDevice_law_pmf K ρ rec m₀.val]
+    refine Finset.prod_congr rfl fun k _ => ?_
+    simp [m₀, transposeBlockEquiv, hmatch k]
+  · push Not at hmatch
+    obtain ⟨k₀, hk₀⟩ := hmatch
+    have hempty :
+        Finset.univ.filter
+          (fun m : {m : ∀ j, Fin K → β j // m i = x} => (fun k j => m.val j k) = ω) = ∅ := by
+      ext m
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.notMem_empty, iff_false]
+      intro h
+      have h1 : ω k₀ i = m.val i k₀ := (congrFun (congrFun h k₀) i).symm
+      have h2 : m.val i k₀ = x k₀ := congrFun m.property k₀
+      exact hk₀ (h1.trans h2)
+    rw [hempty, Finset.sum_empty]
+    exact (Finset.prod_eq_zero (Finset.mem_univ k₀) (by simp [hk₀])).symm
+
+/-- **Concrete `K`-Block Autonomous Device Deviation Regret Bound:**
+Specializes `privateDevRegretOfBlockScores` to the concrete `blockProductDevice K ρ rec`:
+no abstract product-dominance assumption is needed because
+`blockProductDevice_fiber_exact_factorization` supplies it unconditionally. -/
+theorem blockProductDevice_devRegret_le (G : Game A) (K : ℕ) (hK : 0 < K)
+    {β : I → Type} [∀ j, Fintype (β j)] [∀ j, DecidableEq (β j)]
+    (ρ : Fin K → FinDist (∀ j, β j))
+    (rec : ∀ j, (Fin K → β j) → Strategy A j)
+    (s : S) (i : I) {n : ℕ} (hn : 1 ≤ n)
+    {d η σ2 : ℝ} (hd : 0 < d) (hη : 0 ≤ η)
+    (htest : ∀ (x : Fin K → β i) (τ : Strategy A i),
+      ∃ f : Fin K → (∀ j, β j) → ℝ,
+        (∀ k, (blockCondDist (ρ k) i (x k)).expect (f k) = 0) ∧
+        (∀ k, (blockCondDist (ρ k) i (x k)).expect (fun a => (f k a) ^ 2) ≤ σ2) ∧
+        (∀ m : {m : ∀ j, Fin K → β j // m i = x},
+          (blockEmpiricalScore f (fun k j => m.val j k)) ^ 2 < d ^ 2 →
+          average (G.stream s (Function.update
+              ((blockProductDevice (A := A) K ρ rec).profileOf m.val) i τ) i) n -
+            average (G.stream s
+              ((blockProductDevice (A := A) K ρ rec).profileOf m.val) i) n ≤ η))
+    (δ : (Fin K → β i) → Strategy A i) :
+    average (privateDevStream G (blockProductDevice (A := A) K ρ rec) s i δ) n ≤
+      average (privateStream G (blockProductDevice (A := A) K ρ rec) s i) n +
+        (η + σ2 * (2 * G.payoffBound) / ((K : ℝ) * d ^ 2)) := by
+  refine @privateDevRegretOfBlockScores I S _ _ _ A _ G (blockProductDevice (A := A) K ρ rec) s i
+    Fintype.decidablePiFintype n K hn hK d η σ2 hd hη (fun x τ => ?_) δ
+  obtain ⟨f, hmean, hvar, hgood⟩ := htest x τ
+  exact ⟨∀ j, β j, inferInstance, inferInstance,
+    fun k => blockCondDist (ρ k) i (x k), f, fun m k j => m.val j k,
+    hmean, hvar, fun ω => le_of_eq (blockProductDevice_fiber_exact_factorization K ρ rec i x ω),
+    hgood⟩
+
+/-- **Solan–Vieille Uniform Private Correlated Equilibrium via Concrete `blockProductDevice`:**
+Constructs the game-specific autonomous private-signal device directly from `blockProductDevice`
+and recurrent-component `K`-block conditional score tests, delivering
+`IsUniformPrivateCorrelatedEquilibriumPayoff G v` (both Cesàro averages and uniform-in-`λ`
+discounted evaluations) without any abstract fiber-dominance hypothesis. -/
+theorem privateUniformOfBlockProductDevice (G : Game A) (v : S → I → ℝ)
+    (h : ∀ ε : ℝ, 0 < ε →
+      ∃ (K : ℕ) (β : I → Type) (_ : ∀ j, Fintype (β j)) (_ : ∀ j, DecidableEq (β j))
+        (ρ : Fin K → FinDist (∀ j, β j))
+        (rec : ∀ j, (Fin K → β j) → Strategy A j)
+        (N : ℕ) (d η σ2 : ℝ),
+        0 < K ∧ 1 ≤ N ∧ 0 < d ∧ 0 ≤ η ∧
+        η + σ2 * (2 * G.payoffBound) / ((K : ℝ) * d ^ 2) ≤ ε ∧
+        ∀ n ≥ N, ∀ s i,
+          |average (privateStream G (blockProductDevice (A := A) K ρ rec) s i) n - v s i| ≤ ε ∧
+          ∀ (x : Fin K → β i) (τ : Strategy A i),
+            ∃ f : Fin K → (∀ j, β j) → ℝ,
+              (∀ k, (blockCondDist (ρ k) i (x k)).expect (f k) = 0) ∧
+              (∀ k, (blockCondDist (ρ k) i (x k)).expect (fun a => (f k a) ^ 2) ≤ σ2) ∧
+              (∀ m : {m : ∀ j, Fin K → β j // m i = x},
+                (blockEmpiricalScore f (fun k j => m.val j k)) ^ 2 < d ^ 2 →
+                average (G.stream s (Function.update
+                    ((blockProductDevice (A := A) K ρ rec).profileOf m.val) i τ) i) n -
+                  average (G.stream s
+                    ((blockProductDevice (A := A) K ρ rec).profileOf m.val) i) n ≤ η)) :
+    IsUniformPrivateCorrelatedEquilibriumPayoff G v := by
+  refine privateUniformOfBlockScores G v fun ε hε => ?_
+  obtain ⟨K, β, hfin, hdec, ρ, rec, N, d, η, σ2, hK, hN, hd, hη, hbud, hspec⟩ := h ε hε
+  refine ⟨blockProductDevice (A := A) K ρ rec,
+    fun _ => Fintype.decidablePiFintype, N, hN, fun n hn s i => ?_⟩
+  obtain ⟨hval, htest⟩ := hspec n hn s i
+  refine ⟨hval, K, d, η, σ2, hK, hd, hη, hbud, fun x τ => ?_⟩
+  obtain ⟨f, hmean, hvar, hgood⟩ := htest x τ
+  exact ⟨∀ j, β j, inferInstance, inferInstance,
+    fun k => blockCondDist (ρ k) i (x k), f, fun m k j => m.val j k,
+    hmean, hvar, fun ω => le_of_eq (blockProductDevice_fiber_exact_factorization K ρ rec i x ω),
+    hgood⟩
+
+end AutonomousBlockDevice
+
 end FiberBlockLifting
 
 end RecurrentBlockScore
