@@ -1259,7 +1259,7 @@ private lemma expect_comm_finDist {α β : Type*} [Fintype α] [Fintype β]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun a _ => by ring
 
-private lemma expect_productD_update_zero [∀ s i, DecidableEq (A2 s i)]
+private lemma expect_productD_update_zero
     {s : S} (x : ∀ i : Fin 2, FinDist (A2 s i)) (d₀ : FinDist (A2 s 0))
     (f : JointAction A2 s → ℝ) :
     (FinDist.productD (Function.update x 0 d₀)).expect f =
@@ -1271,7 +1271,7 @@ private lemma expect_productD_update_zero [∀ s i, DecidableEq (A2 s i)]
   rw [heq]
   exact expect_productD_twoPlayer d₀ (x 1) f
 
-private lemma expect_productD_update_one [∀ s i, DecidableEq (A2 s i)]
+private lemma expect_productD_update_one
     {s : S} (x : ∀ i : Fin 2, FinDist (A2 s i)) (d₁ : FinDist (A2 s 1))
     (f : JointAction A2 s → ℝ) :
     (FinDist.productD (Function.update x 1 d₁)).expect f =
@@ -1928,7 +1928,7 @@ theorem equilibrium_of_biasPotential_delivery [∀ s i, DecidableEq (A s i)]
     have hlow := (abs_le.mp hval).1
     linarith
 
-omit [DecidableEq S] in
+omit [DecidableEq S] [∀ s i, Nonempty (A2 s i)] in
 /-- **Two-Player Bias-Potential Equilibrium Criterion (Including Zero-Exit Cyclic Blocks):**
 Specializes `equilibrium_of_biasPotential_delivery` to two-player games (`I = Fin 2`), enabling
 exact equilibrium verification on communicating and zero-exit blocks where stage rewards oscillate
