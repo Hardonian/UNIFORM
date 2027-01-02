@@ -6,13 +6,13 @@
       "propext"
     ],
     "custom_axioms": 0,
-    "definition_count": 2868,
+    "definition_count": 2875,
     "forbidden_tokens": 0,
     "modules_audited": 149,
-    "private_theorem_count": 2183,
-    "public_theorem_count": 4260,
+    "private_theorem_count": 2276,
+    "public_theorem_count": 4303,
     "status": "PASS",
-    "theorem_count": 6443
+    "theorem_count": 6579
   },
   "benchmarks": {
     "by_lean_status": {

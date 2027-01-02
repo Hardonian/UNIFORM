@@ -1024,14 +1024,16 @@ theorem exists_average_guaranteesLower_of_vLam_limit
 
 /-! ## Section 4: Assembly of Mertens--Neyman (1981) (`MertensNeyman1981Stmt`) -/
 
-/-- **Mertens--Neyman (1981) Theorem (General Finite Two-Player Zero-Sum Stochastic Games):**
-Every finite two-player zero-sum stochastic game on `Uniform.MathEconLib991.Game` with
-nonempty finite action spaces possesses a unique Mertens--Neyman uniform value `v : S → ℝ`. -/
-theorem mertensNeyman1981 : MertensNeyman1981Stmt := by
-  intro S _ _ A _ _ G hZ
+/-- The discounted limit is the uniform value, with convergence at every state. -/
+theorem uniformValue_of_discountedLimit
+    {S : Type} [Fintype S] [DecidableEq S]
+    {A : S → Fin 2 → Type} [∀ s i, Fintype (A s i)] [∀ s i, Nonempty (A s i)]
+    (G : Game (I := Fin 2) (S := S) A) (hZ : IsZeroSum G) :
+    ∃ v : S → ℝ, HasUniformValue G v ∧
+      ∀ s, Tendsto (fun l => vLamReal G l s) (𝓝[>] 0) (𝓝 (v s)) := by
   obtain ⟨v₀, K, C, lStar, hK1, hC0, hlStar0, hlStar1, _, hv₀_tend, hv_var⟩ :=
     exists_vLam_limit_and_variation G
-  refine ⟨v₀, hasUniformValue_of_average hZ v₀ fun ε hε => ?_⟩
+  refine ⟨v₀, hasUniformValue_of_average hZ v₀ fun ε hε => ?_, hv₀_tend⟩
   -- Player `0`'s lower guarantee directly on `G`.
   obtain ⟨σ₀, N₀, hN₀, hlo⟩ :=
     exists_average_guaranteesLower_of_vLam_limit G hK1 hC0 hlStar0 hlStar1 hv₀_tend hv_var ε hε
@@ -1072,6 +1074,13 @@ theorem mertensNeyman1981 : MertensNeyman1981Stmt := by
   dsimp only at hsw ⊢
   rw [hstream, average_one_eq_neg_zero hZ] at hsw
   linarith
+
+/-- Every finite two-player zero-sum stochastic game with nonempty action spaces
+possesses a Mertens--Neyman uniform value. -/
+theorem mertensNeyman1981 : MertensNeyman1981Stmt := by
+  intro S _ _ A _ _ G hZ
+  obtain ⟨v, hv, _⟩ := uniformValue_of_discountedLimit G hZ
+  exact ⟨v, hv⟩
 
 /-- Uniqueness corollary: every finite two-player zero-sum stochastic game possesses a
 *unique* Mertens--Neyman uniform value `v : S → ℝ`. -/

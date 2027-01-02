@@ -8,6 +8,7 @@ public import Uniform.Phase11.Fractional
 public import Mathlib.Analysis.Analytic.OfScalars
 public import Mathlib.Analysis.Analytic.Inverse
 public import Mathlib.Analysis.Analytic.Constructions
+public import Mathlib.Analysis.Analytic.Order
 public import Mathlib.Analysis.Calculus.FDeriv.Analytic
 public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
 
@@ -1004,6 +1005,16 @@ private lemma tendsto_sum_series {ι α : Type*} {l : Filter α} (s : Finset ι)
     exact (hf b (Finset.mem_insert_self b t)).add
       (ih fun i hi => hf i (Finset.mem_insert_of_mem hi))
 
+lemma tendsto_pow_right_zero {q : ℕ} (hq : 0 < q) :
+    Tendsto (fun t : ℝ => t ^ q) (𝓝[>] 0) (𝓝[>] 0) := by
+  refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_ ?_
+  · have hc : Tendsto (fun t : ℝ => t ^ q) (𝓝 (0 : ℝ)) (𝓝 ((0 : ℝ) ^ q)) :=
+      (continuous_pow q).continuousAt
+    rw [zero_pow hq.ne'] at hc
+    exact hc.mono_left nhdsWithin_le_nhds
+  · filter_upwards [self_mem_nhdsWithin] with t ht
+    exact pow_pos ht q
+
 /-- **Uniform Boundedness Along the Minimal Lower Newton Edge:**
 If `u t → 0` as `t → 0⁺` and `evalBiv P l (u l) = 0` on `(0, d)`, then for any lower-edge
 slope `(p, q)` with `(0, j₀) ∈ bivSupport P` and global weight lower bound `p * j₀ ≤ q*i + p*j`,
@@ -1023,14 +1034,7 @@ theorem rescaled_bounded_of_newton_edge
     rwa [← Polynomial.coeff_zero_eq_eval_zero]
   have hj₀_le : j₀ ≤ P.natDegree :=
     Polynomial.le_natDegree_of_ne_zero fun h0 => hj₀_ne (by simp [h0])
-  have hpow_tend : Tendsto (fun t : ℝ => t ^ q) (𝓝[>] 0) (𝓝[>] 0) := by
-    refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_ ?_
-    · have hc : Tendsto (fun t : ℝ => t ^ q) (𝓝 (0 : ℝ)) (𝓝 ((0 : ℝ) ^ q)) :=
-        (continuous_pow q).continuousAt
-      rw [zero_pow (Nat.pos_iff_ne_zero.mp hq)] at hc
-      exact hc.mono_left nhdsWithin_le_nhds
-    · filter_upwards [self_mem_nhdsWithin] with t ht
-      exact pow_pos ht q
+  have hpow_tend := tendsto_pow_right_zero hq
   have huq_tend : Tendsto (fun t : ℝ => u (t ^ q)) (𝓝[>] 0) (𝓝 0) := hlim.comp hpow_tend
   let tailFactor : ℝ → ℝ := fun t =>
     ∑ j ∈ Finset.Ico j₀ (P.natDegree + 1), (P.coeff j).eval (t ^ q) * u (t ^ q) ^ (j - j₀)
@@ -1242,6 +1246,28 @@ theorem exists_newton_rescaled_limit
       exact (hvan_tilde t ht).symm)
   have h00 : evalBiv Ptilde 0 0 = 0 := tendsto_nhds_unique hev_tend hzero_tend
   rwa [evalBiv_strictTransform_zero P a 0 hwt_le, add_zero] at h00
+
+/-- A lower edge meeting the horizontal axis gives a nonzero leading coefficient. -/
+theorem exists_newton_rescaled_limit_ne_zero
+    (P : Polynomial (Polynomial ℝ)) (u : ℝ → ℝ) {p q j₀ : ℕ} {d : ℝ}
+    (hp : 0 < p) (hq : 0 < q) (hj₀ : 0 < j₀) (hd : 0 < d)
+    (hj₀_supp : (0, j₀) ∈ bivSupport P)
+    (hwt_le : ∀ m ∈ bivSupport P, p * j₀ ≤ newtonWeight p q m)
+    (haxis : ∃ i, (i, 0) ∈ bivSupport P ∧ q * i = p * j₀)
+    (hGraph : IsSemialg {z : Fin 2 → ℝ | 0 < z 0 ∧ z 0 < d ∧ z 1 = u (z 0)})
+    (hlim : Tendsto u (𝓝[>] 0) (𝓝 0))
+    (hvan : ∀ l ∈ Set.Ioo 0 d, evalBiv P l (u l) = 0) :
+    ∃ (d₁ a : ℝ), 0 < d₁ ∧ (∀ t ∈ Set.Ioo 0 d₁, t ^ q < d) ∧
+      Tendsto (fun t => u (t ^ q) / t ^ p) (𝓝[>] 0) (𝓝 a) ∧
+      (newtonEdgePoly P p q (p * j₀)).eval a = 0 ∧ a ≠ 0 := by
+  obtain ⟨d₁, a, hd₁, hpow, ht, ha⟩ :=
+    exists_newton_rescaled_limit P u hp hq hj₀ hd hj₀_supp hwt_le hGraph hlim hvan
+  refine ⟨d₁, a, hd₁, hpow, ht, ha, ?_⟩
+  obtain ⟨i, hi, hw⟩ := haxis
+  have hw' : newtonWeight p q (i, 0) = p * j₀ := by simpa [newtonWeight] using hw
+  intro he
+  rw [he, ← Polynomial.coeff_zero_eq_eval_zero, coeff_newtonEdgePoly_of_mem P hq hi hw'] at ha
+  exact mem_bivSupport.mp hi ha
 
 /-! ### Part B: Pseudo-Bézout Identity, Blow-Up Descent & Binomial-Edge Termination -/
 
@@ -2219,6 +2245,58 @@ theorem semialg_branch_analyticRamified (v : ℝ → ℝ) {d M : ℝ}
   refine ⟨lt_of_lt_of_le htq hl₁d, ?_⟩
   dsimp only [u] at hgu
   linarith
+
+/-- A bounded semialgebraic branch is eventually constant or has a nonzero leading
+coefficient after centering at its limit. The exponent is positive in the ramified parameter. -/
+theorem semialg_branch_leading_term (v : ℝ → ℝ) {d M : ℝ}
+    (hd : 0 < d)
+    (hGraph : IsSemialg {z : Fin 2 → ℝ | 0 < z 0 ∧ z 0 < d ∧ z 1 = v (z 0)})
+    (hBdd : ∀ l ∈ Set.Ioo 0 d, |v l| ≤ M) :
+    ∃ c : ℝ, Tendsto v (𝓝[>] 0) (𝓝 c) ∧
+      ((∀ᶠ t in 𝓝[>] 0, v t = c) ∨
+        ∃ (p q : ℕ) (a : ℝ), 0 < p ∧ 0 < q ∧ a ≠ 0 ∧
+          Tendsto (fun t => (v (t ^ q) - c) / t ^ p) (𝓝[>] 0) (𝓝 a)) := by
+  obtain ⟨c, _, hc⟩ := semialg_curve_tendsto hd hGraph hBdd
+  refine ⟨c, hc, ?_⟩
+  obtain ⟨q, r, f, hq, hr, hf, hm⟩ := semialg_branch_analyticRamified v hd hGraph hBdd
+  have he : (fun t => v (t ^ q)) =ᶠ[𝓝[>] 0] f := by
+    filter_upwards [Ioo_mem_nhdsGT hr] with t ht using (hm t ht).2
+  have hf0 : f 0 = c := tendsto_nhds_unique
+    (hf.continuousAt.tendsto.mono_left nhdsWithin_le_nhds)
+    ((hc.comp (tendsto_pow_right_zero hq)).congr' he)
+  let F := fun t => f t - c
+  have hF : AnalyticAt ℝ F 0 := hf.sub analyticAt_const
+  by_cases hz : analyticOrderAt F 0 = ⊤
+  · left
+    have hconst : ∀ᶠ t in 𝓝[>] 0, F t = 0 :=
+      (analyticOrderAt_eq_top.mp hz).filter_mono nhdsWithin_le_nhds
+    have hsmall : ∀ᶠ t in 𝓝[>] 0, v (t ^ q) = c := by
+      filter_upwards [he, hconst] with t ht hz
+      exact ht.trans (sub_eq_zero.mp hz)
+    obtain ⟨b, hb, hb'⟩ := mem_nhdsGT_iff_exists_Ioo_subset.mp hsmall
+    filter_upwards [Ioo_mem_nhdsGT (pow_pos hb q)] with t ht
+    let s := t ^ (1 / (q : ℝ))
+    have hs : 0 < s := Real.rpow_pos_of_pos ht.1 _
+    have hsq : s ^ q = t := by
+      rw [← Real.rpow_natCast, ← Real.rpow_mul ht.1.le, one_div,
+        inv_mul_cancel₀ (by positivity : (q : ℝ) ≠ 0), Real.rpow_one]
+    have hsb : s < b := lt_of_not_ge fun h => ht.2.not_ge
+      (hsq ▸ pow_le_pow_left₀ hb.le h q)
+    exact hsq ▸ hb' (show s ∈ Set.Ioo 0 b from ⟨hs, hsb⟩)
+  · right
+    obtain ⟨g, hg, hg0, heq⟩ := hF.analyticOrderAt_ne_top.mp hz
+    let p := analyticOrderNatAt F 0
+    have hp : 0 < p := by
+      by_contra! hn
+      have h := heq.eq_of_nhds
+      change F 0 = (0 - 0) ^ p • g 0 at h
+      simp [F, hf0, Nat.eq_zero_of_le_zero hn] at h
+      exact hg0 h.symm
+    refine ⟨p, q, g 0, hp, hq, hg0, ?_⟩
+    apply (hg.continuousAt.tendsto.mono_left nhdsWithin_le_nhds).congr'
+    filter_upwards [he, heq.filter_mono nhdsWithin_le_nhds, self_mem_nhdsWithin] with t ht hgt hpos
+    rw [ht, ← show F t = f t - c from rfl, hgt, sub_zero, smul_eq_mul]
+    exact (mul_div_cancel_left₀ (g t) (pow_pos hpos p).ne').symm
 
 /-- **Real-Analytic Puiseux Ramification of Shapley's Discounted Value (`v_λ(s)`):**
 For every finite two-player zero-sum stochastic game `G` and state `s : S`, the discounted

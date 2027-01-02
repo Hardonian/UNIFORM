@@ -876,6 +876,24 @@ theorem vanishingDiscount_collapseClosedSet_nonneg_limit [∀ s i, DecidableEq (
       discountedStationaryEq_collapseClosedSet_nonneg G C vC hz hvC_nn
         (hl0 (φ k)) (hl1 (φ k)) (heq (φ k)) s i)
 
+/-- Every collapsed zero-reward block with nonnegative continuation values has a
+nonnegative stationary Bellman limit, even when the limiting profile can stay indefinitely. -/
+theorem exists_collapseClosedSet_nonneg_target [∀ s i, DecidableEq (A s i)]
+    (G : Game A) (C : Finset S) (vC : ↥C → I → ℝ)
+    (hz : ∀ s ∉ C, ∀ i a, (G.stageGame s).payoff i a = 0)
+    (hvC_nn : ∀ s i, 0 ≤ vC s i) :
+    ∃ (v : S → I → ℝ) (xstar : ∀ s i, FinDist (A s i)),
+      (∀ s : ↥C, v s.val = vC s) ∧ (∀ s i, 0 ≤ v s i) ∧
+      (∀ s i, (FinDist.productD (xstar s)).expect
+        (fun a => ((collapseClosedSet G C vC).transition s a).expect (fun u => v u i)) = v s i) ∧
+      (∀ s i (b : A s i),
+        let μ := FinDist.productD (Function.update (xstar s) i (FinDist.pure b))
+        μ.expect (fun a => ((collapseClosedSet G C vC).transition s a).expect (fun u => v u i)) ≤
+          v s i) := by
+  obtain ⟨l, w, x, hl0, hl1, ht, heq⟩ :=
+    exists_vanishingDiscount_stationary (collapseClosedSet G C vC)
+  exact vanishingDiscount_collapseClosedSet_nonneg_limit G C vC hz hvC_nn l w x hl0 hl1 ht heq
+
 omit [∀ s i, Nonempty (A s i)] in
 private lemma collapseClosedSet_stage_sub_harmonic_le
     (G : Game A) (C : Finset S) (vC : {s : S // s ∈ C} → I → ℝ)
@@ -1126,6 +1144,23 @@ theorem threePlayer_positiveRecursive_blockInsertion_of_vanishingDiscount_exit
   exact exists_uniformEquilibrium_extension_of_collapsedClosedSet G C hC vC hvC
     ⟨v, collapseClosedSet_equilibrium_of_positiveExit G C vC hz v xstar hext hv_nn hharm hsup
       hr0 hr1 hstay, hext⟩
+
+/-- If every joint action has a uniformly positive exit probability, the selected
+nonnegative target is delivered by a uniform equilibrium extending the solved core. -/
+theorem positiveRecursive_blockInsertion_of_uniform_exit [∀ s i, DecidableEq (A s i)]
+    (G : Game A) (C : Finset S) (hC : IsClosedSet G C) (vC : ↥C → I → ℝ)
+    (hz : ∀ s ∉ C, ∀ i a, (G.stageGame s).payoff i a = 0)
+    (hvC_nn : ∀ s i, 0 ≤ vC s i)
+    (hvC : (restrictGame G C hC).IsUniformEquilibriumPayoff vC)
+    {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1)
+    (hstay : ∀ s ∉ C, ∀ a, blockStayProb G Cᶜ s a ≤ r) :
+    ∃ v, G.IsUniformEquilibriumPayoff v ∧ ∀ s : ↥C, v s.val = vC s := by
+  obtain ⟨v, x, hext, hv, hharm, hsup⟩ := exists_collapseClosedSet_nonneg_target G C vC hz hvC_nn
+  refine exists_uniformEquilibrium_extension_of_collapsedClosedSet G C hC vC hvC
+    ⟨v, collapseClosedSet_equilibrium_of_positiveExit G C vC hz v x hext hv hharm hsup
+      hr0 hr1 ?_, hext⟩
+  intro s hs
+  exact (FinDist.expect_mono _ (hstay s hs)).trans_eq (FinDist.expect_const _ r)
 
 end PositiveRecursiveBlockInsertion
 
