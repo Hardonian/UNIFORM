@@ -6,7 +6,7 @@ theorem. UNIFORM connects solver experiments on finite stochastic games to
 reproducible rational and real-algebraic checks.
 
 [**Audit PASS**](docs/RELEASE_SCORECARD.json) ·
-[**149 audited modules · 6,579 kernel theorems · 2,875 definitions**](THEOREMS.md) ·
+[**149 audited modules · 6,815 kernel theorems · 2,990 definitions**](THEOREMS.md) ·
 **3 standard axioms · 0 custom axioms** ·
 [**7 solver certificates**](certificates/registry.json) ·
 [**3 theorem receipts**](docs/PHASE11_FRONTIER.md) ·
@@ -102,8 +102,8 @@ uv run python scripts/check_trust_boundary.py --axiom-json audit.json
 
 ## Quick links
 
-`2.0.0rc4` is the API-stabilization release candidate.
-[Release Notes (`v2.0.0-rc4`)](docs/PHASE12_RELEASE_NOTES.md) · [Changelog](CHANGELOG.md)
+`2.0.0` is the API-stabilization release candidate.
+[Release Notes (`v2.0.0`)](docs/PHASE12_RELEASE_NOTES.md) · [Changelog](CHANGELOG.md)
 
 [Five minutes to a certificate](docs/FIVE_MINUTES.md) ·
 [Journal replication](docs/JOURNAL_REPLICATION.md) ·
@@ -114,11 +114,17 @@ uv run python scripts/check_trust_boundary.py --axiom-json audit.json
 [Citation](CITATION.cff) · [Apache 2.0](LICENSE)
 
 The full bounded semialgebraic ramification theorem in #4 is proved in
-`Uniform.Phase12.semialg_branch_analyticRamified`. The unrestricted existence theorems
-in #1, #2 and #5 remain open. Their Lean 4 results include private-monitoring
-`K`-block scores, communicating-block exit-drift reductions, and multi-state
-closed-set splicing. The #7–#10 foundations (Bayesian belief filtering, mean-field
-Lipschitz stability, Poisson-clock uniformization transfer, and Knaster–Tarski
-essential APS fixed points) are formally verified in `lean/Uniform/Phase12/`.
-See [docs/PHASE11_FRONTIER.md](docs/PHASE11_FRONTIER.md) for the exact hypotheses
-and remaining targets of each result.
+`Uniform.Phase12.semialg_branch_analyticRamified`, and the #7–#10 Phase 12
+follow-ups (observation-dependent strategies and multi-step behavioral history
+filtering, multistate empirical `L¹` shadowing and mean-field equilibrium
+convergence, measurable continuous-time Poisson path laws and finite-horizon
+Bochner-integral uniform equilibrium transfer, and exact V-polytope halfspace
+clipping plus behavioral promise realization in quitting games) are formally
+verified in `lean/Uniform/Phase12/`. The unrestricted general-sum existence
+theorems in #1, #2 and #5 remain documented post-GA boundaries, advanced with
+concrete `K`-block product private correlation devices with exact fiber
+factorization (`#1`), discounted minmax individual rationality, zero-exit
+conditional exit-lottery extraction, and bias-potential punishment (`#2`), and
+zero-target non-exit plus `k`-step on-path exit block insertion (`#5`). See
+[docs/PHASE11_FRONTIER.md](docs/PHASE11_FRONTIER.md) for the exact hypotheses
+and remaining post-GA targets of each result.

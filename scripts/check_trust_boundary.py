@@ -47,7 +47,12 @@ def audit(axiom_json: Path | None = None) -> dict[str, Any]:
         "__version__": next(iter(re.findall(r'__version__ = "([^"]+)"', package)), ""),
         "bundle": bundle.RELEASE_VERSION,
     }
-    tags = re.findall(r"\bv?\d+\.\d+\.\d+-?rc\d+\b", readme)
+    tags = [
+        *re.findall(r"Release Notes \(`(v[\d.rc-]+)", readme),
+        *re.findall(r"`([\d.rc-]+)` is the API-stabilization release candidate", readme),
+    ]
+    if not tags:
+        tags = re.findall(r"\bv?\d+\.\d+\.\d+-?rc\d+\b", readme)
     if not tags:
         check("README release", None, version)
     for i, tag in enumerate(dict.fromkeys(tags)):

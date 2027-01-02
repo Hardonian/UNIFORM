@@ -31,7 +31,7 @@ DEFAULT_MANIFEST = REPO_ROOT / "benchmarks" / "manifest.json"
 DEFAULT_SUMS_PATH = REPO_ROOT / "SHA256SUMS"
 DEFAULT_SCORECARD_PATH = REPO_ROOT / "docs" / "RELEASE_SCORECARD.json"
 LEAN_TOOLCHAIN = (REPO_ROOT / "lean" / "lean-toolchain").read_text(encoding="utf-8").strip()
-RELEASE_VERSION = "2.0.0-rc4"
+RELEASE_VERSION = "2.0.0"
 
 
 def _run_benchmarks_report(manifest_path: Path) -> dict[str, Any]:

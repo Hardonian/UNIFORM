@@ -1229,6 +1229,736 @@ theorem exists_twoPlayer_puiseux_minmax_punishment
     have hu1 : u s 1 = -v₁ s := by simp [u]
     linarith
 
+/-! ## Section 4: Minmax IR, Zero-Exit Block Limits & Bias-Potential Punishment -/
+
+section MinmaxIRAndBiasPotential
+
+variable {A2 : S → Fin 2 → Type} [∀ s i, Fintype (A2 s i)] [∀ s i, Nonempty (A2 s i)]
+
+private lemma expect_productD_twoPlayer {s : S} (d₀ : FinDist (A2 s 0)) (d₁ : FinDist (A2 s 1))
+    (f : JointAction A2 s → ℝ) :
+    (FinDist.productD (fun i : Fin 2 => match i with | ⟨0, _⟩ => d₀ | ⟨1, _⟩ => d₁)).expect f =
+      d₁.expect fun a₁ => d₀.expect fun a₀ => f (twoAct a₀ a₁) := by
+  have heq :
+      FinDist.productD (fun i : Fin 2 => match i with | ⟨0, _⟩ => d₀ | ⟨1, _⟩ => d₁) =
+        jointLaw (twoPlayerProfile (fun _ _ => d₀) (fun _ _ => d₁)) [] s := by
+    unfold jointLaw
+    congr 1
+    funext i
+    fin_cases i <;> rfl
+  rw [heq]
+  exact expect_jointLaw_twoPlayer (fun _ _ => d₀) (fun _ _ => d₁) [] s f
+
+omit [DecidableEq S] in
+private lemma expect_comm_finDist {α β : Type*} [Fintype α] [Fintype β]
+    (d₁ : FinDist α) (d₂ : FinDist β) (f : α → β → ℝ) :
+    d₁.expect (fun a => d₂.expect (fun b => f a b)) =
+      d₂.expect (fun b => d₁.expect (fun a => f a b)) := by
+  unfold FinDist.expect
+  simp_rw [Finset.mul_sum]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun a _ => by ring
+
+private lemma expect_productD_update_zero
+    {s : S} (x : ∀ i : Fin 2, FinDist (A2 s i)) (d₀ : FinDist (A2 s 0))
+    (f : JointAction A2 s → ℝ) :
+    (FinDist.productD (Function.update x 0 d₀)).expect f =
+      (x 1).expect fun a₁ => d₀.expect fun a₀ => f (twoAct a₀ a₁) := by
+  have heq : Function.update x 0 d₀ =
+      (fun i : Fin 2 => match i with | ⟨0, _⟩ => d₀ | ⟨1, _⟩ => x 1) := by
+    funext i
+    fin_cases i <;> simp
+  rw [heq]
+  exact expect_productD_twoPlayer d₀ (x 1) f
+
+private lemma expect_productD_update_one
+    {s : S} (x : ∀ i : Fin 2, FinDist (A2 s i)) (d₁ : FinDist (A2 s 1))
+    (f : JointAction A2 s → ℝ) :
+    (FinDist.productD (Function.update x 1 d₁)).expect f =
+      d₁.expect fun a₁ => (x 0).expect fun a₀ => f (twoAct a₀ a₁) := by
+  have heq : Function.update x 1 d₁ =
+      (fun i : Fin 2 => match i with | ⟨0, _⟩ => x 0 | ⟨1, _⟩ => d₁) := by
+    funext i
+    fin_cases i <;> simp
+  rw [heq]
+  exact expect_productD_twoPlayer (x 0) d₁ f
+
+/-- **Discounted Minmax Individual Rationality (Player 0):**
+Every stationary `l`-discounted Nash equilibrium `(w, x)` of a two-player game `G` guarantees
+player `0` at least the zero-sum discounted value `vLam (zeroSumFor0 G) hl0 hl1 s` at every
+state `s`. -/
+theorem discountedStationaryEq_ge_vLam_zero [∀ s i, DecidableEq (A2 s i)]
+    (G : Game (I := Fin 2) (S := S) A2) {l : ℝ} (hl0 : 0 < l) (hl1 : l < 1)
+    {w : S → Fin 2 → ℝ} {x : ∀ s i, FinDist (A2 s i)}
+    (heq : IsDiscountedStationaryEq G l w x) (s : S) :
+    vLam (zeroSumFor0 G) hl0 hl1 s ≤ w s 0 := by
+  let v₀ : S → ℝ := vLam (zeroSumFor0 G) hl0 hl1
+  have hSne : (Finset.univ : Finset S).Nonempty := ⟨s, Finset.mem_univ s⟩
+  obtain ⟨smax, _, hmax⟩ := Finset.exists_max_image Finset.univ (fun u => v₀ u - w u 0) hSne
+  have hle0 : v₀ smax - w smax 0 ≤ 0 := by
+    let d₀ : FinDist (A2 smax 0) := optMix0 (zeroSumFor0 G) hl0 hl1 smax
+    have hlow : v₀ smax ≤ (x smax 1).expect fun a₁ =>
+        d₀.expect fun a₀ => shapleyMatrix (zeroSumFor0 G) l v₀ smax a₀ a₁ := by
+      calc v₀ smax = (x smax 1).expect (fun _ => v₀ smax) := (FinDist.expect_const _ _).symm
+        _ ≤ (x smax 1).expect fun a₁ =>
+              d₀.expect fun a₀ => shapleyMatrix (zeroSumFor0 G) l v₀ smax a₀ a₁ :=
+            FinDist.expect_mono _ fun a₁ => optMix0_ge (zeroSumFor0 G) hl0 hl1 smax a₁
+    have hhigh : (x smax 1).expect (fun a₁ => d₀.expect fun a₀ =>
+        l * (G.stageGame smax).payoff 0 (twoAct a₀ a₁) +
+          (1 - l) * (G.transition smax (twoAct a₀ a₁)).expect (fun u => w u 0)) ≤ w smax 0 := by
+      rw [← expect_productD_update_zero (x smax) d₀
+        (fun a => l * (G.stageGame smax).payoff 0 a +
+          (1 - l) * (G.transition smax a).expect (fun u => w u 0))]
+      rw [FinDist.expect_productD_update]
+      refine le_trans (FinDist.expect_mono d₀ (g := fun _ => w smax 0) fun b => ?_)
+        (by rw [FinDist.expect_const])
+      have hbr := heq.2 smax 0 b
+      dsimp only at hbr
+      have hlin :
+          (FinDist.productD (Function.update (x smax) 0 (FinDist.pure b))).expect
+            (fun a => l * (G.stageGame smax).payoff 0 a +
+              (1 - l) * (G.transition smax a).expect (fun u => w u 0)) =
+          l * (FinDist.productD (Function.update (x smax) 0 (FinDist.pure b))).expect
+              ((G.stageGame smax).payoff 0) +
+            (1 - l) * (FinDist.productD (Function.update (x smax) 0 (FinDist.pure b))).expect
+              (fun a => (G.transition smax a).expect (fun u => w u 0)) := by
+        rw [FinDist.expect_add]
+        unfold FinDist.expect
+        simp_rw [Finset.mul_sum, mul_left_comm]
+      rw [← hlin] at hbr
+      convert hbr
+    have hdiff : v₀ smax - w smax 0 ≤
+        (1 - l) * ((x smax 1).expect fun a₁ => d₀.expect fun a₀ =>
+          (G.transition smax (twoAct a₀ a₁)).expect (fun u => v₀ u - w u 0)) := by
+      have hsub :
+          ((x smax 1).expect fun a₁ => d₀.expect fun a₀ =>
+              shapleyMatrix (zeroSumFor0 G) l v₀ smax a₀ a₁) -
+            ((x smax 1).expect fun a₁ => d₀.expect fun a₀ =>
+              l * (G.stageGame smax).payoff 0 (twoAct a₀ a₁) +
+                (1 - l) * (G.transition smax (twoAct a₀ a₁)).expect (fun u => w u 0)) =
+          (1 - l) * ((x smax 1).expect fun a₁ => d₀.expect fun a₀ =>
+              (G.transition smax (twoAct a₀ a₁)).expect (fun u => v₀ u - w u 0)) := by
+        unfold shapleyMatrix zeroSumFor0 FinDist.expect
+        simp only [↓reduceIte]
+        rw [← Finset.sum_sub_distrib, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun a₁ _ => ?_
+        rw [← mul_sub, ← Finset.sum_sub_distrib]
+        have hinner :
+            (∑ a₀ : A2 smax 0,
+              (d₀.pmf a₀ * (l * (G.stageGame smax).payoff 0 (twoAct a₀ a₁) +
+                (1 - l) * ∑ u : S, (G.transition smax (twoAct a₀ a₁)).pmf u * v₀ u) -
+              d₀.pmf a₀ * (l * (G.stageGame smax).payoff 0 (twoAct a₀ a₁) +
+                (1 - l) * ∑ u : S, (G.transition smax (twoAct a₀ a₁)).pmf u * w u 0))) =
+            (1 - l) * ∑ a₀ : A2 smax 0,
+              d₀.pmf a₀ * ∑ u : S, (G.transition smax (twoAct a₀ a₁)).pmf u * (v₀ u - w u 0) := by
+          rw [Finset.mul_sum]
+          refine Finset.sum_congr rfl fun a₀ _ => ?_
+          have hu :
+              (∑ u : S, (G.transition smax (twoAct a₀ a₁)).pmf u * v₀ u) -
+                (∑ u : S, (G.transition smax (twoAct a₀ a₁)).pmf u * w u 0) =
+              ∑ u : S, (G.transition smax (twoAct a₀ a₁)).pmf u * (v₀ u - w u 0) := by
+            rw [← Finset.sum_sub_distrib]
+            refine Finset.sum_congr rfl fun u _ => by ring
+          calc d₀.pmf a₀ * (l * (G.stageGame smax).payoff 0 (twoAct a₀ a₁) +
+                  (1 - l) * ∑ u : S, (G.transition smax (twoAct a₀ a₁)).pmf u * v₀ u) -
+                d₀.pmf a₀ * (l * (G.stageGame smax).payoff 0 (twoAct a₀ a₁) +
+                  (1 - l) * ∑ u : S, (G.transition smax (twoAct a₀ a₁)).pmf u * w u 0)
+              = (1 - l) * (d₀.pmf a₀ *
+                  ((∑ u : S, (G.transition smax (twoAct a₀ a₁)).pmf u * v₀ u) -
+                    (∑ u : S, (G.transition smax (twoAct a₀ a₁)).pmf u * w u 0))) := by ring
+            _ = (1 - l) * (d₀.pmf a₀ *
+                  ∑ u : S, (G.transition smax (twoAct a₀ a₁)).pmf u * (v₀ u - w u 0)) := by rw [hu]
+        rw [hinner]
+        ring
+      linarith
+    have hbd :
+        ((x smax 1).expect fun a₁ => d₀.expect fun a₀ =>
+          (G.transition smax (twoAct a₀ a₁)).expect (fun u => v₀ u - w u 0)) ≤
+          v₀ smax - w smax 0 := by
+      calc _ ≤ (x smax 1).expect (fun _ => v₀ smax - w smax 0) :=
+            FinDist.expect_mono _ fun a₁ =>
+              le_trans (FinDist.expect_mono _ fun a₀ =>
+                le_trans (FinDist.expect_mono _ fun u => hmax u (Finset.mem_univ u))
+                  (by rw [FinDist.expect_const]))
+                (by rw [FinDist.expect_const])
+        _ = v₀ smax - w smax 0 := FinDist.expect_const _ _
+    have h1l : 0 ≤ 1 - l := sub_nonneg.mpr hl1.le
+    nlinarith
+  have hs := hmax s (Finset.mem_univ s)
+  linarith
+
+/-- **Discounted Minmax Individual Rationality (Player 1):**
+Every stationary `l`-discounted Nash equilibrium `(w, x)` of a two-player game `G` guarantees
+player `1` at least `-vLam (zeroSumFor1 G) hl0 hl1 s` at every state `s`. -/
+theorem discountedStationaryEq_ge_vLam_one [∀ s i, DecidableEq (A2 s i)]
+    (G : Game (I := Fin 2) (S := S) A2) {l : ℝ} (hl0 : 0 < l) (hl1 : l < 1)
+    {w : S → Fin 2 → ℝ} {x : ∀ s i, FinDist (A2 s i)}
+    (heq : IsDiscountedStationaryEq G l w x) (s : S) :
+    -vLam (zeroSumFor1 G) hl0 hl1 s ≤ w s 1 := by
+  let v₁ : S → ℝ := vLam (zeroSumFor1 G) hl0 hl1
+  have hSne : (Finset.univ : Finset S).Nonempty := ⟨s, Finset.mem_univ s⟩
+  obtain ⟨smax, _, hmax⟩ := Finset.exists_max_image Finset.univ (fun u => -v₁ u - w u 1) hSne
+  have hle0 : -v₁ smax - w smax 1 ≤ 0 := by
+    let d₁ : FinDist (A2 smax 1) := optMix1 (zeroSumFor1 G) hl0 hl1 smax
+    have hlow : -v₁ smax ≤ (x smax 0).expect fun a₀ =>
+        d₁.expect fun a₁ => -(shapleyMatrix (zeroSumFor1 G) l v₁ smax a₀ a₁) := by
+      have hopt : (x smax 0).expect (fun a₀ =>
+          d₁.expect fun a₁ => shapleyMatrix (zeroSumFor1 G) l v₁ smax a₀ a₁) ≤ v₁ smax := by
+        calc _ ≤ (x smax 0).expect (fun _ => v₁ smax) :=
+              FinDist.expect_mono _ fun a₀ => optMix1_le (zeroSumFor1 G) hl0 hl1 smax a₀
+          _ = v₁ smax := FinDist.expect_const _ _
+      have hneg :
+          ((x smax 0).expect fun a₀ =>
+              d₁.expect fun a₁ => -(shapleyMatrix (zeroSumFor1 G) l v₁ smax a₀ a₁)) =
+          -((x smax 0).expect fun a₀ =>
+              d₁.expect fun a₁ => shapleyMatrix (zeroSumFor1 G) l v₁ smax a₀ a₁) := by
+        unfold FinDist.expect
+        simp_rw [mul_neg, Finset.sum_neg_distrib, mul_neg, Finset.sum_neg_distrib]
+      linarith
+    have hhigh : (x smax 0).expect (fun a₀ => d₁.expect fun a₁ =>
+        l * (G.stageGame smax).payoff 1 (twoAct a₀ a₁) +
+          (1 - l) * (G.transition smax (twoAct a₀ a₁)).expect (fun u => w u 1)) ≤ w smax 1 := by
+      rw [expect_comm_finDist (x smax 0) d₁,
+        ← expect_productD_update_one (x smax) d₁
+          (fun a => l * (G.stageGame smax).payoff 1 a +
+            (1 - l) * (G.transition smax a).expect (fun u => w u 1))]
+      rw [FinDist.expect_productD_update]
+      refine le_trans (FinDist.expect_mono d₁ (g := fun _ => w smax 1) fun b => ?_)
+        (by rw [FinDist.expect_const])
+      have hbr := heq.2 smax 1 b
+      dsimp only at hbr
+      have hlin :
+          (FinDist.productD (Function.update (x smax) 1 (FinDist.pure b))).expect
+            (fun a => l * (G.stageGame smax).payoff 1 a +
+              (1 - l) * (G.transition smax a).expect (fun u => w u 1)) =
+          l * (FinDist.productD (Function.update (x smax) 1 (FinDist.pure b))).expect
+              ((G.stageGame smax).payoff 1) +
+            (1 - l) * (FinDist.productD (Function.update (x smax) 1 (FinDist.pure b))).expect
+              (fun a => (G.transition smax a).expect (fun u => w u 1)) := by
+        rw [FinDist.expect_add]
+        unfold FinDist.expect
+        simp_rw [Finset.mul_sum, mul_left_comm]
+      rw [← hlin] at hbr
+      convert hbr
+    have hdiff : -v₁ smax - w smax 1 ≤
+        (1 - l) * ((x smax 0).expect fun a₀ => d₁.expect fun a₁ =>
+          (G.transition smax (twoAct a₀ a₁)).expect (fun u => -v₁ u - w u 1)) := by
+      have hsub :
+          ((x smax 0).expect fun a₀ => d₁.expect fun a₁ =>
+              -(shapleyMatrix (zeroSumFor1 G) l v₁ smax a₀ a₁)) -
+            ((x smax 0).expect fun a₀ => d₁.expect fun a₁ =>
+              l * (G.stageGame smax).payoff 1 (twoAct a₀ a₁) +
+                (1 - l) * (G.transition smax (twoAct a₀ a₁)).expect (fun u => w u 1)) =
+          (1 - l) * ((x smax 0).expect fun a₀ => d₁.expect fun a₁ =>
+              (G.transition smax (twoAct a₀ a₁)).expect (fun u => -v₁ u - w u 1)) := by
+        unfold shapleyMatrix zeroSumFor1 FinDist.expect
+        simp only [↓reduceIte]
+        rw [← Finset.sum_sub_distrib, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun a₀ _ => ?_
+        rw [← mul_sub, ← Finset.sum_sub_distrib]
+        have hinner :
+            (∑ a₁ : A2 smax 1,
+              (d₁.pmf a₁ * -(l * -(G.stageGame smax).payoff 1 (twoAct a₀ a₁) +
+                (1 - l) * ∑ u : S, (G.transition smax (twoAct a₀ a₁)).pmf u * v₁ u) -
+              d₁.pmf a₁ * (l * (G.stageGame smax).payoff 1 (twoAct a₀ a₁) +
+                (1 - l) * ∑ u : S, (G.transition smax (twoAct a₀ a₁)).pmf u * w u 1))) =
+            (1 - l) * ∑ a₁ : A2 smax 1,
+              d₁.pmf a₁ * ∑ u : S, (G.transition smax (twoAct a₀ a₁)).pmf u * (-v₁ u - w u 1) := by
+          rw [Finset.mul_sum]
+          refine Finset.sum_congr rfl fun a₁ _ => ?_
+          have hu :
+              -(∑ u : S, (G.transition smax (twoAct a₀ a₁)).pmf u * v₁ u) -
+                (∑ u : S, (G.transition smax (twoAct a₀ a₁)).pmf u * w u 1) =
+              ∑ u : S, (G.transition smax (twoAct a₀ a₁)).pmf u * (-v₁ u - w u 1) := by
+            rw [← Finset.sum_neg_distrib, ← Finset.sum_sub_distrib]
+            refine Finset.sum_congr rfl fun u _ => by ring
+          calc d₁.pmf a₁ * -(l * -(G.stageGame smax).payoff 1 (twoAct a₀ a₁) +
+                  (1 - l) * ∑ u : S, (G.transition smax (twoAct a₀ a₁)).pmf u * v₁ u) -
+                d₁.pmf a₁ * (l * (G.stageGame smax).payoff 1 (twoAct a₀ a₁) +
+                  (1 - l) * ∑ u : S, (G.transition smax (twoAct a₀ a₁)).pmf u * w u 1)
+              = (1 - l) * (d₁.pmf a₁ *
+                  (-(∑ u : S, (G.transition smax (twoAct a₀ a₁)).pmf u * v₁ u) -
+                    (∑ u : S, (G.transition smax (twoAct a₀ a₁)).pmf u * w u 1))) := by ring
+            _ = (1 - l) * (d₁.pmf a₁ *
+                  ∑ u : S, (G.transition smax (twoAct a₀ a₁)).pmf u * (-v₁ u - w u 1)) := by rw [hu]
+        rw [hinner]
+        ring
+      linarith
+    have hbd :
+        ((x smax 0).expect fun a₀ => d₁.expect fun a₁ =>
+          (G.transition smax (twoAct a₀ a₁)).expect (fun u => -v₁ u - w u 1)) ≤
+          -v₁ smax - w smax 1 := by
+      calc _ ≤ (x smax 0).expect (fun _ => -v₁ smax - w smax 1) :=
+            FinDist.expect_mono _ fun a₀ =>
+              le_trans (FinDist.expect_mono _ fun a₁ =>
+                le_trans (FinDist.expect_mono _ fun u => hmax u (Finset.mem_univ u))
+                  (by rw [FinDist.expect_const]))
+                (by rw [FinDist.expect_const])
+        _ = -v₁ smax - w smax 1 := FinDist.expect_const _ _
+    have h1l : 0 ≤ 1 - l := sub_nonneg.mpr hl1.le
+    nlinarith
+  have hs := hmax s (Finset.mem_univ s)
+  linarith
+
+/-- **Vanishing-Discount Uniform Minmax Individual Rationality (`#4 + #2`):**
+Every finite two-player general-sum stochastic game `G` admits a vanishing-discount stationary
+equilibrium limit `(v, xstar)` that is simultaneously harmonic on path, superharmonic against all
+unilateral pure deviations, and individually rational (`u s i ≤ v s i`) above the Puiseux /
+Mertens–Neyman uniform minmax punishment vector `u` at every state `s` and player `i : Fin 2`. -/
+theorem exists_vanishingDiscount_ir_harmonic_limit [∀ s i, DecidableEq (A2 s i)]
+    (G : Game (I := Fin 2) (S := S) A2) :
+    ∃ (u v : S → Fin 2 → ℝ) (xstar : ∀ s i, FinDist (A2 s i)),
+      (∀ s i, u s i ≤ v s i) ∧
+      (∀ s i,
+        (FinDist.productD (xstar s)).expect
+          (fun a => (G.transition s a).expect (fun u' => v u' i)) = v s i) ∧
+      (∀ s i (b : A2 s i),
+        let μ := FinDist.productD (Function.update (xstar s) i (FinDist.pure b))
+        μ.expect (fun a => (G.transition s a).expect (fun u' => v u' i)) ≤ v s i) ∧
+      (∀ ε : ℝ, 0 < ε →
+        ∃ (σ₁ : Strategy A2 1) (σ₀ : Strategy A2 0) (N : ℕ) (l₀ : ℝ),
+          1 ≤ N ∧ 0 < l₀ ∧ l₀ < 1 ∧
+          (∀ n ≥ N, ∀ s (τ₀ : Strategy A2 0),
+            average (G.stream s (twoPlayerProfile τ₀ σ₁) 0) n ≤ u s 0 + ε) ∧
+          (∀ n ≥ N, ∀ s (τ₁ : Strategy A2 1),
+            average (G.stream s (twoPlayerProfile σ₀ τ₁) 1) n ≤ u s 1 + ε) ∧
+          (∀ l, 0 < l → l ≤ l₀ → ∀ s (τ₀ : Strategy A2 0),
+            discounted (G.stream s (twoPlayerProfile τ₀ σ₁) 0) l ≤ u s 0 + ε) ∧
+          (∀ l, 0 < l → l ≤ l₀ → ∀ s (τ₁ : Strategy A2 1),
+            discounted (G.stream s (twoPlayerProfile σ₀ τ₁) 1) l ≤ u s 1 + ε)) := by
+  obtain ⟨u, Q₀, Q₁, r₀, r₁, f₀, f₁, hQ₀, hQ₁, hr₀, hr₁, hfa, hm₀, hm₁, hfe, hpun⟩ :=
+    exists_twoPlayer_puiseux_minmax_punishment G
+  obtain ⟨l, w, x, hl0, hl1, hl_tend, heq⟩ := exists_vanishingDiscount_stationary G
+  obtain ⟨φ, v, xstar, hφ_mono, hw_tend, hx_tend⟩ :=
+    vanishingDiscount_cluster_point G l w x hl0 hl1 heq
+  have hl_sub : Tendsto (fun k => l (φ k)) atTop (𝓝 0) :=
+    hl_tend.comp hφ_mono.tendsto_atTop
+  obtain ⟨hharm, hsup⟩ := vanishingDiscount_limit_bellman G
+    (fun k => l (φ k)) (fun k => w (φ k)) (fun k => x (φ k)) v xstar
+    hl_sub hw_tend hx_tend (fun k => heq (φ k))
+  have hl_gt : Tendsto (fun k => l (φ k)) atTop (𝓝[>] (0 : ℝ)) :=
+    tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ hl_sub
+      (Eventually.of_forall fun k => hl0 (φ k))
+  have hv0_tend : ∀ s, Tendsto (fun k => vLam (zeroSumFor0 G) (hl0 (φ k)) (hl1 (φ k)) s)
+      atTop (𝓝 (u s 0)) := by
+    intro s
+    have ht_lim : Tendsto (fun y => vLamReal (zeroSumFor0 G) y s) (𝓝[>] (0 : ℝ)) (𝓝 (u s 0)) := by
+      have hcont : Tendsto (fun y : ℝ => f₀ s (y ^ ((1 : ℝ) / (Q₀ : ℝ))))
+          (𝓝[>] (0 : ℝ)) (𝓝 (f₀ s 0)) := by
+        have hrp : Tendsto (fun y : ℝ => y ^ ((1 : ℝ) / (Q₀ : ℝ))) (𝓝[>] (0 : ℝ)) (𝓝 0) := by
+          have hpos : (0 : ℝ) < (1 : ℝ) / (Q₀ : ℝ) := div_pos one_pos (Nat.cast_pos.mpr hQ₀)
+          have hc : ContinuousAt (fun y : ℝ => y ^ ((1 : ℝ) / (Q₀ : ℝ))) 0 :=
+            (Real.continuous_rpow_const hpos.le).continuousAt
+          have ht := hc.tendsto.mono_left (nhdsWithin_le_nhds (s := Set.Ioi (0 : ℝ)))
+          rw [Real.zero_rpow (ne_of_gt hpos)] at ht
+          exact ht
+        exact (hfa s).1.continuousAt.tendsto.comp hrp
+      rw [(hfe s).1] at hcont
+      refine hcont.congr' ?_
+      filter_upwards [Ioo_mem_nhdsGT (pow_pos hr₀ Q₀)] with y hy
+      have hy0 : 0 < y := hy.1
+      let t : ℝ := y ^ ((1 : ℝ) / (Q₀ : ℝ))
+      have ht_pos : 0 < t := Real.rpow_pos_of_pos hy0 _
+      have ht_pow : t ^ Q₀ = y := by
+        dsimp only [t]
+        rw [← Real.rpow_natCast, ← Real.rpow_mul hy0.le, one_div_mul_cancel (by positivity),
+          Real.rpow_one]
+      have ht_lt : t < r₀ := by
+        by_contra hge
+        push Not at hge
+        have hpow_le : r₀ ^ Q₀ ≤ t ^ Q₀ := pow_le_pow_left₀ hr₀.le hge Q₀
+        linarith [hy.2]
+      have hmatch := (hm₀ s t ⟨ht_pos, ht_lt⟩).2
+      rw [ht_pow] at hmatch
+      exact hmatch.symm
+    have hcomp := ht_lim.comp hl_gt
+    refine hcomp.congr fun k => ?_
+    exact vLamReal_eq (zeroSumFor0 G) (hl0 (φ k)) (hl1 (φ k)) s
+  have hv1_tend : ∀ s, Tendsto (fun k => -vLam (zeroSumFor1 G) (hl0 (φ k)) (hl1 (φ k)) s)
+      atTop (𝓝 (u s 1)) := by
+    intro s
+    have ht_lim : Tendsto (fun y => -vLamReal (zeroSumFor1 G) y s) (𝓝[>] (0 : ℝ)) (𝓝 (u s 1)) := by
+      have hcont : Tendsto (fun y : ℝ => -(f₁ s (y ^ ((1 : ℝ) / (Q₁ : ℝ)))))
+          (𝓝[>] (0 : ℝ)) (𝓝 (-(f₁ s 0))) := by
+        have hrp : Tendsto (fun y : ℝ => y ^ ((1 : ℝ) / (Q₁ : ℝ))) (𝓝[>] (0 : ℝ)) (𝓝 0) := by
+          have hpos : (0 : ℝ) < (1 : ℝ) / (Q₁ : ℝ) := div_pos one_pos (Nat.cast_pos.mpr hQ₁)
+          have hc : ContinuousAt (fun y : ℝ => y ^ ((1 : ℝ) / (Q₁ : ℝ))) 0 :=
+            (Real.continuous_rpow_const hpos.le).continuousAt
+          have ht := hc.tendsto.mono_left (nhdsWithin_le_nhds (s := Set.Ioi (0 : ℝ)))
+          rw [Real.zero_rpow (ne_of_gt hpos)] at ht
+          exact ht
+        exact ((hfa s).2.continuousAt.tendsto.comp hrp).neg
+      rw [(hfe s).2] at hcont
+      refine hcont.congr' ?_
+      filter_upwards [Ioo_mem_nhdsGT (pow_pos hr₁ Q₁)] with y hy
+      have hy0 : 0 < y := hy.1
+      let t : ℝ := y ^ ((1 : ℝ) / (Q₁ : ℝ))
+      have ht_pos : 0 < t := Real.rpow_pos_of_pos hy0 _
+      have ht_pow : t ^ Q₁ = y := by
+        dsimp only [t]
+        rw [← Real.rpow_natCast, ← Real.rpow_mul hy0.le, one_div_mul_cancel (by positivity),
+          Real.rpow_one]
+      have ht_lt : t < r₁ := by
+        by_contra hge
+        push Not at hge
+        have hpow_le : r₁ ^ Q₁ ≤ t ^ Q₁ := pow_le_pow_left₀ hr₁.le hge Q₁
+        linarith [hy.2]
+      have hmatch := (hm₁ s t ⟨ht_pos, ht_lt⟩).2
+      rw [ht_pow] at hmatch
+      exact congrArg Neg.neg hmatch.symm
+    have hcomp := ht_lim.comp hl_gt
+    refine hcomp.congr fun k => ?_
+    exact congrArg Neg.neg (vLamReal_eq (zeroSumFor1 G) (hl0 (φ k)) (hl1 (φ k)) s)
+  refine ⟨u, v, xstar, ?_, hharm, hsup, hpun⟩
+  intro s i
+  fin_cases i
+  · exact le_of_tendsto_of_tendsto (hv0_tend s) (hw_tend s 0)
+      (Eventually.of_forall fun k =>
+        discountedStationaryEq_ge_vLam_zero G (hl0 (φ k)) (hl1 (φ k)) (heq (φ k)) s)
+  · exact le_of_tendsto_of_tendsto (hv1_tend s) (hw_tend s 1)
+      (Eventually.of_forall fun k =>
+        discountedStationaryEq_ge_vLam_one G (hl0 (φ k)) (hl1 (φ k)) (heq (φ k)) s)
+
+/-- **Zero-Exit-Limit Conditional Exit-Lottery Extraction (Vieille 2000):**
+Even when the limiting stationary profile `xstar` has zero exit probability from block `B`
+(`E_{xstar s}[blockExitProb] = 0`), along any sequence of stationary `l_k`-discounted equilibria
+`(w_k, x_k)` with positive exit probabilities `p_k = E_{x_k s}[blockExitProb] > 0` (`l_k → 0`),
+compactness extracts a subsequence `φ`, a limiting discount-to-exit weight `α ∈ [0, 1]`, and a
+limiting conditional exit lottery `ν : FinDist S` supported on `S \ B` (`∀ u ∈ B, ν.pmf u = 0`).
+Moreover, when `B = {s}` (singleton block), `v s i` is the exact convex combination
+`α * E_{xstar s}[r_i] + (1 - α) * ν.expect (v · i)`. -/
+theorem vanishingDiscount_zeroExit_exitLottery_limit [∀ s i, DecidableEq (A s i)]
+    (G : Game A) (B : Finset S) (s : S)
+    (l : ℕ → ℝ) (w : ℕ → S → I → ℝ) (x : ℕ → ∀ s i, FinDist (A s i))
+    (v : S → I → ℝ) (xstar : ∀ s i, FinDist (A s i))
+    (hl0 : ∀ k, 0 < l k) (hl1 : ∀ k, l k < 1)
+    (_hl_tend : Tendsto l atTop (𝓝 0))
+    (hw_tend : ∀ u i, Tendsto (fun k => w k u i) atTop (𝓝 (v u i)))
+    (hx_tend : ∀ u i a, Tendsto (fun k => (x k u i).pmf a) atTop (𝓝 ((xstar u i).pmf a)))
+    (heq : ∀ k, IsDiscountedStationaryEq G (l k) (w k) (x k))
+    (hp_pos : ∀ k, 0 < (FinDist.productD (x k s)).expect (blockExitProb G B s)) :
+    ∃ (φ : ℕ → ℕ) (α : ℝ) (ν : FinDist S),
+      StrictMono φ ∧
+      α ∈ Set.Icc (0 : ℝ) 1 ∧
+      (∀ u ∈ B, ν.pmf u = 0) ∧
+      Tendsto (fun k =>
+        l (φ k) / (l (φ k) + (1 - l (φ k)) *
+          (FinDist.productD (x (φ k) s)).expect (blockExitProb G B s))) atTop (𝓝 α) ∧
+      (∀ u, Tendsto (fun k =>
+        (blockProfileExitDist G B s (FinDist.productD (x (φ k) s)) (hp_pos (φ k))).pmf u)
+          atTop (𝓝 (ν.pmf u))) ∧
+      (B = {s} → ∀ i,
+        v s i = α * (FinDist.productD (xstar s)).expect ((G.stageGame s).payoff i) +
+          (1 - α) * ν.expect (fun u => v u i)) := by
+  let p : ℕ → ℝ := fun k => (FinDist.productD (x k s)).expect (blockExitProb G B s)
+  let αseq : ℕ → ℝ := fun k => l k / (l k + (1 - l k) * p k)
+  let νseq : ℕ → FinDist S := fun k =>
+    blockProfileExitDist G B s (FinDist.productD (x k s)) (hp_pos k)
+  have hden_pos : ∀ k, 0 < l k + (1 - l k) * p k := fun k =>
+    add_pos_of_pos_of_nonneg (hl0 k) (mul_nonneg (sub_pos.mpr (hl1 k)).le (hp_pos k).le)
+  have hα_mem : ∀ k, αseq k ∈ Set.Icc (0 : ℝ) 1 := fun k =>
+    ⟨div_nonneg (hl0 k).le (hden_pos k).le,
+      (div_le_one (hden_pos k)).mpr (by
+        have h2 : 0 ≤ (1 - l k) * p k := mul_nonneg (sub_pos.mpr (hl1 k)).le (hp_pos k).le
+        linarith)⟩
+  let Kset : Set (ℝ × (S → ℝ)) := Set.Icc (0 : ℝ) 1 ×ˢ simplexSet S
+  have hKcomp : IsCompact Kset := isCompact_Icc.prod simplexSet_isCompact
+  have hseq_mem : ∀ k, (αseq k, (νseq k).pmf) ∈ Kset := fun k =>
+    ⟨hα_mem k, ⟨(νseq k).nonneg, (νseq k).sum_one⟩⟩
+  obtain ⟨⟨α, q⟩, ⟨hα_in, hq_sim⟩, φ, hφ_mono, hφ_tend⟩ := hKcomp.tendsto_subseq hseq_mem
+  let ν : FinDist S := ⟨q, hq_sim.1, hq_sim.2⟩
+  have hα_tend : Tendsto (fun k => αseq (φ k)) atTop (𝓝 α) :=
+    (continuous_fst.continuousAt.tendsto).comp hφ_tend
+  have hν_tend : ∀ u, Tendsto (fun k => (νseq (φ k)).pmf u) atTop (𝓝 (ν.pmf u)) := fun u =>
+    (tendsto_pi_nhds.mp ((continuous_snd.continuousAt.tendsto).comp hφ_tend)) u
+  have hν_zero : ∀ u ∈ B, ν.pmf u = 0 := by
+    intro u hu
+    have hconst : (fun k => (νseq (φ k)).pmf u) = fun _ => 0 :=
+      funext fun k => by simp [νseq, blockProfileExitDist, hu]
+    have ht := hν_tend u
+    rw [hconst] at ht
+    exact tendsto_nhds_unique ht tendsto_const_nhds
+  refine ⟨φ, α, ν, hφ_mono, hα_in, hν_zero, hα_tend, hν_tend, fun hB i => ?_⟩
+  have hprod_tend : ∀ a,
+      Tendsto (fun k => (FinDist.productD (x (φ k) s)).pmf a) atTop
+        (𝓝 ((FinDist.productD (xstar s)).pmf a)) := fun a =>
+    tendsto_prod_finset Finset.univ (fun j k => (x (φ k) s j).pmf (a j))
+      (fun j => (xstar s j).pmf (a j))
+      (fun j _ => (hx_tend s j (a j)).comp hφ_mono.tendsto_atTop)
+  have hr_tend : Tendsto
+      (fun k => (FinDist.productD (x (φ k) s)).expect ((G.stageGame s).payoff i))
+      atTop (𝓝 ((FinDist.productD (xstar s)).expect ((G.stageGame s).payoff i))) :=
+    tendsto_sum_finset Finset.univ _ _ fun a _ => (hprod_tend a).mul tendsto_const_nhds
+  have hνw_tend : Tendsto
+      (fun k => (νseq (φ k)).expect (fun u => w (φ k) u i))
+      atTop (𝓝 (ν.expect (fun u => v u i))) :=
+    tendsto_sum_finset Finset.univ _ _ fun u _ =>
+      (hν_tend u).mul ((hw_tend u i).comp hφ_mono.tendsto_atTop)
+  have hbell_eq : ∀ k,
+      w (φ k) s i = αseq (φ k) *
+          (FinDist.productD (x (φ k) s)).expect ((G.stageGame s).payoff i) +
+        (1 - αseq (φ k)) * (νseq (φ k)).expect (fun u => w (φ k) u i) := by
+    intro k
+    have hb := (heq (φ k)).1 s i
+    have hcont_split :
+        (FinDist.productD (x (φ k) s)).expect
+            (fun a => (G.transition s a).expect (fun u => w (φ k) u i)) =
+          (1 - p (φ k)) * w (φ k) s i +
+            p (φ k) * (νseq (φ k)).expect (fun u => w (φ k) u i) := by
+      have hconstB : ∀ u ∈ B, w (φ k) u i = w (φ k) s i := by
+        intro u hu
+        rw [hB] at hu
+        rw [Finset.mem_singleton.mp hu]
+      rw [expect_continuation_eq_add_blockExitDrift G B (fun u => w (φ k) u i)
+        (w (φ k) s i) hconstB s,
+        expect_blockExitDrift_eq_prob_mul_sub G B (fun u => w (φ k) u i)
+          (w (φ k) s i) s _ (hp_pos (φ k))]
+      dsimp only [p, νseq]
+      ring
+    rw [hcont_split] at hb
+    have hne : l (φ k) + (1 - l (φ k)) * p (φ k) ≠ 0 := ne_of_gt (hden_pos (φ k))
+    have h1α : 1 - αseq (φ k) = (1 - l (φ k)) * p (φ k) / (l (φ k) + (1 - l (φ k)) * p (φ k)) := by
+      dsimp only [αseq]
+      field_simp [hne]
+      ring
+    rw [h1α]
+    dsimp only [αseq]
+    field_simp [hne]
+    linarith
+  have hrhs_tend : Tendsto
+      (fun k => αseq (φ k) *
+          (FinDist.productD (x (φ k) s)).expect ((G.stageGame s).payoff i) +
+        (1 - αseq (φ k)) * (νseq (φ k)).expect (fun u => w (φ k) u i))
+      atTop (𝓝 (α * (FinDist.productD (xstar s)).expect ((G.stageGame s).payoff i) +
+        (1 - α) * ν.expect (fun u => v u i))) :=
+    (hα_tend.mul hr_tend).add ((tendsto_const_nhds.sub hα_tend).mul hνw_tend)
+  have hlhs_tend : Tendsto (fun k => w (φ k) s i) atTop (𝓝 (v s i)) :=
+    (hw_tend s i).comp hφ_mono.tendsto_atTop
+  have hfun : (fun k => w (φ k) s i) = fun k =>
+      αseq (φ k) * (FinDist.productD (x (φ k) s)).expect ((G.stageGame s).payoff i) +
+        (1 - αseq (φ k)) * (νseq (φ k)).expect (fun u => w (φ k) u i) :=
+    funext hbell_eq
+  rw [hfun] at hlhs_tend
+  exact tendsto_nhds_unique hlhs_tend hrhs_tend
+
+/-! ### Bias-Potential (Relative-Value) Telescoping Punishment & Cyclic-Block Equilibrium -/
+
+omit [DecidableEq S] in
+/-- **Telescoping Bias-Potential Superharmonic Punishment Bound:**
+On an arbitrary finite cyclic state graph (including zero-exit blocks whose stage payoffs vary
+across states in a cycle), if `v` is transition-superharmonic (`E[v(S')] ≤ v(s)`) and a bounded
+relative-value bias potential `φ : S → ℝ` (`|φ s| ≤ H`) satisfies the one-step pure-deviation
+Bellman inequality `E[r_i] + E[φ(S')] ≤ v(s) + φ(s) + ε`, then for EVERY behavioral deviation
+`τ : Strategy A i` (including deviations that stay inside the block indefinitely) and every
+horizon `n : ℕ`:
+`∑_{t < n} G.stage (update σ i τ) i t h s ≤ n * (v s + ε) + φ s + H`. -/
+theorem punishment_sum_of_biasPotential [∀ s i, DecidableEq (A s i)]
+    (G : Game A) (σ : Profile A) (i : I) (v φ : S → ℝ) {ε H : ℝ}
+    (hH : ∀ s, |φ s| ≤ H)
+    (hpure : ∀ h s (b : A s i),
+      let μ := FinDist.productD (Function.update (fun j => σ j h s) i (FinDist.pure b))
+      μ.expect (fun a => (G.transition s a).expect v) ≤ v s ∧
+        μ.expect ((G.stageGame s).payoff i) +
+          μ.expect (fun a => (G.transition s a).expect φ) ≤ v s + φ s + ε)
+    (τ : Strategy A i) (n : ℕ) (h : History A) (s : S) :
+    (∑ t ∈ Finset.range n, G.stage (Function.update σ i τ) i t h s) ≤
+      (n : ℝ) * (v s + ε) + φ s + H := by
+  have hmix : ∀ h' s' (d : FinDist (A s' i)),
+      let μ := FinDist.productD (Function.update (fun j => σ j h' s') i d)
+      μ.expect (fun a => (G.transition s' a).expect v) ≤ v s' ∧
+        μ.expect ((G.stageGame s').payoff i) +
+          μ.expect (fun a => (G.transition s' a).expect φ) ≤ v s' + φ s' + ε := by
+    intro h' s' d
+    constructor
+    · rw [FinDist.expect_productD_update]
+      refine le_trans (FinDist.expect_mono d (g := fun _ => v s') fun b => ?_)
+        (by rw [FinDist.expect_const])
+      convert (hpure h' s' b).1
+    · rw [← FinDist.expect_add, FinDist.expect_productD_update]
+      refine le_trans (FinDist.expect_mono d (g := fun _ => v s' + φ s' + ε) fun b => ?_)
+        (by rw [FinDist.expect_const])
+      rw [FinDist.expect_add]
+      convert (hpure h' s' b).2
+  induction n generalizing h s with
+  | zero =>
+    simp only [Finset.range_zero, Finset.sum_empty, Nat.cast_zero, zero_mul, zero_add]
+    linarith [(abs_le.mp (hH s)).1]
+  | succ n ih =>
+    have hsum_succ :
+        (∑ t ∈ Finset.range (n + 1), G.stage (Function.update σ i τ) i t h s) =
+          (jointLaw (Function.update σ i τ) h s).expect ((G.stageGame s).payoff i) +
+            (jointLaw (Function.update σ i τ) h s).expect (fun a =>
+              (G.transition s a).expect (fun u =>
+                ∑ t ∈ Finset.range n, G.stage (Function.update σ i τ) i t (⟨s, a⟩ :: h) u)) := by
+      rw [Finset.sum_range_succ']
+      have h0 : G.stage (Function.update σ i τ) i 0 h s =
+          (jointLaw (Function.update σ i τ) h s).expect ((G.stageGame s).payoff i) := rfl
+      rw [h0, add_comm]
+      congr 1
+      have hcomm :
+          (∑ t ∈ Finset.range n,
+            (jointLaw (Function.update σ i τ) h s).expect (fun a =>
+              (G.transition s a).expect (fun u =>
+                G.stage (Function.update σ i τ) i t (⟨s, a⟩ :: h) u))) =
+          (jointLaw (Function.update σ i τ) h s).expect (fun a =>
+            (G.transition s a).expect (fun u =>
+              ∑ t ∈ Finset.range n, G.stage (Function.update σ i τ) i t (⟨s, a⟩ :: h) u)) := by
+        unfold FinDist.expect
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun a _ => ?_
+        rw [← Finset.mul_sum]
+        congr 1
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun u _ => (Finset.mul_sum _ _ _).symm
+      exact hcomm
+    have hlaw : jointLaw (Function.update σ i τ) h s =
+        FinDist.productD (Function.update (fun j => σ j h s) i (τ h s)) := by
+      unfold jointLaw
+      congr 1
+      funext j
+      by_cases hj : j = i
+      · subst hj; simp
+      · simp [hj]
+    rw [hsum_succ, hlaw]
+    let μ := FinDist.productD (Function.update (fun j => σ j h s) i (τ h s))
+    have htail :
+        μ.expect (fun a => (G.transition s a).expect (fun u =>
+          ∑ t ∈ Finset.range n, G.stage (Function.update σ i τ) i t (⟨s, a⟩ :: h) u)) ≤
+        (n : ℝ) * (μ.expect (fun a => (G.transition s a).expect v) + ε) +
+          μ.expect (fun a => (G.transition s a).expect φ) + H := by
+      calc _ ≤ μ.expect (fun a => (G.transition s a).expect (fun u =>
+                (n : ℝ) * (v u + ε) + φ u + H)) :=
+              FinDist.expect_mono _ fun a => FinDist.expect_mono _ fun u => ih (⟨s, a⟩ :: h) u
+        _ = (n : ℝ) * (μ.expect (fun a => (G.transition s a).expect v) + ε) +
+              μ.expect (fun a => (G.transition s a).expect φ) + H := by
+              have hinner : ∀ a,
+                  (G.transition s a).expect (fun u => (n : ℝ) * (v u + ε) + φ u + H) =
+                    (n : ℝ) * ((G.transition s a).expect v + ε) +
+                      (G.transition s a).expect φ + H := fun a => by
+                unfold FinDist.expect
+                have h1 : (∑ u : S, (G.transition s a).pmf u * ((n : ℝ) * (v u + ε) + φ u + H)) =
+                    (n : ℝ) * (∑ u : S, (G.transition s a).pmf u * v u) +
+                      ((n : ℝ) * ε + H) * (∑ u : S, (G.transition s a).pmf u) +
+                      (∑ u : S, (G.transition s a).pmf u * φ u) := by
+                  rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib,
+                    ← Finset.sum_add_distrib]
+                  refine Finset.sum_congr rfl fun u _ => by ring
+                rw [h1, (G.transition s a).sum_one]
+                ring
+              simp_rw [hinner]
+              have h2 :
+                  (∑ a, μ.pmf a * ((n : ℝ) * ((G.transition s a).expect v + ε) +
+                    (G.transition s a).expect φ + H)) =
+                  (n : ℝ) * (∑ a, μ.pmf a * (G.transition s a).expect v) +
+                    ((n : ℝ) * ε + H) * (∑ a, μ.pmf a) +
+                    (∑ a, μ.pmf a * (G.transition s a).expect φ) := by
+                rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib,
+                  ← Finset.sum_add_distrib]
+                refine Finset.sum_congr rfl fun a _ => by ring
+              change (∑ a, μ.pmf a * ((n : ℝ) * ((G.transition s a).expect v + ε) +
+                  (G.transition s a).expect φ + H)) =
+                (n : ℝ) * ((∑ a, μ.pmf a * (G.transition s a).expect v) + ε) +
+                  (∑ a, μ.pmf a * (G.transition s a).expect φ) + H
+              rw [h2, μ.sum_one]
+              ring
+    obtain ⟨hv_le, hφ_le⟩ := hmix h s (τ h s)
+    have hn_nn : (0 : ℝ) ≤ (n : ℝ) := Nat.cast_nonneg n
+    have hmul : (n : ℝ) * (μ.expect (fun a => (G.transition s a).expect v) + ε) ≤
+        (n : ℝ) * (v s + ε) :=
+      mul_le_mul_of_nonneg_left (by linarith) hn_nn
+    push_cast
+    linarith
+
+omit [DecidableEq S] in
+/-- **Uniform Equilibrium from Cesàro Delivery and Bias-Potential Superharmonic Ceilings:**
+Generalizes `equilibrium_of_superharmonic_delivery` to arbitrary cyclic and zero-exit blocks
+whose stage payoffs fluctuate across states in a communicating cycle, using a bounded bias
+potential `φ : I → S → ℝ` to telescope stage fluctuations at rate `O(H / n)`. -/
+theorem equilibrium_of_biasPotential_delivery [∀ s i, DecidableEq (A s i)]
+    (G : Game A) (v : S → I → ℝ)
+    (h : ∀ ε : ℝ, 0 < ε →
+      ∃ (σ : Profile A) (φ : I → S → ℝ) (N : ℕ), 1 ≤ N ∧
+        (∀ n ≥ N, ∀ s i, |average (G.stream s σ i) n - v s i| ≤ ε) ∧
+        (∀ i h s (b : A s i),
+          let μ := FinDist.productD (Function.update (fun j => σ j h s) i (FinDist.pure b))
+          μ.expect (fun a => (G.transition s a).expect (fun u => v u i)) ≤ v s i ∧
+            μ.expect ((G.stageGame s).payoff i) +
+              μ.expect (fun a => (G.transition s a).expect (φ i)) ≤
+                v s i + φ i s + ε)) :
+    G.IsUniformEquilibriumPayoff v := by
+  rw [← Game.hasUniformPayoffs_iff_joint]
+  intro ε hε
+  obtain ⟨σ, φ, N₀, hN₀, havg, hsup⟩ := h (ε / 3) (by linarith)
+  let H : ℝ := ∑ i : I, ∑ s : S, |φ i s|
+  have hH : ∀ i s, |φ i s| ≤ H := fun i s =>
+    le_trans (Finset.single_le_sum (fun u _ => abs_nonneg (φ i u)) (Finset.mem_univ s))
+      (Finset.single_le_sum (fun j _ => Finset.sum_nonneg fun u _ => abs_nonneg (φ j u))
+        (Finset.mem_univ i))
+  have hH0 : 0 ≤ H :=
+    Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => abs_nonneg _
+  obtain ⟨M, hM⟩ := exists_nat_gt (2 * H / (ε / 3))
+  let N : ℕ := max N₀ (max M 1)
+  have hN1 : 1 ≤ N := le_trans (le_max_right M 1) (le_max_right _ _)
+  refine ⟨σ, N, hN1, fun n hn => ?_⟩
+  rw [Game.delivers_iff]
+  intro s i
+  have hval := havg n (le_trans (le_max_left _ _) hn) s i
+  constructor
+  · exact hval.trans (by linarith)
+  · intro τ
+    have hsum := punishment_sum_of_biasPotential G σ i (fun u => v u i) (φ i)
+      (hH i) (hsup i) τ n [] s
+    have hn_pos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast (le_trans hN1 hn)
+    have hφ_le : φ i s ≤ H := (abs_le.mp (hH i s)).2
+    have hdiv : average (G.stream s (Function.update σ i τ) i) n ≤
+        v s i + ε / 3 + 2 * H / (n : ℝ) := by
+      unfold average Game.stream
+      rw [div_le_iff₀ hn_pos]
+      have hne : (n : ℝ) ≠ 0 := ne_of_gt hn_pos
+      have hrhs : (v s i + ε / 3 + 2 * H / (n : ℝ)) * (n : ℝ) =
+          (n : ℝ) * (v s i + ε / 3) + 2 * H := by
+        field_simp [hne]
+      rw [hrhs]
+      linarith
+    have htail : 2 * H / (n : ℝ) ≤ ε / 3 := by
+      have hMn : M ≤ n := le_trans (le_trans (le_max_left M 1) (le_max_right _ _)) hn
+      have h1 : 2 * H / (ε / 3) < (n : ℝ) := lt_of_lt_of_le hM (by exact_mod_cast hMn)
+      have h2 : 2 * H < (n : ℝ) * (ε / 3) := (div_lt_iff₀ (by linarith)).mp h1
+      exact (div_le_iff₀ hn_pos).mpr (by linarith)
+    have hlow := (abs_le.mp hval).1
+    linarith
+
+omit [DecidableEq S] [∀ s i, Nonempty (A2 s i)] in
+/-- **Two-Player Bias-Potential Equilibrium Criterion (Including Zero-Exit Cyclic Blocks):**
+Specializes `equilibrium_of_biasPotential_delivery` to two-player games (`I = Fin 2`), enabling
+exact equilibrium verification on communicating and zero-exit blocks where stage rewards oscillate
+above and below the limiting equilibrium payoff `v`. -/
+theorem twoPlayer_equilibrium_of_biasPotential
+    (G : Game (I := Fin 2) (S := S) A2) [∀ s i, DecidableEq (A2 s i)]
+    (v : S → Fin 2 → ℝ)
+    (h : ∀ ε : ℝ, 0 < ε →
+      ∃ (σ : Profile A2) (φ₀ φ₁ : S → ℝ) (N : ℕ), 1 ≤ N ∧
+        (∀ n ≥ N, ∀ s i, |average (G.stream s σ i) n - v s i| ≤ ε) ∧
+        (∀ h s (b : A2 s 0),
+          let μ := FinDist.productD (Function.update (fun j => σ j h s) 0 (FinDist.pure b))
+          μ.expect (fun a => (G.transition s a).expect (fun u => v u 0)) ≤ v s 0 ∧
+            μ.expect ((G.stageGame s).payoff 0) +
+              μ.expect (fun a => (G.transition s a).expect φ₀) ≤ v s 0 + φ₀ s + ε) ∧
+        (∀ h s (b : A2 s 1),
+          let μ := FinDist.productD (Function.update (fun j => σ j h s) 1 (FinDist.pure b))
+          μ.expect (fun a => (G.transition s a).expect (fun u => v u 1)) ≤ v s 1 ∧
+            μ.expect ((G.stageGame s).payoff 1) +
+              μ.expect (fun a => (G.transition s a).expect φ₁) ≤ v s 1 + φ₁ s + ε)) :
+    G.IsUniformEquilibriumPayoff v := by
+  refine equilibrium_of_biasPotential_delivery G v fun ε hε => ?_
+  obtain ⟨σ, φ₀, φ₁, N, hN, havg, h0, h1⟩ := h ε hε
+  refine ⟨σ, fun i => if i = 0 then φ₀ else φ₁, N, hN, havg, fun i h' s b => ?_⟩
+  fin_cases i
+  · simpa using h0 h' s b
+  · simpa using h1 h' s b
+
+end MinmaxIRAndBiasPotential
+
 end VanishingDiscountExitSelection
 
 end CommunicatingBlock

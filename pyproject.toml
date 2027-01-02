@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "uniform-lab"
-version = "2.0.0rc4"
+version = "2.0.0"
 description = "Exact and explicitly scoped experiments for multiplayer quitting and stochastic games"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -13,7 +13,7 @@ license-files = ["LICENSE"]
 authors = [{ name = "UNIFORM Lab contributors" }]
 keywords = ["game theory", "quitting games", "stochastic games", "exact arithmetic", "formal methods"]
 classifiers = [
-  "Development Status :: 4 - Beta",
+  "Development Status :: 5 - Production/Stable",
   "Intended Audience :: Science/Research",
   "License :: OSI Approved :: Apache Software License",
   "Programming Language :: Python :: 3 :: Only",
